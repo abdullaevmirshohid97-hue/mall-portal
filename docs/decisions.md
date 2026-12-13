@@ -11,6 +11,31 @@ Rejected: <alternatives and why not>
 Revisit when: <the condition that would change it>
 -->
 
+## 2026-12-13 — Delivery target: production-ready product in 2 weeks; remaining phases compressed (developer override)
+Why: Developer's instruction on 2026-12-13 ("vaqtimiz kam, 2 hafta ichida tayyor produkt"). Overrides the TZ estimate of 8–13 weeks and the AGENTS.md pacing; Phase 2 and Phase 3 are finished in about one day so Build can start.
+Rejected: Full TZ timeline (8–13 weeks); 1–2 week prototype only (developer wants a working product).
+Revisit when: The end of week 1 shows the Must list will not fit; then cut Should items first (route, CSV import), never security (2FA, RBAC, tenant isolation).
+
+## 2026-12-13 — Telegram bot in Python (separate service), talks to the same data as the website
+Why: Developer's choice on 2026-12-13. The website stays Next.js; the bot is a separate Python process. Library and whether it calls the Next.js API or the database directly are still open (see OPEN_QUESTIONS).
+Rejected: A TypeScript bot inside the Next.js project (developer prefers Python for the bot).
+Revisit when: Keeping two runtimes in sync costs more than it saves.
+
+## 2026-12-13 — Admin 2FA is mandatory in the MVP (supersedes the "Should / ASSUMPTION" in PRD v0.2 F14)
+Why: Developer's decision on 2026-12-13; TZ section 7 requires 2FA for administrators.
+Rejected: 2FA as Should or demo-only.
+Revisit when: Never for production; only the method (TOTP vs other) can change.
+
+## 2026-12-13 — Hosting: the existing Hostinger VPS infrastructure used for Clary
+Why: Developer's decision on 2026-12-13. The team already runs Clary on a Hostinger VPS (Docker, Caddy, Ubuntu), so no new provider, account or learning is needed within the 2-week deadline.
+Rejected: Free-tier hosting (no uptime or backup guarantees, see TZ 8: 99.5%); a new provider.
+Revisit when: The mall project needs isolation from Clary (separate VPS), or the customer requires hosting under its own account (TZ 6: domain, hosting and repo owned by the customer).
+
+## 2026-12-13 — Backend: Next.js full-stack (route handlers / server actions), no separate API server
+Why: Developer's decision on 2026-12-13. One codebase and one deploy for site, admin and tenant cabinet fits a 2-week deadline; TZ 6 already names Next.js.
+Rejected: Separate NestJS/Express backend (second codebase); BaaS such as Supabase (less control, data location questions).
+Revisit when: The API serves several clients with heavy load, or the Python bot needs features the Next.js API cannot give cleanly.
+
 ## 2026-12-13 — Scope: customer TZ MVP plus in-map route as Should (confirms the PRD v0.2 entry below)
 Why: Developer chose this on 2026-12-13. The TZ is the customer's written spec; the route was the developer's wish from brainstorm round 2 and nothing depends on it, so it is safe to build last or drop.
 Rejected: TZ only (drops the developer's route idea); brainstorm scope with bot marketplace and payment (contradicts the TZ).

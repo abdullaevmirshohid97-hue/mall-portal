@@ -1,6 +1,6 @@
 ## Now
-Phase 1 (Brainstorm): customer TZ v1.0 arrived; PRD updated to v0.2 following the TZ MVP (2026-12-13).
-Scope decided: TZ MVP + route as Should. Next: developer approves PRD v0.2, then Phase 2 (Research).
+Phase 2→3, compressed by developer override (2026-12-13): stack decided — Next.js full-stack, Python Telegram bot, Hostinger VPS (Clary infra), admin 2FA mandatory.
+Target: production-ready product in 2 weeks. Next: developer answers the planning questions, then docs/STAGES.md and Stage 1.
 
 ## Open
 - [ ] Review docs/PRD.md v0.2 and approve or correct it
