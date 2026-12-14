@@ -97,8 +97,10 @@ export function parseStoreInput(raw: unknown): Parsed<StoreInput> {
 
   if (!v.name.uz) errors["name.uz"] = "required";
   const slug = v.slug ?? slugify(v.name.uz ?? "");
-  if (!slug) errors.slug = "required";
-  else if (!SLUG.test(slug)) errors.slug = "slugInvalid";
+  // An empty slug is derived from name.uz: only report it when a name exists.
+  if (!slug) {
+    if (v.name.uz) errors.slug = "required";
+  } else if (!SLUG.test(slug)) errors.slug = "slugInvalid";
 
   const phone = v.phone ? normalizePhone(v.phone) ?? undefined : undefined;
   if (v.phone && !phone) errors.phone = "phoneInvalid";
@@ -182,8 +184,10 @@ export function parseCategoryInput(raw: unknown): Parsed<CategoryInput> {
   const errors: FieldErrors = {};
   for (const l of TEXT_LOCALES) if (!v.name[l]) errors[`name.${l}`] = "required";
   const slug = v.slug ?? slugify(v.name.uz ?? "");
-  if (!slug) errors.slug = "required";
-  else if (!SLUG.test(slug)) errors.slug = "slugInvalid";
+  // An empty slug is derived from name.uz: only report it when a name exists.
+  if (!slug) {
+    if (v.name.uz) errors.slug = "required";
+  } else if (!SLUG.test(slug)) errors.slug = "slugInvalid";
   if (Object.keys(errors).length) return { ok: false, errors };
   return { ok: true, value: { name: v.name, slug, sortOrder: v.sortOrder } };
 }

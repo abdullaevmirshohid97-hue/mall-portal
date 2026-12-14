@@ -57,7 +57,13 @@ describe("parseStoreInput", () => {
   it("requires the Latin name", () => {
     const r = parseStoreInput({ name: { ru: "Магазин" }, description: {} });
     expect(r.ok).toBe(false);
-    if (!r.ok) expect(r.errors).toMatchObject({ "name.uz": "required", slug: "required" });
+    if (!r.ok) expect(r.errors).toEqual({ "name.uz": "required" }); // no duplicate slug error
+  });
+
+  it("asks for a slug when the Latin name has no Latin letters", () => {
+    const r = parseStoreInput({ name: { uz: "Мода" }, description: {} });
+    expect(r.ok).toBe(false);
+    if (!r.ok) expect(r.errors).toEqual({ slug: "required" });
   });
 
   it("reports bad slug, phone, telegram and hours per field", () => {
