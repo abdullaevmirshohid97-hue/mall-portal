@@ -71,3 +71,11 @@
 - **Muqobil:** Har do'kon kalitini `.env` da saqlash — 2–3 do'kon uchun oddiy, lekin har o'zgarish deploy talab qiladi va tarix yo'q.
 - **Tekshiruv savoli:** Nega kalit bekor qilinganda emas, balki almashtirilganda eski kalitga "grace" muddati beriladi?
 - **Holat:** needs review
+
+## 2026-12-14 — Bot bazaga emas, ichki API ga ulanadi; fon vazifalari (worker)
+- **Faza / stage:** 3 (Planning)
+- **Qaror / vaziyat:** Python bot ma'lumotni Next.js ichki API si orqali oladi (servis tokeni bilan). Rejali ishlar (aksiya muddati, chek qayta yuborish, kalit grace) alohida `worker` jarayonida `pg-boss` navbati bilan.
+- **Nega:** Ruxsatlar, moderatsiya va analitika qoidalari bitta joyda (Next.js) yashasa, bot ularni chetlab o'ta olmaydi va ikki tilda ikki marta yozilmaydi. **Worker** — foydalanuvchi so'rovini kutmasdan ishlaydigan jarayon: "har 10 daqiqada muddati o'tgan aksiyani yop" kabi ishlar sahifa ochilishini sekinlashtirmaydi va xato bo'lsa qayta uriniladi.
+- **Muqobil:** Bot to'g'ridan-to'g'ri PostgreSQL ga ulanishi — tezroq, lekin qoidalar ikki joyda; Redis + BullMQ navbati — katta yuklamada yaxshi, lekin yana bitta servis.
+- **Tekshiruv savoli:** Agar bot bazaga to'g'ridan-to'g'ri ulansa va ijarachi ruxsati superadmin tomonidan o'chirilsa, qanday xato yuz berishi mumkin?
+- **Holat:** needs review
