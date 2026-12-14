@@ -11,6 +11,16 @@ Rejected: <alternatives and why not>
 Revisit when: <the condition that would change it>
 -->
 
+## 2026-12-14 — Product images: keep the original, serve generated WebP/AVIF sizes (proposal, F38)
+Why: 4K photos are 8–30 MB; sending them to a phone would take seconds and waste data, but zoom and 4K ad screens need full detail. Keeping the original and generating widths 480/960/1600/2560/3840 (sharp, already a Next.js dependency) gives each screen the smallest sharp file, and the original can be re-processed later.
+Rejected: storing only one resized copy (loses quality for 4K screens forever); serving originals (slow, expensive bandwidth).
+Revisit when: the customer answers OPEN_QUESTIONS #51 or storage grows past the VPS volume, then move originals to object storage.
+
+## 2026-12-14 — Design v3 "Lapis & Saffron" for admin and cabinet (approved by developer)
+Why: the developer found v2 not professional enough for all-day work. v3 follows the pattern of large commerce back offices (dark frame, off-white work area, one bright action colour) with our own colours: chrome #131C2B, canvas #F4F5F7, ink #1B2433, saffron #F5A524 for the one main action, lapis #1F5FBF for links and selection; every pair checked at WCAG AA or better. Inter font for tabular numbers. Concept: docs/design/concept-v3-work.html.
+Rejected: v2 glass style for work screens (decorative, lower density); copying Amazon orange #FF9900 (would look like a clone).
+Revisit when: real store staff test the cabinet and report problems.
+
 ## 2026-12-14 — Admin catalog: role matrix in code, only superadmin deletes (ASSUMPTION)
 Why: Stage 2A needed some rule today; deleting a store removes its products, map link and promotions, so it is the riskiest action. `canCatalog(role, action)` in `web/src/lib/permissions.ts` is the single place to change; every write is checked on the server and written to the audit log.
 Rejected: letting content_manager delete (one mistake erases a store); waiting for the Stage 2C permission matrix (would block CRUD).

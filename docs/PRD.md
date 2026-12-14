@@ -3,7 +3,7 @@
 > Faza 1 da birinchi versiya (nima va nega), Faza 3 da batafsil versiya.
 > Stakeholder hal qilishi kerak bo'lgan savollar → `OPEN_QUESTIONS.md`. Taxminlar **ASSUMPTION** deb belgilanadi.
 
-- **Versiya:** 0.5 · **Sana:** 2026-12-14 · **Holat:** draft (ekranlar, kiosk va marshrut qo'shildi: F15 Must, F34–F37; dizayn konsepti; savollar #39–#44)
+- **Versiya:** 0.6 · **Sana:** 2026-12-14 · **Holat:** draft (tovar rasmlari, ombor reviziyasi, kassa va xodimlar KPI qo'shildi: F38–F42; dizayn v3; savollar #45–#52)
 - **Loyiha:** «Poytaxt» savdo majmuasi (Toshkent) uchun raqamli portal (`projects/mall-portal`)
 - **Manbalar:** 3 ta ovozli xabar, buyurtmachining TZ v1.0 (`projects/mall-portal/inputs/04-texnik-topshiriq.md`), `docs/brainstorm/01–04`, dasturchi javoblari 2026-12-14 (`ai-log/sessions/2026-12-14.md`)
 
@@ -125,6 +125,11 @@ Muhimlik: Must = MVP (TZ 3-bo'lim); Should = muddat yetsa; Could = keyingi bosqi
 | F35 | **Kiosk:** sensorli ekran; yuqorida reklama, pastda "Qayerga borasiz?" — do'kon/brend qidiruvi va tanlash, "Siz shu yerdasiz" (kioskning xaritadagi nuqtasi), xaritada marshrut (F15), taxminiy vaqt; **QR kod** — skanerlansa yo'l telefonda sayt yoki Telegram bot orqali davom etadi (ilova o'rnatish shart emas). Bir necha soniya tegilmasa reklama rejimiga qaytadi | Must | dasturchi 2026-12-14 |
 | F36 | Reklama/aksiya → do'kon → yo'l: har reklama va aksiyada do'kon nomi, qavati va do'kon raqami; "Yo'lni ko'rsatish" tugmasi saytda, kioskda va botda; qaysi reklamadan qancha yo'l so'ralgani analitikada (F12) | Must | dasturchi 2026-12-14 |
 | F37 | **Premium dizayn tizimi:** birinchi kirishda "wow" taassurot; minimalistik, chalg'itmaydigan; shaffof oyna (glass) panel va tugmalar, nozik harakat (animatsiya), katta sifatli video/foto; g'alati ranglarsiz — cheklangan palitra; sayt, kiosk, ekran va bot Mini App uchun bitta dizayn tizimi. Konsept: `docs/design/concept-v1.html` (tasdiq #40) | Must | dasturchi 2026-12-14; buyurtmachi ovozli xabar 3 |
+| F38 | **Yuqori sifatli tovar rasmlari:** do'konchi 2K/4K asl rasmni yuklaydi (**ASSUMPTION**: JPEG/PNG/WebP/HEIC, 30 MB gacha, tovarga 8 tagacha); asl nusxa saqlanadi, telefon, sayt, kiosk va 4K reklama ekrani uchun mos o'lchamdagi WebP/AVIF nusxalar avtomatik tayyorlanadi; tovar sahifasida rasm asosiy o'rinda, to'liq ekran va kattalashtirish (zoom); uzun tomoni 1600 px dan kichik rasmga "past sifat" ogohlantirishi | Must | dasturchi 2026-12-14 |
+| F39 | **Rasmga qarab saralash:** kabinetda tovarlar rasm tasmasi (grid) ko'rinishida; kartani sudrab (drag) tartibini o'zgartirish; saytda ham shu tartib; kategoriya bo'yicha filtr | Must | dasturchi 2026-12-14 |
+| F40 | **Ombor va reviziya (sverka):** har tovar/variant qoldig'i; har o'zgarish harakat sifatida yoziladi (kirim, sotuv, qaytarish, hisobdan chiqarish, reviziya tuzatishi: kim, qachon, qancha); reviziya: sanash (skaner yoki qo'lda) → tizim va haqiqiy qoldiq farqi → sabab bilan tasdiqlash | Must | dasturchi 2026-12-14 |
+| F41 | **Do'kon kassasi (POS) — do'kon ichidagi sotuv:** sotuvchi tanlanadi (yoki PIN bilan kiradi), tovar skaner/qidiruv/rasm orqali qo'shiladi, to'lov usuli belgilanadi; "To'landi" bosilganda tovar **sotildi** deb yoziladi, qoldiq kamayadi, sotuv shu xodimga bog'lanadi. Qaytarish ham shu yerda (**ASSUMPTION**: "Post xizmati" = POS kassa, #47). Fiskal chek F30 bilan ulanadi | Must (reliz #52) | dasturchi 2026-12-14 |
+| F42 | **Xodimlar va oylik (KPI):** do'kon admini xodimlarni qo'shadi va har biriga oylik turini tanlaydi: faqat belgilangan oylik, faqat KPI (sotuvdan foiz) yoki oylik + KPI; foizni o'zi tahrirlaydi (ixtiyoriy: kategoriya bo'yicha alohida foiz); KPI har sotuvdan avtomatik hisoblanadi, qaytarishda ayiriladi; davr bo'yicha hisobot va Excel eksport. Oylik ma'lumoti faqat do'kon admini va xodimning o'ziga ko'rinadi | Must (reliz #52) | dasturchi 2026-12-14 |
 
 ## 6. Nofunksional talablar
 - **Responsive:** 360 px dan boshlab, asosiy brauzerlar; mobile-first.
@@ -143,7 +148,7 @@ Muhimlik: Must = MVP (TZ 3-bo'lim); Should = muddat yetsa; Could = keyingi bosqi
 
 ## 7. Doiradan tashqari (Out of scope, MVP)
 - ~~Marketplace, buyurtma, onlayn to'lov~~ — v0.3 da doiraga kirdi (F21–F26, R2); yetkazib berish quriladi, lekin superadmin yoqmaguncha o'chiq (F23).
-- Loyalty dasturi, CRM/POS integratsiyasi (TZ: 3-bosqich).
+- Loyalty dasturi, tashqi CRM integratsiyasi (TZ: 3-bosqich). ~~POS~~ — o'z kassamiz F41 sifatida doiraga kirdi (dasturchi 2026-12-14).
 - Telegram Mini App (2-bosqich); xarita sayt mobil sahifasida ochiladi.
 - Ingliz tili. Haqiqiy suratga olish (demo uchun stock media).
 
