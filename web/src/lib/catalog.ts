@@ -1,6 +1,7 @@
 // Store and category rules for the admin catalog (Stage 2A; PRD F5, F10, F20).
 // Pure: no database, so the rules are unit-tested and shared by server and forms.
 import { z } from "zod";
+import { searchKeyOf } from "./search";
 
 export const TEXT_LOCALES = ["uz", "cy", "ru"] as const;
 export type TextLocale = (typeof TEXT_LOCALES)[number];
@@ -163,9 +164,9 @@ export function missingForPublish(card: CardFields): CardItem[] {
   return REQUIRED_FOR_PUBLISH.filter((item) => missing.includes(item));
 }
 
-/** Lowercased names in all languages; real Latin/Cyrillic search comes in Stage 2D. */
+/** Search key of all names and the unit number: Latin, Cyrillic and Russian in one form (src/lib/search.ts). */
 export function buildSearchText(name: LocalizedText, unit?: string): string {
-  return [...TEXT_LOCALES.map((l) => name[l] ?? ""), unit ?? ""].join(" ").toLowerCase().replace(/\s+/g, " ").trim();
+  return searchKeyOf(name, unit);
 }
 
 const categoryShape = z.object({

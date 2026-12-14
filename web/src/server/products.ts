@@ -15,6 +15,7 @@ import {
   type ProductStatus,
   type PublishGap,
 } from "@/lib/products";
+import { matchesWords, queryWords, searchKeyOf } from "@/lib/search";
 import { withDbContext } from "./db";
 import { inspectImage, mediaQueueLength, removeImageFiles, writeImageFiles } from "./media";
 
@@ -86,15 +87,18 @@ const asRecord = (p: Prisma.ProductGetPayload<{ select: typeof productSelect }>)
 
 /** Every product of the tenant's store in the order the customer sees them. */
 export async function listProducts(a: TenantActor, q?: string): Promise<ProductRecord[]> {
-  const search = q?.trim().toLowerCase().slice(0, 80);
   const rows = await withDbContext(ctx(a), (tx) =>
     tx.product.findMany({
-      where: { storeId: a.storeId, ...(search ? { searchText: { contains: search } } : {}) },
+      where: { storeId: a.storeId },
       select: productSelect,
       orderBy: [{ position: "asc" }, { createdAt: "asc" }],
     }),
   );
-  return rows.map(asRecord);
+  // One store has at most a few thousand products: filtering here lets Latin,
+  // Cyrillic and Russian queries match the same names (src/lib/search.ts).
+  const words = queryWords(q);
+  const records = rows.map(asRecord);
+  return words.length ? records.filter((p) => matchesWords(searchKeyOf(p.name), words)) : records;
 }
 
 export async function getProduct(a: TenantActor, id: string): Promise<ProductRecord | null> {

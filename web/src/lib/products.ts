@@ -1,7 +1,8 @@
 // Store catalog rules (Stage 2B; PRD F21, F38, F39). Pure: shared by the
 // server, the cabinet forms and tests.
 import { z } from "zod";
-import { localized, STORE_STATUSES, text, TEXT_LOCALES, zodErrors, type FieldErrors, type LocalizedText, type Parsed, type StoreStatus } from "./catalog";
+import { searchKeyOf } from "./search";
+import { localized, STORE_STATUSES, text, zodErrors, type FieldErrors, type LocalizedText, type Parsed, type StoreStatus } from "./catalog";
 
 export type ProductStatus = StoreStatus;
 export const PRODUCT_STATUSES = STORE_STATUSES;
@@ -102,7 +103,7 @@ export function productPublishGaps(p: { name: LocalizedText; priceUzs: number | 
 
 /** Lowercased names in all languages for the store's own search. */
 export function productSearchText(name: LocalizedText): string {
-  return TEXT_LOCALES.map((l) => name[l] ?? "").join(" ").toLowerCase().replace(/\s+/g, " ").trim();
+  return searchKeyOf(name);
 }
 
 /**

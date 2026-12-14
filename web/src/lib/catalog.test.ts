@@ -140,8 +140,8 @@ describe("parseCategoryInput", () => {
 });
 
 describe("helpers", () => {
-  it("builds search text from all names", () => {
-    expect(buildSearchText({ uz: "Moda", cy: "Мода", ru: "Мода  Уй" }, "214")).toBe("moda мода мода уй 214");
+  it("builds one Latin search key from all names and the unit (Stage 2D)", () => {
+    expect(buildSearchText({ uz: "Moda", cy: "Мода", ru: "Мода  Уй" }, "214")).toBe("moda moda moda uy 214");
   });
 
   it("picks the text in the wanted language with fallbacks", () => {
