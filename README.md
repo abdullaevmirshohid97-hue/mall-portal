@@ -38,6 +38,53 @@ Ochiq fon, qora matn va yorqin urg'u ranglar; tugma va kartalar shaffof oyna (gl
 
 Konsept fayli: `docs/design/concept-v2-day.html` (`?view=site`, `?view=kiosk`, `?view=phone`).
 
+## Do'kon kabineti va admin paneli: dizayn v3 (ish rejimi)
+
+> Konsept: do'konchi va markaz xodimi kun bo'yi ishlaydigan ekranlar. Stage 2B dan boshlab ilovada quriladi; kassa, ombor jurnali va KPI — R2 (Stage 12). Do'kon va xodim nomlari to'qima.
+
+To'q ramka, och neytral ish maydoni va har ekranda bitta yorqin tugma. Sof oq va sof qora o'rniga yumshoqroq ranglar, shunda ko'z charchamaydi; har bir rang juftining kontrasti WCAG AA dan yuqori.
+
+| Rol | Rang |
+|---|---|
+| Ramka (sidebar) | `#131C2B` |
+| Ish maydoni | `#F4F5F7` |
+| Matn | `#1B2433` |
+| Asosiy amal (bitta) | za'faron `#F5A524` |
+| Havola, tanlangan | lojuvard `#1F5FBF` |
+
+<img src="docs/screenshots/design-v3-cabinet.png" alt="Do'kon kabineti: chapda sidebar, yuqorida Tovar, Aksiya va Sotuv tezkor tugmalari, bugungi sotuv va kam qolgan tovarlar" width="100%">
+
+Har ish 3 bosishgacha: **+ Tovar**, **Aksiya**, **Sotuv** har sahifada turadi (klaviaturada N, A, S).
+
+<table>
+<tr>
+<td width="50%"><img src="docs/screenshots/design-v3-products.png" alt="Tovarlar katta rasmlar bilan, kartani sudrab tartiblash va rasm sifati belgisi" width="100%"></td>
+<td width="50%"><img src="docs/screenshots/design-v3-customer.png" alt="Mijoz ko'radigan tovar sahifasi: katta rasm, kattalashtirish, narx va yo'lni ko'rsatish tugmasi" width="100%"></td>
+</tr>
+<tr>
+<td>Tovarlar katta rasmlar bilan; kartani sudrab saralash; 4K/2K yoki "past sifat" belgisi.</td>
+<td>Mijoz sahifasida rasm asosiy o'rinda, to'liq ekran va zoom; har ekranga mos o'lcham avtomatik.</td>
+</tr>
+<tr>
+<td><img src="docs/screenshots/design-v3-pos.png" alt="Kassa: sotuvchi tanlanadi, tovar skanerlanadi, To'landi bosilganda sotildi deb yoziladi" width="100%"></td>
+<td><img src="docs/screenshots/design-v3-ledger.png" alt="Ombor jurnali: ko'k jinsi 34, seriya 1132AB, kirimdan sotuvgacha yo'li" width="100%"></td>
+</tr>
+<tr>
+<td>Kassa: sotuvchi nomi bilan; "To'landi" = sotildi + ombordan ayrildi + KPI, bitta tranzaksiyada.</td>
+<td>Ombor jurnali: har dona tovarning yo'li (kirim, partiya/seriya, sotuv, qaytarish muddati).</td>
+</tr>
+<tr>
+<td><img src="docs/screenshots/design-v3-staff.png" alt="Xodimlar va oylik: faqat oylik, faqat KPI yoki oylik va KPI, plan bonusi" width="100%"></td>
+<td><img src="docs/screenshots/design-v3-bot.png" alt="Mijozning Telegram botida xaridlar tarixi rasmlar va qaytarish muddati bilan" width="100%"></td>
+</tr>
+<tr>
+<td>Oylik: faqat oylik, faqat KPI yoki oylik + KPI; plan bajarilsa bonus. Do'kon egasi sozlaydi.</td>
+<td>Mijoz botida xaridlari rasm bilan: chek yo'qolsa ham qaytarish muddati ko'rinadi.</td>
+</tr>
+</table>
+
+Yana: ombor reviziyasi (`design-v3-stockcount.png`), rollar va ruxsatlar (`design-v3-roles.png`), superadmin (`design-v3-admin.png`), tungi rejim (`design-v3-night.png`), rang palitrasi (`design-v3-palette.png`). Konsept fayli: `docs/design/concept-v3-work.html`.
+
 ## Uchta kirish nuqtasi, uchta til
 
 <img src="docs/screenshots/stage2-home-day-uz.png" alt="Saytning bosh sahifasi kunduzgi dizaynda, o'zbek lotin tilida" width="100%">
