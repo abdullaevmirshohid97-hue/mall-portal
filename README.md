@@ -85,6 +85,19 @@ Har ish 3 bosishgacha: **+ Tovar**, **Aksiya**, **Sotuv** har sahifada turadi (k
 
 Yana: ombor reviziyasi (`design-v3-stockcount.png`), rollar va ruxsatlar (`design-v3-roles.png`), superadmin (`design-v3-admin.png`), tungi rejim (`design-v3-night.png`), rang palitrasi (`design-v3-palette.png`). Konsept fayli: `docs/design/concept-v3-work.html`.
 
+## Do'kon: kassa va kirim — dizayn v4 (konsept, tasdiq kutilmoqda)
+
+Dasturchi bergan namunalar asosida: sensorli kassa (chapda menyu, o'rtada rasmli tovarlar va qoldiq belgisi, o'ngda doimiy chek, sotuvchi, mijoz va to'lov usuli), barmoq uchun katta variant oynasi (o'lcham, rang, partiya) va telefondan kirim (skaner → tasdiqlash → ro'yxat). Ranglar v3 "Lapis & Saffron"; hamma tugma kamida 48 px. Hali kod emas — kassa va kirim Stage 12 da quriladi.
+
+<table>
+<tr>
+<td width="50%"><img src="docs/screenshots/design-v4-pos.png" alt="Sensorli kassa: rasmli tovarlar, qoldiq belgilari, o'ngda chek, mijoz telefoni, Naqd/Karta/QR va To'landi tugmasi" width="100%"></td>
+<td width="50%"><img src="docs/screenshots/design-v4-intake.png" alt="Telefondan kirim: shtrix-kod skaneri, tovarni tasdiqlash (partiya, tannarx, soni), skanerlangan ro'yxat" width="100%"></td>
+</tr>
+</table>
+
+Yana: variant oynasi (`design-v4-variant.png`), tovar kartasining 4 holati (`design-v4-card.png`). Konsept fayli: `docs/design/concept-v4-store.html`.
+
 ## Do'kon kabineti ilovada: tovarlar va katta rasmlar (Stage 2B, jarayonda)
 
 Do'kon egasi `kabinet.localhost:3000` da tovar qo'shadi, 2K–4K rasmlarini yuklaydi va tovarlarni ⠿ tutqichdan ushlab sudrab tartiblaydi — barmoq (sensorli monoblok), sichqoncha yoki qalam bilan; saytda ham shu tartibda chiqadi. Rasm ustiga bossangiz to'liq ekranda ochiladi: barmoq bilan surib keyingi rasm, ikki barmoq bilan kattalashtirish, ikki marta tegish — 2.5×. Har rasmda sifat belgisi (4K / 2K / Past sifat); tepada holat bo'yicha filtr (Saytda, Qoralama, Yashirin, Past sifat). T tugmasi — Tovarlar.
