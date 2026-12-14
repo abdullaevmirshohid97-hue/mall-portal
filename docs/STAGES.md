@@ -15,13 +15,13 @@ Talab qaysi F-raqamdan kelgani qavsda (`docs/PRD.md` v0.4).
 ### Stage 1 — Skelet, baza, kirish · 0.1.0 · 2 kun
 **Maqsad:** loyiha ishga tushadi, baza bor, admin 2FA bilan kiradi, server sog'lig'i tekshiriladi.
 - **A.** Next.js loyiha, 3 til (lotin, kirill, rus) uchun i18n asosi, dizayn tokenlari (v3 palitra).
-- **B.** PostgreSQL sxemasi va migratsiyalar: do'kon, kategoriya, qavat, zona, aksiya, foydalanuvchi, rol, do'kon ruxsatlari (F10, F29).
-- **C.** Kirish: rollar (superadmin, kontent-menejer, ijarachi, analitik), admin uchun majburiy 2FA, rate limiting (F14).
+- **B.** PostgreSQL sxemasi va migratsiyalar (Prisma): do'kon, kategoriya, qavat, zona, aksiya, foydalanuvchi, rol, do'kon ruxsatlari (F10, F29); DB rollari `mall_owner`/`mall_app`, RLS siyosatlari, himoyalangan `audit_log` (S23, S25).
+- **C.** Kirish (Better Auth): rollar (superadmin, kontent-menejer, ijarachi, analitik), admin uchun majburiy 2FA, recovery kodlari, sessiyani bekor qilish, rate limiting; har amalda server-side ruxsat tekshiruvi (F14; S19, S22, S26).
 - **D.** `GET /health` (200 + versiya), CI (lint + test), `.env.example`.
 
 **Tayyor deb hisoblanadi (Definition of Done):**
 - [ ] lokalda ishlaydi, admin 2FA bilan kiradi
-- [ ] ARCHITECTURE 5.2 dagi S1, S3, S4 bandlari bajarildi
+- [ ] ARCHITECTURE 5.2 dagi S1, S3, S4, S19, S22, S23, S25, S26 bandlari bajarildi (testlar bilan)
 - [ ] migratsiya va kirish testlari bor
 - [ ] VERSION = 0.1.0, CHANGELOG yozildi, `git tag -a v0.1.0`
 
@@ -68,13 +68,14 @@ Talab qaysi F-raqamdan kelgani qavsda (`docs/PRD.md` v0.4).
 
 **Tayyor deb hisoblanadi:**
 - [ ] bot token faqat `.env` da; webhook so'rovi tekshiriladi
+- [ ] botda `DATABASE_URL` yo'q; ruxsati olingan ijarachining bot orqali keyingi so'rovi rad etiladi (S20, S24)
 - [ ] VERSION = 0.5.0, CHANGELOG, `git tag -a v0.5.0`
 
 ### Stage 6 — Analitika, audit, ishga tushirish · 0.6.0 (R1) · 2 kun
 **Maqsad:** R1 serverda ishlaydi, orqaga qaytarish (rollback) yozilgan.
 - **A.** Hodisalar va hisobotlar: qidiruv, kartochka, aloqa bosish; kun/hafta/oy (F12).
 - **B.** Audit jurnali (F11); tashqi kanallar, sitemap, SEO (F28).
-- **C.** Deploy, `docs/DEPLOY.md` (rollback bilan), `/health` tekshiruvi.
+- **C.** Deploy alohida serverga: firewall, resurs limitlari, nomli volume lar (S27); `docs/DEPLOY.md` (rollback bilan), `/health` tekshiruvi.
 - **D.** Smoke test, README skrinshotlar, R1 ni buyurtmachiga ko'rsatish.
 
 **Tayyor deb hisoblanadi:**
