@@ -13,7 +13,8 @@
     "db:deploy": "prisma migrate deploy",
     "db:generate": "prisma generate",
     "postinstall": "prisma generate",
-    "staff:create": "tsx scripts/create-staff.mts"
+    "staff:create": "tsx scripts/create-staff.mts",
+    "demo:map": "tsx scripts/seed-demo-map.mts"
   },
   "dependencies": {
     "@prisma/adapter-pg": "^7.10.1",
