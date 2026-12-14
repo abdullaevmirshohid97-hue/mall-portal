@@ -1,6 +1,6 @@
 ## Now
-Phase 4 (Build), Stage 1 on branch stage-1: step A done (Next.js 16 skeleton, 3 hosts, 3 languages, design tokens, routing tests).
-Next: Stage 1 B — PostgreSQL schema with Prisma, DB roles db_migrator/db_app, RLS policies, protected audit_log.
+Phase 4 (Build), Stage 1 on branch stage-1 (PR #2): A (skeleton, 3 hosts, 3 languages) and B (Prisma schema, db_migrator/db_app, RLS, append-only audit log; 11 unit + 12 DB tests) done.
+Next: Stage 1 C — Better Auth (staff invite-only, admin 2FA, recovery codes, session revocation, __Host- cookies, rate limiting).
 
 ## Open
 - [ ] Ask the customer OPEN_QUESTIONS #31 (what "automatic cash register" means) and #32 (which payment providers each store has)
@@ -8,7 +8,6 @@ Next: Stage 1 B — PostgreSQL schema with Prisma, DB roles db_migrator/db_app, 
 - [ ] Decide customer signup method (#37: phone SMS code or Telegram)
 - [ ] Decide remaining stack proposals: Tailwind UI, aiogram, media on volume, monitoring (OPEN_QUESTIONS #34)
 - [ ] RESEARCH part 2: map editor approach, bot library, similar products
-- [ ] Stage 1 B: PostgreSQL schema and migrations
 - [ ] Stage 1 C: auth, roles, admin 2FA, rate limiting
 - [ ] Stage 1 D: /health, CI, .env.example
 
