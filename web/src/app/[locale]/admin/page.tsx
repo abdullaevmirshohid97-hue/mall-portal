@@ -12,7 +12,7 @@ export default async function AdminHome({ params }: PageProps<"/[locale]/admin">
 
   return (
     <main className="flex-1 bg-sand">
-      <header className="flex items-center justify-between border-b border-ink/10 bg-paper px-6 py-4">
+      <header className="flex flex-wrap items-center justify-between gap-3 border-b border-ink/10 bg-paper px-6 py-4">
         <span className="font-serif text-xl tracking-[0.2em] text-gold-text">POYTAXT</span>
         <LocaleSwitcher current={locale} />
       </header>

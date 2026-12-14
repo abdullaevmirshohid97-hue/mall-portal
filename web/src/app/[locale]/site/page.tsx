@@ -12,12 +12,12 @@ export default async function SiteHome({ params }: PageProps<"/[locale]/site">) 
 
   return (
     <main className="flex-1 bg-navy text-paper">
-      <header className="mx-auto flex max-w-6xl items-center justify-between px-6 py-6">
+      <header className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-4 px-6 py-6">
         <span className="font-serif text-2xl tracking-[0.3em] text-gold-light">POYTAXT</span>
         <LocaleSwitcher current={locale} />
       </header>
-      <section className="mx-auto max-w-6xl px-6 py-24">
-        <h1 className="font-serif text-5xl md:text-7xl">{t("title")}</h1>
+      <section className="mx-auto max-w-6xl px-6 py-16 md:py-24">
+        <h1 className="font-serif text-4xl leading-tight sm:text-5xl md:text-7xl">{t("title")}</h1>
         <p className="mt-6 max-w-xl text-lg text-paper/80">{t("tagline")}</p>
         <ul className="mt-12 flex flex-wrap gap-4">
           {(["stores", "map", "promos"] as const).map((key) => (
