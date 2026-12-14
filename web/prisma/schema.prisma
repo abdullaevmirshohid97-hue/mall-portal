@@ -1,0 +1,246 @@
+// R1 core schema (Stage 1 B). Data model: docs/ARCHITECTURE.md 3.1.
+// RLS policies, grants and the audit_log triggers live in SQL migrations.
+// Columns are snake_case in the database (@map) so raw SQL and policies stay readable.
+
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum StaffRole {
+  superadmin
+  content_manager
+  tenant
+  analyst
+
+  @@map("staff_role")
+}
+
+enum ContentMode {
+  store
+  mall
+  both
+
+  @@map("content_mode")
+}
+
+enum PublishStatus {
+  draft
+  published
+  hidden
+
+  @@map("publish_status")
+}
+
+enum MapVersionStatus {
+  draft
+  published
+  archived
+
+  @@map("map_version_status")
+}
+
+enum ZoneType {
+  store
+  empty
+  service
+  entrance
+  lift
+  escalator
+  qr
+  parking
+
+  @@map("zone_type")
+}
+
+/// Staff only (mall and stores). Customers get their own table in R2 (F32).
+/// Shaped for Better Auth's user model (Stage 1 C).
+model User {
+  id            String    @id
+  name          String
+  email         String    @unique
+  emailVerified Boolean   @default(false) @map("email_verified")
+  image         String?
+  role          StaffRole @default(tenant)
+  /// Bumped when role or permissions change; future caches compare it (S21).
+  authzVersion  Int       @default(1) @map("authz_version")
+  invitedById   String?   @map("invited_by_id")
+  createdAt     DateTime  @default(now()) @map("created_at")
+  updatedAt     DateTime  @updatedAt @map("updated_at")
+
+  memberships StoreMember[]
+
+  @@map("users")
+}
+
+model Store {
+  id           String        @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  slug         String        @unique
+  /// {"uz": "...", "cy": "...", "ru": "..."}
+  name         Json
+  description  Json?
+  logoUrl      String?       @map("logo_url")
+  phone        String?
+  telegram     String?
+  openingHours Json?         @map("opening_hours")
+  status       PublishStatus @default(draft)
+  /// Card completeness in percent (F20).
+  completeness Int           @default(0)
+  /// Normalized Latin + Cyrillic + Russian text for search (pg_trgm index later).
+  searchText   String        @default("") @map("search_text")
+  createdAt    DateTime      @default(now()) @map("created_at")
+  updatedAt    DateTime      @updatedAt @map("updated_at")
+
+  members     StoreMember[]
+  permissions StorePermission?
+  categories  StoreCategory[]
+  zones       Zone[]
+  promotions  Promotion[]
+
+  @@map("stores")
+}
+
+model StoreMember {
+  userId         String  @map("user_id")
+  storeId        String  @map("store_id") @db.Uuid
+  isContentOwner Boolean @default(false) @map("is_content_owner")
+
+  user  User  @relation(fields: [userId], references: [id], onDelete: Cascade)
+  store Store @relation(fields: [storeId], references: [id], onDelete: Cascade)
+
+  @@id([userId, storeId])
+  @@index([storeId])
+  @@map("store_members")
+}
+
+/// Per-store permission matrix set by the superadmin (F29).
+model StorePermission {
+  storeId            String      @id @map("store_id") @db.Uuid
+  contentMode        ContentMode @default(both) @map("content_mode")
+  canEditInfo        Boolean     @default(true) @map("can_edit_info")
+  canEditCatalog     Boolean     @default(true) @map("can_edit_catalog")
+  canPromote         Boolean     @default(true) @map("can_promote")
+  canPromoCode       Boolean     @default(false) @map("can_promo_code")
+  canViewAnalytics   Boolean     @default(false) @map("can_view_analytics")
+  canViewSales       Boolean     @default(false) @map("can_view_sales")
+  canManagePayments  Boolean     @default(false) @map("can_manage_payments")
+  canExportCustomers Boolean     @default(false) @map("can_export_customers")
+  pickupEnabled      Boolean     @default(true) @map("pickup_enabled")
+  deliveryEnabled    Boolean     @default(false) @map("delivery_enabled")
+  /// Bumped on every change (S21).
+  version            Int         @default(1)
+  updatedAt          DateTime    @updatedAt @map("updated_at")
+
+  store Store @relation(fields: [storeId], references: [id], onDelete: Cascade)
+
+  @@map("store_permissions")
+}
+
+model Category {
+  id        String @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  slug      String @unique
+  name      Json
+  sortOrder Int    @default(0) @map("sort_order")
+
+  stores StoreCategory[]
+
+  @@map("categories")
+}
+
+model StoreCategory {
+  storeId    String @map("store_id") @db.Uuid
+  categoryId String @map("category_id") @db.Uuid
+
+  store    Store    @relation(fields: [storeId], references: [id], onDelete: Cascade)
+  category Category @relation(fields: [categoryId], references: [id], onDelete: Cascade)
+
+  @@id([storeId, categoryId])
+  @@map("store_categories")
+}
+
+model Floor {
+  id           String  @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  name         Json
+  sortOrder    Int     @default(0) @map("sort_order")
+  planImageUrl String? @map("plan_image_url")
+  width        Int?
+  height       Int?
+
+  zones Zone[]
+
+  @@map("floors")
+}
+
+model MapVersion {
+  id          String           @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  status      MapVersionStatus @default(draft)
+  authorId    String?          @map("author_id")
+  publishedAt DateTime?        @map("published_at")
+  createdAt   DateTime         @default(now()) @map("created_at")
+
+  zones Zone[]
+
+  @@map("map_versions")
+}
+
+model Zone {
+  id           String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  mapVersionId String   @map("map_version_id") @db.Uuid
+  floorId      String   @map("floor_id") @db.Uuid
+  type         ZoneType
+  /// [[x, y], ...] in floor plan coordinates
+  polygon      Json
+  storeId      String?  @map("store_id") @db.Uuid
+  label        Json?
+
+  mapVersion MapVersion @relation(fields: [mapVersionId], references: [id], onDelete: Cascade)
+  floor      Floor      @relation(fields: [floorId], references: [id], onDelete: Cascade)
+  store      Store?     @relation(fields: [storeId], references: [id], onDelete: SetNull)
+
+  @@index([mapVersionId, floorId])
+  @@map("zones")
+}
+
+model Promotion {
+  id        String        @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  storeId   String        @map("store_id") @db.Uuid
+  title     Json
+  terms     Json?
+  bannerUrl String?       @map("banner_url")
+  startsAt  DateTime      @map("starts_at")
+  endsAt    DateTime      @map("ends_at")
+  status    PublishStatus @default(draft)
+  createdAt DateTime      @default(now()) @map("created_at")
+  updatedAt DateTime      @updatedAt @map("updated_at")
+
+  store Store @relation(fields: [storeId], references: [id], onDelete: Cascade)
+
+  @@index([storeId])
+  @@map("promotions")
+}
+
+/// Append-only (S25): INSERT/SELECT only for db_app, triggers block UPDATE/DELETE/TRUNCATE,
+/// each row stores the previous row's hash. id and hashes are set by a trigger.
+model AuditLog {
+  id        BigInt   @id @default(autoincrement())
+  at        DateTime @default(now())
+  actorId   String?  @map("actor_id")
+  /// staff | customer | bot | system
+  actorKind String   @map("actor_kind")
+  action    String
+  entity    String
+  entityId  String?  @map("entity_id")
+  storeId   String?  @map("store_id") @db.Uuid
+  before    Json?
+  after     Json?
+  ip        String?
+  prevHash  String?  @map("prev_hash")
+  hash      String   @default("")
+
+  @@index([storeId])
+  @@map("audit_log")
+}
