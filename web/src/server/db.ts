@@ -1,0 +1,39 @@
+import "server-only";
+import { PrismaPg } from "@prisma/adapter-pg";
+import { PrismaClient } from "@/generated/prisma/client";
+import { toPgUuidArray, type DbContext } from "./db-context";
+
+export type { DbContext } from "./db-context";
+
+// Connects as db_app (DATABASE_URL): not the owner, RLS applies (ARCHITECTURE 5.0).
+function createClient() {
+  const connectionString = process.env.DATABASE_URL;
+  if (!connectionString) throw new Error("DATABASE_URL is not set");
+  return new PrismaClient({ adapter: new PrismaPg({ connectionString }) });
+}
+
+const globalForPrisma = globalThis as unknown as { prisma?: PrismaClient };
+const prisma = globalForPrisma.prisma ?? createClient();
+if (process.env.NODE_ENV !== "production") globalForPrisma.prisma = prisma;
+
+type Tx = Parameters<Parameters<PrismaClient["$transaction"]>[0]>[0];
+
+/**
+ * Run database work with the caller's identity attached, so RLS policies see it.
+ * The settings are local to this transaction (set_config(..., true)) and vanish after it.
+ * Always derive ctx from the server-side session, never from request input.
+ */
+export function withDbContext<T>(ctx: DbContext, work: (tx: Tx) => Promise<T>): Promise<T> {
+  return prisma.$transaction(async (tx) => {
+    await tx.$queryRaw`
+      SELECT set_config('app.user_id', ${ctx.userId ?? ""}, true),
+             set_config('app.store_ids', ${toPgUuidArray(ctx.storeIds)}, true),
+             set_config('app.is_mall_staff', ${ctx.isMallStaff ? "true" : "false"}, true)`;
+    return work(tx);
+  });
+}
+
+/** Public, anonymous reads (site visitors): no context, so only published rows are visible. */
+export function withPublicDb<T>(work: (tx: Tx) => Promise<T>): Promise<T> {
+  return withDbContext({ userId: null, storeIds: [], isMallStaff: false }, work);
+}
