@@ -168,5 +168,43 @@
     "homeIntro": "Markaz kontentini boshqarish",
     "storesCount": "{count} ta do'kon",
     "categoriesCount": "{count} ta kategoriya"
+  },
+  "work": {
+    "menu": "Menyu",
+    "soon": "tez orada",
+    "group": {
+      "work": "Ish",
+      "team": "Jamoa",
+      "catalog": "Katalog",
+      "center": "Markaz"
+    },
+    "nav": {
+      "home": "Bosh sahifa",
+      "sales": "Sotuv (kassa)",
+      "products": "Tovarlar",
+      "stock": "Ombor",
+      "promotions": "Aksiyalar",
+      "orders": "Buyurtmalar",
+      "staff": "Xodimlar",
+      "stores": "Do'konlar",
+      "categories": "Kategoriyalar",
+      "map": "Xarita",
+      "security": "Xavfsizlik"
+    },
+    "quick": {
+      "product": "Tovar",
+      "promotion": "Aksiya",
+      "sale": "Sotuv",
+      "store": "Do'kon"
+    },
+    "panel": "Markaz paneli",
+    "store": "Do'kon",
+    "noStore": "Sizga hali do'kon biriktirilmagan. Markaz administratoriga murojaat qiling.",
+    "role": {
+      "superadmin": "Superadmin",
+      "content_manager": "Kontent menejer",
+      "analyst": "Analitik",
+      "tenant": "Do'kon egasi"
+    }
   }
 }

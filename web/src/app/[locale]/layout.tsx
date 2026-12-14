@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Manrope } from "next/font/google";
+import { Inter, Manrope } from "next/font/google";
 import { notFound } from "next/navigation";
 import { NextIntlClientProvider } from "next-intl";
 import { getTranslations, setRequestLocale } from "next-intl/server";
@@ -11,6 +11,13 @@ import "../globals.css";
 // concept has only cyrillic-ext, so Russian would fall back to another font).
 const manrope = Manrope({
   variable: "--font-manrope",
+  subsets: ["latin", "latin-ext", "cyrillic", "cyrillic-ext"],
+});
+
+// Inter: work screens (admin, cabinet, design v3) — tabular numbers for prices
+// and stock, full Cyrillic. Only the .work class uses it.
+const inter = Inter({
+  variable: "--font-inter",
   subsets: ["latin", "latin-ext", "cyrillic", "cyrillic-ext"],
 });
 
@@ -38,7 +45,7 @@ export default async function LocaleLayout({
   return (
     <html
       lang={HTML_LANG[locale]}
-      className={`${manrope.variable} h-full antialiased`}
+      className={`${manrope.variable} ${inter.variable} h-full antialiased`}
       // data-theme is set by the boot script before React hydrates.
       suppressHydrationWarning
     >

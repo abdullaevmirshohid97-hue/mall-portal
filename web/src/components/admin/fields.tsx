@@ -57,7 +57,7 @@ export function Field({
 
 export function Section({ title, children }: { title: string; children: ReactNode }) {
   return (
-    <fieldset className="rounded-[22px] border border-line bg-surface p-5 sm:p-6">
+    <fieldset className="rounded-[10px] border border-line bg-surface p-5 sm:p-6">
       <legend className="sr-only">{title}</legend>
       <h2 className="mb-4 text-lg font-bold">{title}</h2>
       {children}

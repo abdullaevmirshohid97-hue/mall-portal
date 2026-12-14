@@ -10,53 +10,27 @@ import { canCatalog } from "@/lib/permissions";
 import { HTML_LANG, type Locale } from "@/lib/routing";
 import * as catalog from "@/server/catalog";
 import { requireStaff } from "@/components/staff/require-staff";
-import { SignOutButton } from "@/components/staff/SignOutButton";
-import { StaffShell } from "@/components/staff/StaffShell";
+import { ContextCard, WorkShell } from "@/components/work/WorkShell";
 import { CategoryForm } from "./CategoryForm";
 import { DeleteForm } from "./DeleteForm";
 import { StoreForm, type StoreFormValues } from "./StoreForm";
 
 type Section = "home" | "stores" | "categories" | "security";
 
-async function AdminNav({ locale, active }: { locale: Locale; active: Section }) {
-  const t = await getTranslations("catalog.nav");
-  const items: [Section, string][] = [
-    ["home", `/${locale}`],
-    ["stores", `/${locale}/stores`],
-    ["categories", `/${locale}/categories`],
-    ["security", `/${locale}/security`],
-  ];
-  return (
-    <nav aria-label="Admin" className="border-b border-line bg-surface/70 px-6">
-      <ul className="mx-auto flex max-w-6xl gap-1 overflow-x-auto">
-        {items.map(([key, href]) => (
-          <li key={key}>
-            <Link
-              href={href}
-              aria-current={key === active ? "page" : undefined}
-              className="inline-block border-b-2 border-transparent px-3 py-3 text-sm font-semibold whitespace-nowrap text-ink-3 hover:text-ink aria-[current=page]:border-coral aria-[current=page]:text-ink"
-            >
-              {t(key)}
-            </Link>
-          </li>
-        ))}
-      </ul>
-    </nav>
-  );
+/** Panel and role under the logo: the role name, never "superadmin" for everyone. */
+async function AdminContext({ locale }: { locale: Locale }) {
+  const s = await requireStaff("admin", locale, { allowWithoutTwoFactor: true });
+  const t = await getTranslations("work");
+  const role = (["superadmin", "content_manager", "analyst"] as const).find((r) => r === s.role);
+  return <ContextCard label={t("panel")} value={role ? t(`role.${role}`) : s.role} />;
 }
 
 export async function AdminFrame({ locale, active, children }: { locale: Locale; active: Section; children: ReactNode }) {
-  const t = await getTranslations("admin");
   const a = await getTranslations("auth");
   return (
-    <StaffShell
-      locale={locale}
-      label={t("title")}
-      actions={<SignOutButton locale={locale} />}
-      nav={<AdminNav locale={locale} active={active} />}
-    >
+    <WorkShell area="admin" locale={locale} active={active} context={<AdminContext locale={locale} />}>
       <Suspense fallback={<p className="mx-auto max-w-6xl px-6 py-16 text-ink-3">{a("loading")}</p>}>{children}</Suspense>
-    </StaffShell>
+    </WorkShell>
   );
 }
 
@@ -85,7 +59,7 @@ function Meter({ value }: { value: number }) {
 function PageHead({ title, action }: { title: string; action?: ReactNode }) {
   return (
     <div className="flex flex-wrap items-center justify-between gap-4">
-      <h1 className="text-3xl font-extrabold tracking-tight">{title}</h1>
+      <h1 className="text-2xl font-bold tracking-tight">{title}</h1>
       {action}
     </div>
   );
@@ -112,11 +86,11 @@ export async function StoresListBody({ locale }: { locale: Locale }) {
         }
       />
       {stores.length === 0 ? (
-        <p className="mt-8 rounded-[22px] border border-line bg-surface p-8 text-ink-2">{t("storesEmpty")}</p>
+        <p className="mt-8 rounded-[10px] border border-line bg-surface p-8 text-ink-2">{t("storesEmpty")}</p>
       ) : (
-        <div className="mt-8 overflow-x-auto rounded-[22px] border border-line bg-surface">
+        <div className="mt-8 overflow-x-auto rounded-[10px] border border-line bg-surface">
           <table className="w-full text-left text-sm">
-            <thead className="text-xs tracking-wider text-ink-3 uppercase">
+            <thead className="bg-subtle text-xs text-ink-3">
               <tr className="border-b border-line">
                 <th className="px-5 py-3 font-semibold">{t("col.name")}</th>
                 <th className="px-5 py-3 font-semibold">{t("col.unit")}</th>
@@ -127,9 +101,9 @@ export async function StoresListBody({ locale }: { locale: Locale }) {
             </thead>
             <tbody>
               {stores.map((s) => (
-                <tr key={s.id} className="border-b border-line last:border-0 hover:bg-canvas/60">
+                <tr key={s.id} className="border-b border-line last:border-0 hover:bg-subtle">
                   <td className="px-5 py-3.5">
-                    <Link href={`/${locale}/stores/${s.id}`} className="font-bold hover:text-coral-ink">
+                    <Link href={`/${locale}/stores/${s.id}`} className="font-bold hover:text-lapis">
                       {pickText(s.name, locale)}
                     </Link>
                     <span className="block font-mono text-xs text-ink-3">{s.slug}</span>
@@ -218,7 +192,7 @@ export async function StoreEditBody({ locale, id, created }: { locale: Locale; i
           created={created}
         />
         <aside className="grid gap-5 lg:sticky lg:top-6">
-          <div className="glass rounded-[22px] p-5">
+          <div className="glass rounded-[10px] p-5">
             <h2 className="font-bold">{t("card.title")}</h2>
             <div className="mt-3">
               <Meter value={store.completeness} />
@@ -238,7 +212,7 @@ export async function StoreEditBody({ locale, id, created }: { locale: Locale; i
             )}
           </div>
           {canCatalog(role, "delete") && (
-            <div className="rounded-[22px] border border-coral/30 p-5">
+            <div className="rounded-[10px] border border-coral/30 p-5">
               <DeleteForm kind="store" id={store.id} locale={locale} />
             </div>
           )}
@@ -260,11 +234,11 @@ export async function CategoriesBody({ locale }: { locale: Locale }) {
       <PageHead title={t("categoriesTitle")} />
       <div className="mt-8 grid gap-6 lg:grid-cols-[1fr_420px] lg:items-start">
         {list.length === 0 ? (
-          <p className="rounded-[22px] border border-line bg-surface p-8 text-ink-2">{t("categoriesEmpty")}</p>
+          <p className="rounded-[10px] border border-line bg-surface p-8 text-ink-2">{t("categoriesEmpty")}</p>
         ) : (
-          <div className="overflow-x-auto rounded-[22px] border border-line bg-surface">
+          <div className="overflow-x-auto rounded-[10px] border border-line bg-surface">
             <table className="w-full text-left text-sm">
-              <thead className="text-xs tracking-wider text-ink-3 uppercase">
+              <thead className="bg-subtle text-xs text-ink-3">
                 <tr className="border-b border-line">
                   <th className="px-5 py-3 font-semibold">{t("col.name")}</th>
                   <th className="px-5 py-3 font-semibold">{t("col.sortOrder")}</th>
@@ -275,9 +249,9 @@ export async function CategoriesBody({ locale }: { locale: Locale }) {
                 {list.map((c) => {
                   const name = c.name as LocalizedText;
                   return (
-                    <tr key={c.id} className="border-b border-line last:border-0 hover:bg-canvas/60">
+                    <tr key={c.id} className="border-b border-line last:border-0 hover:bg-subtle">
                       <td className="px-5 py-3.5">
-                        <Link href={`/${locale}/categories/${c.id}`} className="font-bold hover:text-coral-ink">
+                        <Link href={`/${locale}/categories/${c.id}`} className="font-bold hover:text-lapis">
                           {pickText(name, locale)}
                         </Link>
                         <span className="block text-xs text-ink-3">
@@ -294,7 +268,7 @@ export async function CategoriesBody({ locale }: { locale: Locale }) {
           </div>
         )}
         {canCatalog(role, "edit") ? (
-          <div className="rounded-[22px] border border-line bg-surface p-5 sm:p-6">
+          <div className="rounded-[10px] border border-line bg-surface p-5 sm:p-6">
             <h2 className="mb-4 text-lg font-bold">{t("newCategory")}</h2>
             <CategoryForm locale={locale} initial={{ name: {} }} />
           </div>
@@ -319,7 +293,7 @@ export async function CategoryEditBody({ locale, id }: { locale: Locale; id: str
       <div className="mt-3">
         <PageHead title={pickText(category.name, locale)} />
       </div>
-      <div className="mt-6 rounded-[22px] border border-line bg-surface p-5 sm:p-6">
+      <div className="mt-6 rounded-[10px] border border-line bg-surface p-5 sm:p-6">
         {canCatalog(role, "edit") ? (
           <CategoryForm
             id={category.id}
@@ -331,7 +305,7 @@ export async function CategoryEditBody({ locale, id }: { locale: Locale; id: str
         )}
       </div>
       {canCatalog(role, "delete") && (
-        <div className="mt-5 rounded-[22px] border border-coral/30 p-5">
+        <div className="mt-5 rounded-[10px] border border-coral/30 p-5">
           <DeleteForm kind="category" id={category.id} locale={locale} />
         </div>
       )}
@@ -355,7 +329,7 @@ export async function AdminHomeCards({ locale }: { locale: Locale }) {
       <ul className="mt-4 grid gap-4 sm:grid-cols-2">
         {cards.map((c) => (
           <li key={c.href}>
-            <Link href={c.href} className="block rounded-[22px] border border-line bg-surface p-5 transition hover:-translate-y-0.5 hover:shadow-lg">
+            <Link href={c.href} className="block rounded-[10px] border border-line bg-surface p-5 transition hover:-translate-y-0.5 hover:shadow-lg">
               <span className="flex items-center gap-2.5 text-lg font-bold">
                 <span className={`size-2.5 rounded-full ${c.dot}`} aria-hidden="true" />
                 {c.title} →

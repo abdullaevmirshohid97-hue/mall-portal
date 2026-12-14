@@ -53,7 +53,7 @@ async function StaffHomeBody({ area, locale }: { area: StaffArea; locale: Locale
   const c = await getTranslations("common");
   return (
     <section className="mx-auto max-w-4xl px-6 py-16">
-      <h1 className="text-4xl font-extrabold tracking-tight">{t("title")}</h1>
+      <h1 className="text-2xl font-bold tracking-tight">{t("title")}</h1>
       <p className="mt-2 text-ink/70">{t("subtitle")}</p>
       <dl className="mt-8 grid gap-2 rounded-lg border border-ink/10 bg-surface p-6 text-sm sm:grid-cols-[auto_1fr]">
         <dt className="text-ink/60">{a("signedInAs")}</dt>
@@ -96,7 +96,7 @@ async function StaffSecurityBody({ area, locale }: { area: StaffArea; locale: Lo
   const a = await getTranslations("auth");
   return (
     <section className="mx-auto max-w-4xl px-6 py-16">
-      <h1 className="text-4xl font-extrabold tracking-tight">{a("securityTitle")}</h1>
+      <h1 className="text-2xl font-bold tracking-tight">{a("securityTitle")}</h1>
       {session.twoFactorEnabled ? (
         <p className="mt-6 rounded border border-mint/40 bg-mint/15 p-4">{a("securityOn")}</p>
       ) : (

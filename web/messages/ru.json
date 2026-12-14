@@ -168,5 +168,43 @@
     "homeIntro": "Управление контентом центра",
     "storesCount": "{count, plural, one {# магазин} few {# магазина} other {# магазинов}}",
     "categoriesCount": "{count, plural, one {# категория} few {# категории} other {# категорий}}"
+  },
+  "work": {
+    "menu": "Меню",
+    "soon": "скоро",
+    "group": {
+      "work": "Работа",
+      "team": "Команда",
+      "catalog": "Каталог",
+      "center": "Центр"
+    },
+    "nav": {
+      "home": "Главная",
+      "sales": "Продажа (касса)",
+      "products": "Товары",
+      "stock": "Склад",
+      "promotions": "Акции",
+      "orders": "Заказы",
+      "staff": "Сотрудники",
+      "stores": "Магазины",
+      "categories": "Категории",
+      "map": "Карта",
+      "security": "Безопасность"
+    },
+    "quick": {
+      "product": "Товар",
+      "promotion": "Акция",
+      "sale": "Продажа",
+      "store": "Магазин"
+    },
+    "panel": "Панель центра",
+    "store": "Магазин",
+    "noStore": "К вам пока не привязан магазин. Обратитесь к администратору центра.",
+    "role": {
+      "superadmin": "Суперадмин",
+      "content_manager": "Контент-менеджер",
+      "analyst": "Аналитик",
+      "tenant": "Владелец магазина"
+    }
   }
 }

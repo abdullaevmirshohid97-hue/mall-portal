@@ -2,7 +2,7 @@
 import { useTranslations } from "next-intl";
 import { authClient } from "@/lib/auth-client";
 
-export function SignOutButton({ locale }: { locale: string }) {
+export function SignOutButton({ locale, tone = "light" }: { locale: string; tone?: "light" | "chrome" }) {
   const t = useTranslations("auth");
   return (
     <button
@@ -13,7 +13,11 @@ export function SignOutButton({ locale }: { locale: string }) {
         // eslint-disable-next-line @next/next/no-location-assign-relative-destination
         window.location.assign(`/${locale}/login`);
       }}
-      className="rounded border border-ink/20 px-3 py-1 text-sm hover:border-coral hover:text-coral-ink"
+      className={
+        tone === "chrome"
+          ? "rounded-lg border border-chrome-line px-3 py-1.5 text-left text-sm text-chrome-text hover:border-chrome-mute hover:text-white"
+          : "rounded-lg border border-ink/20 px-3 py-1.5 text-sm hover:border-coral hover:text-coral-ink"
+      }
     >
       {t("signOut")}
     </button>

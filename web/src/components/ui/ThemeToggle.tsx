@@ -13,7 +13,13 @@ function subscribe(onChange: () => void) {
 const getTheme = () => (document.documentElement.dataset.theme === "night" ? "night" : "day");
 const getServerTheme = () => null;
 
-export function ThemeToggle({ labels }: { labels: Record<Theme, string> }) {
+export function ThemeToggle({
+  labels,
+  className = "glass grid size-10 place-items-center rounded-full text-ink",
+}: {
+  labels: Record<Theme, string>;
+  className?: string;
+}) {
   const theme = useSyncExternalStore(subscribe, getTheme, getServerTheme);
   const next: Theme = theme === "night" ? "day" : "night";
 
@@ -30,7 +36,7 @@ export function ThemeToggle({ labels }: { labels: Record<Theme, string> }) {
     <button
       type="button"
       onClick={toggle}
-      className="glass grid size-10 place-items-center rounded-full text-ink"
+      className={className}
       aria-label={labels[next]}
       title={labels[next]}
     >

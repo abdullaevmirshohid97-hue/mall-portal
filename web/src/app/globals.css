@@ -67,6 +67,130 @@
   --color-mint: var(--mint);
   --color-violet: var(--violet);
   --font-sans: var(--font-manrope), system-ui, sans-serif;
+  --color-subtle: var(--subtle);
+  --color-line-strong: var(--line-strong);
+  --color-chrome: var(--chrome);
+  --color-chrome-2: var(--chrome-2);
+  --color-chrome-line: var(--chrome-line);
+  --color-chrome-text: var(--chrome-text);
+  --color-chrome-mute: var(--chrome-mute);
+  --color-saffron: var(--saffron);
+  --color-saffron-soft: var(--saffron-soft);
+  --color-saffron-ink: var(--saffron-ink);
+  --color-lapis: var(--lapis);
+  --color-lapis-soft: var(--lapis-soft);
+  --color-success: var(--success);
+  --color-success-soft: var(--success-soft);
+  --color-warning: var(--warning);
+  --color-warning-soft: var(--warning-soft);
+  --color-danger: var(--danger);
+  --color-danger-soft: var(--danger-soft);
+}
+
+/* ===== Design v3 "Lapis & Saffron": work mode for admin and cabinet =====
+   docs/design/concept-v3-work.html, decision 2026-12-14. Scoped to .work so the
+   public site keeps v2. Existing utility names (canvas, ink, coral, mint...) are
+   remapped here, plus new semantic colours (chrome, saffron, lapis, status). */
+.work {
+  --canvas: #f4f5f7;
+  --surface: #ffffff;
+  --subtle: #f9fafb;
+  --ink: #1b2433;
+  --ink-2: #4a5568; /* 6.9:1 on canvas */
+  --ink-3: #667085; /* 4.6:1 on canvas */
+  --line: #e3e6eb;
+  --line-strong: #cdd3dc;
+  --primary: #f5a524; /* saffron: the ONE main action per screen */
+  --on-primary: #1b2433; /* 7.6:1 */
+  --chrome: #131c2b;
+  --chrome-2: #1e2a3d;
+  --chrome-line: #26344a;
+  --chrome-text: #c5cedb; /* 10.8:1 on chrome */
+  --chrome-mute: #8b97a8; /* 5.8:1 on chrome */
+  --saffron: #f5a524;
+  --saffron-soft: #fff4de;
+  --saffron-ink: #8a5a00;
+  --lapis: #1f5fbf; /* 6.1:1 on white */
+  --lapis-soft: #eaf1fc;
+  --success: #16794c;
+  --success-soft: #e6f4ec;
+  --warning: #8a5a00;
+  --warning-soft: #fdf3dc;
+  --danger: #b42318;
+  --danger-soft: #fdecea;
+  /* v2 names used by older components */
+  --coral: var(--danger);
+  --coral-ink: var(--danger);
+  --sky: var(--lapis);
+  --mint: var(--success);
+  --sun: var(--saffron);
+  --violet: var(--lapis);
+  --shadow: 0 1px 2px rgb(19 28 43 / 0.06), 0 1px 3px rgb(19 28 43 / 0.08);
+  background: var(--canvas);
+  color: var(--ink);
+  font-family: var(--font-inter), system-ui, sans-serif;
+  font-feature-settings: "tnum" 1, "cv11" 1;
+}
+[data-theme="night"] .work {
+  --canvas: #0e141f;
+  --surface: #151d2a;
+  --subtle: #1a2332;
+  --ink: #e6eaf0;
+  --ink-2: #a9b3c1;
+  --ink-3: #8592a3; /* 5.4:1 on surface */
+  --line: #253043;
+  --line-strong: #33405a;
+  --on-primary: #0e141f;
+  --chrome: #0a0f18;
+  --chrome-2: #141c29;
+  --chrome-line: #1f2a3b;
+  --saffron-soft: #3a2c10;
+  --saffron-ink: #f7c46a;
+  --lapis: #6ea3f5;
+  --lapis-soft: #17263f;
+  --success: #4cc38a;
+  --success-soft: #11291e;
+  --warning: #f7c46a;
+  --warning-soft: #2e2510;
+  --danger: #f97066;
+  --danger-soft: #33161a;
+  --shadow: 0 1px 2px rgb(0 0 0 / 0.4);
+}
+.work .btn {
+  border-radius: 9px;
+  padding: 0 14px;
+  height: 40px;
+  border: 1px solid var(--line-strong);
+  background: var(--surface);
+}
+.work .btn:hover {
+  transform: none;
+  border-color: var(--ink-3);
+}
+.work .btn-primary {
+  background: var(--primary);
+  border-color: var(--primary);
+  color: var(--on-primary);
+  box-shadow: none;
+}
+.work .btn-primary:hover {
+  background: #e39412;
+  border-color: #e39412;
+}
+.work .btn-sm {
+  height: 32px;
+  padding: 0 10px;
+  font-size: 13px;
+}
+.work .card {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  box-shadow: var(--shadow);
+}
+.work :focus-visible {
+  outline: 2px solid var(--lapis);
+  outline-offset: 2px;
 }
 
 body {
