@@ -11,6 +11,16 @@ Rejected: <alternatives and why not>
 Revisit when: <the condition that would change it>
 -->
 
+## 2026-12-14 — Proposed architecture baseline: PostgreSQL + Prisma, Better Auth (TOTP 2FA), pg-boss worker, next-intl with /uz /cy /ru, own events table, media on a VPS volume (pending developer confirmation, OPEN_QUESTIONS #34)
+Why: Fits the decided Next.js full-stack on one VPS without extra services. PostgreSQL is named in the TZ and gives JSONB (zone polygons, 3-language text) and pg_trgm for Latin/Cyrillic/Russian search. Prisma is the easiest schema and migration tool for a junior; partial unique indexes go into SQL migrations. Better Auth ships a TOTP two-factor plugin, so mandatory admin 2FA is not hand-written. pg-boss runs scheduled and retried jobs on PostgreSQL, so no Redis. Own events table gives exact per-QR and per-channel counts and keeps visitor data with the customer. Media on a volume behind a storage interface is enough for a 10–15 store pilot. Details in docs/ARCHITECTURE.md 2.
+Rejected: MySQL (weaker JSON and trigram search); Drizzle (closer to SQL, less guidance for a junior); Auth.js (2FA must be built by hand); Redis + BullMQ (one more service to run and back up); Google Analytics only (QR attribution and data location); S3 storage from day one (extra service for a pilot).
+Revisit when: The developer chooses differently in #34, media grows past a few GB, or several web instances need shared rate limiting and sessions.
+
+## 2026-12-14 — The Python bot talks to the website through an internal Next.js API with a service token, not to the database directly
+Why: Permissions (F29), moderation (F9) and analytics events must follow one set of rules; with direct database access the Python bot would duplicate them and drift. The internal API exposes only the reads and writes the bot needs. Settles the open "bot via API or database" question from 2026-12-13.
+Rejected: Bot reads and writes PostgreSQL directly (two copies of business rules, wider database credentials).
+Revisit when: The internal API becomes a latency bottleneck for the bot.
+
 ## 2026-12-14 — Store payment keys have versions, revocation and an append-only rotation history (envelope encryption, one active version per store and provider)
 Why: Developer's requirement on 2026-12-14: every store needs its own key versions, a revocation mechanism and a rotation history. Each transaction records the key version that created it, so a rotated key can still verify webhooks of in-flight payments during a grace window (ASSUMPTION 72 h, OPEN_QUESTIONS #33) while new payments use only the active version. Revocation is immediate and blocks that store's payments until a new key is active. History rows are append-only and never contain the secret. Changing a key needs 2FA re-confirmation. Details in docs/ARCHITECTURE.md 5.1; checklist items S9–S12.
 Rejected: Overwriting the key in place (no history, in-flight webhooks fail after rotation, no proof of who changed it); keys in environment variables per store (does not scale to many stores, needs a deploy per change).
