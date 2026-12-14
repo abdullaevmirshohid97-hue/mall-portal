@@ -1,9 +1,8 @@
 ## Now
-Phase 4 (Build): Stage 1 released — PR #2 merged into main, tag v0.1.0 (2026-12-14). Design and kiosk work continues on branch stage-2. New scope: premium design, screens/kiosks with ads, kiosk → phone route (PRD v0.5 F34–F37).
-Next: developer decides #39 (web/PWA vs React Native), #40 (design concept), #42 (kiosk in R1); then Stage 2 starts with the design system.
+Phase 4 (Build): Stage 2 (0.2.0) on branch stage-2. #39, #40, #42 decided: web/PWA + Telegram, day design with auto night theme, kiosk as new Stage 5 (R1 ~17 days).
+In progress: Stage 2.0 design system and home page; next: 2A admin store and category CRUD.
 
 ## Open
-- [ ] Developer: decide #39 platform, #40 design direction, #42 screens/kiosk in R1
 - [ ] Ask the customer #41 (screens and kiosks: count, size, devices), #43 (who places ads, marketing role), #44 (video requirements)
 - [ ] Ask the customer OPEN_QUESTIONS #31 (what "automatic cash register" means) and #32 (which payment providers each store has)
 - [ ] Ask the customer's lawyers #36 (server location for personal data) and #38 (which customer data a store may see and export)

@@ -11,6 +11,21 @@ Rejected: <alternatives and why not>
 Revisit when: <the condition that would change it>
 -->
 
+## 2026-12-14 — Screens and kiosk are in R1 as a new Stage 5; later stages shift by one
+Why: The developer approved #42. The kiosk → phone route is the main new customer flow and needs the map and route (Stage 3) and promos (Stage 4), so it goes right after them. A new stage keeps every stage at 1–3 days; R1 grows from ~14 to ~17 days. Bot is now Stage 6, launch Stage 7 (0.7.0 = R1), R2 is Stage 8–12.
+Rejected: folding the kiosk into Stage 4 (a 5-day stage, too big to review and roll back); moving it to R2 (the customer flow would wait for payments).
+Revisit when: The customer answers #41 (hardware) or #43 (who places ads) in a way that changes the scope.
+
+## 2026-12-14 — Night theme switches on automatically in the evening and with the device dark mode
+Why: The developer approved: the light day concept v2 is the base, the dark v1 stays for the evening. The page picks night from 18:00 to 06:00 local time or when the device asks for dark mode; a manual choice in the header wins and is kept in localStorage. A tiny inline script sets the theme before the first paint, so there is no white flash.
+Rejected: dark only (too heavy by day); light only (a bright screen in an evening mall); time only, ignoring the device setting.
+Revisit when: Analytics or customer feedback show people switch the theme by hand often.
+
+## 2026-12-14 — Phones use the web (PWA) and the Telegram bot, not a React Native app
+Why: The developer approved #39. A kiosk QR must open the route at once; an app would first need a store install. TZ 6 asks for Next.js and SEO, and one codebase serves the site, kiosk, screens and Mini App.
+Rejected: React Native / Expo now (a second codebase, install friction in the main flow).
+Revisit when: R3 needs loyalty cards or push notifications that the web cannot give; then Expo on the same API.
+
 ## 2026-12-14 — Daytime design (concept v2) is the base: light background, black text, bright accents
 Why: The developer reviewed concept v1 "Noir & Champagne" (dark) and found it too heavy and oppressive for daytime visitors; the day concept v2 was approved for the README. Light glass works over soft colour blobs; one sans font (Plus Jakarta Sans) replaced the thin serif. Primary buttons are black with white text because white text on coral fails WCAG AA at 14px.
 Rejected: dark-only v1 (good at night, too heavy by day).

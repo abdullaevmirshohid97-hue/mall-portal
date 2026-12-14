@@ -2,7 +2,7 @@
 
 > Faza 3. Asos: `docs/PRD.md` v0.4, `docs/RESEARCH.md`, `docs/decisions.md`. Har bir muhim tanlov `decisions.md` da.
 > **Holat:** 2026-12-14, draft. Stack asosiy qismi tasdiqlandi (#34); **TAKLIF** belgisi qolganlari hali ochiq.
-> Relizlar: R1 = portal (Stage 1–6), R2 = savdo (Stage 7–11), `docs/STAGES.md`.
+> Relizlar: R1 = portal (Stage 1–7, ekran va kiosk Stage 5 da), R2 = savdo (Stage 8–12), `docs/STAGES.md`.
 
 ## 1. Umumiy ko'rinish
 
@@ -65,7 +65,7 @@ orqali ishlaydi: ruxsatlar, moderatsiya va analitika qoidalari bir joyda qoladi.
 
 Uchalasi bitta Next.js ilova va bitta deploy; ajratish `Host` bo'yicha (decisions 2026-12-14). Bot `[domen]` ning ichki API siga ulanadi.
 
-**TAKLIF (PRD F34, F35; #39, #42): to'rtinchi kirish nuqtasi `ekran.[domen]`** — kiosk va katta ekranlar uchun. Odam emas, **qurilma** kiradi: superadmin har ekranni ro'yxatdan o'tkazadi va bir martalik juftlash kodi beradi; qurilma faqat o'z pleylistini o'qiy oladigan, bekor qilinadigan token oladi. Ekran turi: `kiosk` (sensorli, "Siz shu yerdasiz" zonasi bilan) yoki `display` (faqat reklama). Sahifalar shu Next.js ilovada (`app/[locale]/screen`), Chrome kiosk rejimida ochiladi; pleylist va media brauzer keshida saqlanadi (Service Worker), internet uzilsa ham aylanadi; yangilanish — har 60 s so'rov (**ASSUMPTION**). Kiosk QR kodi `[domen]/{til}/yol?from=<kiosk>&to=<do'kon>` yoki bot `/start route-<kiosk>-<do'kon>` ga olib boradi.
+**Tasdiqlandi (PRD F34, F35; #39, #42 — dasturchi 2026-12-14): to'rtinchi kirish nuqtasi `ekran.[domen]`** — kiosk va katta ekranlar uchun. Odam emas, **qurilma** kiradi: superadmin har ekranni ro'yxatdan o'tkazadi va bir martalik juftlash kodi beradi; qurilma faqat o'z pleylistini o'qiy oladigan, bekor qilinadigan token oladi. Ekran turi: `kiosk` (sensorli, "Siz shu yerdasiz" zonasi bilan) yoki `display` (faqat reklama). Sahifalar shu Next.js ilovada (`app/[locale]/screen`), Chrome kiosk rejimida ochiladi; pleylist va media brauzer keshida saqlanadi (Service Worker), internet uzilsa ham aylanadi; yangilanish — har 60 s so'rov (**ASSUMPTION**). Kiosk QR kodi `[domen]/{til}/yol?from=<kiosk>&to=<do'kon>` yoki bot `/start route-<kiosk>-<do'kon>` ga olib boradi.
 
 Taklif qilingan jadvallar (R1): `screens` (nom, tur, zona/qavat, holat, oxirgi aloqa), `screen_tokens` (xesh, bekor qilish), `ad_items` (media, do'kon, aksiya, muddat, 9:16 / 16:9 fayl), `playlists` va `playlist_items` (tartib, davomiylik, qaysi ekranlar), `screen_events` (ko'rsatildi, tegildi, yo'l so'raldi, QR skan) — analitika F12, F36 uchun.
 
