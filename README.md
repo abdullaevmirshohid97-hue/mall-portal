@@ -17,6 +17,27 @@ Savdo majmuasiga kelgan odam kerakli do'kon qaysi qavatda ekanini bilmaydi va qi
 
 Portal buni uch qismda hal qiladi: xaridor uchun sayt (do'konlar, xarita, aksiyalar), markaz uchun superadmin paneli va har do'kon uchun kabinet. Hozir (0.1.0) poydevor tayyor: uchta kirish nuqtasi, uch til, himoyalangan baza va xodimlar kirishi. Katalog, xarita va bot keyingi bosqichlarda (`docs/STAGES.md`).
 
+## Dizayn konsepti (kunduzgi)
+
+> Bu hali konsept: rasmlar dizayn yo'nalishini ko'rsatadi, ilovada keyingi bosqichda (Stage 2) quriladi. Do'kon nomlari to'qima, demo ma'lumot.
+
+<img src="docs/screenshots/design-v2-day-site.png" alt="Kunduzgi dizayn: saytning bosh sahifasi, ochiq fon, qidiruv va aksiya kartasi" width="100%">
+
+Ochiq fon, qora matn va yorqin urg'u ranglar; tugma va kartalar shaffof oyna (glass) uslubida. Har aksiyada do'kon, qavat va do'kon raqami yozilgan, "Yo'lni ko'rsatish" tugmasi xaritaga olib boradi.
+
+<table>
+<tr>
+<td width="58%"><img src="docs/screenshots/design-v2-day-kiosk.png" alt="Kiosk ekrani: yuqorida reklama, pastda do'kon tanlash, xaritada yo'l va QR kod" width="100%"></td>
+<td width="42%"><img src="docs/screenshots/design-v2-day-phone.png" alt="QR skanerlangandan keyin telefonda yo'l: xarita, qavatlar va bosqichma-bosqich ko'rsatma" width="100%"></td>
+</tr>
+<tr>
+<td>Kiosk: reklama aylanadi, xaridor do'konni tanlaydi, xaritada yo'l chiziladi va QR chiqadi.</td>
+<td>Telefon: QR skanerlangach yo'l ilova o'rnatmasdan ochiladi, Telegram botda ham.</td>
+</tr>
+</table>
+
+Konsept fayli: `docs/design/concept-v2-day.html` (`?view=site`, `?view=kiosk`, `?view=phone`).
+
 ## Uchta kirish nuqtasi, uchta til
 
 <img src="docs/screenshots/stage1-site-uz.png" alt="Saytning bosh sahifasi, o'zbek lotin tilida" width="100%">

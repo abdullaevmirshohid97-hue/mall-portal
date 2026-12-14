@@ -11,6 +11,11 @@ Rejected: <alternatives and why not>
 Revisit when: <the condition that would change it>
 -->
 
+## 2026-12-14 — Daytime design (concept v2) is the base: light background, black text, bright accents
+Why: The developer reviewed concept v1 "Noir & Champagne" (dark) and found it too heavy and oppressive for daytime visitors; the day concept v2 was approved for the README. Light glass works over soft colour blobs; one sans font (Plus Jakarta Sans) replaced the thin serif. Primary buttons are black with white text because white text on coral fails WCAG AA at 14px.
+Rejected: dark-only v1 (good at night, too heavy by day).
+Revisit when: The night mode proposal (v1 colours switched on in the evening and by the device dark-mode setting) is decided in OPEN_QUESTIONS #40.
+
 ## 2026-12-14 — CI on GitHub Actions with a real PostgreSQL service; production audit blocks only on critical
 Why: Stage 1 D. The DB tests (RLS, audit, auth) are the most important ones and need a real PostgreSQL, so CI starts postgres:16 as a service, creates db_migrator/db_app with the same init script as local Docker and random passwords per run, applies migrations as db_migrator and runs tests as db_app. Type check runs after build because Next generates route types during build. `npm audit --omit=dev` still reports 3 high findings, all in the Prisma CLI's `effect` dependency (a dev tool pulled in as a peer of @prisma/client); the fix would downgrade Prisma to 6.x, so the audit step blocks on critical only. First run green in 1m13s.
 Rejected: SQLite or mocks in CI (RLS and triggers would not be tested); blocking on high (CI red because of a dev-only tool with no safe fix).
