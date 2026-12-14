@@ -1,8 +1,10 @@
 ## Now
-Phase 4 (Build): Stage 2 (0.2.0) on branch stage-2. 2.0 (design system) and 2A (admin store and category CRUD, roles, audit, publish rule) are done.
-Next: 2B catalog products and images (logo upload), then 2C permission matrix and 2D public store pages and search. Waiting on the customer: OPEN_QUESTIONS #45, #46.
+Phase 4 (Build): Stage 2 (0.2.0) on branch stage-2. 2.0 and 2A done; 2B in progress in design v3: products, big photos (480–3840 WebP), drag sorting and the cabinet are built and tested.
+Next in 2B: moderation queue (F9), store logo upload, independent review of the upload and product actions. Waiting: OPEN_QUESTIONS #45, #46, #56, #57, #58.
 
 ## Open
+- [ ] Independent review (fresh session) of Stage 2B write actions: product service, photo upload, /media route
+- [ ] Stage 2B: moderation queue for store changes (F9) and store logo upload
 - [ ] Before the repo goes public: add gitleaks (or similar) in CI as a second secret scanner
 - [ ] Retake the Stage 1 C auth screenshots in the new design (README 2FA image still shows the old colours)
 - [ ] Ask the customer #41 (screens and kiosks: count, size, devices), #43 (who places ads, marketing role), #44 (video requirements)

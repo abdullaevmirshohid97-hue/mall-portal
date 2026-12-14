@@ -180,3 +180,20 @@
 - **Muqobil:** Bitta kichraytirilgan nusxa saqlash (oddiy, lekin 4K ekranda xira ko'rinadi va sifat abadiy yo'qoladi) yoki tayyor CDN xizmati (Cloudinary va h.k. — qulay, lekin oylik to'lov va ma'lumot chet elda).
 - **Tekshiruv savoli:** Nega mijozning telefoniga 4K asl rasmni to'g'ridan-to'g'ri yubormaymiz?
 - **Holat:** needs review
+
+## 2026-12-14 — Sudrab saralash: HTML5 drag-and-drop + klaviatura tugmalari, har o'zgarish darhol saqlanadi
+- **Faza / stage:** 4 (Stage 2B, F39)
+- **Qaror / vaziyat:** Tovar kartalari brauzerning o'z drag-and-drop API si bilan suriladi; har kartada ← → tugmalari ham bor (klaviatura, ekran o'quvchi va telefon uchun — telefonda HTML5 drag ishlamaydi). Qo'yib yuborilgach tartib serverga yuboriladi, server faqat shu do'kon tovarlarini qabul qiladi va `position` ni 10, 20, 30… qilib yozadi.
+- **Nega:** Qo'shimcha kutubxonasiz (dnd-kit) ishlaydi; sichqoncha bo'lmagan foydalanuvchi ham tartiblay oladi (WCAG: har amal klaviaturada ham bajarilishi kerak). Server mijozdan kelgan ro'yxatga ishonmaydi: boshqa do'kon tovarining id si yuborilsa, u shunchaki e'tiborsiz qoladi.
+- **Muqobil:** dnd-kit (silliqroq animatsiya, telefonda ham sudrash; lekin +1 dependency) yoki "tartib raqami" maydonini qo'lda yozish (oddiy, lekin noqulay).
+- **Tekshiruv savoli:** Qidiruv yoqilganda nega sudrashni o'chirib qo'ydik?
+- **Holat:** needs review
+
+## 2026-12-14 — Fayl va bazani birga o'zgartirish: avval fayl, keyin tranzaksiya, xatoda tozalash
+- **Faza / stage:** 4 (Stage 2B, F38)
+- **Qaror / vaziyat:** Rasm yuklashda avval WebP fayllar diskka yoziladi, keyin bazaga qator tranzaksiyada qo'shiladi; tranzaksiya yiqilsa fayllar o'chiriladi. O'chirishda teskari: avval baza (commit), keyin fayllar.
+- **Nega:** Disk va Postgres bitta tranzaksiyaga kirmaydi. Shu tartib bilan eng yomon holatda diskda "yetim" fayl qoladi (zararsiz), lekin bazada fayli yo'q rasm (sinib ko'rinadigan) hech qachon qolmaydi. Bir vaqtda 2 ta yuklash 8 ta limitdan oshmasligi uchun tovar qatori `FOR UPDATE` bilan qulflanadi.
+- **Muqobil:** Rasmni bazaga (bytea) saqlash — tranzaksiya oson, lekin baza GB larga o'sadi va zaxira nusxa sekinlashadi.
+- **Tekshiruv savoli:** Agar baza o'chirildi, lekin fayl o'chirilmay qolsa nima bo'ladi, aksincha bo'lsa-chi?
+- **Holat:** needs review
+

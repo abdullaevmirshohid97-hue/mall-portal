@@ -85,6 +85,25 @@ Har ish 3 bosishgacha: **+ Tovar**, **Aksiya**, **Sotuv** har sahifada turadi (k
 
 Yana: ombor reviziyasi (`design-v3-stockcount.png`), rollar va ruxsatlar (`design-v3-roles.png`), superadmin (`design-v3-admin.png`), tungi rejim (`design-v3-night.png`), rang palitrasi (`design-v3-palette.png`). Konsept fayli: `docs/design/concept-v3-work.html`.
 
+## Do'kon kabineti ilovada: tovarlar va katta rasmlar (Stage 2B, jarayonda)
+
+Do'kon egasi `kabinet.localhost:3000` da tovar qo'shadi, 2K–4K rasmlarini yuklaydi va tovarlarni rasmiga qarab sudrab tartiblaydi — saytda ham shu tartibda chiqadi. Har rasmda sifat belgisi (4K / 2K / Past sifat). Klaviatura va telefonda kartadagi ← → tugmalari bilan suriladi; T tugmasi — Tovarlar.
+
+<table>
+<tr>
+<td width="50%"><img src="docs/screenshots/stage2b-products-grid-uz.png" alt="Kabinetdagi tovarlar: katta rasmli kartalar, tartib raqami, rasm sifati belgisi, narx va holat" width="100%"></td>
+<td width="50%"><img src="docs/screenshots/stage2b-product-photos-uz.png" alt="Tovar paneli: yuklangan 4K rasmlar, asosiy rasm belgisi, yangi rasm qo'shish maydoni" width="100%"></td>
+</tr>
+<tr>
+<td><img src="docs/screenshots/stage2b-product-new-errors-uz.png" alt="Yangi tovar: nomi va narxi to'ldirilmagani uchun xato" width="100%"></td>
+<td><img src="docs/screenshots/stage2b-products-mobile-uz.png" alt="Telefonda tovarlar: ikki ustun, oldinga va orqaga surish tugmalari" width="100%"></td>
+</tr>
+</table>
+
+Yana: sudrab joylangandan keyin (`stage2b-products-dragged-uz.png`), kabinet bosh sahifasi (`stage2b-cabinet-home-uz.png`), tungi rejim (`stage2b-products-night-uz.png`), kirill va rus (`stage2b-product-edit-cy.png`, `stage2b-products-ru.png`), admin panel v3 da (`stage2b-admin-stores-v3-uz.png`, `stage2b-admin-store-edit-v3-uz.png`).
+
+Rasmlar: asl nusxa yopiq papkada saqlanadi (EXIF/GPS tashqariga chiqmaydi), mijozga faqat 480–3840 px WebP nusxalar `/media/p/<id>/<kenglik>.webp` orqali beriladi. JPG, PNG, WebP; 30 MB gacha; kamida 600 px; tovarga 8 tagacha. iPhone HEIC hozircha qabul qilinmaydi (OPEN_QUESTIONS #58).
+
 ## Uchta kirish nuqtasi, uchta til
 
 <img src="docs/screenshots/stage2-home-day-uz.png" alt="Saytning bosh sahifasi kunduzgi dizaynda, o'zbek lotin tilida" width="100%">
@@ -128,7 +147,7 @@ docker compose -f infra/docker-compose.dev.yml --env-file infra/.env up -d
 cd web && cp .env.example .env            # ulanishlar, BETTER_AUTH_SECRET, ADMIN_ORIGIN, CABINET_ORIGIN
 npm install && npm run db:deploy
 npm run staff:create -- --email boss@example.uz --name "Ism" --role superadmin
-npm run dev                               # http://localhost:3000, http://admin.localhost:3000
+npm run dev                               # http://localhost:3000, http://admin.localhost:3000, http://kabinet.localhost:3000
 npm test && npm run test:db               # unit va DB testlari
 cd .. && python -m unittest discover -s scripts/tests   # hook testlari
 ```

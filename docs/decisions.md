@@ -11,6 +11,21 @@ Rejected: <alternatives and why not>
 Revisit when: <the condition that would change it>
 -->
 
+## 2026-12-14 — Design v3 is applied through a `.work` wrapper (admin and cabinet only); the public site keeps v2
+Why: the developer approved Lapis & Saffron for work screens; the public site was not part of the request. A scoped class remaps the old token names (coral, sky, mint, sun) to v3 colours, so the Stage 2A admin forms switched without rewriting every component.
+Rejected: changing the global tokens (would repaint the public site unasked); a second Tailwind theme (two builds, more to maintain).
+Revisit when: the public site is redesigned (Stage 2D) — then one token set.
+
+## 2026-12-14 — Product photos: private original on disk + WebP copies served by a Next route; one server action per photo
+Why: originals can carry GPS/camera EXIF, so they never leave the server; visitors get 480–3840 px WebP made by sharp (metadata stripped, EXIF rotation applied). Format and size are read from the bytes, not the file name. A 4K photo is up to 30 MB, so each photo is its own request (body limit 32 MB) with a progress bar. Files are written before the DB row and removed if the transaction fails; on delete, files go after the commit. Copies of draft products are reachable only by their random UUID (not listed anywhere).
+Rejected: storing images in Postgres (DB grows by GBs, backups slow); a paid image CDN (monthly cost, data abroad — RESEARCH); uploading all photos in one request (one 30 MB failure loses all).
+Revisit when: storage passes ~50 GB or we add a second server — then S3-compatible object storage and the reverse proxy serves `/media` directly.
+
+## 2026-12-14 — Manual product order is a `position` column with steps of 10, saved after every drag
+Why: F39 needs the site to show products in the owner's order. Steps of 10 leave room; a reorder rewrites only rows whose position changed, ignores ids of other stores, and is audited as one `product.reorder` row. Drag is disabled while a search filter is on, so a partial list cannot reshuffle hidden products. Keyboard/touch users get ← → buttons on each card.
+Rejected: a drag-and-drop library (dnd-kit; +1 dependency, the native HTML5 API plus buttons covers mouse, keyboard and touch); fractional ranks (harder to explain, not needed at hundreds of products per store).
+Revisit when: a store has thousands of products — then paginate and reorder within a page or category.
+
 ## 2026-12-14 — Stage 2B = big images + drag sorting in design v3; stock, POS, KPI and store roles become R2 Stage 12
 Why: developer decision (#52). Images and ordering are catalog work that the public pages (2D) need now; stock, POS, KPI and roles depend on fiscal receipts (Stage 10) and feed the sales log, so they go right before it. The old Stage 12 (sales log, 1.0.0) is now Stage 13; R2 grows by ~4 days. Supersedes the stage list in the 2026-12-14 kiosk entry.
 Rejected: building POS in R1 (R1 would slip by a week and POS would ship without receipts).
