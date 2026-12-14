@@ -3,7 +3,6 @@ Phase 4 (Build): Stage 2 (0.2.0) on branch stage-2. #39, #40, #42 decided: web/P
 In progress: Stage 2.0 done on stage-2 (design tokens, day/night theme, home page, staff pages restyled); next: 2A admin store and category CRUD.
 
 ## Open
-- [ ] Open Claude Code in D:\dev\mall-portal and confirm the hooks fire for real (ai-log/raw entry with session id; a Bash command with a fake key is blocked)
 - [ ] Before the repo goes public: add gitleaks (or similar) in CI as a second secret scanner
 - [ ] Retake the Stage 1 C auth screenshots in the new design (README 2FA image still shows the old colours)
 - [ ] Ask the customer #41 (screens and kiosks: count, size, devices), #43 (who places ads, marketing role), #44 (video requirements)
@@ -24,6 +23,7 @@ In progress: Stage 2.0 done on stage-2 (design tokens, day/night theme, home pag
 - [ ] 6. Reflect: PORTFOLIO.md, ai-log/PROGRESS.md
 
 ## Done
+- [x] Hooks recovered and verified in real Claude Code sessions in the repo root: prompt log with session id and redaction, Bash secrets blocked, clean commands pass, pre-commit check (stage-2)
 - [x] Stage 1 A: Next.js skeleton, three hosts, three languages (0.1.0)
 - [x] Stage 1 B: Prisma schema, DB roles, RLS, append-only audit log (0.1.0)
 - [x] Stage 1 C: Better Auth staff sign-in, admin 2FA, revocation, rate limits, independent review (0.1.0)
