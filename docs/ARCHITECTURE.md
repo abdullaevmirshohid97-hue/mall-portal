@@ -260,6 +260,15 @@ pul **do'konning o'sha provayder hisobi** orqali qaytariladi (cancel/refund) →
 - **Avtorizatsiya:** har server amalida 3 tekshiruv — rol → `store_members` (shu do'konmi) → `store_permissions` bayrog'i. Brauzerdagi yashirin tugma himoya hisoblanmaydi.
 - **Bot ↔ web:** ichki API faqat servis tokeni bilan, faqat kerakli amallar; Telegram webhook maxfiy tokeni tekshiriladi.
 - **Sirlar:** `.env` (DB parol, auth sir, master kalit, bot token, servis token); `NEXT_PUBLIC_*` da sir yo'q.
+- **Baza rollari (PostgreSQL foydalanuvchilari, biznes rollari emas):**
+
+  | DB roli | Nima qila oladi | Qaysi env | Qayerda ishlatiladi |
+  |---|---|---|---|
+  | `db_migrator` | Jadvallar egasi: `CREATE`/`ALTER`/`DROP`, RLS ni chetlab o'tadi | `MIGRATION_DATABASE_URL` | Faqat deploy paytidagi migratsiya qadami; ishlab turgan `web`/`worker` konteynerida **yo'q** |
+  | `db_app` | Faqat `SELECT`/`INSERT`/`UPDATE`/`DELETE` (audit jadvallarida faqat `INSERT`/`SELECT`), RLS ga bo'ysunadi | `DATABASE_URL` | `web` va `worker` |
+  | — | Bazaga hech qanday ulanish yo'q | — | `bot` (faqat ichki API) |
+
+  Bu nomlar majmua egasi (superadmin) yoki subdomen bilan bog'liq emas.
 - **Infra:** server faqat mall portal uchun (#35). Docker tarmoqlari: `edge` (Caddy, web, bot) va `data` (web, worker, postgres); bot `data` tarmog'ida emas. Har konteynerga xotira/CPU limiti; doimiy ma'lumot nomli volume larda; firewall: faqat 80, 443 va SSH (kalit bilan); PostgreSQL tashqariga ochilmaydi.
 
 **RBAC va tenant isolation (majburiy, dasturchi 2026-12-14).** Asosiy xavf — rol va ijarachi chegarasini chetlab o'tish (permission bypass, eskirgan ruxsat, boshqa do'kon ma'lumotining ochilishi, audit buzilishi). Shuning uchun:
@@ -267,8 +276,8 @@ pul **do'konning o'sha provayder hisobi** orqali qaytariladi (cancel/refund) →
 2. **Har amalda qayta tekshiruv:** rol → `store_members` → `store_permissions` har so'rovda bazadan o'qiladi. R1 da ruxsatlar keshlanmaydi.
 3. **Darhol bekor qilish:** ruxsat yoki rol o'zgarsa, keyingi so'rov rad etiladi; rol olinganda foydalanuvchi sessiyalari bekor qilinadi. Kelajakda kesh qo'shilsa — `store_permissions.version` va `users.authz_version` bo'yicha invalidatsiya (versiya o'zgarsa kesh yaroqsiz).
 4. **Tenant chegarasi:** ijarachiga tegishli har so'rov `store_id` (hujjatlarda `tenant_id` deb ham ataladi) bilan cheklanadi; `store_id` brauzerdan emas, sessiya va `store_members` dan olinadi.
-5. **PostgreSQL RLS — ikkinchi qatlam:** ilova `mall_app` roli bilan ulanadi (jadval egasi emas, `BYPASSRLS` yo'q); har so'rov tranzaksiyasi boshida `set_config('app.user_id', …, true)`, `app.store_ids`, `app.is_mall_staff` o'rnatiladi; ijarachi jadvallarida siyosat `store_id = ANY(app.store_ids) OR app.is_mall_staff`. Migratsiyalar alohida `mall_owner` roli bilan. Kodda xato bo'lsa ham baza boshqa do'kon qatorini bermaydi.
-6. **Audit himoyasi:** `audit_log` va `payment_credential_events` ga `mall_app` faqat `INSERT`/`SELECT` qila oladi; `UPDATE`/`DELETE` ni trigger ham rad etadi; har yozuv oldingisining xeshini saqlaydi (zanjir), buzilish tekshiruv skripti bilan aniqlanadi; kunlik nusxa backup ga.
+5. **PostgreSQL RLS — ikkinchi qatlam:** ilova `db_app` roli bilan ulanadi (jadval egasi emas, `BYPASSRLS` yo'q); har so'rov tranzaksiyasi boshida `set_config('app.user_id', …, true)`, `app.store_ids`, `app.is_mall_staff` o'rnatiladi; ijarachi jadvallarida siyosat `store_id = ANY(app.store_ids) OR app.is_mall_staff`. Migratsiyalar alohida `db_migrator` roli bilan. Kodda xato bo'lsa ham baza boshqa do'kon qatorini bermaydi.
+6. **Audit himoyasi:** `audit_log` va `payment_credential_events` ga `db_app` faqat `INSERT`/`SELECT` qila oladi; `UPDATE`/`DELETE` ni trigger ham rad etadi; har yozuv oldingisining xeshini saqlaydi (zanjir), buzilish tekshiruv skripti bilan aniqlanadi; kunlik nusxa backup ga.
 
 ### 5.1 Do'kon to'lov kalitining hayot sikli (PRD F31)
 
@@ -336,7 +345,7 @@ Har band PRD talabi va bosqich bilan bog'langan. Stage tugaganda uning bandlari 
 | S20 | Ruxsat bekor qilinsa keyingi so'rov rad etiladi; rol olinsa sessiyalar bekor qilinadi (test bilan, web va bot uchun) | F29, F14 | 2, 5 |
 | S21 | Kesh qo'shilsa — versiya bo'yicha invalidatsiya (`authz_version`) | F29 | keyin |
 | S22 | Har ijarachi so'rovi `store_id` bilan cheklanadi; `store_id` sessiyadan olinadi; boshqa do'kon ma'lumotiga kirish testlari | NFR Ijarachi izolyatsiyasi | 1, 2 |
-| S23 | PostgreSQL RLS: `mall_app` roli, `BYPASSRLS` yo'q, ijarachi jadvallarida siyosat; RLS testlari | NFR Ijarachi izolyatsiyasi | 1 |
+| S23 | PostgreSQL RLS: `db_app` roli, `BYPASSRLS` yo'q, ijarachi jadvallarida siyosat; RLS testlari | NFR Ijarachi izolyatsiyasi | 1 |
 | S24 | Botda PostgreSQL paroli yo'q; bot `data` tarmog'ida emas; faqat ichki API va servis tokeni | F7 | 5 |
 | S25 | Audit log o'zgartirishdan himoyalangan: faqat INSERT, trigger, xesh zanjiri, kunlik nusxa | F11 | 1, 6 |
 | S26 | Better Auth: 2FA, sessiyani bekor qilish, recovery kodlari va server-side RBAC integratsiyasi alohida testlar bilan | F14 | 1 |
