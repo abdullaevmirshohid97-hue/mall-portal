@@ -1,32 +1,265 @@
 # Arxitektura
 
-> Faza 3 da to'ldiriladi (`RESEARCH.md` asosida). Har bir muhim tanlov `decisions.md` ga yoziladi.
+> Faza 3. Asos: `docs/PRD.md` v0.4, `docs/RESEARCH.md`, `docs/decisions.md`. Har bir muhim tanlov `decisions.md` da.
+> **Holat:** 2026-12-14, draft. **TAKLIF** belgisi bor tanlovlarni dasturchi tasdiqlaydi (OPEN_QUESTIONS #34).
+> Relizlar: R1 = portal (Stage 1–6), R2 = savdo (Stage 7–11), `docs/STAGES.md`.
 
 ## 1. Umumiy ko'rinish
+
 ```mermaid
 flowchart LR
-  User[Foydalanuvchi] --> FE[Frontend]
-  FE --> BE[Backend / API]
-  BE --> DB[(Database)]
+  subgraph Users[Foydalanuvchilar]
+    V[Tashrif buyuruvchi / xaridor<br/>brauzer, telefon]
+    T[Ijarachi<br/>kabinet]
+    A[Markaz: superadmin,<br/>kontent-menejer, analitik]
+    TG[Telegram foydalanuvchi]
+    QR[QR stikerlar<br/>kirish, lift, eskalator]
+  end
+
+  subgraph VPS[Hostinger VPS · Docker Compose]
+    C[Caddy<br/>HTTPS, reverse proxy]
+    W[web: Next.js<br/>sayt + admin + kabinet + API]
+    J[worker: fon vazifalari<br/>pg-boss]
+    B[bot: Python aiogram]
+    DB[(PostgreSQL)]
+    M[(media: rasm fayllari<br/>volume)]
+  end
+
+  subgraph Ext[Tashqi xizmatlar]
+    TGAPI[Telegram Bot API]
+    PAY[Payme / Click<br/>har do'konning o'z hisobi · R2]
+    FIS[Virtual kassa / OFD<br/>provayder orqali · R2]
+  end
+
+  V --> C
+  T --> C
+  A --> C
+  QR -->|?src=qr-…| C
+  QR -->|/start qr-…| TG
+  C --> W
+  W --> DB
+  W --> M
+  J --> DB
+  TG --> TGAPI
+  TGAPI -->|webhook| C
+  C -->|/tg/webhook| B
+  B -->|ichki API, servis tokeni| W
+  W -->|to'lov yaratish| PAY
+  PAY -->|webhook| C
+  J -->|chek, qayta urinish| PAY
+  PAY --- FIS
 ```
 
+**Asosiy g'oya:** bitta Next.js ilova (sayt, admin panel, ijarachi kabineti va API) va bitta PostgreSQL baza —
+"bitta haqiqat manbai". Bot alohida Python servis, lekin bazaga to'g'ridan-to'g'ri emas, **Next.js ichki API**
+orqali ishlaydi: ruxsatlar, moderatsiya va analitika qoidalari bir joyda qoladi. Uzoq yoki rejali ishlar
+(aksiya muddati, chek qayta yuborish, kalit grace muddati) alohida `worker` jarayonida.
+
 ## 2. Stack
-| Qatlam | Texnologiya | Qaror (decisions.md) |
-|---|---|---|
-| Frontend | | |
-| Backend | | |
-| Database | | |
-| Hosting | | |
-| Auth | | |
+
+| Qatlam | Texnologiya | Nega | Asosiy muqobil | Qaror |
+|---|---|---|---|---|
+| Frontend + backend | Next.js (App Router), TypeScript, route handlers / server actions | Bitta kod, bitta deploy; SEO uchun server render | Alohida NestJS API | decisions 2026-12-13 |
+| UI | Tailwind CSS + o'z komponentlar, v3 dizayn tokenlari | Maketdagi premium uslubni aniq takrorlash | Tayyor UI kit | **TAKLIF** |
+| i18n | `next-intl`, URL da til: `/uz`, `/cy`, `/ru` | 3 interfeys varianti, SEO uchun alohida URL | Cookie bo'yicha til (SEO yomon) | **TAKLIF** |
+| Database | PostgreSQL 16 | TZ taklifi; relyatsion ma'lumot + JSONB (zona poligonlari, tarjimalar) + `pg_trgm` qidiruv | MySQL | **TAKLIF** |
+| ORM / migratsiya | Prisma | Junior uchun o'qilishi oson sxema, migratsiyalar; maxsus indekslar SQL migratsiyada | Drizzle (SQL ga yaqinroq) | **TAKLIF** |
+| Auth | Better Auth: email/parol + TOTP 2FA, sessiya cookie | 2FA plagini tayyor; rollarni o'zimiz boshqaramiz | Auth.js (2FA ni o'zimiz yozamiz) | **TAKLIF** (Stage 1 da versiya tekshiriladi) |
+| Fon vazifalari | `pg-boss` (PostgreSQL ustidagi navbat) | Redis kerak emas; qayta urinish va jadval bor | Redis + BullMQ | **TAKLIF** |
+| Telegram bot | Python 3.12, `aiogram` 3, webhook | Dasturchi Python tanladi; async, faol hamjamiyat | python-telegram-bot | decisions 2026-12-13 (kutubxona **TAKLIF**) |
+| Media | Rasm fayllari VPS volume da, `sharp` bilan siqish (WebP, o'lchamlar), saqlash interfeysi orqali | Pilot uchun oddiy; keyin S3-mos saqlashga ko'chirish oson | Darhol S3-mos (MinIO / bulut) | **TAKLIF** |
+| Xarita | Bazadagi poligonlardan SVG chizish; muharrir — brauzerda SVG ustida o'z komponent | Qavat va zona — ma'lumot (decisions 2026-12-14) | Indoor-map SaaS | decisions 2026-12-14 (kutubxona RESEARCH 2-qismda) |
+| Analitika | O'z `events` jadvali (server tomonda yoziladi) | QR va kanal bo'yicha aniq hisob, shaxsiy ma'lumot bizda | Google Analytics (QR atributsiyasi qiyin) | **TAKLIF** |
+| To'lov (R2) | Provayder adapteri: Payme Merchant API, Click Shop API | Har do'kon o'z kalitlari bilan | Agregator + split | decisions 2026-12-14 |
+| Hosting | Hostinger VPS, Docker Compose, Caddy | Mavjud infratuzilma | Yangi provayder | decisions 2026-12-13 |
+| Monitoring | `/health`, tashqi uptime tekshiruvi, xatolar logi; Sentry (ixtiyoriy) | 99.5% maqsadini kuzatish | — | **TAKLIF** |
 
 ## 3. Ma'lumotlar modeli
-<Asosiy jadvallar/entitylar va ular orasidagi bog'lanish.>
+
+Umumiy qoidalar:
+- Kalitlar `uuid`; har jadvalda `created_at`, `updated_at`.
+- 3 tildagi matn `jsonb`: `{"uz": "...", "cy": "...", "ru": "..."}` (kirill bo'sh bo'lsa lotindan transliteratsiya, #22).
+- Pul — `bigint` tiyinda (kasr xatosi bo'lmasin).
+- Ijarachiga tegishli har jadvalda `store_id` bor; har so'rov serverda `store_id` va ruxsat bo'yicha filtrlanadi.
+
+### 3.1 R1: portal
+
+```mermaid
+erDiagram
+  USERS ||--o{ STORE_MEMBERS : "a'zo"
+  STORES ||--o{ STORE_MEMBERS : ""
+  STORES ||--|| STORE_PERMISSIONS : "ruxsatlar"
+  STORES }o--o{ CATEGORIES : "store_categories"
+  STORES ||--o{ PRODUCTS : ""
+  PRODUCTS ||--o{ PRODUCT_VARIANTS : ""
+  PRODUCTS ||--o{ PRODUCT_IMAGES : ""
+  STORES ||--o{ PROMOTIONS : ""
+  PROMOTIONS }o--o{ PRODUCTS : "promotion_products"
+  STORES ||--o{ PROMO_CODES : ""
+  FLOORS ||--o{ ZONES : ""
+  MAP_VERSIONS ||--o{ ZONES : ""
+  ZONES }o--o| STORES : "store_id"
+  ZONES ||--o| QR_POINTS : ""
+  STORES ||--o{ EXTERNAL_PROFILES : ""
+  USERS ||--o{ CHANGE_REQUESTS : "taklif qiladi"
+  USERS ||--o{ AUDIT_LOG : ""
+  QR_POINTS ||--o{ EVENTS : "src"
+```
+
+| Jadval | Asosiy maydonlar | Izoh |
+|---|---|---|
+| `users` | email, parol xeshi, `role` (superadmin · content_manager · tenant · analyst), 2FA holati, `telegram_id` | Rol — global; do'kon bog'lanishi `store_members` da |
+| `store_members` | user_id, store_id, `is_content_owner` | Bir odam bir nechta do'konda bo'lishi mumkin |
+| `store_permissions` | store_id, `content_mode` (store · mall · both), bayroqlar: `can_edit_info`, `can_edit_catalog`, `can_promote`, `can_promo_code`, `can_view_analytics`, `can_view_sales`, `can_manage_payments`, `pickup_enabled`, `delivery_enabled` | F29; superadmin boshqaradi; har ijarachi amalida serverda tekshiriladi |
+| `stores` | slug, nomi (jsonb), tavsif (jsonb), logo, telefon, Telegram, ish vaqti (jsonb), `status` (draft · published · hidden), `completeness` (%), `search_text` | F5, F20; `search_text` — lotin+kirill+rus normallashtirilgan, `pg_trgm` indeks |
+| `categories` | slug, nomi (jsonb), tartib | F2 |
+| `products` | store_id, nomi, tavsif, narx, chegirma narxi, `mxik_code`, `vat_rate`, `status`, `search_text` | F21; MXIK R2 fiskal chek uchun (F30) |
+| `product_variants` | product_id, o'lcham/rang, qoldiq, SKU | F21 |
+| `product_images` | product_id, fayl yo'li, tartib, alt | F21 |
+| `promotions` | store_id, sarlavha, shart, banner, `starts_at`, `ends_at`, `status` | F6; muddat o'tsa worker nofaol qiladi |
+| `promo_codes` | store_id (yoki null = markaz), kod, chegirma, limit, ishlatilgan, muddat | F27 |
+| `floors` | nomi (jsonb), `sort_order`, fon rejasi rasmi, o'lcham | F4, F18; soni cheklanmagan |
+| `map_versions` | `status` (draft · published · archived), muallif, nashr vaqti | F18; ommaviy xarita faqat `published` ni ko'radi |
+| `zones` | map_version_id, floor_id, `type` (store · empty · service · entrance · lift · escalator · qr · parking), `polygon` (jsonb nuqtalar), store_id (null bo'lishi mumkin), yorliq | F4, F18 |
+| `qr_points` | zone_id, `code` (`qr-03`), joy nomi, `target` (ask · site · bot) | F19; "Siz shu yerdasiz" nuqtasi |
+| `external_profiles` | store_id (null = markaz), `kind` (instagram · telegram · google · yandex), URL | F28 |
+| `change_requests` | store_id, muallif, `entity` + `entity_id`, `payload` (jsonb farq), `status` (pending · approved · rejected), ko'rib chiquvchi, izoh | F9 moderatsiya; tasdiqlangach haqiqiy jadvalga yoziladi |
+| `audit_log` | actor, amal, ob'ekt, oldingi/yangi qiymat (sirlarsiz), IP, vaqt | F11; faqat qo'shiladi |
+| `events` | `type` (page_view · search · store_view · contact_click · promo_view · qr_scan · bot_command), store_id, `source` (direct · qr · bot · utm), qr_code, sessiya xeshi, vaqt | F12, F19; IP saqlanmaydi |
+
+### 3.2 R2: savdo
+
+```mermaid
+erDiagram
+  STORES ||--o{ PAYMENT_CREDENTIALS : "versiyalar"
+  PAYMENT_CREDENTIALS ||--o{ PAYMENT_CREDENTIAL_EVENTS : "tarix"
+  STORES ||--o{ FULFILMENT_FLOWS : "olib ketish / yetkazish"
+  FULFILMENT_FLOWS ||--o{ FLOW_STEPS : "bosqichlar"
+  CUSTOMERS ||--o{ ORDERS : ""
+  STORES ||--o{ ORDERS : ""
+  ORDERS ||--o{ ORDER_ITEMS : ""
+  ORDERS ||--o{ ORDER_STATUS_HISTORY : ""
+  ORDERS ||--o{ TRANSACTIONS : ""
+  PAYMENT_CREDENTIALS ||--o{ TRANSACTIONS : "qaysi kalit"
+  TRANSACTIONS ||--o| FISCAL_RECEIPTS : ""
+  ORDERS ||--o{ RETURN_REQUESTS : ""
+  RETURN_POLICIES ||--o{ RETURN_REQUESTS : "qaysi qoida"
+  ORDERS ||--o| REVIEWS : "faqat xaridor"
+```
+
+| Jadval | Asosiy maydonlar | Izoh |
+|---|---|---|
+| `customers` | telefon yoki Telegram ID, ism, rozilik vaqti | Ro'yxat majburiy emas; buyurtma uchun minimal ma'lumot |
+| `payment_credentials`, `payment_credential_events` | 5.1-bo'limga qarang | F31 |
+| `fulfilment_flows` | `method` (pickup · delivery), `scope` (global yoki store_id), `enabled` | F23; superadmin yoqadi |
+| `flow_steps` | flow_id, tartib, kod (`new` · `paid` · `ready` · `picked_up`…), nomi (jsonb), mijozga xabar | F23; jarayon sxemasini superadmin yozadi |
+| `orders` | raqam, store_id, customer_id, `method`, joriy qadam, summa, chegirma, promo_code_id, kanal (site · bot), olib ketish kodi | F23; bir buyurtma — bitta do'kon |
+| `order_items` | order_id, product/variant, nom va narx **nusxasi**, soni, MXIK | Narx keyin o'zgarsa ham buyurtma o'zgarmaydi |
+| `order_status_history` | order_id, qadam, kim, vaqt | Holat tarixi |
+| `transactions` | order_id, provider, `credential_id`, provayder ID, summa, `status`, `idempotency_key`, xom webhook (sirlarsiz) | F22; webhook shu kalit versiyasi bilan tekshiriladi |
+| `fiscal_receipts` | transaction_id, chek ID, fiskal belgi, QR havola, `status`, urinishlar | F30; worker qayta yuboradi |
+| `return_policies` | `scope` (mall · store_id), muddat (kun), shartlar (jsonb), versiya | F24; do'kon siyosati markaz minimumidan kam bo'la olmaydi (serverda tekshiriladi) |
+| `return_requests` | order_id, items, sabab (`dislike` · `wrong_size` · `defect` · `other`), tavsif, rasmlar, `status`, qaytarilgan summa | F24 |
+| `reviews` | order_id (unique), store_id, baho 1–5, matn, `status` (pending · published · hidden), do'kon javobi | F25; faqat yakunlangan buyurtma egasi yozadi |
+
+Savdo jurnali (F26) alohida jadval emas: `orders` + `order_items` + `transactions` + `return_requests`
+ustidagi **view** (do'kon uchun `store_id` filtri bilan), eksport CSV/Excel.
 
 ## 4. Asosiy oqimlar (flows)
-<Masalan: ro'yxatdan o'tish, mahsulot qidirish, admin kontent qo'shishi.>
+
+### 4.1 Ijarachi o'zgarishi → moderatsiya → nashr (F8, F9, F29)
+```mermaid
+sequenceDiagram
+  actor T as Ijarachi
+  participant W as Next.js
+  participant DB as PostgreSQL
+  actor M as Kontent-menejer
+  T->>W: Tovar narxi / aksiya o'zgarishi
+  W->>W: Sessiya, rol, store_members, store_permissions tekshiruvi
+  W->>DB: change_requests (pending) + audit_log
+  M->>W: Moderatsiya navbati
+  M->>W: Tasdiqlash
+  W->>DB: Haqiqiy jadvalga yozish, status=approved, audit_log
+  W-->>T: Bildirishnoma (kabinet / bot)
+```
+`content_mode = mall` bo'lsa, ijarachi tahrir qila olmaydi; markaz xodimi to'g'ridan-to'g'ri yozadi (audit bilan).
+
+### 4.2 Xarita muharriri: qoralama → nashr (F18)
+1. Superadmin `draft` xarita versiyasini ochadi (oxirgi `published` nusxasi).
+2. Qavat qo'shadi yoki tartiblaydi, fon rejasini yuklaydi, zonalarni chizadi va do'konga bog'laydi.
+3. Tekshiruv: bog'lanmagan do'kon zonasi, ustma-ust zonalar, bitta do'kon ikki joyda — xato yoki ogohlantirish.
+4. Nashr: tranzaksiyada `draft → published`, eski `published → archived`, sahifa keshi yangilanadi.
+5. Xato bo'lsa, oldingi versiyani qayta nashr qilish (rollback).
+
+### 4.3 QR skan → sayt yoki bot → analitika (F15a, F19)
+```mermaid
+sequenceDiagram
+  actor U as Mehmon
+  participant W as Next.js
+  participant B as Bot
+  participant DB as PostgreSQL
+  U->>W: /q/qr-03 (stikerdagi QR)
+  W->>DB: events: qr_scan (qr-03)
+  W-->>U: Tanlov: "Saytda ochish" / "Telegramda ochish"
+  alt Sayt
+    U->>W: /uz/map?from=qr-03
+    W-->>U: Xarita, "Siz shu yerdasiz" belgisi
+  else Bot
+    U->>B: t.me/BOT?start=qr-03
+    B->>W: POST /api/internal/events (servis tokeni)
+    B-->>U: Menyu + "Siz shu yerdasiz"
+  end
+```
+
+### 4.4 Bot so'rovi (F7)
+Telegram → Caddy → `bot` (`X-Telegram-Bot-Api-Secret-Token` tekshiruvi) → Next.js `GET /api/internal/stores?q=…`
+(servis tokeni, faqat o'qish va hodisa yozish huquqi) → javob → bot xabari va "Saytni ochish" tugmasi.
+Ijarachi rejimi: bot foydalanuvchining `telegram_id` si `users` ga bog'langan bo'lsa, o'zgarish 4.1 oqimiga tushadi.
+
+### 4.5 Buyurtma va to'lov (R2: F22, F23, F30, F31)
+```mermaid
+sequenceDiagram
+  actor C as Xaridor
+  participant W as Next.js
+  participant DB as PostgreSQL
+  participant P as Payme/Click (do'kon hisobi)
+  participant J as Worker
+  C->>W: Savat → buyurtma (olib ketish)
+  W->>DB: Narx va chegirma serverda hisoblanadi, orders (new)
+  W->>DB: Do'konning active kaliti (shifrdan faqat xotirada ochiladi)
+  W->>P: To'lov yaratish (do'kon merchant ID)
+  W-->>C: Provayder to'lov sahifasiga yo'naltirish
+  C->>P: Karta ma'lumoti (bizga kelmaydi)
+  P->>W: Webhook
+  W->>W: Imzo — transactions.credential_id kaliti bilan, idempotentlik
+  W->>DB: transactions=paid, orders qadami=paid
+  W->>J: Fiskal chek vazifasi
+  J->>P: Chek ma'lumoti (MXIK, kassa ID), qayta urinish bilan
+  J->>DB: fiscal_receipts
+  W-->>C: Chek havolasi, olib ketish kodi
+```
+
+### 4.6 Qaytarish (R2: F24)
+Xaridor buyurtmadan qaytarish so'rovi yuboradi (sabab, tavsif, rasm) → server amaldagi `return_policies`
+(do'kon qoidasi yoki markaz minimumi) bo'yicha muddatni tekshiradi → do'kon ko'rib chiqadi → tasdiqlansa
+pul **do'konning o'sha provayder hisobi** orqali qaytariladi (cancel/refund) → teskari chek → savdo jurnalida ko'rinadi.
+
+### 4.7 Fon vazifalari (worker)
+| Vazifa | Qachon |
+|---|---|
+| Muddati o'tgan aksiya va promokodlarni nofaol qilish | Har 10 daqiqa |
+| 30 kundan eski kontent bo'yicha eslatma (F20) | Har kuni |
+| Fiskal chekni qayta yuborish (R2) | Xato bo'lganda, oshib boruvchi kutish bilan |
+| `retired` kalit grace muddati tugashi → `revoked` (R2) | Har soat |
+| Kunlik backup (`pg_dump` + media) serverdan tashqariga | Har kecha |
 
 ## 5. Xavfsizlik
-> 2026-12-14: bu bo'lim birinchi to'ldirildi (kalit hayot sikli va tekshiruv ro'yxati). 1–4 va 6-bo'limlar keyin.
+### 5.0 Umumiy
+- **Kirish:** sessiya cookie (`HttpOnly`, `Secure`, `SameSite=Lax`); admin va kontent-menejerga TOTP 2FA majburiy; ijarachiga tavsiya; muhim amallar (kalit, ruxsat, rol o'zgarishi) oldidan 2FA qayta tasdig'i.
+- **Avtorizatsiya:** har server amalida 3 tekshiruv — rol → `store_members` (shu do'konmi) → `store_permissions` bayrog'i. Brauzerdagi yashirin tugma himoya hisoblanmaydi.
+- **Bot ↔ web:** ichki API faqat servis tokeni bilan, faqat kerakli amallar; Telegram webhook maxfiy tokeni tekshiriladi.
+- **Sirlar:** `.env` (DB parol, auth sir, master kalit, bot token, servis token); `NEXT_PUBLIC_*` da sir yo'q.
+- **Infra:** Clary bilan bir VPS da, lekin alohida Docker tarmog'i, alohida DB foydalanuvchisi va bazasi (#35).
 
 ### 5.1 Do'kon to'lov kalitining hayot sikli (PRD F31)
 
@@ -92,3 +325,55 @@ Har band PRD talabi va bosqich bilan bog'langan. Stage tugaganda uning bandlari 
 | S18 | To'lov va auth kodi mustaqil review dan o'tadi; topilganlar yopiladi | AGENTS.md 7 | 11 |
 
 ## 6. Papkalar tuzilmasi
+
+```text
+mall-portal/
+├── web/                         # Next.js ilova (sayt, admin, kabinet, API)
+│   ├── prisma/
+│   │   ├── schema.prisma
+│   │   └── migrations/          # maxsus indekslar (pg_trgm, qisman unique) SQL da
+│   ├── src/
+│   │   ├── app/
+│   │   │   ├── [locale]/        # uz · cy · ru
+│   │   │   │   ├── (public)/    # bosh, do'konlar, do'kon, xarita, aksiyalar, q/[code]
+│   │   │   │   ├── admin/       # superadmin, kontent-menejer, analitik
+│   │   │   │   └── cabinet/     # ijarachi kabineti
+│   │   │   └── api/
+│   │   │       ├── health/      # GET /health → 200 + VERSION
+│   │   │       ├── internal/    # bot uchun (servis tokeni)
+│   │   │       └── webhooks/    # payme, click (R2)
+│   │   ├── server/              # faqat serverda ishlaydigan kod
+│   │   │   ├── db.ts
+│   │   │   ├── auth/            # sessiya, 2FA, rate limit
+│   │   │   ├── permissions/     # rol + store_permissions tekshiruvi
+│   │   │   ├── moderation/
+│   │   │   ├── search/          # transliteratsiya, normallashtirish
+│   │   │   ├── map/             # zonalar tekshiruvi, nashr
+│   │   │   ├── analytics/
+│   │   │   ├── media/           # saqlash interfeysi, sharp
+│   │   │   ├── payments/        # R2: adapter, providers/payme.ts, providers/click.ts, credentials/
+│   │   │   └── fiscal/          # R2
+│   │   ├── jobs/                # worker vazifalari (pg-boss)
+│   │   ├── components/
+│   │   ├── i18n/                # uz.json, cy.json, ru.json
+│   │   └── styles/              # v3 dizayn tokenlari
+│   └── tests/
+├── bot/                         # Python aiogram
+│   ├── app/
+│   │   ├── handlers/            # start (qr-…), qidiruv, aksiyalar, ijarachi
+│   │   ├── keyboards/
+│   │   ├── i18n/
+│   │   └── api_client.py        # Next.js ichki API mijozi
+│   ├── tests/
+│   └── pyproject.toml
+├── infra/
+│   ├── docker-compose.yml       # web, worker, bot, postgres (Clary dan alohida tarmoq)
+│   ├── Caddyfile.snippet
+│   └── backup/
+├── docs/  ai-log/  scripts/     # hujjatlar va mentor qoidalari (mavjud)
+├── .env.example                 # bo'sh qiymatlar
+├── VERSION  CHANGELOG.md  TODOS.md  README.md
+```
+
+**Qoida:** `src/server/` dagi kod brauzer to'plamiga tushmasligi kerak (`server-only` importi). Sirlar va
+do'kon kalitlari faqat shu papkadagi kodda ochiladi.
