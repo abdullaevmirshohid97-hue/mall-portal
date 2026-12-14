@@ -148,3 +148,11 @@
 - **Tekshiruv savoli:** Kiosk QR kodi React Native ilovani ochishi kerak bo'lsa, ilovasi yo'q mijoz bilan nima bo'ladi?
 - **Holat:** needs review
 
+
+## 2026-12-14 — Dizayn tokenlari va kunduzgi/tungi mavzu
+- **Faza / stage:** 4, Stage 2.0
+- **Qaror / vaziyat:** Ranglar komponentlarda emas, CSS o'zgaruvchilarida (`--canvas`, `--ink`, `--primary`, `--coral`...) turadi. Tungi rejim faqat shu o'zgaruvchilarni almashtiradi (`<html data-theme="night">`), komponentlar o'zgarmaydi. Mavzuni sahifa chizilishidan **oldin** `<head>` dagi kichik skript tanlaydi: kechqurun 18:00–06:00 yoki telefonda qorong'i rejim → tungi; foydalanuvchi tugma bilan tanlasa, o'sha tanlov `localStorage` da saqlanadi. Shrift: Manrope (konseptdagi Plus Jakarta Sans da to'liq kirill yo'q — `/ru` va `/cy` boshqa shriftda chiqib qolardi).
+- **Nega:** Bitta joyda o'zgaruvchi — bitta joyda tahrir: rangni almashtirish uchun 30 ta faylni emas, bitta `globals.css` ni o'zgartiramiz. Skript React dan oldin ishlaydi, shuning uchun kechqurun sahifa avval oq bo'lib, keyin qorayib "miltillamaydi". Qoida (`pickTheme`) toza funksiya — 7 ta test bilan tekshirildi va o'sha funksiyaning matni skriptga ko'chiriladi, ya'ni test qilingan kod aynan brauzerda ishlaydi.
+- **Muqobil:** Har komponentda `dark:` klasslari (har joyda ikki rang yozish, unutish oson); mavzuni serverda soat bo'yicha tanlash (server vaqti va mijoz vaqti farq qilishi mumkin, sahifani keshlab bo'lmaydi).
+- **Tekshiruv savoli:** Agar mavzuni React komponenti `useEffect` ichida tanlasa, kechqurun sahifa ochilganda foydalanuvchi nimani ko'radi?
+- **Holat:** needs review

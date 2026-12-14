@@ -40,7 +40,11 @@ Konsept fayli: `docs/design/concept-v2-day.html` (`?view=site`, `?view=kiosk`, `
 
 ## Uchta kirish nuqtasi, uchta til
 
-<img src="docs/screenshots/stage1-site-uz.png" alt="Saytning bosh sahifasi, o'zbek lotin tilida" width="100%">
+<img src="docs/screenshots/stage2-home-day-uz.png" alt="Saytning bosh sahifasi kunduzgi dizaynda, o'zbek lotin tilida" width="100%">
+
+Kechqurun (18:00 dan) yoki telefonda qorong'i rejim yoqilganda sayt o'zi tungi rangga o'tadi; yuqoridagi tugma bilan qo'lda ham almashtiriladi.
+
+<img src="docs/screenshots/stage2-home-night-uz.png" alt="Saytning bosh sahifasi tungi rejimda" width="100%">
 
 Bitta ilova uchta manzilda ishlaydi: `[domen]` (sayt), `admin.[domen]` (superadmin paneli), `kabinet.[domen]` (do'kon kabineti). Har manzil faqat o'z bo'limini ochadi va o'z cookie sini saqlaydi. Interfeys o'zbek lotin (`/uz`), o'zbek kirill (`/cy`) va rus (`/ru`) tillarida.
 

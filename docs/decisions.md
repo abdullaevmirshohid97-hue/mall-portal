@@ -11,6 +11,11 @@ Rejected: <alternatives and why not>
 Revisit when: <the condition that would change it>
 -->
 
+## 2026-12-14 — Design tokens as CSS variables; Manrope instead of Plus Jakarta Sans
+Why: Stage 2.0. All colours live in globals.css variables mapped to Tailwind (`bg-canvas`, `text-ink`, `bg-primary`...); the night theme only swaps the variables, so components carry no `dark:` pairs. Plus Jakarta Sans (concept v2) has no basic Cyrillic subset in Google Fonts, so Russian and Uzbek Cyrillic would fall back; Manrope has latin, latin-ext and cyrillic and looks close. Primary buttons are ink-black by day and champagne by night.
+Rejected: Tailwind `dark:` classes everywhere (two colours per element, easy to miss); Plus Jakarta Sans (no Cyrillic); Onest/Golos (good Cyrillic, but less like the approved concept).
+Revisit when: The customer has a brand book with its own font or colours.
+
 ## 2026-12-14 — Screens and kiosk are in R1 as a new Stage 5; later stages shift by one
 Why: The developer approved #42. The kiosk → phone route is the main new customer flow and needs the map and route (Stage 3) and promos (Stage 4), so it goes right after them. A new stage keeps every stage at 1–3 days; R1 grows from ~14 to ~17 days. Bot is now Stage 6, launch Stage 7 (0.7.0 = R1), R2 is Stage 8–12.
 Rejected: folding the kiosk into Stage 4 (a 5-day stage, too big to review and roll back); moving it to R2 (the customer flow would wait for payments).

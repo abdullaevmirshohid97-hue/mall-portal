@@ -1,8 +1,9 @@
 ## Now
 Phase 4 (Build): Stage 2 (0.2.0) on branch stage-2. #39, #40, #42 decided: web/PWA + Telegram, day design with auto night theme, kiosk as new Stage 5 (R1 ~17 days).
-In progress: Stage 2.0 design system and home page; next: 2A admin store and category CRUD.
+In progress: Stage 2.0 done on stage-2 (design tokens, day/night theme, home page, staff pages restyled); next: 2A admin store and category CRUD.
 
 ## Open
+- [ ] Retake the Stage 1 C auth screenshots in the new design (README 2FA image still shows the old colours)
 - [ ] Ask the customer #41 (screens and kiosks: count, size, devices), #43 (who places ads, marketing role), #44 (video requirements)
 - [ ] Ask the customer OPEN_QUESTIONS #31 (what "automatic cash register" means) and #32 (which payment providers each store has)
 - [ ] Ask the customer's lawyers #36 (server location for personal data) and #38 (which customer data a store may see and export)
