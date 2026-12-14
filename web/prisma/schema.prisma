@@ -30,6 +30,8 @@ enum ContentMode {
 
 enum PublishStatus {
   draft
+  /// Waiting for mall review (F9); only products use it.
+  pending
   published
   hidden
 
@@ -214,6 +216,8 @@ model StorePermission {
   canExportCustomers Boolean     @default(false) @map("can_export_customers")
   pickupEnabled      Boolean     @default(true) @map("pickup_enabled")
   deliveryEnabled    Boolean     @default(false) @map("delivery_enabled")
+  /// New and changed products wait for mall approval before they go live (F9).
+  requiresReview     Boolean     @default(true) @map("requires_review")
   /// Bumped on every change (S21).
   version            Int         @default(1)
   updatedAt          DateTime    @updatedAt @map("updated_at")
@@ -349,6 +353,8 @@ model Product {
   /// Manual order set by dragging cards in the cabinet (F39); smaller = first.
   position     Int           @default(0)
   searchText   String        @default("") @map("search_text")
+  /// Why the mall sent the product back (F9); cleared when it is sent again.
+  reviewNote   String?       @map("review_note")
   createdAt    DateTime      @default(now()) @map("created_at")
   updatedAt    DateTime      @updatedAt @map("updated_at")
 
@@ -357,6 +363,7 @@ model Product {
   images   ProductImage[]
 
   @@index([storeId, position])
+  @@index([status, updatedAt], map: "products_status_updated_idx")
   @@map("products")
 }
 
