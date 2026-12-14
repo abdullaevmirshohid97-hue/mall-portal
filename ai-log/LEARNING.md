@@ -45,3 +45,19 @@
 - **Muqobil:** Statik SVG — juda tez boshlanadi va bitta qavat uchun yetarli; tayyor indoor-map xizmatlari — kuchli, lekin pullik va bog'lanib qolish xavfi.
 - **Tekshiruv savoli:** Statik SVG qachon yetarli bo'lardi?
 - **Holat:** needs review
+
+## 2026-12-14 — Reliz (release), stage va qadam
+- **Faza / stage:** 3 (Planning)
+- **Qaror / vaziyat:** Ish R1 va R2 relizlarga, har reliz stage'larga, har stage A/B/C/D qadamlarga bo'lindi (`docs/STAGES.md`).
+- **Nega:** **Reliz** — foydalanuvchiga chiqariladigan, o'z versiya raqami bor tayyor holat (masalan R1 = 0.6.0: portal ishlaydi, lekin to'lov hali yo'q). Relizdan keyin buyurtmachi foydalana boshlaydi va fikr beradi. **Stage** — 1–3 kunlik bo'lak, oxirida VERSION + CHANGELOG + git tag. **Qadam (A/B/C/D)** — bitta kichik commit. Agar biror narsa buzilsa, butun loyihani emas, bitta qadamni qaytarasiz.
+- **Muqobil:** Hammasini bitta katta relizda chiqarish. Bu faqat juda kichik loyihada yaxshi; bizda to'lov va fiskal chek 2 haftaga sig'maydi va portalni kechiktiradi.
+- **Tekshiruv savoli:** Nega to'lov R1 ga emas, R2 ga qo'yildi va R1 nimani beradi?
+- **Holat:** needs review
+
+## 2026-12-14 — Har do'kon o'z merchant hisobi va fiskal chek
+- **Faza / stage:** 2–3
+- **Qaror / vaziyat:** Bitta agregator + split o'rniga har do'kon o'z to'lov kalitlari va virtual kassasi bilan ulanadi; har to'lovga chek avtomatik chiqadi.
+- **Nega:** **Merchant** — to'lovni qabul qiluvchi, pul uning hisobiga tushadi. Har do'kon o'zi merchant bo'lsa, pul platformadan o'tmaydi va uni bo'lish (split) shart emas. Platforma faqat do'kon kaliti bilan to'lovni yaratadi va javobni (webhook) shu kalit bilan tekshiradi; kalitlar shifrlangan saqlanadi. **Fiskal chek** — soliq uchun majburiy elektron chek; u do'kon virtual kassasi va tovarning **MXIK** kodi orqali chiqadi, shuning uchun katalogda MXIK maydoni kerak.
+- **Muqobil:** Markaz merchant bo'lib, pulni agregator orqali do'konlarga bo'ladi (split). Bu markaz o'zi sotganda yoki do'konlarning o'z hisobi bo'lmaganda yaxshi, lekin huquqiy yuk ko'proq.
+- **Tekshiruv savoli:** Nega har do'konning to'lov kaliti shifrlangan bo'lishi va brauzerga hech qachon chiqmasligi kerak?
+- **Holat:** needs review
