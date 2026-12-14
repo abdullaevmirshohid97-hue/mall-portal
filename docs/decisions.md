@@ -11,6 +11,16 @@ Rejected: <alternatives and why not>
 Revisit when: <the condition that would change it>
 -->
 
+## 2026-12-14 — Stock is an append-only movement ledger; sale and stock deduction in one transaction
+Why: the developer requires that a sale always leaves the stock and every step is traceable (receipt date, batch/serial, sale time, seller). Quantity on hand is the sum of movements (receipt, sale, return, write-off, count adjustment), never edited in place; a sale writes the receipt, its movements and KPI in one DB transaction with a CHECK that stock cannot go below zero and an idempotency key so a double click cannot sell twice. Cost price lives only in owner-visible columns (RLS + role check).
+Rejected: a mutable `quantity` column (no history, lost updates when two cashiers sell at once); deducting stock in a background job (a crash between sale and deduction leaves stock wrong).
+Revisit when: offline sales are needed (a kiosk/POS without internet) — then sales queue locally and sync with the same idempotency keys.
+
+## 2026-12-14 — KPI from the amount actually paid; store discounts never reduce fixed salary
+Why: developer decision (#48): each seller has a personal rate on the post-discount paid amount; returns subtract KPI; a plan threshold can add a fixed bonus. Fixed salary is independent of store promotions.
+Rejected: KPI on list price (would pay commission on money the store never received).
+Revisit when: stores ask for profit-based commission (needs cost price per batch, already stored).
+
 ## 2026-12-14 — Product images: keep the original, serve generated WebP/AVIF sizes (proposal, F38)
 Why: 4K photos are 8–30 MB; sending them to a phone would take seconds and waste data, but zoom and 4K ad screens need full detail. Keeping the original and generating widths 480/960/1600/2560/3840 (sharp, already a Next.js dependency) gives each screen the smallest sharp file, and the original can be re-processed later.
 Rejected: storing only one resized copy (loses quality for 4K screens forever); serving originals (slow, expensive bandwidth).
