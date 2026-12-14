@@ -55,6 +55,34 @@
       "photos": "{n} ta rasm",
       "sum": "so'm",
       "notFound": "Do'kon topilmadi yoki vaqtincha yopiq."
+    },
+    "mapPage": {
+      "title": "Xarita",
+      "lead": "Qavatni tanlang, do'konni bosing yoki qidiring.",
+      "search": "Do'kon, raqam yoki tur",
+      "canvas": "{floor} xaritasi",
+      "category": "Tur",
+      "byFloor": "— qavatlar bo'yicha",
+      "count": "{n} ta",
+      "noneOnMap": "Xaritada hali bu turdagi do'kon yo'q.",
+      "clear": "Tozalash",
+      "noResults": "Hech narsa topilmadi.",
+      "floors": "Qavatlar",
+      "zoomIn": "Kattalashtirish",
+      "zoomOut": "Kichraytirish",
+      "fit": "Butun qavat",
+      "close": "Yopish",
+      "products": "Mahsulotlar",
+      "openStore": "Do'kon sahifasi",
+      "openStoreCount": "Do'kon sahifasi · {n} mahsulot",
+      "empty": "Xarita hali e'lon qilinmagan. Tez orada shu yerda bo'ladi.",
+      "showOnMap": "Xaritada ko'rish",
+      "legend": {
+        "lift": "Lift",
+        "escalator": "Eskalator",
+        "stairs": "Zina",
+        "wc": "WC"
+      }
     }
   },
   "admin": {

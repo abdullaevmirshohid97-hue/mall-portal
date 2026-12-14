@@ -9,6 +9,7 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { newFloor, type MapDoc } from "@/lib/map/doc";
 import { rect } from "@/lib/map/geometry";
 import { withPublicDb } from "./db";
+import { getPublicMap } from "./public-map";
 import { checkDraft, getEditorState, listVersions, openDraft, publishDraft, saveDraft, type Actor } from "./map";
 
 const owner = new Client({ connectionString: process.env.MIGRATION_DATABASE_URL });
@@ -121,6 +122,21 @@ describe("map versions", () => {
       "map.draft.save",
       "map.publish",
     ]);
+  });
+
+  it("the public map hides links to stores the public cannot see", async () => {
+    const hidden = await getPublicMap();
+    expect(hidden?.number).toBe(2);
+    expect(hidden?.doc.floors[0].zones[0].storeId).toBeUndefined();
+    expect(hidden?.stores).toEqual([]);
+    await owner.query("UPDATE stores SET status = 'published' WHERE id = $1", [storeId]);
+    try {
+      const shown = await getPublicMap();
+      expect(shown?.doc.floors[0].zones[0].storeId).toBe(storeId);
+      expect(shown?.stores.map((x) => [x.id, x.productCount])).toEqual([[storeId, 0]]);
+    } finally {
+      await owner.query("UPDATE stores SET status = 'draft' WHERE id = $1", [storeId]);
+    }
   });
 
   it("rolling back opens a draft from an older version", async () => {

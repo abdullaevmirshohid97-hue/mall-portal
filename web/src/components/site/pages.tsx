@@ -9,6 +9,7 @@ import { cleanSlug, filterStores, type DirectoryCategory, type DirectoryStore } 
 import type { Locale } from "@/lib/routing";
 import { matchesWords, MAX_QUERY, queryWords, searchKeyOf } from "@/lib/search";
 import * as publicData from "@/server/public";
+import { storeOnMap } from "@/server/public-map";
 import { ProductTile } from "./ProductTile";
 
 function Initials({ name }: { name: string }) {
@@ -187,6 +188,9 @@ export async function StoreBody({ locale, slug, q }: { locale: Locale; slug: str
   const words = queryWords(q);
   const products = words.length ? store.products.filter((p) => matchesWords(searchKeyOf(p.name), words)) : store.products;
   const tel = store.telegram?.replace(/^@/, "");
+  // F4: the button shows only when the store is on the published map (#72).
+  const onMap = await storeOnMap(store.id);
+  const m = await getTranslations("site.mapPage");
 
   return (
     <div className="relative z-10 mx-auto max-w-[1360px] px-6 pt-10 pb-16 sm:px-10 lg:px-20">
@@ -208,6 +212,15 @@ export async function StoreBody({ locale, slug, q }: { locale: Locale; slug: str
               ))}
             </p>
             {description && <p className="mt-4 max-w-[640px] leading-relaxed text-ink-2">{description}</p>}
+            {onMap && (
+              <Link href={`/${locale}/map?store=${store.slug}`} className="btn btn-primary mt-5 inline-flex gap-2">
+                <svg viewBox="0 0 24 24" className="size-4" fill="none" stroke="currentColor" strokeWidth={2} aria-hidden="true">
+                  <path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21Z" />
+                  <circle cx={12} cy={9.5} r={2.5} />
+                </svg>
+                {m("showOnMap")}
+              </Link>
+            )}
           </div>
         </div>
         <dl className="grid content-start gap-3 text-sm">

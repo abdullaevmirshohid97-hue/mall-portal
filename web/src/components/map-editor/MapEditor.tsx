@@ -61,7 +61,7 @@ const MARKER_TOOLS: MarkerKind[] = MARKER_KINDS.filter((k) => k !== "logo") as M
 const HANDLES: [number, number][] = [[0, 0], [0.5, 0], [1, 0], [1, 0.5], [1, 1], [0.5, 1], [0, 1], [0, 0.5]];
 const SAVE_DELAY = 1800;
 
-const markerSize = (kind: MarkerKind, u: number) => (kind === "plant" ? 2.6 : kind === "text" ? 3 : kind === "logo" ? 5 : 2.4) * u;
+const markerSize = (kind: MarkerKind, u: number) => (kind === "plant" ? 2.6 : kind === "fountain" ? 8 : kind === "text" ? 3 : kind === "logo" ? 5 : 2.4) * u;
 
 function fitView(f: Floor): View {
   const pad = Math.max(f.width, f.height) * 0.04;
