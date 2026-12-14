@@ -21,3 +21,4 @@ Thumbs.db
 
 # local AI tool state (keep shared config)
 .claude/settings.local.json
+.claude/hook-errors.log
