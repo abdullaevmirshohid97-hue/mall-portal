@@ -197,6 +197,7 @@ export async function StoreEditBody({ locale, id, created }: { locale: Locale; i
             categories={await categoryOptions(actor, locale)}
             canEdit={canCatalog(role, "edit")}
             created={created}
+            logoUrl={store.logoUrl}
           />
           {perms && (
             <section id="permissions" className="rounded-[10px] border border-line bg-surface p-5 sm:p-6">

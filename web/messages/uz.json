@@ -161,8 +161,7 @@
       "close": "Yopiladi",
       "status": "Holati",
       "sortOrder": "Tartib raqami",
-      "logo": "Logotip",
-      "logoLater": "Rasm yuklash keyingi qadamda (2B) qo'shiladi."
+      "logo": "Logotip"
     },
     "card": {
       "title": "Kartochka standarti",
@@ -194,7 +193,22 @@
     },
     "homeIntro": "Markaz kontentini boshqarish",
     "storesCount": "{count} ta do'kon",
-    "categoriesCount": "{count} ta kategoriya"
+    "categoriesCount": "{count} ta kategoriya",
+    "logo": {
+      "title": "Logotip",
+      "preview": "Logotip",
+      "upload": "Logotip yuklash",
+      "replace": "Almashtirish",
+      "remove": "O'chirish",
+      "removeConfirm": "Logotip o'chirilsinmi?",
+      "uploading": "Yuklanmoqda…",
+      "saveFirst": "Avval do'konni saqlang, keyin logotip yuklang.",
+      "hint": "JPG, PNG yoki WebP, kamida 200 px, 5 MB gacha. Kvadratga sig'diriladi, kesilmaydi.",
+      "errors": {
+        "imageTooBig": "Fayl 5 MB dan katta",
+        "imageTooSmall": "Logotip juda kichik: uzun tomoni kamida 200 px bo'lsin"
+      }
+    }
   },
   "work": {
     "menu": "Menyu",

@@ -6,6 +6,7 @@ import { STORE_STATUSES, TEXT_LOCALES, type LocalizedText, type StoreStatus } fr
 import type { Locale } from "@/lib/routing";
 import { createStoreAction, updateStoreAction, type FormState } from "@/server/catalog-actions";
 import { Field, FormMessage, Section, SubmitButton, inputClass, useErrorText } from "./fields";
+import { LogoField } from "./LogoField";
 
 export type StoreFormValues = {
   name: LocalizedText;
@@ -29,8 +30,11 @@ export function StoreForm({
   categories,
   canEdit,
   created,
+  logoUrl,
 }: {
   id?: string;
+  /** Current logo (served from /media/l/...); uploaded separately from this form. */
+  logoUrl?: string | null;
   locale: Locale;
   initial: StoreFormValues;
   categories: { id: string; name: string }[];
@@ -81,9 +85,7 @@ export function StoreForm({
               <Field name="slug" label={t("field.slug")} hint={t("field.slugHint")} error={errorText(e.slug)}>
                 {(p) => <input {...p} name="slug" defaultValue={v.slug ?? ""} maxLength={60} className={`${inputClass} font-mono`} />}
               </Field>
-              <p className="text-sm text-ink-3">
-                <span className="font-semibold text-ink-2">{t("field.logo")}:</span> {t("field.logoLater")}
-              </p>
+              <LogoField storeId={id} url={logoUrl ?? null} canEdit={canEdit} />
             </div>
           </Section>
 
