@@ -9,6 +9,7 @@ import { LOCALES, type Locale } from "@/lib/routing";
 import { ThemeToggle } from "@/components/ui/ThemeToggle";
 import { SignOutButton } from "@/components/staff/SignOutButton";
 import { NavIcon, type IconName } from "./icons";
+import { WorkShortcuts } from "./WorkShortcuts";
 
 export type NavKey =
   | "home"
@@ -83,9 +84,14 @@ export async function WorkShell({
   const t = await getTranslations("work");
   const c = await getTranslations("common");
   const groups = navFor(area, locale);
+  // Only working sections get a live shortcut; "soon" items show none.
+  const shortcuts = Object.fromEntries(
+    groups.flatMap((g) => g.items).flatMap((i) => (i.shortcut && i.href ? [[i.shortcut, i.href]] : [])),
+  );
 
   return (
     <div className="work flex min-h-dvh flex-1 flex-col lg:grid lg:grid-cols-[240px_1fr]">
+      <WorkShortcuts keys={shortcuts} />
       <aside className="flex flex-col gap-1 bg-chrome px-3 py-4 text-chrome-text lg:sticky lg:top-0 lg:h-dvh">
         <div className="flex items-center justify-between px-2 pb-3 lg:pb-4">
           <Link href={`/${locale}`} className="flex items-center gap-2.5 text-[15px] font-bold tracking-[0.18em] text-white">
@@ -167,7 +173,7 @@ function NavLink({ item, active, label, soon }: { item: NavItem; active: boolean
     >
       <NavIcon name={item.icon} />
       {label}
-      {item.shortcut && (
+      {item.shortcut && item.href && (
         <kbd className="ml-auto rounded border border-chrome-line px-1.5 font-mono text-[11px] text-chrome-mute max-lg:hidden">{item.shortcut}</kbd>
       )}
     </Link>
