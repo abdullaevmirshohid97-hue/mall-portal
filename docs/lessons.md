@@ -7,6 +7,8 @@ that prevents it next time. Newest first.
 - YYYY-MM-DD — <what happened> → Rule: <what we do from now on>
   e.g. 2026-12-20 — Deploy failed because .env was missing on the server → Rule: every new env var goes into .env.example in the same commit.
 -->
+- 2026-12-14 — Raising the Next.js server-action body limit to 32 MB for photo upload applied to every action and before auth (found by independent review) → Rule: never raise a global body limit for one endpoint; give big uploads their own route that checks auth first and reads the body with a hard cap.
+- 2026-12-14 — A CDP touch tap sent 0 ms after a touch drag ended produced no click (Chrome treats it as stopping a fling) and looked like a page crash → Rule: in touch tests wait ~150–200 ms between gestures, as a real finger does, before calling it a bug.
 - 2026-12-14 — A product test inserted a store with raw SQL and failed on "null value in column updated_at": Prisma's `@updatedAt` is filled by the client, the column has no DB default → Rule: test rows written with raw SQL set `updated_at = now()` (or go through Prisma).
 - 2026-12-14 — `Set-Content -Encoding utf8` in Windows PowerShell 5.1 wrote a BOM at the top of a test file → Rule: edit source files with the editor tools or Python, never with Set-Content; if PowerShell must write, check the first bytes.
 - 2026-12-14 — After saving, the product form lost its "Saqlandi" message because its React key included `updatedAt`, so the refresh re-mounted it → Rule: key a form by the record id only; let the form's own submit counter re-mount it.

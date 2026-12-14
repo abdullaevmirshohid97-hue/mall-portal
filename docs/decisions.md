@@ -11,6 +11,26 @@ Rejected: <alternatives and why not>
 Revisit when: <the condition that would change it>
 -->
 
+## 2026-12-14 — Performance budget: ≤ 20 ms for local touch feedback, ≤ 1 s for server actions; measured, not assumed
+Why: the developer asked for "no more than 20 ms, never over 1 s". One frame at 60 Hz is 16.7 ms, so local feedback (drag, swipe, open the viewer) must be done in the same frame; anything that goes to the server shows its result at once and confirms later. Measured on a 1366×768 touch device (dev build): tap → photo 22 ms, swipe → next photo 16–17 ms, sharp 1600 px copy 94 ms. Big originals (30–50 MB) are never decoded on screen: decoding a 50 MP JPEG takes hundreds of ms on any device; a screen-sized WebP copy is opened instead.
+Rejected: showing the original file in the viewer (slow decode, high RAM); no budget at all (regressions go unnoticed).
+Revisit when: production-build measurements or kiosk hardware (#61) show the budget is missed.
+
+## 2026-12-14 — Proposal: desktop and kiosk apps as a Tauri 2 shell around the same web app, with a local cache and a sync queue (pending #59, #60)
+Why: Tauri uses the OS webview, so the installer is a few MB and RAM use is lower than Electron (one benchmark: 8.6 MiB vs 244 MiB on disk, ~172 vs ~409 MB RAM; see RESEARCH 6). A native shell gives a guaranteed local disk cache (browser storage can be evicted unless persistent), full-screen lock for kiosks and access to printers and scanners for the POS. The UI stays one codebase. The Telegram bot gets the same "load once" effect by storing each photo's file_id after the first upload and resending by file_id.
+Rejected: Electron (bigger installer and RAM, same benefit); PWA only (simplest, but storage is best-effort and kiosk lock depends on the browser; kept as the web fallback); a separate native app (two UIs to maintain).
+Revisit when: the developer picks the technology (#59) or the kiosk OS is not Windows/Linux (#61).
+
+## 2026-12-14 — Load protection lives in front of the app (reverse proxy + CDN); the app adds per-user limits and a bounded image queue
+Why: a load test of one Node process (production build, 100 parallel clients) gave ~365 req/s for /media and ~254 req/s for a page, all 200, p95 under 0.5 s. That is fine for normal traffic but no single process survives a real DDoS; that has to be absorbed before it reaches Node: nginx limit_req/limit_conn, /media served as static files with a 30-day cache, and a CDN/DDoS service in front. Inside the app: upload rate limit per user (120 per 10 min), at most 2 images processed at once and 8 waiting (the rest get "busy"), body read with a hard cap after auth.
+Rejected: rate limiting by IP inside Node only (spoofable behind a proxy, still burns CPU); no queue cap (a burst of 4K uploads could exhaust memory).
+Revisit when: traffic numbers from production, or when the rate limit must be shared across several app instances (then Redis).
+
+## 2026-12-14 — Photo upload moves from a server action to an authenticated route handler; server actions back to the 1 MB default (supersedes the "one server action per photo" part of the photo storage decision)
+Why: an independent review found that raising the server-action body limit to 32 MB applied to every action, before any auth check, so anyone could send 32 MB bodies. The route checks Origin, session and store first, then the per-user rate limit, then reads the body with a hard cap (413 above it). Also added: security headers (nosniff, frame DENY, CSP frame-ancestors, Referrer-Policy, Permissions-Policy), a DB trigger that forbids moving a product to another store, row locks for photo checks, and a 50 MP / 1:4 shape limit for images.
+Rejected: keeping the action with a larger limit (limit is global); a separate upload service (more to run for one endpoint).
+Revisit when: uploads go directly to object storage with signed URLs (if media moves off the app server).
+
 ## 2026-12-14 — Design v3 is applied through a `.work` wrapper (admin and cabinet only); the public site keeps v2
 Why: the developer approved Lapis & Saffron for work screens; the public site was not part of the request. A scoped class remaps the old token names (coral, sky, mint, sun) to v3 colours, so the Stage 2A admin forms switched without rewriting every component.
 Rejected: changing the global tokens (would repaint the public site unasked); a second Tailwind theme (two builds, more to maintain).
