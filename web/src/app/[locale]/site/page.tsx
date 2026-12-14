@@ -1,19 +1,19 @@
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { notFound } from "next/navigation";
-import { LocaleSwitcher } from "@/components/LocaleSwitcher";
+import Link from "next/link";
 import { RouteIllustration } from "@/components/site/RouteIllustration";
+import { SiteHeader } from "@/components/site/SiteHeader";
 import { Scene } from "@/components/ui/Scene";
-import { ThemeToggle } from "@/components/ui/ThemeToggle";
 import { isLocale } from "@/lib/routing";
+import { MAX_QUERY } from "@/lib/search";
 
-// Home page, design concept v2. Search, stores, map and promos are wired to
-// real data in Stage 2D, 3 and 4; until then they are marked "soon".
+// Home page, design concept v2. Search and the store directory work (Stage 2D);
+// the map and promos come in Stages 3 and 4 and are marked "soon" until then.
 export default async function SiteHome({ params }: PageProps<"/[locale]/site">) {
   const { locale } = await params;
   if (!isLocale(locale)) notFound();
   setRequestLocale(locale);
   const t = await getTranslations("site.home");
-  const c = await getTranslations("common");
 
   const features = [
     { key: "stores", color: "bg-coral" },
@@ -25,15 +25,7 @@ export default async function SiteHome({ params }: PageProps<"/[locale]/site">) 
     <main className="relative isolate flex-1 overflow-hidden">
       <Scene />
 
-      <header className="glass relative z-10 mx-4 mt-4 flex items-center justify-between gap-4 rounded-full py-2.5 pr-2.5 pl-6 sm:mx-10 sm:mt-6">
-        <span className="text-[17px] font-extrabold tracking-[0.3em] sm:text-[19px]">
-          POYTAXT<span className="text-coral">.</span>
-        </span>
-        <div className="flex items-center gap-3 sm:gap-5">
-          <LocaleSwitcher current={locale} />
-          <ThemeToggle labels={{ day: c("themeDay"), night: c("themeNight") }} />
-        </div>
-      </header>
+      <SiteHeader locale={locale} />
 
       <div className="relative z-10 mx-auto grid max-w-[1360px] gap-10 px-6 pt-14 pb-10 sm:px-10 lg:grid-cols-[1fr_430px] lg:items-center lg:gap-16 lg:px-20 lg:pt-20">
         <section>
@@ -43,24 +35,23 @@ export default async function SiteHome({ params }: PageProps<"/[locale]/site">) 
           </h1>
           <p className="mt-6 max-w-[540px] text-base leading-relaxed text-ink-2 sm:text-lg">{t("heroLead")}</p>
 
-          <div className="glass mt-8 flex max-w-[620px] items-center gap-3 rounded-full py-2 pr-2 pl-6">
+          <form action={`/${locale}/stores`} method="get" role="search" className="glass mt-8 flex max-w-[620px] items-center gap-3 rounded-full py-2 pr-2 pl-6">
             <label htmlFor="site-search" className="sr-only">
               {t("searchPlaceholder")}
             </label>
             <input
               id="site-search"
-              disabled
+              name="q"
+              type="search"
+              maxLength={MAX_QUERY}
               placeholder={t("searchPlaceholder")}
-              aria-describedby="site-search-soon"
-              className="min-w-0 flex-1 bg-transparent text-[15px] text-ink outline-none placeholder:text-ink-3 disabled:cursor-not-allowed"
+              className="min-w-0 flex-1 bg-transparent text-[15px] text-ink outline-none placeholder:text-ink-3"
             />
-            <button type="button" className="btn btn-primary" aria-disabled="true" disabled>
+            <button type="submit" className="btn btn-primary">
               {t("searchButton")}
             </button>
-          </div>
-          <p id="site-search-soon" className="mt-3 pl-6 text-sm text-ink-3">
-            {t("searchSoon")}
-          </p>
+          </form>
+          <p className="mt-3 pl-6 text-sm text-ink-3">{t("searchHint")}</p>
         </section>
 
         <article className="glass rounded-[30px] p-3.5 motion-safe:animate-[float_7s_ease-in-out_infinite]">
@@ -76,20 +67,36 @@ export default async function SiteHome({ params }: PageProps<"/[locale]/site">) 
       </div>
 
       <ul className="relative z-10 mx-auto grid max-w-[1360px] gap-4 px-6 pb-10 sm:px-10 md:grid-cols-3 lg:px-20">
-        {features.map(({ key, color }) => (
-          <li key={key} className="glass flex items-start justify-between gap-4 rounded-[22px] px-5 py-4">
-            <div>
-              <h3 className="flex items-center gap-2.5 text-lg font-bold">
-                <span className={`size-2.5 rounded-full ${color}`} aria-hidden="true" />
-                {t(`${key}Title`)}
-              </h3>
-              <p className="mt-1 text-sm text-ink-2">{t(`${key}Text`)}</p>
-            </div>
-            <span className="rounded-full bg-sun/25 px-2.5 py-1.5 text-xs font-bold whitespace-nowrap text-ink">
-              {t("soon")}
-            </span>
-          </li>
-        ))}
+        {features.map(({ key, color }) => {
+          const ready = key === "stores";
+          const body = (
+            <>
+              <div>
+                <h3 className="flex items-center gap-2.5 text-lg font-bold">
+                  <span className={`size-2.5 rounded-full ${color}`} aria-hidden="true" />
+                  {t(`${key}Title`)}
+                </h3>
+                <p className="mt-1 text-sm text-ink-2">{t(`${key}Text`)}</p>
+              </div>
+              {ready ? (
+                <span className="text-xl font-bold" aria-hidden="true">→</span>
+              ) : (
+                <span className="rounded-full bg-sun/25 px-2.5 py-1.5 text-xs font-bold whitespace-nowrap text-ink">{t("soon")}</span>
+              )}
+            </>
+          );
+          return (
+            <li key={key}>
+              {ready ? (
+                <Link href={`/${locale}/stores`} className="glass flex h-full items-start justify-between gap-4 rounded-[22px] px-5 py-4 transition hover:-translate-y-0.5">
+                  {body}
+                </Link>
+              ) : (
+                <div className="glass flex h-full items-start justify-between gap-4 rounded-[22px] px-5 py-4">{body}</div>
+              )}
+            </li>
+          );
+        })}
       </ul>
     </main>
   );
