@@ -252,3 +252,19 @@
 - **Muqobil:** proxy.ts da slugni oldindan tekshirib haqiqiy 404 qaytarish — har so'rovda qo'shimcha baza so'rovi.
 - **Tekshiruv savoli:** Nima uchun streaming boshlangandan keyin status kodini o'zgartirib bo'lmaydi?
 - **Holat:** needs review
+
+## 2026-12-15 — Xarita = bitta JSON hujjat + optimistik qulf (revision)
+- **Faza / stage:** 4 (Build), Stage 3
+- **Qaror / vaziyat:** Har xarita versiyasi `map_versions.doc` da bitta JSON; `floors`/`zones` jadvallari undan qayta yoziladigan indeks. Har saqlashda `revision` yuboriladi; bazadagi revision boshqa bo'lsa — "stale" xato.
+- **Nega:** Muharrirda bir sudrash — bitta yozuv; versiya va orqaga qaytish — hujjat nusxasi. Optimistik qulf ikki kishi bir vaqtda tahrirlaganda birining ishini jimgina o'chirib yuborishdan saqlaydi: kim oldin saqlasa o'tadi, ikkinchisi "yangilang" xabarini ko'radi.
+- **Muqobil:** Har zona alohida qator (normallashgan) — SQL so'rovlar uchun qulay, lekin har harakat ko'p yozuv; pessimistik qulf ("hozir X tahrirlayapti") — oddiyroq, lekin kimdir oynani ochiq qoldirsa hamma kutadi.
+- **Tekshiruv savoli:** Ikki muharrir bir vaqtda saqlasa, revision qanday himoya qiladi?
+- **Holat:** needs review
+
+## 2026-12-15 — Eng qisqa yo'l: Dijkstra va "soniya" narxi
+- **Faza / stage:** 4 (Build), Stage 3D
+- **Qaror / vaziyat:** Yo'laklar graf (tugun + qirra), do'kon/lift eng yaqin tugunga ulanadi, bir xil `connector` kalitli liftlar qavatlararo bog'lanadi. Dijkstra eng arzon yo'lni topadi; narx metr emas, soniya (lift kutish 30 s).
+- **Nega:** Dijkstra har qadamda eng yaqin hali ko'rilmagan tugunni oladi va qo'shnilarining masofasini yangilaydi — manfiy narx bo'lmasa, eng qisqa yo'l kafolatlanadi. Soniya liftni kutish va yurishni bitta o'lchovga keltiradi.
+- **Muqobil:** A* — katta xaritada tezroq (yo'nalish taxmini bilan), bizda graf kichik; serverda hisoblash — kioskda internet bo'lmasa ishlamaydi.
+- **Tekshiruv savoli:** Nega narxni metrda emas, soniyada hisobladik?
+- **Holat:** needs review

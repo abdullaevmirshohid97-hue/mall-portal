@@ -11,6 +11,16 @@ Rejected: <alternatives and why not>
 Revisit when: <the condition that would change it>
 -->
 
+## 2026-12-15 — Routes: Dijkstra over hand-drawn corridors with costs in seconds; lifts link every floor, escalators and stairs the next floor
+Why: the customer draws corridors by hand (#68), so the graph is small (≈100 nodes per floor) and a plain O(n²) Dijkstra answers in well under 1 ms in the browser — no server call, works on a kiosk offline. Seconds, not metres, let a lift's wait compete fairly with walking: lift 30 s wait + 6 s per floor, escalator 20 s and stairs 28 s per floor (ASSUMPTION, tune after the pilot). On the demo map the south entrance → C-302 route is "north 32 m → central escalator to floor 3 → west 65 m", the customer's own example. Shops are never walked through; a connector near the middle of a floor is called "central".
+Rejected: A* (no gain on a graph this small); routes on the server (a public endpoint to rate-limit, and kiosks need offline); automatic corridors from free space (the customer chose hand-drawn, #68).
+Revisit when: escalator direction matters (one-way pairs), or a floor plan grows past a few thousand nodes.
+
+## 2026-12-15 — The map is one JSON document per version; floors and zones tables are a derived index
+Why: the editor saves the whole floor set at once (undo, autosave, publish a version, roll back), which is one row update instead of hundreds of row diffs. zod validates the document on every save (limits on floors, zones, points). `floors`/`zones` are rewritten from the document on save and publish so SQL and RLS can still answer "which floor is store X on". Saves carry a revision number and lock the row (optimistic lock), so two editors cannot overwrite each other silently. At most one draft and one published version (partial unique indexes); the public reads only the published one, and links to stores the public cannot see are stripped before the document leaves the server.
+Rejected: normalised tables only (every drag = many writes; versions and rollback need copies anyway); a separate map service or GeoJSON tile server (overkill for 3–5 floors).
+Revisit when: two people need to edit the same floor at the same time (then per-floor documents or CRDT).
+
 ## 2026-12-15 — Stage 3 scope grows to the customer's map requirements: free drawing, stairs, store panel, category by floor, multi-floor routes (~5 days instead of 3)
 Why: the customer (2026-12-15) sent a reference picture and answers #66–#80: floors are drawn from scratch in the editor (no plan files, no fixed floor count); zones are moved, resized, reshaped and rotated; lifts, stairs, escalators and WC go anywhere; icons and emblems are placed; clicking a store shows its interior photos and products (F51); a category shows which floors have it (F50); routes go between floors by lift, stairs or escalator with side words (east/west). Only the superadmin publishes (#66).
 Rejected: a photo-realistic 3D map as in the reference picture — it is a render, not something a browser draws from data; we draw a 2D top view in the same warm style (shadows, logos, glowing route) and keep "3D view" as a later Could. Real brand logos in demo data — demo uses made-up names; tenants upload their own logos.

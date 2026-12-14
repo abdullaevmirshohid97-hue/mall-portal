@@ -1,8 +1,13 @@
 ## Now
-Phase 4 (Build): Stage 2 released as 0.2.0 on branch stage-2 (search, public pages, mall review, permission matrix, store logo; independent review findings fixed).
-Next: Stage 3 — map editor, public map, route, and the roles builder with staff invitations (F48). Waiting for answers: #65 (what review covers), #59–#64.
+Phase 4 (Build), Stage 3 on branch stage-3: map editor, versions/publish, public map with store panel, category by floor and multi-floor routes are done (commits up to 5ed3f7a); independent review running.
+Next: fix review findings, store interior photos (F51, #82), then release 0.3.0; roles builder + invitations (E) move to the next release.
 
 ## Open
+- [ ] Stage 3: store interior photos (F51) — store_photos table, cabinet upload, gallery in the map panel (#82)
+- [ ] Stage 3E (next release): roles builder + staff invitations (F48)
+- [ ] Tune route timings after the pilot (#81: lift wait, escalator/stairs per floor, one-way escalators)
+- [ ] Map editor: refactor its pan/zoom onto the shared useViewport hook
+- [ ] Restart the broken local dev server on :3000 ("static paths worker exited", every page 500)
 - [ ] Measure touch timings on a production build (dev numbers: tap→photo 22 ms, swipe 17 ms)
 - [ ] Write docs/DEPLOY.md load-protection part: nginx limit_req, static /media, CDN
 - [ ] Developer: choose desktop/kiosk technology (#59) and clarify "only desktop" (#60)
