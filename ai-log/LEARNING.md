@@ -131,3 +131,11 @@
 - **Tekshiruv savoli:** Nega parol to'g'ri bo'lsa ham, 2FA yoqilgan xodimga birinchi qadamda sessiya cookie berilmaydi?
 - **Javob (2026-12-14):** Uch bosqich: parol tekshiriladi → server vaqtinchalik holat yaratadi → TOTP to'g'ri bo'lgach to'liq sessiya cookie beriladi. "Ikkala faktor tasdiqlanmaguncha foydalanuvchi authenticated emas." To'g'ri va to'liq. Bizda vaqtinchalik holat — qisqa muddatli `__Host-admin.two_factor` cookie; u faqat 2FA endpointlarini ochadi, boshqa sahifa yoki API ni emas. Testda: parol qadamidan keyin `__Host-admin_session` yo'q.
 - **Holat:** understood
+
+## 2026-12-14 — CI (Continuous Integration) va /health
+- **Faza / stage:** 4, Stage 1 D
+- **Qaror / vaziyat:** Har push va PR da GitHub Actions o'zi: lint → unit test → migratsiya → DB test (haqiqiy PostgreSQL bilan) → build → tip tekshiruvi → zaiflik auditi. `GET /health` bazaga `SELECT 1` yuboradi: ishlasa 200 va versiya, ishlamasa 503.
+- **Nega:** **CI** — "mening kompyuterimda ishlaydi" emas, toza mashinada ham ishlashini isbotlaydi; testi yiqilgan kod main ga kirmaydi. CI dagi baza parollari har safar tasodifiy yaratiladi va log da yashiriladi. **/health** — deploydan keyin "ilova ishga tushdimi va bazani ko'ryaptimi" degan savolga avtomatik javob; xato matni qaytarilmaydi, chunki unda server manzili bo'lishi mumkin.
+- **Muqobil:** CI da bazani mock qilish — tezroq, lekin RLS va triggerlar umuman tekshirilmaydi; bizning eng muhim himoyamiz aynan shular.
+- **Tekshiruv savoli:** Nega /health baza ishlamayotganda ham 200 qaytarsa yomon bo'ladi?
+- **Holat:** needs review
