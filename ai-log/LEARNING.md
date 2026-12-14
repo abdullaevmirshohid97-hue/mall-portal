@@ -61,4 +61,13 @@
 - **Muqobil:** Markaz merchant bo'lib, pulni agregator orqali do'konlarga bo'ladi (split). Bu markaz o'zi sotganda yoki do'konlarning o'z hisobi bo'lmaganda yaxshi, lekin huquqiy yuk ko'proq.
 - **Tekshiruv savoli:** Nega har do'konning to'lov kaliti shifrlangan bo'lishi va brauzerga hech qachon chiqmasligi kerak?
 - **Javob (2026-12-14):** "Xavfsizlik yuzasidan" — yo'nalish to'g'ri, lekin aniq xavf (kalit bilan soxta "to'landi" xabari, to'lovni bekor qilish/qaytarish) aytilmadi.
+- **Muvofiqlashtirildi (2026-12-14):** dasturchi talabi — kalit versiyalari, bekor qilish, almashtirish tarixi — PRD v0.4 F31, NFR va ARCHITECTURE 5.1–5.2 (S9–S12) bilan bog'landi. Holat dasturchi xavfni o'z so'zi bilan tushuntirgach `understood` bo'ladi.
+- **Holat:** needs review
+
+## 2026-12-14 — Kalit versiyasi, almashtirish (rotation) va bekor qilish (revocation)
+- **Faza / stage:** 3 (Planning), R2 Stage 7 da quriladi
+- **Qaror / vaziyat:** Dasturchi talabi bo'yicha har do'kon kaliti versiyalanadi, bekor qilinadi va tarixi saqlanadi. Men qo'shgan tafsilotlar: har tranzaksiya qaysi kalit versiyasi bilan yaratilganini saqlaydi; eski kalit 72 soat (ASSUMPTION, #33) faqat eski webhooklarni tekshiradi; envelope encryption.
+- **Nega:** Kalitni shunchaki ustidan yozsak, (1) kim va qachon almashtirgani yo'qoladi, (2) almashtirish paytida yo'lda bo'lgan to'lovlarning webhooki yangi kalit bilan mos kelmay xato beradi. **Rotation** — rejali almashtirish, eski kalit biroz "nafaqada" turadi. **Revocation** — favqulodda to'xtatish, eski kalit darhol ishlamaydi. **Envelope encryption** — har sir o'z kaliti bilan, u esa bitta master kalit bilan shifrlanadi; master kalitni almashtirish uchun butun bazani qayta yozish shart emas.
+- **Muqobil:** Har do'kon kalitini `.env` da saqlash — 2–3 do'kon uchun oddiy, lekin har o'zgarish deploy talab qiladi va tarix yo'q.
+- **Tekshiruv savoli:** Nega kalit bekor qilinganda emas, balki almashtirilganda eski kalitga "grace" muddati beriladi?
 - **Holat:** needs review
