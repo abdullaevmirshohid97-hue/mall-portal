@@ -55,6 +55,16 @@ flowchart LR
 orqali ishlaydi: ruxsatlar, moderatsiya va analitika qoidalari bir joyda qoladi. Uzoq yoki rejali ishlar
 (aksiya muddati, chek qayta yuborish, kalit grace muddati) alohida `worker` jarayonida.
 
+### 1.1 Uchta kirish nuqtasi (PRD F32)
+
+| Host | Kim uchun | Ro'yxatdan o'tish | Kirish |
+|---|---|---|---|
+| `[domen]` | Mehmonlar va mijozlar | Ha, faqat mijoz (telefon tasdig'i, #37) | Ko'rish ro'yxatsiz; buyurtma — mijoz akkaunti bilan |
+| `admin.[domen]` | Superadmin, kontent-menejer, analitik | Yo'q — superadmin taklifi | Parol + majburiy 2FA |
+| `kabinet.[domen]` | Do'kon egasi va xodimlari | Yo'q — superadmin taklifi | Parol + 2FA (tavsiya; to'lov ruxsati bo'lsa majburiy) |
+
+Uchalasi bitta Next.js ilova va bitta deploy; ajratish `Host` bo'yicha (decisions 2026-12-14). Bot `[domen]` ning ichki API siga ulanadi.
+
 ## 2. Stack
 
 | Qatlam | Texnologiya | Nega | Asosiy muqobil | Qaror |
@@ -108,7 +118,7 @@ erDiagram
 
 | Jadval | Asosiy maydonlar | Izoh |
 |---|---|---|
-| `users` | email, parol xeshi, `role` (superadmin · content_manager · tenant · analyst), 2FA holati, `telegram_id` | Rol — global; do'kon bog'lanishi `store_members` da |
+| `users` | **Faqat xodimlar** (markaz va do'konlar): email, parol xeshi, `role` (superadmin · content_manager · tenant · analyst), 2FA holati, `telegram_id`, `authz_version`, `invited_by` | Rol — global; do'kon bog'lanishi `store_members` da. O'zi ro'yxatdan o'tolmaydi — faqat superadmin taklifi (F32). Mijozlar alohida `customers` jadvalida |
 | `store_members` | user_id, store_id, `is_content_owner` | Bir odam bir nechta do'konda bo'lishi mumkin |
 | `store_permissions` | store_id, `content_mode` (store · mall · both), bayroqlar: `can_edit_info`, `can_edit_catalog`, `can_promote`, `can_promo_code`, `can_view_analytics`, `can_view_sales`, `can_manage_payments`, `pickup_enabled`, `delivery_enabled` | F29; superadmin boshqaradi; har ijarachi amalida serverda tekshiriladi |
 | `stores` | slug, nomi (jsonb), tavsif (jsonb), logo, telefon, Telegram, ish vaqti (jsonb), `status` (draft · published · hidden), `completeness` (%), `search_text` | F5, F20; `search_text` — lotin+kirill+rus normallashtirilgan, `pg_trgm` indeks |
@@ -145,11 +155,14 @@ erDiagram
   ORDERS ||--o{ RETURN_REQUESTS : ""
   RETURN_POLICIES ||--o{ RETURN_REQUESTS : "qaysi qoida"
   ORDERS ||--o| REVIEWS : "faqat xaridor"
+  CUSTOMERS ||--o{ STORE_CUSTOMERS : "do'kon mijozi"
+  STORES ||--o{ STORE_CUSTOMERS : ""
 ```
 
 | Jadval | Asosiy maydonlar | Izoh |
 |---|---|---|
-| `customers` | telefon yoki Telegram ID, ism, rozilik vaqti | Ro'yxat majburiy emas; buyurtma uchun minimal ma'lumot |
+| `customers` | telefon (tasdiqlangan), ism, `telegram_id` (ixtiyoriy), til, rozilik vaqti, holat | Faqat saytda ro'yxatdan o'tadi (F32); xodimlar jadvalidan butunlay alohida, alohida sessiya |
+| `store_customers` | store_id, customer_id, `first_order_at`, `last_order_at`, `orders_count`, `total_spent`, `returns_count`, `marketing_consent` (+ vaqti), `source` (order · follow) | F33; birinchi buyurtma yoki obunada yaratiladi, worker yangilab boradi; RLS bilan faqat o'z do'koni; eksport `can_export_customers` ruxsati bilan |
 | `payment_credentials`, `payment_credential_events` | 5.1-bo'limga qarang | F31 |
 | `fulfilment_flows` | `method` (pickup · delivery), `scope` (global yoki store_id), `enabled` | F23; superadmin yoqadi |
 | `flow_steps` | flow_id, tartib, kod (`new` · `paid` · `ready` · `picked_up`…), nomi (jsonb), mijozga xabar | F23; jarayon sxemasini superadmin yozadi |
@@ -258,6 +271,7 @@ pul **do'konning o'sha provayder hisobi** orqali qaytariladi (cancel/refund) →
 ### 5.0 Umumiy
 - **Kirish:** sessiya cookie (`HttpOnly`, `Secure`, `SameSite=Lax`); admin va kontent-menejerga TOTP 2FA majburiy; ijarachiga tavsiya; muhim amallar (kalit, ruxsat, rol o'zgarishi) oldidan 2FA qayta tasdig'i.
 - **Avtorizatsiya:** har server amalida 3 tekshiruv — rol → `store_members` (shu do'konmi) → `store_permissions` bayrog'i. Brauzerdagi yashirin tugma himoya hisoblanmaydi.
+- **Uchta kirish nuqtasi (F32):** `middleware` `Host` sarlavhasi bo'yicha so'rovni `(site)` / `admin` / `cabinet` ga yo'naltiradi; noto'g'ri host bilan boshqa bo'limga kirib bo'lmaydi. Har hostning o'z sessiya cookie si (host-only, `Domain` belgilanmaydi, nomlari har xil), shuning uchun mijoz sessiyasi admin yoki kabinetda ishlamaydi. Mijoz va xodim — alohida jadval va alohida kirish oqimi; xodimlar faqat taklif orqali. `admin.[domen]` ga Caddy da IP cheklovi qo'yish mumkin (**ASSUMPTION**: ixtiyoriy).
 - **Bot ↔ web:** ichki API faqat servis tokeni bilan, faqat kerakli amallar; Telegram webhook maxfiy tokeni tekshiriladi.
 - **Sirlar:** `.env` (DB parol, auth sir, master kalit, bot token, servis token); `NEXT_PUBLIC_*` da sir yo'q.
 - **Baza rollari (PostgreSQL foydalanuvchilari, biznes rollari emas):**
@@ -350,6 +364,9 @@ Har band PRD talabi va bosqich bilan bog'langan. Stage tugaganda uning bandlari 
 | S25 | Audit log o'zgartirishdan himoyalangan: faqat INSERT, trigger, xesh zanjiri, kunlik nusxa | F11 | 1, 6 |
 | S26 | Better Auth: 2FA, sessiyani bekor qilish, recovery kodlari va server-side RBAC integratsiyasi alohida testlar bilan | F14 | 1 |
 | S27 | Server: alohida stack, nomli volume lar, firewall (80/443/SSH), konteyner resurs limitlari | NFR Ishonchlilik | 6 |
+| S28 | Uchta host: host-only cookie, har hostda alohida sessiya; mijoz sessiyasi admin/kabinetda rad etiladi (test bilan) | F32 | 1 |
+| S29 | Xodim akkauntlari faqat superadmin taklifi bilan; ochiq ro'yxat faqat saytda va faqat `customers` uchun; ro'yxat va OTP da rate limiting | F32 | 1, 8 |
+| S30 | Do'kon mijozlar bazasi: faqat o'z `store_customers` (RLS); eksport ruxsat bilan va audit ga yoziladi; marketing faqat rozilik bilan | F33, F29 | 11 |
 
 ## 6. Papkalar tuzilmasi
 
@@ -362,9 +379,9 @@ mall-portal/
 │   ├── src/
 │   │   ├── app/
 │   │   │   ├── [locale]/        # uz · cy · ru
-│   │   │   │   ├── (public)/    # bosh, do'konlar, do'kon, xarita, aksiyalar, q/[code]
-│   │   │   │   ├── admin/       # superadmin, kontent-menejer, analitik
-│   │   │   │   └── cabinet/     # ijarachi kabineti
+│   │   │   │   ├── (site)/      # [domen]: bosh, do'konlar, do'kon, xarita, aksiyalar, q/[code], mijoz kirishi
+│   │   │   │   ├── admin/       # admin.[domen]: superadmin, kontent-menejer, analitik
+│   │   │   │   └── cabinet/     # kabinet.[domen]: do'kon egasi va xodimlari
 │   │   │   └── api/
 │   │   │       ├── health/      # GET /health → 200 + VERSION
 │   │   │       ├── internal/    # bot uchun (servis tokeni)
