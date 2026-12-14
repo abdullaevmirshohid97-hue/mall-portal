@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { canCatalog } from "./permissions";
+import { canCatalog, canMap } from "./permissions";
 
 describe("canCatalog", () => {
   it("lets the superadmin do everything", () => {
@@ -26,5 +26,17 @@ describe("canCatalog", () => {
     expect(canCatalog("tenant", "view")).toBe(false);
     expect(canCatalog("", "view")).toBe(false);
     expect(canCatalog("__proto__", "view")).toBe(false);
+  });
+});
+
+describe("canMap", () => {
+  it("superadmin and content manager edit the draft; only the superadmin publishes (#66)", () => {
+    expect(canMap("superadmin", "publish")).toBe(true);
+    expect(canMap("content_manager", "edit")).toBe(true);
+    expect(canMap("content_manager", "publish")).toBe(false);
+    expect(canMap("analyst", "view")).toBe(true);
+    expect(canMap("analyst", "edit")).toBe(false);
+    expect(canMap("tenant", "view")).toBe(false);
+    expect(canMap("__proto__", "view")).toBe(false);
   });
 });

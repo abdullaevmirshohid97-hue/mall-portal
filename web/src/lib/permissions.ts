@@ -17,3 +17,17 @@ export function canCatalog(role: string, action: CatalogAction): boolean {
   // hasOwn: a role string like "__proto__" must not reach Object.prototype.
   return Object.hasOwn(CATALOG, role) && CATALOG[role].includes(action);
 }
+
+// Map editor (F18, #66): superadmin and content manager edit the draft; only the
+// superadmin publishes ("putting anything live is the superadmin's call").
+export type MapAction = "view" | "edit" | "publish";
+
+const MAP: Record<string, readonly MapAction[]> = {
+  superadmin: ["view", "edit", "publish"],
+  content_manager: ["view", "edit"],
+  analyst: ["view"],
+};
+
+export function canMap(role: string, action: MapAction): boolean {
+  return Object.hasOwn(MAP, role) && MAP[role].includes(action);
+}

@@ -53,6 +53,7 @@ enum ZoneType {
   entrance
   lift
   escalator
+  stairs
   qr
   parking
 
@@ -250,34 +251,56 @@ model StoreCategory {
   @@map("store_categories")
 }
 
+/// Derived index of one floor of one map version (the source is map_versions.doc).
+/// Rewritten on every draft save, so stores can be found on the map with SQL.
 model Floor {
   id           String  @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  mapVersionId String  @map("map_version_id") @db.Uuid
+  /// The floor id inside the map document.
+  key          String
+  level        Int
   name         Json
   sortOrder    Int     @default(0) @map("sort_order")
   planImageUrl String? @map("plan_image_url")
   width        Int?
   height       Int?
 
-  zones Zone[]
+  mapVersion MapVersion @relation(fields: [mapVersionId], references: [id], onDelete: Cascade)
+  zones      Zone[]
 
+  @@unique([mapVersionId, key])
   @@map("floors")
 }
 
+/// One version of the whole mall map. `doc` is the editor document (lib/map/doc.ts);
+/// at most one draft and one published version exist (partial unique indexes).
 model MapVersion {
   id          String           @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  /// v1, v2, ... in creation order.
+  number      Int              @unique
   status      MapVersionStatus @default(draft)
+  doc         Json             @default("{\"floors\": []}")
+  /// Bumped on every draft save; a save from an older editor state is refused.
+  revision    Int              @default(0)
+  note        String?
   authorId    String?          @map("author_id")
+  publishedBy String?          @map("published_by")
   publishedAt DateTime?        @map("published_at")
   createdAt   DateTime         @default(now()) @map("created_at")
+  updatedAt   DateTime         @default(now()) @updatedAt @map("updated_at")
 
-  zones Zone[]
+  floors Floor[]
+  zones  Zone[]
 
   @@map("map_versions")
 }
 
+/// Derived index of the zones of one map version (source: map_versions.doc).
 model Zone {
   id           String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
   mapVersionId String   @map("map_version_id") @db.Uuid
+  /// The zone id inside the map document.
+  key          String
   floorId      String   @map("floor_id") @db.Uuid
   type         ZoneType
   /// [[x, y], ...] in floor plan coordinates
@@ -289,7 +312,9 @@ model Zone {
   floor      Floor      @relation(fields: [floorId], references: [id], onDelete: Cascade)
   store      Store?     @relation(fields: [storeId], references: [id], onDelete: SetNull)
 
+  @@unique([mapVersionId, key])
   @@index([mapVersionId, floorId])
+  @@index([storeId])
   @@map("zones")
 }
 
