@@ -115,7 +115,7 @@ Talab qaysi F-raqamdan kelgani qavsda (`docs/PRD.md` v0.4).
 
 ### Stage 11 — Savdo jurnali, mijozlar bazasi va markaz nazorati · 1.0.0 (R2) · 3 kun
 - **A.** Do'kon savdo jurnali: vaqt, tovar, summa, to'lov usuli, promokod, kanal, qaytarish; CSV/Excel (F26).
-- **B.** Do'kon mijozlar bazasi: faqat o'z mijozlari, xaridlar, rozilik; eksport ruxsat bilan (F33; S30).
+- **B.** Do'kon mijozlar bazasi: faqat o'z mijozlari va xaridlari; eksport ruxsat bilan; aksiya xabarlari hamma obunachilarga (F33; S30).
 - **C.** Markaz: barcha do'konlar savdosi, qaytarishlar ulushi, reyting; to'lov va auth kodini mustaqil review, topilganlarni yopish (F26; S18).
 - **D.** Test xaridlar, yuristlar xulosasidan keyin production da yoqish.
 
