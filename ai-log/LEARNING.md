@@ -96,4 +96,5 @@
 - **Nega:** Brauzer cookie ni u qo'yilgan hostga yuboradi. Cookie `Domain` siz (host-only) qo'yilsa, `[domen]` dagi mijoz sessiyasi `admin.[domen]` ga umuman yuborilmaydi — bu bepul va kuchli ajratish. Uchta alohida ilova o'rniga bitta ilova: bitta build va deploy, kod takrorlanmaydi. Mijoz va xodim alohida jadvalda — mijoz xato bilan xodim huquqini ololmaydi.
 - **Muqobil:** Uchta alohida Next.js ilova — jamoalar yoki reliz sikllari har xil bo'lsa yaxshi, lekin 2 haftaga og'ir; bitta host `/admin` yo'li bilan — oddiy, lekin cookie va kirish qoidalari umumiy.
 - **Tekshiruv savoli:** Nega cookie ga `Domain=.[domen]` qo'ysak, ajratish buziladi?
-- **Holat:** needs review
+- **Javob (2026-12-14):** `Set-Cookie: __Host-mall_session=TOKEN; Path=/; Secure; HttpOnly; SameSite=Lax` — "har bir ilova o'z cookie sini faqat o'z hostida saqlashi kerak". To'g'ri va amaliy: `__Host-` prefiksi `Domain` ni taqiqlaydi. Qo'shimcha: har host uchun alohida nom, admin/kabinetda `SameSite=Strict` (ARCHITECTURE 5.0.1).
+- **Holat:** understood
