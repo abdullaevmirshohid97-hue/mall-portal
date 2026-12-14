@@ -1,0 +1,17 @@
+// What each mall staff role may do in the admin catalog (stores, categories).
+// ASSUMPTION (decisions 2026-12-14): only the superadmin deletes; the content
+// manager creates, edits, publishes and hides; the analyst only reads.
+// Checked on the server for every action; the UI only hides what is not allowed.
+
+export type CatalogAction = "view" | "edit" | "delete";
+
+const CATALOG: Record<string, readonly CatalogAction[]> = {
+  superadmin: ["view", "edit", "delete"],
+  content_manager: ["view", "edit"],
+  analyst: ["view"],
+};
+
+export function canCatalog(role: string, action: CatalogAction): boolean {
+  // hasOwn: a role string like "__proto__" must not reach Object.prototype.
+  return Object.hasOwn(CATALOG, role) && CATALOG[role].includes(action);
+}
