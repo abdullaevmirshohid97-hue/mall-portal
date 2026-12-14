@@ -156,6 +156,13 @@
   --danger-soft: #33161a;
   --shadow: 0 1px 2px rgb(0 0 0 / 0.4);
 }
+/* Touch monoblocks and kiosks: no double-tap-to-zoom, so a tap reacts at once
+   instead of waiting ~300 ms to see whether a second tap follows. Pinch zoom of
+   the page stays available; photos have their own zoom (Lightbox). */
+.work {
+  touch-action: manipulation;
+}
+
 .work .btn {
   border-radius: 9px;
   padding: 0 14px;
