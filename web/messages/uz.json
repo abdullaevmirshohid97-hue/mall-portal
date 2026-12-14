@@ -289,7 +289,15 @@
       "imageBroken": "Faylni rasm sifatida o'qib bo'lmadi",
       "imageMissing": "Fayl tanlanmagan",
       "imageLimit": "Bitta tovarga 8 tagacha rasm",
-      "lastPhoto": "Saytdagi tovarning oxirgi rasmini o'chirib bo'lmaydi: avval yashiring yoki yangi rasm qo'shing"
+      "lastPhoto": "Saytdagi tovarning oxirgi rasmini o'chirib bo'lmaydi: avval yashiring yoki yangi rasm qo'shing",
+      "imageShape": "Rasm juda cho'zinchoq: uzun tomoni qisqasidan 4 baravardan ko'p bo'lmasin",
+      "imageBusy": "Server boshqa rasmlarni tayyorlayapti, bir daqiqadan keyin qayta urinib ko'ring",
+      "tooMany": "Juda ko'p yuklash, bir daqiqa kuting",
+      "network": "Internet uzildi, qayta urinib ko'ring",
+      "unknown": "Saqlab bo'lmadi, qayta urinib ko'ring",
+      "unauthorized": "Sessiya tugagan, qayta kiring",
+      "forbidden": "Bu amal uchun huquqingiz yo'q",
+      "notFound": "Topilmadi yoki o'chirilgan"
     },
     "gap": {
       "name": "lotincha nomi",

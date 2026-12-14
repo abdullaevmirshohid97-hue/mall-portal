@@ -7,10 +7,32 @@ import { useState, useTransition, type DragEvent } from "react";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { MAX_UPLOAD_BYTES, imageUrl, pickWidth, srcSet, type Quality } from "@/lib/images";
-import { deleteProductImageAction, setProductCoverAction, uploadProductImageAction } from "@/server/product-actions";
+import { deleteProductImageAction, setProductCoverAction } from "@/server/product-actions";
+
+/**
+ * Sends one file as the raw request body. XMLHttpRequest (not fetch) because it
+ * reports upload progress, which matters for a 30 MB 4K photo on shop Wi-Fi.
+ */
+function sendPhoto(productId: string, file: File, onProgress: (part: number) => void): Promise<{ ok: boolean; error?: string }> {
+  return new Promise((resolve) => {
+    const xhr = new XMLHttpRequest();
+    xhr.open("POST", `/api/cabinet/products/${productId}/images`);
+    xhr.setRequestHeader("Content-Type", file.type || "application/octet-stream");
+    xhr.upload.onprogress = (e) => e.lengthComputable && onProgress(e.loaded / e.total);
+    xhr.onload = () => {
+      try {
+        resolve(JSON.parse(xhr.responseText) as { ok: boolean; error?: string });
+      } catch {
+        resolve({ ok: false, error: xhr.status === 413 ? "imageTooBig" : "unknown" });
+      }
+    };
+    xhr.onerror = () => resolve({ ok: false, error: "network" });
+    xhr.send(file);
+  });
+}
 
 type Photo = { id: string; widths: number[]; width: number; height: number; quality: Quality };
-type Progress = { done: number; total: number } | null;
+type Progress = { done: number; total: number; part: number } | null;
 
 export function ProductPhotos({ productId, images, max, canEdit }: { productId: string; images: Photo[]; max: number; canEdit: boolean }) {
   const t = useTranslations("products");
@@ -28,23 +50,16 @@ export function ProductPhotos({ productId, images, max, canEdit }: { productId: 
     const take = files.slice(0, Math.max(free, 0));
     for (const f of files.slice(take.length)) failed.push(t("photos.failed", { file: f.name, error: errorText("imageLimit") }));
     setErrors([]);
-    setProgress({ done: 0, total: take.length });
+    setProgress({ done: 0, total: take.length, part: 0 });
     for (const [i, file] of take.entries()) {
       // Checked here too, so a 40 MB file is not sent for nothing.
       if (file.size > MAX_UPLOAD_BYTES) {
         failed.push(t("photos.failed", { file: file.name, error: errorText("imageTooBig") }));
       } else {
-        const fd = new FormData();
-        fd.set("productId", productId);
-        fd.set("file", file);
-        try {
-          const r = await uploadProductImageAction(fd);
-          if (!r.ok) failed.push(t("photos.failed", { file: file.name, error: errorText(r.error) }));
-        } catch {
-          failed.push(t("photos.failed", { file: file.name, error: errorText("imageBroken") }));
-        }
+        const r = await sendPhoto(productId, file, (part) => setProgress({ done: i, total: take.length, part }));
+        if (!r.ok) failed.push(t("photos.failed", { file: file.name, error: errorText(r.error ?? "unknown") }));
       }
-      setProgress({ done: i + 1, total: take.length });
+      setProgress({ done: i + 1, total: take.length, part: 0 });
     }
     setErrors(failed);
     setProgress(null);
@@ -157,7 +172,7 @@ export function ProductPhotos({ productId, images, max, canEdit }: { productId: 
       {progress && (
         <div className="mt-3" role="status" aria-live="polite">
           <div className="h-2 overflow-hidden rounded-full bg-subtle">
-            <div className="h-full rounded-full bg-lapis transition-[width]" style={{ width: `${progress.total ? (progress.done / progress.total) * 100 : 0}%` }} />
+            <div className="h-full rounded-full bg-lapis transition-[width]" style={{ width: `${progress.total ? ((progress.done + progress.part) / progress.total) * 100 : 0}%` }} />
           </div>
           <p className="mt-1 text-xs text-ink-2 tabular-nums">{t("photos.uploading", { done: progress.done, total: progress.total })}</p>
         </div>

@@ -70,22 +70,15 @@ export async function deleteProductAction(fd: FormData): Promise<void> {
   redirect(`/${localeOf(fd)}/products`);
 }
 
-export async function reorderProductsAction(orderedIds: string[]): Promise<SmallResult> {
+export async function reorderProductsAction(orderedIds: unknown): Promise<SmallResult> {
   const who = await actor();
   if (!who) return { ok: false, error: "unauthorized" };
   const r = await products.reorderProducts(who, orderedIds);
   return r.ok ? { ok: true } : { ok: false, error: firstError(r) };
 }
 
-/** One photo per call; the browser uploads the files one after another. */
-export async function uploadProductImageAction(fd: FormData): Promise<SmallResult> {
-  const who = await actor();
-  if (!who) return { ok: false, error: "unauthorized" };
-  const r = await products.addProductImage(who, str(fd, "productId") ?? "", fd.get("file"));
-  return r.ok ? { ok: true } : { ok: false, error: firstError(r) };
-}
-
-export async function deleteProductImageAction(imageId: string): Promise<SmallResult> {
+export async function deleteProductImageAction(imageId: unknown): Promise<SmallResult> {
+  if (typeof imageId !== "string") return { ok: false, error: "invalid" };
   const who = await actor();
   if (!who) return { ok: false, error: "unauthorized" };
   const r = await products.deleteProductImage(who, imageId);
@@ -93,7 +86,8 @@ export async function deleteProductImageAction(imageId: string): Promise<SmallRe
   return r.ok ? { ok: true } : { ok: false, error: firstError(r) };
 }
 
-export async function setProductCoverAction(imageId: string): Promise<SmallResult> {
+export async function setProductCoverAction(imageId: unknown): Promise<SmallResult> {
+  if (typeof imageId !== "string") return { ok: false, error: "invalid" };
   const who = await actor();
   if (!who) return { ok: false, error: "unauthorized" };
   const r = await products.setProductCover(who, imageId);
