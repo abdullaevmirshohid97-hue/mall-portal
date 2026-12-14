@@ -114,3 +114,19 @@
 - **Muqobil:** Audit ni alohida tashqi xizmatga yozish (masalan, faqat qo'shiladigan log storage) — katta tizimlarda kuchliroq, pilot uchun ortiqcha.
 - **Tekshiruv savoli:** Agar `set_config(..., false)` (sessiya darajasi) ishlatsak, ulanishlar havzasida qanday xato chiqishi mumkin?
 - **Holat:** needs review
+
+## 2026-12-14 — Port ochiq bo'lishi: 0.0.0.0, 127.0.0.1 va localhost
+- **Faza / stage:** 4, Stage 1 C
+- **Qaror / vaziyat:** `next dev` fon rejimida `0.0.0.0:3000` da tinglagan edi — kompyuteringizdagi hamma tarmoq kartalarida. Endi `next dev -H localhost`: faqat shu kompyuterning o'zidan ochiladi.
+- **Nega:** `0.0.0.0` = "hamma manzillarda tingla": bir Wi-Fi dagi boshqa odam `http://<sizning IP>:3000` ni ochishi mumkin edi. `127.0.0.1` / `::1` (localhost) — faqat shu kompyuter ichidagi "loopback". Bu server emas, sizning kompyuteringiz edi; Postgres esa boshidan `127.0.0.1:5433` da edi. `127.0.0.1` ni sinab ko'rdik — Next ichki rewrite i `localhost` ga murojaat qilib `::1` ga tushdi va ishlamadi, shuning uchun `localhost`.
+- **Muqobil:** Firewall bilan yopish — har kompyuterda alohida sozlash kerak; telefonda test qilish kerak bo'lsa, LAN ga ataylab va vaqtincha ochiladi.
+- **Tekshiruv savoli:** `netstat` da `0.0.0.0:3000` va `[::1]:3000` ni ko'rsangiz, qaysi biri tarmoqqa ochiq?
+- **Holat:** needs review
+
+## 2026-12-14 — Xodimlar kirishi: Better Auth, 2FA (TOTP), zaxira kodlar, rate limit
+- **Faza / stage:** 4, Stage 1 C
+- **Qaror / vaziyat:** Admin va kabinet uchun ikkita alohida Better Auth nusxasi. Ro'yxatdan o'tish o'chiq (faqat taklif; hozircha `npm run staff:create`). Sessiya qatori qaysi kirish nuqtasiga tegishli ekanini (`area`) saqlaydi. Markaz xodimiga 2FA majburiy: kirgandan so'ng `/security` sahifasiga yo'naltiriladi. Parol, TOTP va zaxira kod uchun daqiqasiga 5 ta urinish.
+- **Nega:** **TOTP** — telefondagi ilova (Google Authenticator va h.k.) har 30 soniyada yangi 6 xonali kod beradi; parol o'g'irlansa ham telefonsiz kirib bo'lmaydi. **Zaxira kodlar** — telefon yo'qolsa, har biri bir marta ishlaydi (test bor). **Rate limit** — parolni taxmin qilib topishni sekinlashtiradi: 6-urinish 429 xato. **Server tekshiruvi** — har sahifada sessiya bazadan o'qiladi va rol **hozirgi** holatda tekshiriladi, shuning uchun sessiya o'chirilsa yoki rol o'zgarsa, keyingi so'rovda kirish yopiladi (cookie keshi ataylab o'chirilgan). Noto'g'ri parol va "bu yerga rolingiz to'g'ri kelmaydi" bir xil xabar beradi — tashqaridan hisob borligini bilib bo'lmaydi.
+- **Muqobil:** Bitta umumiy auth (bitta cookie ikkala hostda) — sodda, lekin ijarachi sessiyasi admin hostga ham yuborilardi; SMS kod — pulli va SIM almashtirish hujumiga zaif, TOTP bepul.
+- **Tekshiruv savoli:** Nega parol to'g'ri bo'lsa ham, 2FA yoqilgan xodimga birinchi qadamda sessiya cookie berilmaydi?
+- **Holat:** needs review
