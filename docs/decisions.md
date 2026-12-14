@@ -11,6 +11,11 @@ Rejected: <alternatives and why not>
 Revisit when: <the condition that would change it>
 -->
 
+## 2026-12-14 — Routing: our own proxy.ts (Next.js 16) handles host and locale; next-intl is used for messages only; URL segment "cy" maps to lang="uz-Cyrl"
+Why: Next.js 16.5 renamed middleware to proxy.ts and allows one proxy file. It must do two jobs: pick the area by Host (F32) and the locale by path, so a single small function (src/lib/routing.ts, 9 unit tests) is simpler than chaining next-intl's middleware with rewrites. The area folder is always inserted (/uz/x -> /uz/{area}/x), so one host can never open another area. "cy" in the URL is kept as decided (#34), but as a language tag it means Welsh, so html lang and hreflang use uz-Latn, uz-Cyrl and ru.
+Rejected: next-intl createMiddleware plus our rewrites (two layers rewriting the same path); "uz-cyrl" in the URL (longer, the developer already chose /cy).
+Revisit when: We need localized pathnames (e.g. /ru/magaziny), which next-intl's routing handles better.
+
 ## 2026-12-14 — Session cookies use the __Host- prefix per app: __Host-site_session (SameSite=Lax), __Host-admin_session and __Host-cabinet_session (SameSite=Strict)
 Why: Developer's rule on 2026-12-14: each app keeps its cookie only on its own host. The __Host- prefix makes the browser reject the cookie unless it is Secure, Path=/ and has no Domain, so it can never be sent to another subdomain. Lax on the public site keeps customers signed in when they arrive from Telegram or Instagram links; Strict on admin and cabinet blocks cross-site requests from carrying the session. Details in docs/ARCHITECTURE.md 5.0.1.
 Rejected: A shared cookie with Domain=.[domain] (every subdomain receives it, isolation breaks); Lax everywhere (weaker CSRF protection for staff panels).
