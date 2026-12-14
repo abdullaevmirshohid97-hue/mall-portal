@@ -3,9 +3,17 @@
 > Faza 1 da birinchi versiya (nima va nega), Faza 3 da batafsil versiya.
 > Stakeholder hal qilishi kerak bo'lgan savollar → `OPEN_QUESTIONS.md`. Taxminlar **ASSUMPTION** deb belgilanadi.
 
-- **Versiya:** 0.3 · **Sana:** 2026-12-14 · **Holat:** draft (doira kengaydi: savdo moduli qo'shildi, OPEN_QUESTIONS #16, #24–#29)
+- **Versiya:** 0.4 · **Sana:** 2026-12-14 · **Holat:** draft (savdo moduli aniqlashtirildi: OPEN_QUESTIONS #24–#30 hal qilindi; #31–#32 ochiq)
 - **Loyiha:** «Poytaxt» savdo majmuasi (Toshkent) uchun raqamli portal (`projects/mall-portal`)
 - **Manbalar:** 3 ta ovozli xabar, buyurtmachining TZ v1.0 (`projects/mall-portal/inputs/04-texnik-topshiriq.md`), `docs/brainstorm/01–04`, dasturchi javoblari 2026-12-14 (`ai-log/sessions/2026-12-14.md`)
+
+> v0.3 dan farqi (2026-12-14, dasturchi javoblari): (1) har do'kon onlayn to'lovga va kassaga **o'z kalitlari**
+> bilan ulanadi — pul to'g'ridan-to'g'ri do'konga, split kerak emas; har to'lovga avtomatik fiskal chek (F22, F30).
+> (2) Avval do'kondan olib ketish; yetkazib berish quriladi, lekin superadmin har do'kon uchun yoqadi va jarayon
+> bosqichlarini belgilaydi (F23). (3) Reyting va sharh faqat xarid qilganlardan (F25). (4) Qaytarish: markaz
+> minimal qoidasi + do'kon qo'shimchalari (F24). (5) Kontent: do'kon ham, markaz ham; superadmin har do'kon
+> ruxsatlarini (analitikagacha) belgilaydi (F29). (6) Ikki reliz: R1 katalog, xarita, QR, bot, sayt; R2 to'lov,
+> buyurtma, qaytarish, savdo jurnali (STAGES.md).
 
 > v0.2 dan farqi (2026-12-14, dasturchi javoblari): (1) qavatlar soni cheklanmagan — pilot 1-qavat
 > 10–15 do'kon bilan boshlanadi, keyin qolgan qavatlar (5–10 bo'lishi mumkin); xarita admin
@@ -91,21 +99,24 @@ Muhimlik: Must = MVP (TZ 3-bo'lim); Should = muddat yetsa; Could = keyingi bosqi
 | F17 | ~~Buyurtma/bron, onlayn to'lov, yetkazib berish, loyalty, CRM/POS — Could~~ → F21–F26 ga bo'lindi; loyalty va CRM/POS Could (3-bosqich) qoladi | — | TZ 9 |
 | F18 | **Xarita muharriri** (admin): qavat qo'shish/o'chirish/tartiblash; qavat rejasini fon sifatida yuklash; do'kon, bo'sh joy, xizmat, kirish, lift/eskalator, QR nuqta zonalarini chizish va tahrirlash; zonani `store_id` ga bog'lash; tekshiruv (bog'lanmagan zona, ustma-ust tushish); qoralama → nashr, versiyalar | Must (**qat'iy**) | dasturchi 2026-12-14 |
 | F19 | QR nuqtalar: kirish, lift, eskalator yonida; har QR o'z kodi (`?src=qr-…`, bot uchun `/start qr-…`); bir QR → bot yoki sayt tanlovi; har QR uchun alohida analitika | Must | TZ 12; dasturchi 2026-12-14 |
-| F20 | Kartochka standarti (majburiy maydonlar, rasm talablari, 3 tilda tavsif, aksiya sharti), to'liqlik foizi; har do'konga kontent mas'uli; 30 kundan eski kontentga eslatma | Must | TZ 12 |
-| F21 | Do'kon katalogi (ijarachi o'zi yuritadi): tovar, rasmlar, narx, o'lcham/variant, qoldiq, tovarga chegirma; moderatsiya F9 bo'yicha | Must | dasturchi 2026-12-14; TZ 9 (2-bosqich edi) |
-| F22 | Onlayn to'lov: Uzcard, Humo (birinchi o'rinda); Visa, Mastercard; Apple Pay, Google Pay; Click, Payme; UzQR. Litsenziyali to'lov tashkiloti orqali, karta ma'lumoti bizda saqlanmaydi; har do'kon — sotuvchi (pul do'konga tushadi). **Yuristlar tekshiruvidan keyin** yoqiladi (#24) | Must (huquqiy tasdiq bilan) | dasturchi 2026-12-14; TZ 9 |
-| F23 | Buyurtma: savat, buyurtma holati, chek; olib ketish/yetkazish usuli (**ASSUMPTION**: avval do'kondan olib ketish, #27) | Must (F22 bilan) | dasturchi 2026-12-14 |
-| F24 | Qaytarish: sabab (yoqmadi, o'lcham to'g'ri kelmadi, nuqson, boshqa) + tavsif + rasm; do'kon ko'rib chiqadi; holat va pulni qaytarish to'lov tashkiloti orqali; qoidalar huquqiy tekshiruvdan (#24) | Must (F22 bilan) | dasturchi 2026-12-14 |
-| F25 | Do'kon reytingi va sharhlar (**ASSUMPTION**: faqat xarid qilganlar baho qo'yadi, sharh moderatsiyadan o'tadi, #26) | Must | dasturchi 2026-12-14 |
+| F20 | Kartochka standarti (majburiy maydonlar, rasm talablari, 3 tilda tavsif, aksiya sharti), to'liqlik foizi; kontentni do'kon egasi va/yoki markaz yuritadi (F29); 30 kundan eski kontentga eslatma | Must | TZ 12; dasturchi 2026-12-14 (#30) |
+| F21 | Do'kon katalogi (ijarachi o'zi yuritadi): tovar, rasmlar, narx, o'lcham/variant, qoldiq, tovarga chegirma va aksiya (do'kon o'zi qo'yadi), MXIK kod (fiskal chek uchun); moderatsiya F9 bo'yicha | Must (R1) | dasturchi 2026-12-14; TZ 9 (2-bosqich edi) |
+| F22 | Onlayn to'lov: har do'kon **o'z merchant hisobi va kalitlari** bilan ulanadi (Payme, Click birinchi — Uzcard, Humo kartalari ular orqali; Visa/MC, Apple/Google Pay, UzQR — do'kon provayderi qo'llasa). Pul to'g'ridan-to'g'ri do'konga tushadi, platforma pulni ushlamaydi; kalitlar shifrlangan; karta ma'lumoti bizda saqlanmaydi. Huquqiy xulosani buyurtmachi tomoni beradi; superadmin yoqadi/o'chiradi | Must (R2) | dasturchi 2026-12-14 (#24, #25); TZ 9 |
+| F23 | Buyurtma: savat (bir do'kon — bir buyurtma), buyurtma holati, chek. Avval **do'kondan olib ketish**; yetkazib berish ham quriladi, lekin o'chirilgan. Superadmin har do'kon uchun qaysi usul mumkinligini va jarayon bosqichlarini (holatlar ketma-ketligi) belgilaydi | Must (R2) | dasturchi 2026-12-14 (#27) |
+| F24 | Qaytarish: sabab (yoqmadi, o'lcham to'g'ri kelmadi, nuqson, boshqa) + tavsif + rasm; do'kon ko'rib chiqadi; pul do'konning to'lov hisobi orqali qaytariladi. Qoida: markaz yagona minimal qoidani belgilaydi, do'kon uni kengaytiradi va o'z qo'shimchalarini qo'shadi | Must (R2) | dasturchi 2026-12-14 (#29) |
+| F25 | Do'kon reytingi va sharhlar: faqat shu do'kondan xarid qilgan xaridor baho qo'yadi va sharh yozadi (**ASSUMPTION**: sharh moderatsiyadan o'tadi, do'kon javob yozadi) | Must (R2) | dasturchi 2026-12-14 (#26) |
 | F26 | Savdo jurnali: ijarachi — faqat o'z savdosi (vaqt, tovar, soni, summa, to'lov usuli, promokod, kanal, qaytarish), CSV/Excel eksport; markaz — barcha do'konlar savdosi, qaytarishlar ulushi, reyting | Must | dasturchi 2026-12-14 |
 | F27 | Promokod (ixtiyoriy): do'kon yoki markaz yaratadi; muddat, limit; onlayn to'lovda yoki kassada (ijarachi kabinet/botda belgilaydi) ishlatiladi; aksiya → savdo bog'lanishi analitikada | Must | TZ 12 |
+| F29 | Do'kon ruxsatlari (superadmin): har do'kon uchun nimani tahrirlashi va ko'rishi mumkin — ma'lumot, katalog, aksiya, promokod, to'lov, olib ketish/yetkazish, savdo jurnali, analitika; kontentni faqat do'kon, faqat markaz yoki ikkalasi yuritadi | Must (R1) | dasturchi 2026-12-14 (#30) |
+| F30 | Avtomatik fiskal chek: har to'langan buyurtmaga do'konning o'z virtual kassasi orqali chek (kassa ID, MXIK, soliq stavkasi); chek havolasi xaridorga ko'rsatiladi (**ASSUMPTION**: "avtomatik kassa ochilish" shu ma'noda, #31) | Must (R2) | dasturchi 2026-12-14; RESEARCH 2.2 |
 | F28 | Tashqi kanallar: Instagram, Telegram kanal, Google Business, Yandex Kartalar profillariga havola; UTM sxemasi; sitemap va strukturalangan ma'lumot | Must | TZ 6, 12 |
 
 ## 6. Nofunksional talablar
 - **Responsive:** 360 px dan boshlab, asosiy brauzerlar; mobile-first.
 - **Tillar:** interfeys 3 variantda — o'zbek lotin, o'zbek kirill, rus (dasturchi 2026-12-13; kirill tarjimasi #22).
 - **To'lov xavfsizligi:** karta ma'lumoti faqat to'lov tashkiloti sahifasida kiritiladi; bizda faqat tranzaksiya ID va holat; webhook imzosi serverda tekshiriladi; summa serverda hisoblanadi (brauzerga ishonilmaydi).
-- **Ijarachi izolyatsiyasi:** do'kon faqat o'z katalogi, buyurtmalari, savdo jurnali va qaytarishlarini ko'radi; markaz hammasini ko'radi.
+- **Ijarachi izolyatsiyasi:** do'kon faqat o'z katalogi, buyurtmalari, savdo jurnali va qaytarishlarini ko'radi (F29 ruxsatlari doirasida); markaz hammasini ko'radi.
+- **Do'kon to'lov kalitlari:** bazada shifrlangan, faqat serverda ochiladi; logga va brauzerga chiqmaydi; kalitni faqat ruxsati bor foydalanuvchi o'zgartiradi, audit jurnaliga yoziladi.
 - **Dizayn:** zamonaviy, minimalistik, premium, chalg'itmaydigan.
 - **Tezlik:** mobil Lighthouse Performance ≥ 80; rasmlarni siqish, lazy loading; mobil internetda yengil sahifalar.
 - **SEO:** serverda render, sitemap, meta teglar, strukturalangan ma'lumot.
@@ -116,7 +127,7 @@ Muhimlik: Must = MVP (TZ 3-bo'lim); Should = muddat yetsa; Could = keyingi bosqi
 - **Egalik:** domen, kod, repo, baza buyurtmachiga tegishli.
 
 ## 7. Doiradan tashqari (Out of scope, MVP)
-- ~~Marketplace, buyurtma, onlayn to'lov~~ — v0.3 da doiraga kirdi (F21–F26); yetkazib berish #27 gacha ochiq.
+- ~~Marketplace, buyurtma, onlayn to'lov~~ — v0.3 da doiraga kirdi (F21–F26, R2); yetkazib berish quriladi, lekin superadmin yoqmaguncha o'chiq (F23).
 - Loyalty dasturi, CRM/POS integratsiyasi (TZ: 3-bosqich).
 - Telegram Mini App (2-bosqich); xarita sayt mobil sahifasida ochiladi.
 - Ingliz tili. Haqiqiy suratga olish (demo uchun stock media).
@@ -141,7 +152,8 @@ Bular Research va Planning fazalarida tekshiriladi. Batafsil: `ARCHITECTURE.md`,
 | TZ "dastlabki" | Talablar o'zgarishi | O'zgarishlar OPEN_QUESTIONS va decisions.md da |
 | Savdo moduli qo'shildi (katalog, to'lov, qaytarish, reyting, jurnal) | 2 haftalik muddatga sig'maydi | Ikki relizga bo'lish taklifi (#28) |
 | To'lov huquqiy tasdig'i kechikadi | Savdo ishga tushmaydi | To'lov "yoqish/o'chirish" sozlamasi orqasida quriladi; test muhitida (sandbox) tekshiriladi; tasdiqdan keyin yoqiladi |
-| Har do'kon sotuvchi → pul har do'konga alohida tushishi kerak | Agregator buni qo'llamasa, sxema ishlamaydi | Agregator tanlovida "marketplace / split" imkoniyati majburiy mezon (#25) |
+| Har do'kon o'z merchant hisobi bilan ulanadi | Har do'kon alohida shartnoma va sozlash; kalit sizib chiqishi | Provayder adapteri; kalitlar shifrlangan; ulanish holati admin panelda; sandbox test (#32) |
+| Fiskal chek (MXIK, virtual kassa) noto'g'ri sozlansa | To'lov xato bilan tugaydi (RESEARCH 2.2) | Katalogda MXIK majburiy; to'lovni yoqishdan oldin test xarid |
 
 Asosiy taxminlar (**ASSUMPTION**): demo ma'lumot (pilot: 1-qavat, 10–15 do'kon; tizim cheksiz qavatga tayyor); stock media; «Poytaxt» nomi
-o'ylab topilgan deb olinadi (#20); CSV import "Should"; avval do'kondan olib ketish (#27); reyting faqat xaridorlardan (#26).
+o'ylab topilgan deb olinadi (#20); CSV import "Should"; "avtomatik kassa" = avtomatik fiskal chek (#31); R2 da Payme va Click birinchi (#32).
