@@ -41,14 +41,14 @@ export function normalizeTelegram(raw: string): string | null {
   return /^[A-Za-z][A-Za-z0-9_]{4,31}$/.test(name) ? `@${name}` : null;
 }
 
-const text = (max: number) =>
+export const text = (max: number) =>
   z
     .string()
     .trim()
     .max(max, "tooLong")
     .transform((v) => (v === "" ? undefined : v));
 
-const localized = (max: number) =>
+export const localized = (max: number) =>
   z.object({ uz: text(max).optional(), cy: text(max).optional(), ru: text(max).optional() });
 
 const storeShape = z.object({
@@ -77,9 +77,9 @@ export type StoreInput = {
   categoryIds: string[];
 };
 
-type Parsed<T> = { ok: true; value: T } | { ok: false; errors: FieldErrors };
+export type Parsed<T> = { ok: true; value: T } | { ok: false; errors: FieldErrors };
 
-function zodErrors(error: z.ZodError): FieldErrors {
+export function zodErrors(error: z.ZodError): FieldErrors {
   const errors: FieldErrors = {};
   for (const issue of error.issues) {
     const key = issue.path.join(".");
