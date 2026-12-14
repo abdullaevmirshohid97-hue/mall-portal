@@ -106,3 +106,11 @@
 - **Muqobil:** next-intl ning tayyor middleware i — faqat til bo'lsa qulay, lekin host bo'yicha ajratish bilan ikki qatlam bir yo'lni qayta yozadi.
 - **Tekshiruv savoli:** Nega `localhost:3000/uz/admin` superadmin paneli emas, 404 qaytaradi?
 - **Holat:** needs review
+
+## 2026-12-14 — RLS konteksti, SECURITY DEFINER va append-only audit
+- **Faza / stage:** 4, Stage 1 B
+- **Qaror / vaziyat:** Har so'rov tranzaksiyasi boshida `set_config('app.store_ids', …, true)` qo'yiladi (`withDbContext`). Audit log ga `db_app` faqat yoza va o'qiy oladi; trigger o'zgartirishni bloklaydi; har qator oldingisining xeshini saqlaydi; zanjir triggeri `SECURITY DEFINER`.
+- **Nega:** Oxiridagi `true` — sozlama faqat shu tranzaksiyada yashaydi. Ulanishlar qayta ishlatiladi (pool): oddiy `SET` bo'lsa, bir foydalanuvchining do'koni keyingi so'rovga "yopishib" qolardi. **SECURITY DEFINER** — funksiya chaqiruvchi emas, egasi huquqi bilan ishlaydi: ijarachi kontekstida boshqa do'konlarning audit qatorlari ko'rinmaydi, lekin zanjir uchun oxirgi qator xeshi kerak. **Xesh zanjiri** — bitta eski yozuvni kimdir (hatto bazaga to'g'ridan-to'g'ri kirib) o'zgartirsa, undan keyingi barcha xeshlar mos kelmay qoladi va `audit_log_verify()` qaysi qator buzilganini ko'rsatadi.
+- **Muqobil:** Audit ni alohida tashqi xizmatga yozish (masalan, faqat qo'shiladigan log storage) — katta tizimlarda kuchliroq, pilot uchun ortiqcha.
+- **Tekshiruv savoli:** Agar `set_config(..., false)` (sessiya darajasi) ishlatsak, ulanishlar havzasida qanday xato chiqishi mumkin?
+- **Holat:** needs review
