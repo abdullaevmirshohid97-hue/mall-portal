@@ -269,9 +269,25 @@ pul **do'konning o'sha provayder hisobi** orqali qaytariladi (cancel/refund) →
 
 ## 5. Xavfsizlik
 ### 5.0 Umumiy
-- **Kirish:** sessiya cookie (`HttpOnly`, `Secure`, `SameSite=Lax`); admin va kontent-menejerga TOTP 2FA majburiy; ijarachiga tavsiya; muhim amallar (kalit, ruxsat, rol o'zgarishi) oldidan 2FA qayta tasdig'i.
+- **Kirish:** sessiya cookie — 5.0.1 dagi `__Host-` cookie lar; admin va kontent-menejerga TOTP 2FA majburiy; ijarachiga tavsiya; muhim amallar (kalit, ruxsat, rol o'zgarishi) oldidan 2FA qayta tasdig'i.
 - **Avtorizatsiya:** har server amalida 3 tekshiruv — rol → `store_members` (shu do'konmi) → `store_permissions` bayrog'i. Brauzerdagi yashirin tugma himoya hisoblanmaydi.
 - **Uchta kirish nuqtasi (F32):** `middleware` `Host` sarlavhasi bo'yicha so'rovni `(site)` / `admin` / `cabinet` ga yo'naltiradi; noto'g'ri host bilan boshqa bo'limga kirib bo'lmaydi. Har hostning o'z sessiya cookie si (host-only, `Domain` belgilanmaydi, nomlari har xil), shuning uchun mijoz sessiyasi admin yoki kabinetda ishlamaydi. Mijoz va xodim — alohida jadval va alohida kirish oqimi; xodimlar faqat taklif orqali. `admin.[domen]` ga Caddy da IP cheklovi qo'yish mumkin (**ASSUMPTION**: ixtiyoriy).
+
+#### 5.0.1 Sessiya cookie lari (dasturchi, 2026-12-14)
+
+Har ilova (host) o'z cookie sini faqat o'z hostida saqlaydi. Buni `__Host-` prefiksi brauzer darajasida kafolatlaydi: bunday cookie faqat `Secure`, `Path=/` va **`Domain` siz** bo'lsa qabul qilinadi, ya'ni subdomenlarga hech qachon yuborilmaydi.
+
+```http
+Set-Cookie: __Host-site_session=TOKEN; Path=/; Secure; HttpOnly; SameSite=Lax      # [domen]
+Set-Cookie: __Host-admin_session=TOKEN; Path=/; Secure; HttpOnly; SameSite=Strict  # admin.[domen]
+Set-Cookie: __Host-cabinet_session=TOKEN; Path=/; Secure; HttpOnly; SameSite=Strict # kabinet.[domen]
+```
+
+- Nomlar har xil — logda va brauzerda qaysi sessiya ekani darhol ko'rinadi.
+- Saytda `Lax`: Telegram yoki Instagram havolasidan kelgan mijoz tizimdan chiqib qolmaydi. Admin va kabinetda `Strict`: boshqa saytdan kelgan so'rovga cookie umuman qo'shilmaydi (CSRF ga qarshi qo'shimcha himoya); narxi — tashqi havoladan kirganda bir marta qayta kirish kerak bo'lishi mumkin.
+- Hech qaysi cookie ga `Domain=.[domen]` qo'yilmaydi: aks holda cookie barcha subdomenlarga yuboriladi va ajratish buziladi.
+- Better Auth da cookie nomi, prefiks va atributlari shu jadvalga moslab sozlanadi (Stage 1 C; S28 testi: har cookie da `Domain` yo'qligi va boshqa hostga yuborilmasligi tekshiriladi).
+- Lokal ishlashda ham HTTPS (masalan `*.localhost` ga lokal sertifikat), chunki `__Host-` `Secure` siz qabul qilinmaydi.
 - **Bot ↔ web:** ichki API faqat servis tokeni bilan, faqat kerakli amallar; Telegram webhook maxfiy tokeni tekshiriladi.
 - **Sirlar:** `.env` (DB parol, auth sir, master kalit, bot token, servis token); `NEXT_PUBLIC_*` da sir yo'q.
 - **Baza rollari (PostgreSQL foydalanuvchilari, biznes rollari emas):**
@@ -338,7 +354,7 @@ Har band PRD talabi va bosqich bilan bog'langan. Stage tugaganda uning bandlari 
 | # | Band | PRD | Stage |
 |---|---|---|---|
 | S1 | Sirlar faqat `.env` da; `.env.example` bo'sh qiymatlar bilan; `NEXT_PUBLIC_*` da sir yo'q | NFR Xavfsizlik | 1 |
-| S2 | HTTPS; xavfsiz cookie (`HttpOnly`, `Secure`, `SameSite`) | NFR Xavfsizlik | 1, 6 |
+| S2 | HTTPS; sessiya cookie lari `__Host-` prefiksi bilan (`Secure`, `HttpOnly`, `Path=/`, `Domain` siz); sayt `Lax`, admin/kabinet `Strict` | NFR Xavfsizlik | 1, 6 |
 | S3 | Admin uchun majburiy 2FA; ijarachiga tavsiya | F14 | 1 |
 | S4 | Login, OTP, forma va ochiq API da rate limiting | NFR Xavfsizlik | 1 |
 | S5 | Rolga asoslangan kirish va do'kon ruxsatlari faqat serverda tekshiriladi; ijarachi izolyatsiyasi testlari | F10, F29, NFR Ijarachi izolyatsiyasi | 1, 2 |
@@ -364,7 +380,7 @@ Har band PRD talabi va bosqich bilan bog'langan. Stage tugaganda uning bandlari 
 | S25 | Audit log o'zgartirishdan himoyalangan: faqat INSERT, trigger, xesh zanjiri, kunlik nusxa | F11 | 1, 6 |
 | S26 | Better Auth: 2FA, sessiyani bekor qilish, recovery kodlari va server-side RBAC integratsiyasi alohida testlar bilan | F14 | 1 |
 | S27 | Server: alohida stack, nomli volume lar, firewall (80/443/SSH), konteyner resurs limitlari | NFR Ishonchlilik | 6 |
-| S28 | Uchta host: host-only cookie, har hostda alohida sessiya; mijoz sessiyasi admin/kabinetda rad etiladi (test bilan) | F32 | 1 |
+| S28 | Uchta host: `__Host-site_session` / `__Host-admin_session` / `__Host-cabinet_session`; `Domain` yo'q; mijoz sessiyasi admin/kabinetda rad etiladi (test bilan) | F32 | 1 |
 | S29 | Xodim akkauntlari faqat superadmin taklifi bilan; ochiq ro'yxat faqat saytda va faqat `customers` uchun; ro'yxat va OTP da rate limiting | F32 | 1, 8 |
 | S30 | Do'kon mijozlar bazasi: faqat o'z `store_customers` (RLS); eksport ruxsat bilan va audit ga yoziladi; reklama/aksiya yuborishda do'kon roziligi talab qilinmaydi, obunadan chiqish hurmat qilinadi | F33, F29 | 11 |
 
