@@ -80,7 +80,12 @@ export async function countReviewQueue(a: Actor): Promise<number> {
   return withDbContext(ctx(a), (tx) => tx.product.count({ where: { status: "pending" } }));
 }
 
-async function decide(a: Actor, id: unknown, decision: "approve" | "reject", note?: string): Promise<ReviewResult> {
+/**
+ * `seen` is the product's updated_at as the reviewer's page showed it. If the
+ * store changed the product (text or photos) after that, the decision is refused
+ * ("changed") so nobody approves a version they did not look at.
+ */
+async function decide(a: Actor, id: unknown, seen: unknown, decision: "approve" | "reject", note?: string): Promise<ReviewResult> {
   if (!mayReview(a)) return FORBIDDEN;
   if (!isId(id)) return NOT_FOUND;
   return withDbContext(ctx(a), async (tx) => {
@@ -89,9 +94,10 @@ async function decide(a: Actor, id: unknown, decision: "approve" | "reject", not
     if (!locked.length) return NOT_FOUND;
     const p = await tx.product.findUniqueOrThrow({
       where: { id },
-      select: { status: true, storeId: true, name: true, priceUzs: true, reviewNote: true, _count: { select: { images: true } } },
+      select: { status: true, storeId: true, name: true, priceUzs: true, reviewNote: true, updatedAt: true, _count: { select: { images: true } } },
     });
     if (p.status !== "pending") return NOT_PENDING;
+    if (typeof seen !== "string" || p.updatedAt.toISOString() !== seen) return { ok: false, errors: { _form: "changed" } };
     if (decision === "approve") {
       const gaps = productPublishGaps({ name: p.name as LocalizedText, priceUzs: p.priceUzs, imageCount: p._count.images });
       if (gaps.length) return { ok: false, errors: { _form: "publishBlocked" }, gaps };
@@ -114,14 +120,14 @@ async function decide(a: Actor, id: unknown, decision: "approve" | "reject", not
   });
 }
 
-export function approveProduct(a: Actor, id: unknown): Promise<ReviewResult> {
-  return decide(a, id, "approve");
+export function approveProduct(a: Actor, id: unknown, seen: unknown): Promise<ReviewResult> {
+  return decide(a, id, seen, "approve");
 }
 
 /** Back to draft with the reason; the store sees it in the cabinet and sends it again. */
-export async function rejectProduct(a: Actor, id: unknown, rawNote: unknown): Promise<ReviewResult> {
+export async function rejectProduct(a: Actor, id: unknown, seen: unknown, rawNote: unknown): Promise<ReviewResult> {
   if (!mayReview(a)) return FORBIDDEN;
   const parsed = parseReviewNote(rawNote);
   if (!parsed.ok) return { ok: false, errors: { note: parsed.error } };
-  return decide(a, id, "reject", parsed.note);
+  return decide(a, id, seen, "reject", parsed.note);
 }

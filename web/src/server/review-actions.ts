@@ -32,9 +32,9 @@ export async function reviewAction(prev: ReviewFormState, fd: FormData): Promise
   const decision = str(fd, "decision");
   const result =
     decision === "approve"
-      ? await moderation.approveProduct(who, id)
+      ? await moderation.approveProduct(who, id, str(fd, "seen"))
       : decision === "reject"
-        ? await moderation.rejectProduct(who, id, str(fd, "note"))
+        ? await moderation.rejectProduct(who, id, str(fd, "seen"), str(fd, "note"))
         : ({ ok: false, errors: { _form: "invalid" } } as const);
   if (!result.ok) return { errors: result.errors, gaps: "gaps" in result ? result.gaps : undefined, attempt };
   refresh();

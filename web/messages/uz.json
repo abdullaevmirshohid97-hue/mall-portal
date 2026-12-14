@@ -339,7 +339,8 @@
       "unknown": "Saqlab bo'lmadi, qayta urinib ko'ring",
       "unauthorized": "Sessiya tugagan, qayta kiring",
       "forbidden": "Bu amal uchun huquqingiz yo'q",
-      "notFound": "Topilmadi yoki o'chirilgan"
+      "notFound": "Topilmadi yoki o'chirilgan",
+      "reviewChanged": "Markaz tekshiruv sozlamasini hozirgina o'zgartirdi. Sahifani yangilang va qayta urinib ko'ring"
     },
     "gap": {
       "name": "lotincha nomi",
@@ -396,7 +397,8 @@
     "sentAt": "Yuborilgan: {date}",
     "errors": {
       "notPending": "Bu tovar allaqachon ko'rib chiqilgan yoki do'kon qaytarib olgan.",
-      "required": "Sababni yozing (kamida 3 harf)."
+      "required": "Sababni yozing (kamida 3 harf).",
+      "changed": "Do'kon bu tovarni siz ko'rgandan keyin o'zgartirdi. Sahifani yangilang va yangi versiyani ko'ring"
     }
   },
   "perms": {

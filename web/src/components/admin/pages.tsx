@@ -421,7 +421,7 @@ export async function ReviewQueueBody({ locale }: { locale: Locale }) {
               </div>
               <div className="grid content-start gap-3 border-line lg:border-l lg:pl-5">
                 <p className="text-xs text-ink-3">{t("sentAt", { date: date.format(p.updatedAt) })}</p>
-                <ReviewDecision id={p.id} />
+                <ReviewDecision id={p.id} seen={p.updatedAt.toISOString()} />
               </div>
             </li>
           ))}

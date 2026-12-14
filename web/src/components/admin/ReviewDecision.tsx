@@ -4,7 +4,8 @@ import { useActionState, useState } from "react";
 import { useTranslations } from "next-intl";
 import { reviewAction, type ReviewFormState } from "@/server/review-actions";
 
-export function ReviewDecision({ id }: { id: string }) {
+/** `seen`: the product's updatedAt as shown on this page (ISO); the server refuses if it changed since. */
+export function ReviewDecision({ id, seen }: { id: string; seen: string }) {
   const t = useTranslations("review");
   const p = useTranslations("products");
   const c = useTranslations("catalog");
@@ -25,6 +26,7 @@ export function ReviewDecision({ id }: { id: string }) {
   return (
     <form action={action} className="grid gap-3">
       <input type="hidden" name="id" value={id} />
+      <input type="hidden" name="seen" value={seen} />
       {error && (
         <p role="alert" className="rounded-lg bg-danger-soft px-3 py-2 text-sm font-semibold text-danger">
           {error}

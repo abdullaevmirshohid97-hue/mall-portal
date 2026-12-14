@@ -139,13 +139,30 @@ async function lockProduct(tx: Tx, a: TenantActor, productId: string): Promise<b
  */
 async function reviewBeforePhotoChange(tx: Tx, a: TenantActor, productId: string): Promise<ReviewStatus> {
   const p = await tx.product.findUniqueOrThrow({ where: { id: productId }, select: { status: true } });
+  if (p.status === "pending") {
+    // Already waiting: bump updated_at so a reviewer who opened the old photos
+    // cannot approve this new set without seeing it (moderation.decide compares it).
+    await tx.product.update({ where: { id: productId }, data: { updatedAt: new Date() } });
+    return p.status;
+  }
   if (p.status !== "published" || !a.requiresReview) return p.status;
   await tx.product.update({ where: { id: productId }, data: { status: "pending", reviewNote: null } });
   await audit(tx, a, "product.review.request", productId, { status: "published" }, { status: "pending", reason: "photos" });
   return "pending";
 }
 
+/**
+ * The review triggers (migration 20261214210000) refused the change: the mall
+ * switched review on after this request read the store's permissions. Fails
+ * closed; the store sees a message and tries again.
+ */
+function reviewGuardHit(error: unknown): boolean {
+  const text = error instanceof Error ? `${error.message} ${String((error as { cause?: unknown }).cause ?? "")}` : "";
+  return /needs? mall review/.test(text);
+}
+
 function knownError(error: unknown): FieldErrors | null {
+  if (reviewGuardHit(error)) return { _form: "reviewChanged" };
   if (!(error instanceof Prisma.PrismaClientKnownRequestError)) return null;
   if (error.code === "P2003") return { categoryId: "invalid" };
   return null;
@@ -346,6 +363,7 @@ export async function addProductImage(a: TenantActor, productId: string, file: B
   } catch (error) {
     await removeImageFiles(a.storeId, imageId, image.format);
     if (error instanceof ImageRejected) return error.result;
+    if (reviewGuardHit(error)) return fail({ _form: "reviewChanged" });
     throw error;
   }
 }
@@ -373,8 +391,12 @@ export async function deleteProductImage(a: TenantActor, imageId: string): Promi
     await tx.productImage.delete({ where: { id: imageId } });
     await audit(tx, a, "product.image.delete", img.productId, img, null);
     return img;
+  }).catch((error: unknown) => {
+    if (reviewGuardHit(error)) return "reviewChanged" as const;
+    throw error;
   });
   if (!result) return NOT_FOUND;
+  if (result === "reviewChanged") return fail({ _form: "reviewChanged" });
   if (result === "lastPhoto") return fail({ image: "lastPhoto" });
   await removeImageFiles(result.storeId, result.id, result.format);
   return { ok: true, id: result.productId };
@@ -388,16 +410,21 @@ export async function setProductCover(a: TenantActor, imageId: string): Promise<
     const img = await tx.productImage.findFirst({ where: { id: imageId, storeId: a.storeId }, select: { productId: true } });
     if (!img) return NOT_FOUND;
     if (!(await lockProduct(tx, a, img.productId))) return NOT_FOUND;
-    await reviewBeforePhotoChange(tx, a, img.productId);
     const all = await tx.productImage.findMany({
       where: { productId: img.productId },
       select: { id: true },
       orderBy: [{ position: "asc" }, { createdAt: "asc" }],
     });
+    // Already the cover: nothing changes, so the product must not go back to review.
+    if (all[0]?.id === imageId) return { ok: true as const, id: img.productId };
+    await reviewBeforePhotoChange(tx, a, img.productId);
     const order = [imageId, ...all.map((i) => i.id).filter((id) => id !== imageId)];
     for (const [i, id] of order.entries()) await tx.productImage.update({ where: { id }, data: { position: (i + 1) * 10 } });
     await audit(tx, a, "product.image.cover", img.productId, all.map((i) => i.id), order);
     return { ok: true as const, id: img.productId };
+  }).catch((error: unknown): ProductResult => {
+    if (reviewGuardHit(error)) return fail({ _form: "reviewChanged" });
+    throw error;
   });
 }
 
