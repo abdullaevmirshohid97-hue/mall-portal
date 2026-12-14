@@ -206,5 +206,106 @@
       "analyst": "Analitik",
       "tenant": "Do'kon egasi"
     }
+  },
+  "products": {
+    "title": "Tovarlar",
+    "count": "{n} ta tovar",
+    "new": "Tovar",
+    "search": "Tovar qidirish",
+    "searchBtn": "Qidirish",
+    "empty": "Hali tovar yo'q. Birinchisini qo'shing — rasm bilan.",
+    "noResults": "Hech narsa topilmadi.",
+    "orderHint": "Kartani sudrab joyini o'zgartiring — saytda ham shu tartibda chiqadi.",
+    "orderSaving": "Saqlanmoqda…",
+    "orderSaved": "Tartib saqlandi",
+    "orderFailed": "Tartibni saqlab bo'lmadi",
+    "moveEarlier": "Oldinga surish",
+    "moveLater": "Orqaga surish",
+    "dragHandle": "{n}-o'rin, sudrash uchun ushlang",
+    "noPhoto": "Rasm yo'q",
+    "outOfStock": "Tugagan",
+    "readOnly": "Markaz bu do'kon uchun tovar tahrirlashni o'chirib qo'ygan.",
+    "quality": {
+      "4k": "4K ✓",
+      "2k": "2K ✓",
+      "ok": "Yaxshi",
+      "low": "Past sifat"
+    },
+    "newTitle": "Yangi tovar",
+    "editTitle": "Tovarni tahrirlash",
+    "close": "Yopish",
+    "created": "Tovar yaratildi. Endi rasmlarini qo'shing.",
+    "saved": "Saqlandi",
+    "section": {
+      "main": "Asosiy",
+      "price": "Narx",
+      "publishing": "Saytda ko'rinishi"
+    },
+    "field": {
+      "nameUz": "Nomi (lotin)",
+      "nameCy": "Nomi (kirill)",
+      "nameRu": "Nomi (rus)",
+      "descUz": "Tavsif (lotin)",
+      "descCy": "Tavsif (kirill)",
+      "descRu": "Tavsif (rus)",
+      "price": "Narx, so'm",
+      "priceHint": "Masalan: 1 290 000",
+      "salePrice": "Chegirmadagi narx",
+      "salePriceHint": "Bo'sh qoldirsangiz — chegirma yo'q",
+      "mxik": "MXIK kodi",
+      "mxikHint": "17 raqam (soliq cheki uchun), keyin ham kiritsa bo'ladi",
+      "category": "Kategoriya",
+      "noCategory": "Tanlanmagan",
+      "inStock": "Do'konda bor",
+      "status": "Holati"
+    },
+    "save": "Saqlash",
+    "create": "Yaratish",
+    "saving": "Saqlanmoqda…",
+    "delete": "Tovarni o'chirish",
+    "deleteConfirm": "Tovar va uning barcha rasmlari o'chiriladi. Davom etasizmi?",
+    "photos": {
+      "title": "Rasmlar",
+      "hint": "JPG, PNG yoki WebP · 30 MB gacha · kamida 600 px. Eng yaxshisi: 2K–4K (uzun tomoni 2048–3840 px).",
+      "add": "Rasm qo'shish",
+      "drop": "yoki shu yerga tashlang",
+      "uploading": "{done}/{total} yuklandi",
+      "cover": "Asosiy",
+      "makeCover": "Asosiy qilish",
+      "remove": "O'chirish",
+      "removeConfirm": "Rasm o'chirilsinmi?",
+      "count": "{n} / {max}",
+      "saveFirst": "Rasm qo'shish uchun avval tovarni saqlang.",
+      "failed": "{file}: {error}"
+    },
+    "errors": {
+      "priceInvalid": "Butun son yozing: 1 290 000",
+      "saleNotLower": "Chegirmadagi narx asosiy narxdan kam bo'lsin",
+      "mxikInvalid": "MXIK — 17 ta raqam",
+      "publishBlocked": "Nashr qilish uchun yetishmaydi: {fields}",
+      "imageTooBig": "Fayl 30 MB dan katta",
+      "imageFormat": "Faqat JPG, PNG yoki WebP (iPhone HEIC rasmini avval JPG ga o'tkazing)",
+      "imageTooSmall": "Rasm juda kichik: uzun tomoni kamida 600 px bo'lsin",
+      "imageBroken": "Faylni rasm sifatida o'qib bo'lmadi",
+      "imageMissing": "Fayl tanlanmagan",
+      "imageLimit": "Bitta tovarga 8 tagacha rasm",
+      "lastPhoto": "Saytdagi tovarning oxirgi rasmini o'chirib bo'lmaydi: avval yashiring yoki yangi rasm qo'shing"
+    },
+    "gap": {
+      "name": "lotincha nomi",
+      "price": "narx",
+      "image": "kamida 1 ta rasm"
+    },
+    "home": {
+      "hello": "Xush kelibsiz, {name}",
+      "products": "Tovarlar",
+      "published": "Saytda",
+      "drafts": "Qoralama",
+      "lowQuality": "Past sifatli rasm",
+      "tasks": "Tezkor ishlar",
+      "addProduct": "Yangi tovar qo'shish",
+      "sortProducts": "Tovarlar tartibini o'zgartirish",
+      "soonSales": "Sotuv, ombor va xodimlar — keyingi bosqichlarda"
+    }
   }
 }

@@ -5,6 +5,7 @@ import { getTranslations } from "next-intl/server";
 import type { StaffArea } from "@/lib/areas";
 import type { Locale } from "@/lib/routing";
 import { AdminFrame, AdminHomeCards } from "@/components/admin/pages";
+import { CabinetFrame, CabinetHomeBody } from "@/components/cabinet/pages";
 import { LoginForm } from "./LoginForm";
 import { requireStaff } from "./require-staff";
 import { SignOutButton } from "./SignOutButton";
@@ -30,27 +31,21 @@ export async function StaffHomePage({ area, locale }: { area: StaffArea; locale:
   if (area === "admin") {
     return (
       <AdminFrame locale={locale} active="home">
-        <StaffHomeBody area={area} locale={locale} />
+        <StaffHomeBody locale={locale} />
       </AdminFrame>
     );
   }
-  const t = await getTranslations(area);
-  const a = await getTranslations("auth");
   return (
-    <StaffShell locale={locale} label={t("title")} actions={<SignOutButton locale={locale} />}>
-      {/* Reads the session cookie -> must render per request, inside Suspense. */}
-      <Suspense fallback={<Loading text={a("loading")} />}>
-        <StaffHomeBody area={area} locale={locale} />
-      </Suspense>
-    </StaffShell>
+    <CabinetFrame locale={locale} active="home">
+      <CabinetHomeBody locale={locale} />
+    </CabinetFrame>
   );
 }
 
-async function StaffHomeBody({ area, locale }: { area: StaffArea; locale: Locale }) {
-  const session = await requireStaff(area, locale);
-  const t = await getTranslations(area);
+async function StaffHomeBody({ locale }: { locale: Locale }) {
+  const session = await requireStaff("admin", locale);
+  const t = await getTranslations("admin");
   const a = await getTranslations("auth");
-  const c = await getTranslations("common");
   return (
     <section className="mx-auto max-w-4xl px-6 py-16">
       <h1 className="text-2xl font-bold tracking-tight">{t("title")}</h1>
@@ -63,31 +58,17 @@ async function StaffHomeBody({ area, locale }: { area: StaffArea; locale: Locale
         <dt className="text-ink/60">2FA</dt>
         <dd className="font-medium">{session.twoFactorEnabled ? "✓" : "—"}</dd>
       </dl>
-      {area === "admin" ? (
-        <AdminHomeCards locale={locale} />
-      ) : (
-        <p className="mt-6 rounded-lg border border-ink/10 bg-surface p-6 text-sm">{c("soon")}</p>
-      )}
+      <AdminHomeCards locale={locale} />
     </section>
   );
 }
 
 export async function StaffSecurityPage({ area, locale }: { area: StaffArea; locale: Locale }) {
-  if (area === "admin") {
-    return (
-      <AdminFrame locale={locale} active="security">
-        <StaffSecurityBody area={area} locale={locale} />
-      </AdminFrame>
-    );
-  }
-  const t = await getTranslations(area);
-  const a = await getTranslations("auth");
+  const Frame = area === "admin" ? AdminFrame : CabinetFrame;
   return (
-    <StaffShell locale={locale} label={t("title")} actions={<SignOutButton locale={locale} />}>
-      <Suspense fallback={<Loading text={a("loading")} />}>
-        <StaffSecurityBody area={area} locale={locale} />
-      </Suspense>
-    </StaffShell>
+    <Frame locale={locale} active="security">
+      <StaffSecurityBody area={area} locale={locale} />
+    </Frame>
   );
 }
 

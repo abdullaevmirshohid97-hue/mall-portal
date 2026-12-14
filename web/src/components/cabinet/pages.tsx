@@ -1,0 +1,178 @@
+// Store cabinet pages (kabinet.[domain]) in design v3. Route files under
+// app/[locale]/cabinet only unwrap params. Every body reads the session and the
+// store membership, so it renders per request inside Suspense.
+import { Suspense, type ReactNode } from "react";
+import Link from "next/link";
+import { redirect } from "next/navigation";
+import { getTranslations } from "next-intl/server";
+import { pickText } from "@/lib/catalog";
+import { qualityOf } from "@/lib/images";
+import type { Locale } from "@/lib/routing";
+import * as products from "@/server/products";
+import { getTenant, tenantActor, type TenantContext } from "@/server/tenant";
+import { requireStaff } from "@/components/staff/require-staff";
+import { ContextCard, WorkShell, type NavKey } from "@/components/work/WorkShell";
+import { ProductDrawer } from "./ProductDrawer";
+import { ProductGrid, type GridItem } from "./ProductGrid";
+
+/** Session + store, or a redirect to the login page. */
+async function requireTenant(locale: Locale): Promise<TenantContext> {
+  await requireStaff("cabinet", locale);
+  const t = await getTenant();
+  if (!t) redirect(`/${locale}/login`);
+  return t;
+}
+
+async function CabinetContext({ locale }: { locale: Locale }) {
+  const t = await requireTenant(locale);
+  const w = await getTranslations("work");
+  if (!t.store) return <ContextCard label={w("store")} value="—" />;
+  const name = pickText(t.store.name, locale);
+  return <ContextCard label={w("store")} value={t.store.unit ? `${name} · ${t.store.unit}` : name} />;
+}
+
+/** The three everyday tasks are always one click away (concept v3, "3 clicks"). */
+async function QuickActions({ locale }: { locale: Locale }) {
+  const w = await getTranslations("work");
+  return (
+    <>
+      <span className="btn btn-sm cursor-default opacity-60 max-sm:hidden" aria-disabled="true" title={w("soon")}>
+        {w("quick.sale")}
+      </span>
+      <span className="btn btn-sm cursor-default opacity-60 max-sm:hidden" aria-disabled="true" title={w("soon")}>
+        {w("quick.promotion")}
+      </span>
+      <Link href={`/${locale}/products?new=1`} className="btn btn-primary btn-sm">
+        + {w("quick.product")}
+      </Link>
+    </>
+  );
+}
+
+export async function CabinetFrame({ locale, active, children }: { locale: Locale; active: NavKey; children: ReactNode }) {
+  const a = await getTranslations("auth");
+  return (
+    <WorkShell area="cabinet" locale={locale} active={active} context={<CabinetContext locale={locale} />} quick={<QuickActions locale={locale} />}>
+      <Suspense fallback={<p className="mx-auto max-w-6xl px-6 py-16 text-ink-3">{a("loading")}</p>}>{children}</Suspense>
+    </WorkShell>
+  );
+}
+
+function NoStore({ text }: { text: string }) {
+  return (
+    <section className="mx-auto max-w-3xl px-6 py-12">
+      <p className="rounded-[10px] border border-line bg-surface p-6 text-ink-2">{text}</p>
+    </section>
+  );
+}
+
+// -------------------------------------------------------------------- home
+
+export async function CabinetHomeBody({ locale }: { locale: Locale }) {
+  const tenant = await requireTenant(locale);
+  const w = await getTranslations("work");
+  const t = await getTranslations("products");
+  const actor = tenantActor(tenant);
+  if (!actor) return <NoStore text={w("noStore")} />;
+  const list = await products.listProducts(actor);
+  const published = list.filter((p) => p.status === "published").length;
+  const low = list.filter((p) => p.images[0] && qualityOf(p.images[0].width, p.images[0].height) === "low").length;
+  const stats = [
+    { label: t("home.products"), value: list.length },
+    { label: t("home.published"), value: published },
+    { label: t("home.drafts"), value: list.filter((p) => p.status === "draft").length },
+    { label: t("home.lowQuality"), value: low, warn: low > 0 },
+  ];
+
+  return (
+    <section className="mx-auto max-w-6xl px-6 py-8">
+      <h1 className="text-2xl font-bold tracking-tight">{t("home.hello", { name: tenant.session.name })}</h1>
+      <dl className="mt-6 grid grid-cols-2 gap-3 lg:grid-cols-4">
+        {stats.map((s) => (
+          <div key={s.label} className="rounded-[10px] border border-line bg-surface p-4">
+            <dt className="text-sm text-ink-3">{s.label}</dt>
+            <dd className={`mt-1 text-2xl font-bold tabular-nums ${s.warn ? "text-warning" : ""}`}>{s.value}</dd>
+          </div>
+        ))}
+      </dl>
+      <h2 className="mt-8 text-lg font-bold">{t("home.tasks")}</h2>
+      <div className="mt-3 grid gap-3 sm:grid-cols-2">
+        <Link href={`/${locale}/products?new=1`} className="rounded-[10px] border border-line bg-surface p-4 font-semibold hover:border-lapis hover:text-lapis">
+          + {t("home.addProduct")}
+        </Link>
+        <Link href={`/${locale}/products`} className="rounded-[10px] border border-line bg-surface p-4 font-semibold hover:border-lapis hover:text-lapis">
+          ⠿ {t("home.sortProducts")}
+        </Link>
+      </div>
+      <p className="mt-6 text-sm text-ink-3">{t("home.soonSales")}</p>
+    </section>
+  );
+}
+
+// ---------------------------------------------------------------- products
+
+export type ProductsQuery = { q?: string; new?: string; edit?: string; created?: string };
+
+export async function ProductsBody({ locale, query }: { locale: Locale; query: ProductsQuery }) {
+  const tenant = await requireTenant(locale);
+  const w = await getTranslations("work");
+  const t = await getTranslations("products");
+  const c = await getTranslations("catalog");
+  const actor = tenantActor(tenant);
+  if (!actor) return <NoStore text={w("noStore")} />;
+
+  const q = query.q?.trim().slice(0, 80) || undefined;
+  const list = await products.listProducts(actor, q);
+  const items: GridItem[] = list.map((p) => ({
+    id: p.id,
+    name: pickText(p.name, locale),
+    priceUzs: p.priceUzs,
+    salePriceUzs: p.salePriceUzs,
+    status: p.status,
+    statusLabel: c(`status.${p.status}`),
+    inStock: p.inStock,
+    cover: p.images[0] ? { id: p.images[0].id, widths: p.images[0].widths, quality: qualityOf(p.images[0].width, p.images[0].height) } : null,
+  }));
+  const base = `/${locale}/products${q ? `?q=${encodeURIComponent(q)}` : ""}`;
+  const drawerOpen = query.new === "1" || Boolean(query.edit);
+
+  return (
+    <section className="mx-auto max-w-7xl px-4 py-6 lg:px-6">
+      <div className="flex flex-wrap items-center gap-3">
+        <h1 className="text-2xl font-bold tracking-tight">{t("title")}</h1>
+        <span className="text-sm text-ink-3 tabular-nums">{t("count", { n: list.length })}</span>
+        <form role="search" action={`/${locale}/products`} className="ml-auto flex w-full gap-2 sm:w-auto">
+          <label htmlFor="product-q" className="sr-only">
+            {t("search")}
+          </label>
+          <input
+            id="product-q"
+            name="q"
+            defaultValue={q}
+            placeholder={t("search")}
+            className="h-10 w-full rounded-[9px] border border-line-strong bg-surface px-3 text-sm outline-none focus:border-lapis focus:ring-2 focus:ring-lapis/25 sm:w-64"
+          />
+          <button className="btn btn-sm">{t("searchBtn")}</button>
+        </form>
+      </div>
+      {!tenant.canEditCatalog && <p className="mt-4 rounded-[10px] bg-warning-soft px-4 py-3 text-sm">{t("readOnly")}</p>}
+
+      {items.length === 0 ? (
+        <p className="mt-6 rounded-[10px] border border-line bg-surface p-8 text-ink-2">{q ? t("noResults") : t("empty")}</p>
+      ) : (
+        <ProductGrid items={items} canReorder={tenant.canEditCatalog && !q} editHref={(base.includes("?") ? `${base}&` : `${base}?`) + "edit="} />
+      )}
+
+      {drawerOpen && (
+        <ProductDrawer
+          locale={locale}
+          actor={actor}
+          canEdit={tenant.canEditCatalog}
+          id={query.new === "1" ? undefined : query.edit}
+          created={query.created === "1"}
+          closeHref={base}
+        />
+      )}
+    </section>
+  );
+}
