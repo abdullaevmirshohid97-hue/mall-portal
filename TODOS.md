@@ -1,8 +1,10 @@
 ## Now
-Phase 4 (Build): Stage 1 finished as 0.1.0 on branch stage-1 (PR #2, CI green); waiting for merge and tag v0.1.0.
-Next: Stage 2 — stores, catalog, permission matrix, public pages (0.2.0).
+Phase 4 (Build): Stage 1 = 0.1.0 (PR #2, CI green, waiting for merge + tag). New scope from the developer: premium design, screens/kiosks with ads, kiosk → phone route (PRD v0.5 F34–F37).
+Next: developer decides #39 (web/PWA vs React Native), #40 (design concept), #42 (kiosk in R1); then Stage 2 starts with the design system.
 
 ## Open
+- [ ] Developer: decide #39 platform, #40 design direction, #42 screens/kiosk in R1
+- [ ] Ask the customer #41 (screens and kiosks: count, size, devices), #43 (who places ads, marketing role), #44 (video requirements)
 - [ ] Ask the customer OPEN_QUESTIONS #31 (what "automatic cash register" means) and #32 (which payment providers each store has)
 - [ ] Ask the customer's lawyers #36 (server location for personal data) and #38 (which customer data a store may see and export)
 - [ ] Decide customer signup method (#37: phone SMS code or Telegram)

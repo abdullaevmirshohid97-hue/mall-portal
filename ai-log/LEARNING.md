@@ -139,3 +139,12 @@
 - **Muqobil:** CI da bazani mock qilish — tezroq, lekin RLS va triggerlar umuman tekshirilmaydi; bizning eng muhim himoyamiz aynan shular.
 - **Tekshiruv savoli:** Nega /health baza ishlamayotganda ham 200 qaytarsa yomon bo'ladi?
 - **Holat:** needs review
+
+## 2026-12-14 — React Native yoki web (PWA): kiosk → telefon oqimi
+- **Faza / stage:** 4 (Stage 2 dan oldin)
+- **Qaror / vaziyat:** Tavsiya (#39, siz tasdiqlaysiz): telefon uchun alohida React Native ilova emas — sayt (PWA) + Telegram bot/Mini App. Kiosk va ekranlar ham shu Next.js ilovada (`ekran.[domen]`). Premium ko'rinish CSS bilan: glass (`backdrop-filter`), animatsiya, video fon.
+- **Nega:** Mijoz reklamani ko'radi → kioskdagi QR ni skanerlaydi → **shu soniyada** telefonida yo'l ochilishi kerak. React Native ilova bo'lsa, avval App Store / Google Play dan yuklab olish kerak — 50–100 MB, 1–2 daqiqa, ko'pchilik shu yerda to'xtaydi. Web sahifa yuklab olishsiz ochiladi, Android va iOS da bir xil ishlaydi. O'zbekistonda deyarli hamma telefonda Telegram bor — bot/Mini App "ilova" o'rnini bosadi. Bitta kod: sayt, kiosk, ekran, Mini App. TZ ham Next.js va SEO ni so'raydi. **PWA** — sayt telefon bosh ekraniga ikonka bilan qo'shiladi va ilovaga o'xshab ochiladi.
+- **Muqobil:** React Native (Expo) — push-xabarlar, loyalty karta, oflayn rejim, kamera/Bluetooth kabi chuqur imkoniyatlar kerak bo'lsa yaxshiroq; R3 da (loyalty) shu API ustiga qo'shish mumkin. Kamchiligi: ikkinchi kod bazasi, do'kon (store) tekshiruvi, yangilanishni foydalanuvchi o'zi o'rnatadi.
+- **Tekshiruv savoli:** Kiosk QR kodi React Native ilovani ochishi kerak bo'lsa, ilovasi yo'q mijoz bilan nima bo'ladi?
+- **Holat:** needs review
+
