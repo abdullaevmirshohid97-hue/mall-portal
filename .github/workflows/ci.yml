@@ -43,6 +43,10 @@ jobs:
           cache: npm
           cache-dependency-path: web/package-lock.json
 
+      - name: Hook tests (secret check, prompt log, pre-commit)
+        working-directory: .
+        run: python3 -m unittest discover -s scripts/tests -v
+
       - name: Create DB roles and env (random passwords per run)
         run: |
           MIGRATOR_PW=$(openssl rand -hex 16)
