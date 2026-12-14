@@ -15,7 +15,7 @@ Talab qaysi F-raqamdan kelgani qavsda (`docs/PRD.md` v0.4).
 ### Stage 1 — Skelet, baza, kirish · 0.1.0 · 2 kun
 **Maqsad:** loyiha ishga tushadi, baza bor, admin 2FA bilan kiradi, server sog'lig'i tekshiriladi.
 - **A.** Next.js loyiha, 3 til (lotin, kirill, rus) uchun i18n asosi, dizayn tokenlari (v3 palitra).
-- **B.** PostgreSQL sxemasi va migratsiyalar (Prisma): do'kon, kategoriya, qavat, zona, aksiya, foydalanuvchi, rol, do'kon ruxsatlari (F10, F29); DB rollari `mall_owner`/`mall_app`, RLS siyosatlari, himoyalangan `audit_log` (S23, S25).
+- **B.** PostgreSQL sxemasi va migratsiyalar (Prisma): do'kon, kategoriya, qavat, zona, aksiya, foydalanuvchi, rol, do'kon ruxsatlari (F10, F29); DB rollari `db_migrator`/`db_app`, RLS siyosatlari, himoyalangan `audit_log` (S23, S25).
 - **C.** Kirish (Better Auth): rollar (superadmin, kontent-menejer, ijarachi, analitik), admin uchun majburiy 2FA, recovery kodlari, sessiyani bekor qilish, rate limiting; har amalda server-side ruxsat tekshiruvi (F14; S19, S22, S26).
 - **D.** `GET /health` (200 + versiya), CI (lint + test), `.env.example`.
 
