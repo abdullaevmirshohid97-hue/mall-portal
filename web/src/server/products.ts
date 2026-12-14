@@ -16,7 +16,10 @@ import {
   type PublishGap,
 } from "@/lib/products";
 import { withDbContext } from "./db";
-import { inspectImage, removeImageFiles, writeImageFiles } from "./media";
+import { inspectImage, mediaQueueLength, removeImageFiles, writeImageFiles } from "./media";
+
+/** Photos allowed to wait for a resize slot; more get "busy, try again". */
+const MAX_MEDIA_QUEUE = 8;
 import type { TenantActor } from "./tenant";
 
 export type ProductResult =
@@ -24,6 +27,8 @@ export type ProductResult =
   | { ok: false; errors: FieldErrors; gaps?: PublishGap[] };
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+/** True only for a real UUID string (a client can send arrays or objects to an action). */
+const isId = (v: unknown): v is string => typeof v === "string" && UUID.test(v);
 const fail = (errors: FieldErrors, gaps?: PublishGap[]): ProductResult => ({ ok: false, errors, gaps });
 const FORBIDDEN = fail({ _form: "forbidden" });
 const NOT_FOUND = fail({ _form: "notFound" });
@@ -93,7 +98,7 @@ export async function listProducts(a: TenantActor, q?: string): Promise<ProductR
 }
 
 export async function getProduct(a: TenantActor, id: string): Promise<ProductRecord | null> {
-  if (!UUID.test(id)) return null;
+  if (!isId(id)) return null;
   const row = await withDbContext(ctx(a), (tx) =>
     tx.product.findFirst({ where: { id, storeId: a.storeId }, select: productSelect }),
   );
@@ -109,6 +114,17 @@ export async function listCategoryOptions(a: TenantActor): Promise<{ id: string;
 }
 
 // ----------------------------------------------------------------- writes
+
+/**
+ * Locks the product row until the transaction ends, so two requests that both
+ * check "how many photos?" (publish, delete photo, add photo) run one after the other.
+ * Returns false if the product is not in this store.
+ */
+async function lockProduct(tx: Tx, a: TenantActor, productId: string): Promise<boolean> {
+  const rows = await tx.$queryRaw<{ id: string }[]>`
+    SELECT id FROM products WHERE id = ${productId}::uuid AND store_id = ${a.storeId}::uuid FOR UPDATE`;
+  return rows.length > 0;
+}
 
 function knownError(error: unknown): FieldErrors | null {
   if (!(error instanceof Prisma.PrismaClientKnownRequestError)) return null;
@@ -155,12 +171,13 @@ export async function createProduct(a: TenantActor, raw: unknown): Promise<Produ
 
 export async function updateProduct(a: TenantActor, id: string, raw: unknown): Promise<ProductResult> {
   if (!a.canEditCatalog) return FORBIDDEN;
-  if (!UUID.test(id)) return NOT_FOUND;
+  if (!isId(id)) return NOT_FOUND;
   const parsed = parseProductInput(raw);
   if (!parsed.ok) return fail(parsed.errors);
   const v = parsed.value;
   try {
     return await withDbContext(ctx(a), async (tx) => {
+      if (!(await lockProduct(tx, a, id))) return NOT_FOUND;
       const before = await tx.product.findFirst({
         where: { id, storeId: a.storeId },
         select: { ...productSelect, _count: { select: { images: true } } },
@@ -198,11 +215,11 @@ export async function updateProduct(a: TenantActor, id: string, raw: unknown): P
 /** Deletes the product and its photo files. Returns the image ids that were removed. */
 export async function deleteProduct(a: TenantActor, id: string): Promise<ProductResult> {
   if (!a.canEditCatalog) return FORBIDDEN;
-  if (!UUID.test(id)) return NOT_FOUND;
+  if (!isId(id)) return NOT_FOUND;
   const removed = await withDbContext(ctx(a), async (tx) => {
     const before = await tx.product.findFirst({
       where: { id, storeId: a.storeId },
-      select: { ...productSelect, images: { select: { id: true, format: true } } },
+      select: { ...productSelect, images: { select: { id: true, format: true, storeId: true } } },
     });
     if (!before) return null;
     await tx.product.delete({ where: { id } });
@@ -211,7 +228,7 @@ export async function deleteProduct(a: TenantActor, id: string): Promise<Product
   });
   if (!removed) return NOT_FOUND;
   // Files go only after the DB commit: a failed delete must not lose photos.
-  for (const img of removed) await removeImageFiles(a.storeId, img.id, img.format);
+  for (const img of removed) await removeImageFiles(img.storeId, img.id, img.format);
   return { ok: true, id };
 }
 
@@ -255,11 +272,16 @@ export async function reorderProducts(a: TenantActor, orderedIds: unknown): Prom
  * Order: check -> write files -> DB row in a transaction; if the DB step fails,
  * the files are removed again so nothing is left orphaned.
  */
-export async function addProductImage(a: TenantActor, productId: string, file: unknown): Promise<ProductResult> {
+export async function addProductImage(a: TenantActor, productId: string, file: Blob | Buffer | unknown): Promise<ProductResult> {
   if (!a.canEditCatalog) return FORBIDDEN;
-  if (!UUID.test(productId)) return NOT_FOUND;
-  if (!(file instanceof Blob) || file.size === 0) return fail({ image: "imageMissing" });
-  const buffer = Buffer.from(await file.arrayBuffer());
+  if (!isId(productId)) return NOT_FOUND;
+  let buffer: Buffer;
+  if (Buffer.isBuffer(file)) buffer = file;
+  else if (file instanceof Blob) buffer = Buffer.from(await file.arrayBuffer());
+  else return fail({ image: "imageMissing" });
+  if (buffer.byteLength === 0) return fail({ image: "imageMissing" });
+  // Server busy resizing other photos: say so now instead of queueing without limit.
+  if (mediaQueueLength() >= MAX_MEDIA_QUEUE) return fail({ image: "imageBusy" });
   const inspected = await inspectImage(buffer);
   if (!inspected.ok) return fail({ image: inspected.error });
 
@@ -275,10 +297,8 @@ export async function addProductImage(a: TenantActor, productId: string, file: u
   try {
     await writeImageFiles(a.storeId, imageId, buffer, image);
     return await withDbContext(ctx(a), async (tx) => {
-      // Lock the product row so two parallel uploads cannot both pass the limit.
-      const locked = await tx.$queryRaw<{ id: string }[]>`
-        SELECT id FROM products WHERE id = ${productId}::uuid AND store_id = ${a.storeId}::uuid FOR UPDATE`;
-      if (!locked.length) throw new ImageRejected(NOT_FOUND);
+      // Two parallel uploads cannot both pass the limit.
+      if (!(await lockProduct(tx, a, productId))) throw new ImageRejected(NOT_FOUND);
       const agg = await tx.productImage.aggregate({ where: { productId }, _count: true, _max: { position: true } });
       if (agg._count >= MAX_IMAGES_PER_PRODUCT) throw new ImageRejected(fail({ image: "imageLimit" }));
       const row = {
@@ -311,10 +331,11 @@ class ImageRejected extends Error {
 
 export async function deleteProductImage(a: TenantActor, imageId: string): Promise<ProductResult> {
   if (!a.canEditCatalog) return FORBIDDEN;
-  if (!UUID.test(imageId)) return NOT_FOUND;
+  if (!isId(imageId)) return NOT_FOUND;
   const result = await withDbContext(ctx(a), async (tx) => {
     const img = await tx.productImage.findFirst({ where: { id: imageId, storeId: a.storeId } });
     if (!img) return null;
+    if (!(await lockProduct(tx, a, img.productId))) return null;
     // A published product must keep at least one photo (publish rule, #56).
     const product = await tx.product.findUniqueOrThrow({
       where: { id: img.productId },
@@ -327,14 +348,14 @@ export async function deleteProductImage(a: TenantActor, imageId: string): Promi
   });
   if (!result) return NOT_FOUND;
   if (result === "lastPhoto") return fail({ image: "lastPhoto" });
-  await removeImageFiles(a.storeId, result.id, result.format);
+  await removeImageFiles(result.storeId, result.id, result.format);
   return { ok: true, id: result.productId };
 }
 
 /** Makes this photo the first one (the cover customers see in the list). */
 export async function setProductCover(a: TenantActor, imageId: string): Promise<ProductResult> {
   if (!a.canEditCatalog) return FORBIDDEN;
-  if (!UUID.test(imageId)) return NOT_FOUND;
+  if (!isId(imageId)) return NOT_FOUND;
   return withDbContext(ctx(a), async (tx) => {
     const img = await tx.productImage.findFirst({ where: { id: imageId, storeId: a.storeId }, select: { productId: true } });
     if (!img) return NOT_FOUND;

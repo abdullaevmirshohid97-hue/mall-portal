@@ -163,6 +163,20 @@ describe("product photos", () => {
     expect(existsSync(path.join(media, "public", "p", last))).toBe(false);
   });
 
+  it("refuses strip-shaped photos and non-string ids", async () => {
+    const created = await createProduct(a, form());
+    if (!created.ok) throw new Error("create failed");
+    expect(await addProductImage(a, created.id, await jpeg(700, 3500))).toEqual({ ok: false, errors: { image: "imageShape" } });
+    expect(await deleteProductImage(a, [created.id] as unknown as string)).toEqual({ ok: false, errors: { _form: "notFound" } });
+    expect(await getProduct(a, { id: created.id } as unknown as string)).toBeNull();
+  });
+
+  it("a product cannot move to another store (trigger)", async () => {
+    const created = await createProduct(a, form());
+    if (!created.ok) throw new Error("create failed");
+    await expect(owner.query("UPDATE products SET store_id = $1 WHERE id = $2", [storeB, created.id])).rejects.toThrow(/cannot change/);
+  });
+
   it("a photo row cannot point at another store's product (trigger)", async () => {
     const created = await createProduct(a, form());
     if (!created.ok) throw new Error("create failed");
