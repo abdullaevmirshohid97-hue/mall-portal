@@ -19,7 +19,7 @@ import { DeleteForm } from "./DeleteForm";
 import { StoreForm, type StoreFormValues } from "./StoreForm";
 import { StorePermsForm } from "./StorePermsForm";
 
-type Section = "home" | "moderation" | "stores" | "categories" | "security";
+type Section = "home" | "moderation" | "stores" | "categories" | "map" | "security";
 
 /** Panel and role under the logo: the role name, never "superadmin" for everyone. */
 async function AdminContext({ locale }: { locale: Locale }) {

@@ -218,6 +218,8 @@ export async function publishDraft(actor: Actor, id: string, revision: number, n
 
     const previous = await tx.mapVersion.findFirst({ where: { status: "published" }, select: { id: true, number: true } });
     if (previous) await tx.mapVersion.update({ where: { id: previous.id }, data: { status: "archived" } });
+    // The index must match what goes live (a draft may have been written by a seed or an old app version).
+    await reindex(tx, id, parsed.doc);
     await tx.mapVersion.update({
       where: { id },
       data: { status: "published", publishedAt: new Date(), publishedBy: actor.userId, note: cleanNote || null },

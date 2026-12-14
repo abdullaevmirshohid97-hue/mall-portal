@@ -348,6 +348,17 @@ body {
   }
 }
 
+/* The live map route (components/map/FloorArt): dots walk toward the target.
+   --dash is one dash period in floor units (px = SVG user units). */
+.map-route-flow {
+  animation: route-flow 0.9s linear infinite;
+}
+@keyframes route-flow {
+  to {
+    stroke-dashoffset: calc(var(--dash, 26px) * -1);
+  }
+}
+
 @keyframes flow {
   to {
     stroke-dashoffset: -26;

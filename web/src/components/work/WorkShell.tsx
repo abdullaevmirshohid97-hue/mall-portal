@@ -55,7 +55,7 @@ function navFor(area: StaffArea, locale: Locale): NavGroup[] {
         { key: "moderation", href: `${p}/moderation`, icon: "check" },
         { key: "stores", href: `${p}/stores`, icon: "store" },
         { key: "categories", href: `${p}/categories`, icon: "grid" },
-        { key: "map", icon: "map" },
+        { key: "map", href: `${p}/map`, icon: "map", shortcut: "X" },
         { key: "promotions", icon: "tag" },
       ],
     },

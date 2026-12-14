@@ -16,7 +16,7 @@ export const isConnector = (t: ZoneType): t is (typeof CONNECTOR_TYPES)[number] 
 /** Zones a visitor walks to, so they must touch the corridor graph. */
 export const REACHABLE_TYPES: readonly ZoneType[] = ["store", "service", "entrance", "lift", "escalator", "stairs", "qr"];
 
-export const MARKER_KINDS = ["wc", "info", "prayer", "atm", "kids", "cafe", "firstaid", "parking", "plant", "logo", "text"] as const;
+export const MARKER_KINDS = ["wc", "info", "prayer", "atm", "kids", "cafe", "firstaid", "parking", "plant", "fountain", "logo", "text"] as const;
 export type MarkerKind = (typeof MARKER_KINDS)[number];
 
 export const LIMITS = {
