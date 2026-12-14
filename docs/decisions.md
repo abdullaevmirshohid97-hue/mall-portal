@@ -11,6 +11,21 @@ Rejected: <alternatives and why not>
 Revisit when: <the condition that would change it>
 -->
 
+## 2026-12-14 — Admin catalog: role matrix in code, only superadmin deletes (ASSUMPTION)
+Why: Stage 2A needed some rule today; deleting a store removes its products, map link and promotions, so it is the riskiest action. `canCatalog(role, action)` in `web/src/lib/permissions.ts` is the single place to change; every write is checked on the server and written to the audit log.
+Rejected: letting content_manager delete (one mistake erases a store); waiting for the Stage 2C permission matrix (would block CRUD).
+Revisit when: the customer answers OPEN_QUESTIONS #46 or Stage 2C adds the per-store permission matrix.
+
+## 2026-12-14 — Store card: publish requires names in 3 languages, store unit and a category (ASSUMPTION)
+Why: a published card without a unit cannot be found on the map, and without a category it cannot be browsed; everything else only raises the completeness percentage, so drafts can be saved with just the Latin name.
+Rejected: requiring every field (stores would stay drafts for weeks waiting for a logo); no rule (empty cards on the public site).
+Revisit when: the customer answers OPEN_QUESTIONS #45.
+
+## 2026-12-14 — Store unit is a plain text column on stores; zod is a direct dependency
+Why: the map (Stage 3) is not built yet, but admins need to record "A-112" now; a nullable `unit` column is one small migration and becomes the link key for map rooms later. zod was already installed through Better Auth, but importing a transitive package breaks when that package upgrades, so it is pinned directly (^4.6.7).
+Rejected: a `units` table now (no map data to fill it); hand-written validation (more code, no type inference).
+Revisit when: Stage 3 adds map rooms; then unit may become a foreign key.
+
 ## 2026-12-14 — Secret checks fail closed and run at two layers: Claude Code hook and git pre-commit
 Why: The /baho review found that the project hooks never ran today: Claude Code was opened in d:\dev, so mall-portal/.claude/settings.json was not loaded, and the edit check only covered Edit/Write while many files were written through Bash. security_check.py also allowed the edit when its input was bad or it crashed. Now the PreToolUse wrapper covers Edit, Write, MultiEdit, NotebookEdit, Bash and PowerShell and blocks (exit 2) when Python is missing or the check crashes; a git pre-commit hook (core.hooksPath scripts/git-hooks) blocks staged secrets, real .env files and private key files for every tool and person. The prompt logger is the opposite: it must never block a prompt, so it always exits 0 and writes failures to the gitignored .claude/hook-errors.log. 28 tests with synthetic secrets run locally and in CI.
 Rejected: only fixing the folder Claude Code is opened in (Bash writes and human commits would still be unchecked); a secret-scanning dependency such as gitleaks (one more tool to install; our patterns cover the keys this project uses).

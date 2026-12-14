@@ -1,6 +1,6 @@
 ## Now
-Phase 4 (Build): Stage 2 (0.2.0) on branch stage-2. #39, #40, #42 decided: web/PWA + Telegram, day design with auto night theme, kiosk as new Stage 5 (R1 ~17 days).
-In progress: Stage 2.0 done on stage-2 (design tokens, day/night theme, home page, staff pages restyled); next: 2A admin store and category CRUD.
+Phase 4 (Build): Stage 2 (0.2.0) on branch stage-2. 2.0 (design system) and 2A (admin store and category CRUD, roles, audit, publish rule) are done.
+Next: 2B catalog products and images (logo upload), then 2C permission matrix and 2D public store pages and search. Waiting on the customer: OPEN_QUESTIONS #45, #46.
 
 ## Open
 - [ ] Before the repo goes public: add gitleaks (or similar) in CI as a second secret scanner
@@ -23,6 +23,7 @@ In progress: Stage 2.0 done on stage-2 (design tokens, day/night theme, home pag
 - [ ] 6. Reflect: PORTFOLIO.md, ai-log/PROGRESS.md
 
 ## Done
+- [x] Stage 2A: admin store and category CRUD with role checks, audit log and publish rule (stage-2)
 - [x] Hooks recovered and verified in real Claude Code sessions in the repo root: prompt log with session id and redaction, Bash secrets blocked, clean commands pass, pre-commit check (stage-2)
 - [x] Stage 1 A: Next.js skeleton, three hosts, three languages (0.1.0)
 - [x] Stage 1 B: Prisma schema, DB roles, RLS, append-only audit log (0.1.0)

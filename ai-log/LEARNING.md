@@ -164,3 +164,11 @@
 - **Muqobil:** Hammasini fail-open qoldirish (qulay, lekin himoya jim o'chadi); hammasini fail-closed qilish (log xatosi ham ishni to'xtatardi); tayyor skaner (gitleaks) — kuchliroq, lekin qo'shimcha o'rnatish talab qiladi; repo ochiq bo'lishidan oldin CI ga qo'shamiz.
 - **Tekshiruv savoli:** Nega sir tekshiruvini fail-closed, prompt logini esa fail-open qildik? Teskarisi bo'lsa nima bo'lardi?
 - **Holat:** needs review
+
+## 2026-12-14 — Server action, validatsiya va audit: admin formasi qanday himoyalanadi
+- **Faza / stage:** 4 (Stage 2A)
+- **Qaror / vaziyat:** Do'kon va kategoriya formalari Next.js server action orqali saqlanadi. Har yozuvda tartib: (1) sessiya va 2FA tekshiruvi, (2) rol ruxsati (`canCatalog`), (3) zod bilan validatsiya, (4) bitta tranzaksiyada yozuv + audit qatori.
+- **Nega:** Brauzerdagi tugmani yashirish xavfsizlik emas — har kim so'rovni qo'lda yuborishi mumkin. Shuning uchun ruxsat va validatsiya **serverda** qayta tekshiriladi. Yozuv va audit bitta tranzaksiyada bo'lgani uchun "o'zgardi, lekin jurnalda yo'q" holati bo'lmaydi.
+- **Muqobil:** Alohida REST API (`/api/stores`) + klient fetch. Mobil ilova yoki bot ham shu API dan foydalanishi kerak bo'lganda yaxshiroq (Stage 6 da bot uchun ichki API qo'shamiz).
+- **Tekshiruv savoli:** Analyst rolida "Saqlash" tugmasi ko'rinmaydi. Nega baribir serverda ham ruxsatni tekshiramiz?
+- **Holat:** needs review
