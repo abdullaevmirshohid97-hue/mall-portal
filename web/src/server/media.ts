@@ -4,6 +4,7 @@ import "server-only";
 // without metadata. Layout under MEDIA_ROOT:
 //   originals/<storeId>/<imageId>.<ext>   never served
 //   public/p/<imageId>/<width>.webp       served by app/media/[...path]/route.ts
+//   public/l/<logoId>/<width>.webp        store logos (square; no original kept)
 // In production the reverse proxy serves public/ directly (decisions 2026-12-14).
 import { createReadStream } from "node:fs";
 import { mkdir, rm, stat, writeFile } from "node:fs/promises";
@@ -11,8 +12,11 @@ import path from "node:path";
 import { Readable } from "node:stream";
 import sharp, { type Metadata } from "sharp";
 import {
+  LOGO_WIDTHS,
   MAX_ASPECT_RATIO,
+  MAX_LOGO_BYTES,
   MAX_UPLOAD_BYTES,
+  MIN_LOGO_SIDE,
   MIN_LONG_SIDE,
   UPLOAD_FORMATS,
   variantWidthsFor,
@@ -68,8 +72,11 @@ export function mediaQueueLength(): number {
 // ------------------------------------------------------------- inspection
 
 /** Reads the photo's real format and size from its bytes (never trusts the file name or MIME type). */
-export async function inspectImage(buffer: Buffer): Promise<{ ok: true; image: ProcessedImage } | { ok: false; error: ImageError }> {
-  if (buffer.byteLength > MAX_UPLOAD_BYTES) return { ok: false, error: "imageTooBig" };
+export async function inspectImage(
+  buffer: Buffer,
+  limits: { maxBytes: number; minLongSide: number } = { maxBytes: MAX_UPLOAD_BYTES, minLongSide: MIN_LONG_SIDE },
+): Promise<{ ok: true; image: ProcessedImage } | { ok: false; error: ImageError }> {
+  if (buffer.byteLength > limits.maxBytes) return { ok: false, error: "imageTooBig" };
   let meta: Metadata;
   try {
     // Reads only the header: cheap, no pixel decoding.
@@ -85,7 +92,7 @@ export async function inspectImage(buffer: Buffer): Promise<{ ok: true; image: P
   const sideways = (meta.orientation ?? 1) >= 5;
   const width = sideways ? meta.height : meta.width;
   const height = sideways ? meta.width : meta.height;
-  if (Math.max(width, height) < MIN_LONG_SIDE) return { ok: false, error: "imageTooSmall" };
+  if (Math.max(width, height) < limits.minLongSide) return { ok: false, error: "imageTooSmall" };
   // A 1000 × 20 000 strip is not a product photo and its copies would break WebP's 16 383 px limit.
   if (Math.max(width, height) / Math.min(width, height) > MAX_ASPECT_RATIO) return { ok: false, error: "imageShape" };
   return {
@@ -141,9 +148,44 @@ export async function removeImageFiles(storeId: string, imageId: string, format:
   }
 }
 
-/** A stream of one public copy and its size, or null. imageId and width must come from parseMediaPath. */
-export async function openPublicVariant(imageId: string, width: number): Promise<{ stream: ReadableStream; size: number } | null> {
-  const file = path.join(publicDir(imageId), `${width}.webp`);
+// ------------------------------------------------------------------ logos
+
+export const LOGO_LIMITS = { maxBytes: MAX_LOGO_BYTES, minLongSide: MIN_LOGO_SIDE };
+
+function logoDir(logoId: string) {
+  return path.join(mediaRoot(), "public", "l", logoId);
+}
+
+/**
+ * Square WebP copies of a logo: the whole logo fits inside the square on a
+ * transparent background (wide wordmarks are not cut). EXIF is applied and dropped.
+ */
+export async function writeLogoFiles(logoId: string, buffer: Buffer) {
+  const dir = logoDir(logoId);
+  await mkdir(dir, { recursive: true });
+  await withSlot(async () => {
+    for (const width of LOGO_WIDTHS) {
+      await sharp(buffer, { limitInputPixels: MAX_PIXELS })
+        .rotate()
+        .resize({ width, height: width, fit: "contain", background: { r: 0, g: 0, b: 0, alpha: 0 } })
+        .webp({ quality: WEBP_QUALITY })
+        .toFile(path.join(dir, `${width}.webp`));
+    }
+  });
+}
+
+/** Removes a logo's copies. Never throws (see removeImageFiles). */
+export async function removeLogoFiles(logoId: string) {
+  try {
+    await rm(logoDir(logoId), { recursive: true, force: true });
+  } catch (error) {
+    console.error(`media: could not remove logo ${logoId}`, error);
+  }
+}
+
+/** A stream of one public copy and its size, or null. kind, id and width must come from parseMediaPath. */
+export async function openPublicVariant(kind: "p" | "l", imageId: string, width: number): Promise<{ stream: ReadableStream; size: number } | null> {
+  const file = path.join(kind === "l" ? logoDir(imageId) : publicDir(imageId), `${width}.webp`);
   try {
     const { size } = await stat(file);
     return { stream: Readable.toWeb(createReadStream(file)) as ReadableStream, size };

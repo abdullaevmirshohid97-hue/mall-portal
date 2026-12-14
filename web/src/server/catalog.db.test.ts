@@ -2,7 +2,12 @@
 // Run with: npm run test:db
 import "dotenv/config";
 import { randomUUID } from "node:crypto";
+import { existsSync, readdirSync, readFileSync } from "node:fs";
+import { mkdtemp, rm } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import path from "node:path";
 import { Client } from "pg";
+import sharp from "sharp";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { prisma } from "./db";
 import {
@@ -13,6 +18,8 @@ import {
   getStore,
   getStorePerms,
   listStores,
+  removeStoreLogo,
+  setStoreLogo,
   updateStore,
   updateStorePerms,
   type Actor,
@@ -204,6 +211,68 @@ describe("store permission matrix (F29)", () => {
     expect(await updateStorePerms(superadmin, "not-a-uuid", form("both", []), "0")).toEqual({ ok: false, errors: { _form: "notFound" } });
     expect(await updateStorePerms(superadmin, randomUUID(), form("both", []), "0")).toEqual({ ok: false, errors: { _form: "notFound" } });
     expect((await getStorePerms(editor, res.id))?.perms.contentMode).toBe("both");
+  });
+});
+
+describe("store logo", () => {
+  let media = "";
+  beforeAll(async () => {
+    media = await mkdtemp(path.join(tmpdir(), "poytaxt-logo-"));
+    process.env.MEDIA_ROOT = media;
+  });
+  afterAll(async () => {
+    await rm(media, { recursive: true, force: true });
+  });
+
+  const png = (w: number, h: number) =>
+    sharp({ create: { width: w, height: h, channels: 4, background: { r: 200, g: 40, b: 40, alpha: 1 } } }).png().toBuffer();
+  const logoDir = (url: string | null | undefined) => path.join(media, "public", "l", /\/l\/([^/]+)\//.exec(url ?? "")![1]);
+
+  it("editor uploads, replaces and removes a logo; files follow the row; every change is audited", async () => {
+    const res = await createStore(editor, storeForm());
+    if (!res.ok) throw new Error("store");
+    createdStores.push(res.id);
+    const before = (await getStore(editor, res.id))!.completeness;
+
+    expect(await setStoreLogo(editor, res.id, await png(600, 300))).toEqual({ ok: true, id: res.id });
+    const first = await getStore(editor, res.id);
+    expect(first?.logoUrl).toMatch(/^\/media\/l\/[0-9a-f-]{36}\/256\.webp$/);
+    expect(first!.completeness).toBeGreaterThan(before);
+    const dir1 = logoDir(first?.logoUrl);
+    for (const w of [128, 256, 512]) {
+      // Read into memory: sharp(path) keeps the file open on Windows and blocks the delete below.
+      const meta = await sharp(readFileSync(path.join(dir1, `${w}.webp`))).metadata();
+      expect([meta.width, meta.height, meta.hasAlpha]).toEqual([w, w, true]); // square, wide logo not cut
+    }
+
+    expect((await setStoreLogo(editor, res.id, await png(400, 400))).ok).toBe(true);
+    const second = await getStore(editor, res.id);
+    expect(second?.logoUrl).not.toBe(first?.logoUrl);
+    expect(existsSync(dir1)).toBe(false);
+    const dir2 = logoDir(second?.logoUrl);
+    expect(existsSync(dir2)).toBe(true);
+
+    expect(await removeStoreLogo(editor, res.id)).toEqual({ ok: true, id: res.id });
+    expect((await getStore(editor, res.id))?.logoUrl).toBeNull();
+    expect(existsSync(dir2)).toBe(false);
+
+    const actions = (await auditRows(res.id)).map((r) => r.action).filter((a) => a.startsWith("store.logo"));
+    expect(actions).toEqual(["store.logo.set", "store.logo.set", "store.logo.remove"]);
+  });
+
+  it("refuses analysts, tiny or fake images, and unknown stores", async () => {
+    const res = await createStore(editor, storeForm());
+    if (!res.ok) throw new Error("store");
+    createdStores.push(res.id);
+    const logos = () => (existsSync(path.join(media, "public", "l")) ? readdirSync(path.join(media, "public", "l")).sort() : []);
+    const filesBefore = logos();
+    expect(await setStoreLogo(analyst, res.id, await png(400, 400))).toEqual({ ok: false, errors: { _form: "forbidden" } });
+    expect(await setStoreLogo(editor, res.id, await png(120, 120))).toEqual({ ok: false, errors: { logo: "imageTooSmall" } });
+    expect(await setStoreLogo(editor, res.id, Buffer.from("<svg onload=alert(1)>"))).toEqual({ ok: false, errors: { logo: "imageBroken" } });
+    expect(await setStoreLogo(editor, randomUUID(), await png(400, 400))).toEqual({ ok: false, errors: { _form: "notFound" } });
+    expect((await getStore(editor, res.id))?.logoUrl).toBeNull();
+    // The refused upload for an unknown store left no files behind.
+    expect(logos()).toEqual(filesBefore);
   });
 });
 

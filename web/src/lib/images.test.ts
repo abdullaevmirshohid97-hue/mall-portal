@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { imageUrl, parseMediaPath, pickWidth, qualityOf, srcSet, variantWidthsFor } from "./images";
+import { imageUrl, logoUrl, parseMediaPath, pickWidth, qualityOf, srcSet, variantWidthsFor } from "./images";
 
 const ID = "05aea68f-329b-4a8a-977d-b692523648ea";
 
@@ -35,12 +35,19 @@ describe("urls", () => {
 describe("parseMediaPath", () => {
   // The media route reads files from disk: anything but "p/<uuid>/<n>.webp" must be refused.
   it("accepts only p/<uuid>/<width>.webp", () => {
-    expect(parseMediaPath(["p", ID, "960.webp"])).toEqual({ imageId: ID, width: 960 });
+    expect(parseMediaPath(["p", ID, "960.webp"])).toEqual({ kind: "p", imageId: ID, width: 960 });
     expect(parseMediaPath(["p", "..", "960.webp"])).toBeNull();
     expect(parseMediaPath(["p", ID, "960.jpg"])).toBeNull();
     expect(parseMediaPath(["p", ID, "..%2F960.webp"])).toBeNull();
     expect(parseMediaPath(["o", ID, "960.webp"])).toBeNull();
     expect(parseMediaPath(["p", ID, "99999.webp"])).toBeNull();
     expect(parseMediaPath(["p", ID, "960.webp", "x"])).toBeNull();
+  });
+
+  it("accepts store logos only at the three logo widths", () => {
+    expect(parseMediaPath(["l", ID, "256.webp"])).toEqual({ kind: "l", imageId: ID, width: 256 });
+    expect(parseMediaPath(["l", ID, "960.webp"])).toBeNull();
+    expect(parseMediaPath(["l", "..", "256.webp"])).toBeNull();
+    expect(logoUrl(ID, 256)).toBe(`/media/l/${ID}/256.webp`);
   });
 });

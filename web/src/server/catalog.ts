@@ -12,9 +12,13 @@ import {
   parseStoreInput,
   type CardItem,
   type FieldErrors,
+  type LocalizedText,
   type StoreInput,
 } from "@/lib/catalog";
 import { canCatalog, type CatalogAction } from "@/lib/permissions";
+import { logoUrl } from "@/lib/images";
+import { LOGO_LIMITS, inspectImage, mediaQueueLength, removeLogoFiles, writeLogoFiles } from "./media";
+import { randomUUID } from "node:crypto";
 import { DEFAULT_STORE_PERMS, parseStorePerms, storePermsSelect, type StorePerms } from "@/lib/store-perms";
 import { withDbContext, type DbContext } from "./db";
 
@@ -186,13 +190,94 @@ export async function updateStore(actor: Actor, id: string, raw: unknown): Promi
 export async function deleteStore(actor: Actor, id: string): Promise<ActionResult> {
   if (!allowed(actor, "delete")) return FORBIDDEN;
   if (!UUID.test(id)) return NOT_FOUND;
-  return withDbContext(contextFor(actor), async (tx) => {
+  const result = await withDbContext(contextFor(actor), async (tx) => {
     const before = await tx.store.findUnique({ where: { id }, select: storeSelect });
     if (!before) return NOT_FOUND;
     await tx.store.delete({ where: { id } });
     await audit(tx, actor, "store.delete", "store", id, before, null);
-    return { ok: true, id } as const;
+    return { ok: true, id, logoId: LOGO_URL.exec(before.logoUrl ?? "")?.[1] ?? null } as const;
   });
+  // The logo files go only after the delete is committed.
+  if ("logoId" in result && result.logoId) await removeLogoFiles(result.logoId);
+  return result.ok ? { ok: true, id } : result;
+}
+
+// ------------------------------------------------------------- store logo
+
+const LOGO_URL = /^\/media\/l\/([0-9a-f-]{36})\/256\.webp$/;
+/** At most this many uploads may wait for a resize slot before we answer "busy". */
+const MAX_MEDIA_QUEUE = 8;
+
+function cardOf(s: StoreRecord, logoUrl: string | null) {
+  const hours = s.openingHours as StoreInput["openingHours"] | null;
+  return {
+    name: s.name as LocalizedText,
+    description: (s.description ?? {}) as LocalizedText,
+    unit: s.unit ?? undefined,
+    phone: s.phone ?? undefined,
+    telegram: s.telegram ?? undefined,
+    openingHours: hours ?? undefined,
+    logoUrl,
+    categoryIds: s.categories.map((c) => c.categoryId),
+  };
+}
+
+/** Swaps the logo URL in one audited transaction and returns the old logo id (its files go after commit). */
+async function swapLogo(actor: Actor, storeId: string, url: string | null, action: string) {
+  return withDbContext(contextFor(actor), async (tx) => {
+    const locked = await tx.$queryRaw<{ id: string }[]>`SELECT id FROM stores WHERE id = ${storeId}::uuid FOR UPDATE`;
+    if (!locked.length) return null;
+    const before = await tx.store.findUnique({ where: { id: storeId }, select: storeSelect });
+    if (!before) return null;
+    await tx.store.update({ where: { id: storeId }, data: { logoUrl: url, completeness: completeness(cardOf(before, url)) } });
+    await audit(tx, actor, action, "store", storeId, { logoUrl: before.logoUrl }, { logoUrl: url });
+    return { oldId: LOGO_URL.exec(before.logoUrl ?? "")?.[1] ?? null };
+  });
+}
+
+/**
+ * New store logo (content manager or superadmin). Order: role -> checks on the
+ * bytes -> files -> DB. If the DB step fails the new files are removed; the old
+ * logo's files are removed only after the new URL is committed.
+ */
+export async function setStoreLogo(actor: Actor, storeId: string, buffer: Buffer): Promise<ActionResult> {
+  if (!allowed(actor, "edit")) return FORBIDDEN;
+  if (!UUID.test(storeId)) return NOT_FOUND;
+  if (buffer.byteLength === 0) return fail({ logo: "imageMissing" });
+  if (mediaQueueLength() >= MAX_MEDIA_QUEUE) return fail({ logo: "imageBusy" });
+  const inspected = await inspectImage(buffer, LOGO_LIMITS);
+  if (!inspected.ok) return fail({ logo: inspected.error });
+
+  const logoId = randomUUID();
+  try {
+    await writeLogoFiles(logoId, buffer);
+  } catch {
+    // The header looked fine but the pixels did not decode.
+    await removeLogoFiles(logoId);
+    return fail({ logo: "imageBroken" });
+  }
+  let swapped: { oldId: string | null } | null;
+  try {
+    swapped = await swapLogo(actor, storeId, logoUrl(logoId, 256), "store.logo.set");
+  } catch (error) {
+    await removeLogoFiles(logoId);
+    throw error;
+  }
+  if (!swapped) {
+    await removeLogoFiles(logoId);
+    return NOT_FOUND;
+  }
+  if (swapped.oldId) await removeLogoFiles(swapped.oldId);
+  return { ok: true, id: storeId };
+}
+
+export async function removeStoreLogo(actor: Actor, storeId: string): Promise<ActionResult> {
+  if (!allowed(actor, "edit")) return FORBIDDEN;
+  if (!UUID.test(storeId)) return NOT_FOUND;
+  const swapped = await swapLogo(actor, storeId, null, "store.logo.remove");
+  if (!swapped) return NOT_FOUND;
+  if (swapped.oldId) await removeLogoFiles(swapped.oldId);
+  return { ok: true, id: storeId };
 }
 
 // ----------------------------------------------------- permission matrix (F29)

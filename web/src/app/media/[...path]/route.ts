@@ -1,4 +1,5 @@
-// Public product photos: /media/p/<imageId>/<width>.webp (PRD F38).
+// Public product photos: /media/p/<imageId>/<width>.webp (PRD F38), and store
+// logos: /media/l/<logoId>/<width>.webp.
 // Only WebP copies are served; originals live outside public/ and never leave
 // the server. Paths are parsed strictly, so "../" tricks cannot reach other files.
 // The proxy skips this route (paths with a file extension). In production the
@@ -15,7 +16,7 @@ export async function GET(_request: Request, ctx: RouteContext<"/media/[...path]
   const { path } = await ctx.params;
   const parsed = parseMediaPath(path);
   if (!parsed) return new Response("Not found", { status: 404 });
-  const file = await openPublicVariant(parsed.imageId, parsed.width);
+  const file = await openPublicVariant(parsed.kind, parsed.imageId, parsed.width);
   if (!file) return new Response("Not found", { status: 404 });
   return new Response(file.stream, {
     headers: {

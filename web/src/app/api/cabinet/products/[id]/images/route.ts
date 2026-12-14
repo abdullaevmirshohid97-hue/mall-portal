@@ -7,41 +7,16 @@ import { MAX_UPLOAD_BYTES } from "@/lib/images";
 import { addProductImage } from "@/server/products";
 import { takeToken } from "@/server/rate-limit";
 import { getTenant, tenantActor } from "@/server/tenant";
+import { noStoreJson, readCapped, sameOrigin } from "@/server/upload";
 
 /** Uploads per user: enough for a photo session (8 photos × several products), not for a flood. */
 const UPLOADS_PER_10_MIN = 120;
 
-const json = (status: number, body: unknown, extra: HeadersInit = {}) =>
-  Response.json(body, { status, headers: { "Cache-Control": "no-store", ...extra } });
-
-function sameOrigin(request: Request): boolean {
-  // Browsers always send Origin on POST; it must be our cabinet. Cookies are
-  // SameSite=strict as well, so this is the second lock on the door.
-  const origin = request.headers.get("origin");
-  return Boolean(origin) && origin === process.env.CABINET_ORIGIN;
-}
-
-/** Reads at most `max` bytes; null if the body is larger (stops reading at once). */
-async function readCapped(request: Request, max: number): Promise<Buffer | null> {
-  if (!request.body) return Buffer.alloc(0);
-  const reader = request.body.getReader();
-  const chunks: Uint8Array[] = [];
-  let size = 0;
-  for (;;) {
-    const { done, value } = await reader.read();
-    if (done) break;
-    size += value.byteLength;
-    if (size > max) {
-      await reader.cancel();
-      return null;
-    }
-    chunks.push(value);
-  }
-  return Buffer.concat(chunks);
-}
+const json = noStoreJson;
 
 export async function POST(request: Request, ctx: RouteContext<"/api/cabinet/products/[id]/images">) {
-  if (!sameOrigin(request)) return json(403, { ok: false, error: "forbidden" });
+  // CABINET_ORIGIN: browsers always send Origin on POST; it must be our cabinet.
+  if (!sameOrigin(request, process.env.CABINET_ORIGIN)) return json(403, { ok: false, error: "forbidden" });
   const declared = Number(request.headers.get("content-length") ?? "0");
   if (declared > MAX_UPLOAD_BYTES) return json(413, { ok: false, error: "imageTooBig" });
 

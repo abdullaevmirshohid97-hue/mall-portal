@@ -15,6 +15,19 @@ export const MAX_ASPECT_RATIO = 4;
 export const UPLOAD_FORMATS = ["jpeg", "png", "webp"] as const;
 export type UploadFormat = (typeof UPLOAD_FORMATS)[number];
 
+// Store logos (admin uploads, Stage 2C). Square WebP copies; no original is kept.
+/** Widths of the square logo copies: list cards (64 px), store page (88 px) at 1–3× density, kiosk. */
+export const LOGO_WIDTHS = [128, 256, 512] as const;
+/** Logos are small files; 5 MB is generous and keeps the upload cheap. */
+export const MAX_LOGO_BYTES = 5 * 1024 * 1024;
+/** Below this long side a logo is blurry at 3× density on the 88 px store header. */
+export const MIN_LOGO_SIDE = 200;
+
+/** URL of a logo copy; stores.logo_url keeps the 256 px one. */
+export function logoUrl(logoId: string, width: number): string {
+  return `/media/l/${logoId}/${width}.webp`;
+}
+
 export type Quality = "4k" | "2k" | "ok" | "low";
 
 /** Badge shown on the card: 4K / 2K, fine, or "low quality" (long side under 1600 px). */
@@ -55,12 +68,17 @@ export function pickWidth(widths: readonly number[], wanted: number): number {
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
-/** Parses "p/<uuid>/<width>.webp" from a /media URL; null for anything else (no path tricks). */
-export function parseMediaPath(parts: readonly string[]): { imageId: string; width: number } | null {
-  if (parts.length !== 3 || parts[0] !== "p" || !UUID.test(parts[1])) return null;
+/**
+ * Parses "p/<uuid>/<width>.webp" (product photo) or "l/<uuid>/<width>.webp"
+ * (store logo) from a /media URL; null for anything else (no path tricks).
+ */
+export function parseMediaPath(parts: readonly string[]): { kind: "p" | "l"; imageId: string; width: number } | null {
+  if (parts.length !== 3 || (parts[0] !== "p" && parts[0] !== "l") || !UUID.test(parts[1])) return null;
   const m = /^(\d{2,4})\.webp$/.exec(parts[2]);
   if (!m) return null;
+  const kind = parts[0] === "l" ? "l" : "p";
   const width = Number(m[1]);
-  if (width < 1 || width > 3840) return null;
-  return { imageId: parts[1].toLowerCase(), width };
+  const allowed = kind === "p" ? width >= 1 && width <= 3840 : (LOGO_WIDTHS as readonly number[]).includes(width);
+  if (!allowed) return null;
+  return { kind, imageId: parts[1].toLowerCase(), width };
 }
