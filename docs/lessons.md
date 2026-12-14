@@ -7,6 +7,9 @@ that prevents it next time. Newest first.
 - YYYY-MM-DD — <what happened> → Rule: <what we do from now on>
   e.g. 2026-12-20 — Deploy failed because .env was missing on the server → Rule: every new env var goes into .env.example in the same commit.
 -->
+- 2026-12-14 — next dev ran in the background on 0.0.0.0:3000, so the dev app was open to the local network → Rule: dev and start scripts bind to localhost; check `netstat -ano | grep LISTEN` after starting any server.
+- 2026-12-14 — Better Auth silently disables its origin/CSRF check when NODE_ENV=test, so a CSRF test "passed" for the wrong reason at first → Rule: set security switches explicitly in config (disableOriginCheck: false), never rely on environment defaults.
+- 2026-12-14 — A Playwright wait for `[role=alert]` matched Next's hidden route announcer, so an error screenshot showed the wrong state → Rule: in UI tests select our own element (`p[role=alert]`), not a bare role.
 
 - 2026-12-14 — Next.js 16 scaffold warns "This is NOT the Next.js you know": middleware is now proxy.ts and docs ship in node_modules/next/dist/docs → Rule: before writing framework code, read the bundled docs of the installed version, not memory.
 - 2026-12-14 — AI added a per-store marketing consent gate the developer never asked for; the developer removed it → Rule: when a requirement adds a restriction on users or business (consent, limits, approvals), propose it as a question, do not write it into the PRD as a rule.

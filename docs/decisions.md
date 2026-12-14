@@ -11,6 +11,21 @@ Rejected: <alternatives and why not>
 Revisit when: <the condition that would change it>
 -->
 
+## 2026-12-14 — Staff auth: one Better Auth instance per entry point; session row stores its area; no cookie cache; TOTP 2FA required for mall staff only
+Why: Stage 1 C. Separate instances give admin and cabinet separate cookies (__Host-admin_session, __Host-cabinet_session, other auth cookies __Host-admin.*) and separate CSRF origins. A database hook refuses to create a session when the user's role does not fit the area, and stores the area on the session; getStaffSession() checks area and the CURRENT role on every request, so a role change or deleted session takes effect on the next request (tests: revocation, role change). Cookie cache is off for the same reason (one extra DB read per page is fine at our size). 2FA is forced for admin staff (F14); for tenants it is offered but optional, as F14 says "recommended". Origin/CSRF checks are forced on because Better Auth turns them off under NODE_ENV=test. 25 DB tests + 17 unit tests.
+Rejected: One shared instance with a role check only in pages (one cookie would work on both hosts); cookieCache (a revoked session would live until the cache expires); forcing 2FA on tenants now (not asked; F14 says recommended).
+Revisit when: Customer accounts arrive (R2: a third instance for the site), or a second app server is added (move rate-limit storage from memory to the database or Redis).
+
+## 2026-12-14 — Rate limit storage is in memory and keyed by client IP from the reverse proxy header
+Why: One app server (#35), so in-memory counters are correct and cost nothing. Better Auth needs the real client IP; without a forwarded-for header all clients share one bucket (seen in dev: our own screenshot run hit 429). In production the reverse proxy must overwrite X-Forwarded-For with the real client address so a client cannot spoof it.
+Rejected: Database storage (extra table and writes for one server); no limit in dev (we want to see it working).
+Revisit when: More than one app instance, or the reverse proxy is chosen in Stage 1 D / Phase 5 (configure trusted IP header there).
+
+## 2026-12-14 — Dev server listens on localhost only (was 0.0.0.0)
+Why: The developer noticed the port was open. next dev listened on all interfaces, so anyone on the same Wi-Fi could open the dev app. "-H 127.0.0.1" broke Next's dev rewrite proxy (it calls http://localhost:3000, which resolved to ::1), so we use "-H localhost", still loopback only. Postgres was already bound to 127.0.0.1:5433.
+Rejected: Firewall rule only (depends on each machine's settings); 127.0.0.1 (breaks rewrites in dev).
+Revisit when: Someone needs to test on a phone in the same network (then bind to the LAN on purpose, for that session only).
+
 ## 2026-12-14 — RLS context is set per transaction with set_config(..., true); auth tables (users) have no RLS; audit chain runs as SECURITY DEFINER
 Why: Stage 1 B. Transaction-local settings disappear at commit or rollback, so a pooled connection never carries one user's context into another request. Login has to find a user by email before any context exists, so users (and Better Auth's session tables in Stage 1 C) are protected by the auth layer instead of RLS. The audit hash trigger must read the last row even when the caller's RLS context hides other stores' rows, so it runs as the owner with a fixed search_path; an advisory lock plus taking the id after the lock keeps id order equal to chain order. UUID defaults moved into the database (gen_random_uuid()) so raw SQL and tests get ids too. Verified by 12 integration tests (npm run test:db).
 Rejected: Session-level SET (leaks context across pooled connections); RLS on users with a special "login" context (more complex, no extra safety for a table the app must read during login); prisma-side uuid() defaults (raw SQL inserts fail).

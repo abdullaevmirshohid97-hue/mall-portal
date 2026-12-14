@@ -271,7 +271,7 @@ pul **do'konning o'sha provayder hisobi** orqali qaytariladi (cancel/refund) →
 ### 5.0 Umumiy
 - **Kirish:** sessiya cookie — 5.0.1 dagi `__Host-` cookie lar; admin va kontent-menejerga TOTP 2FA majburiy; ijarachiga tavsiya; muhim amallar (kalit, ruxsat, rol o'zgarishi) oldidan 2FA qayta tasdig'i.
 - **Avtorizatsiya:** har server amalida 3 tekshiruv — rol → `store_members` (shu do'konmi) → `store_permissions` bayrog'i. Brauzerdagi yashirin tugma himoya hisoblanmaydi.
-- **Uchta kirish nuqtasi (F32):** `middleware` `Host` sarlavhasi bo'yicha so'rovni `(site)` / `admin` / `cabinet` ga yo'naltiradi; noto'g'ri host bilan boshqa bo'limga kirib bo'lmaydi. Har hostning o'z sessiya cookie si (host-only, `Domain` belgilanmaydi, nomlari har xil), shuning uchun mijoz sessiyasi admin yoki kabinetda ishlamaydi. Mijoz va xodim — alohida jadval va alohida kirish oqimi; xodimlar faqat taklif orqali. `admin.[domen]` ga Caddy da IP cheklovi qo'yish mumkin (**ASSUMPTION**: ixtiyoriy).
+- **Uchta kirish nuqtasi (F32):** `proxy.ts` (Next.js 16 da `middleware` o'rniga) `Host` sarlavhasi bo'yicha so'rovni `(site)` / `admin` / `cabinet` ga yo'naltiradi; noto'g'ri host bilan boshqa bo'limga kirib bo'lmaydi. Har hostning o'z sessiya cookie si (host-only, `Domain` belgilanmaydi, nomlari har xil), shuning uchun mijoz sessiyasi admin yoki kabinetda ishlamaydi. Mijoz va xodim — alohida jadval va alohida kirish oqimi; xodimlar faqat taklif orqali. `admin.[domen]` ga Caddy da IP cheklovi qo'yish mumkin (**ASSUMPTION**: ixtiyoriy).
 
 #### 5.0.1 Sessiya cookie lari (dasturchi, 2026-12-14)
 
@@ -286,6 +286,7 @@ Set-Cookie: __Host-cabinet_session=TOKEN; Path=/; Secure; HttpOnly; SameSite=Str
 - Nomlar har xil — logda va brauzerda qaysi sessiya ekani darhol ko'rinadi.
 - Saytda `Lax`: Telegram yoki Instagram havolasidan kelgan mijoz tizimdan chiqib qolmaydi. Admin va kabinetda `Strict`: boshqa saytdan kelgan so'rovga cookie umuman qo'shilmaydi (CSRF ga qarshi qo'shimcha himoya); narxi — tashqi havoladan kirganda bir marta qayta kirish kerak bo'lishi mumkin.
 - Hech qaysi cookie ga `Domain=.[domen]` qo'yilmaydi: aks holda cookie barcha subdomenlarga yuboriladi va ajratish buziladi.
+- **Amalda (Stage 1 C):** admin va kabinet uchun alohida Better Auth nusxasi (`src/server/auth-options.ts`). Sessiya cookie si `__Host-admin_session` / `__Host-cabinet_session`; Better Auth ning boshqa cookie lari ham `__Host-` bilan: `__Host-admin.two_factor` (2FA qadami), `__Host-admin.session_data`. `sessions.area` ustuni sessiya qaysi kirish nuqtasida yaratilganini saqlaydi; `getStaffSession()` har so'rovda area va **hozirgi** rolni tekshiradi; cookie keshi o'chiq (bekor qilish darhol ishlaydi). Origin/CSRF tekshiruvi har doim yoqiq (test muhitida ham). Rate limit: parol, TOTP, zaxira kod — 5/daqiqa har IP ga; xotirada (bitta server). Production da reverse proxy `X-Forwarded-For` ni haqiqiy mijoz IP si bilan **qayta yozishi** shart.
 - Better Auth da cookie nomi, prefiks va atributlari shu jadvalga moslab sozlanadi (Stage 1 C; S28 testi: har cookie da `Domain` yo'qligi va boshqa hostga yuborilmasligi tekshiriladi).
 - Lokal ishlashda ham HTTPS (masalan `*.localhost` ga lokal sertifikat), chunki `__Host-` `Secure` siz qabul qilinmaydi.
 - **Bot ↔ web:** ichki API faqat servis tokeni bilan, faqat kerakli amallar; Telegram webhook maxfiy tokeni tekshiriladi.
