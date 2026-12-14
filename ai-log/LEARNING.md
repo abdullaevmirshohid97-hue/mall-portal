@@ -60,4 +60,5 @@
 - **Nega:** **Merchant** — to'lovni qabul qiluvchi, pul uning hisobiga tushadi. Har do'kon o'zi merchant bo'lsa, pul platformadan o'tmaydi va uni bo'lish (split) shart emas. Platforma faqat do'kon kaliti bilan to'lovni yaratadi va javobni (webhook) shu kalit bilan tekshiradi; kalitlar shifrlangan saqlanadi. **Fiskal chek** — soliq uchun majburiy elektron chek; u do'kon virtual kassasi va tovarning **MXIK** kodi orqali chiqadi, shuning uchun katalogda MXIK maydoni kerak.
 - **Muqobil:** Markaz merchant bo'lib, pulni agregator orqali do'konlarga bo'ladi (split). Bu markaz o'zi sotganda yoki do'konlarning o'z hisobi bo'lmaganda yaxshi, lekin huquqiy yuk ko'proq.
 - **Tekshiruv savoli:** Nega har do'konning to'lov kaliti shifrlangan bo'lishi va brauzerga hech qachon chiqmasligi kerak?
+- **Javob (2026-12-14):** "Xavfsizlik yuzasidan" — yo'nalish to'g'ri, lekin aniq xavf (kalit bilan soxta "to'landi" xabari, to'lovni bekor qilish/qaytarish) aytilmadi.
 - **Holat:** needs review
