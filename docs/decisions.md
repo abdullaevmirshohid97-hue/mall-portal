@@ -11,6 +11,47 @@ Rejected: <alternatives and why not>
 Revisit when: <the condition that would change it>
 -->
 
+## 2026-12-14 — CI on GitHub Actions with a real PostgreSQL service; production audit blocks only on critical
+Why: Stage 1 D. The DB tests (RLS, audit, auth) are the most important ones and need a real PostgreSQL, so CI starts postgres:16 as a service, creates db_migrator/db_app with the same init script as local Docker and random passwords per run, applies migrations as db_migrator and runs tests as db_app. Type check runs after build because Next generates route types during build. `npm audit --omit=dev` still reports 3 high findings, all in the Prisma CLI's `effect` dependency (a dev tool pulled in as a peer of @prisma/client); the fix would downgrade Prisma to 6.x, so the audit step blocks on critical only. First run green in 1m13s.
+Rejected: SQLite or mocks in CI (RLS and triggers would not be tested); blocking on high (CI red because of a dev-only tool with no safe fix).
+Revisit when: Prisma ships a version without the vulnerable `effect` (then switch to --audit-level=high), or Node 20 support ends for our stack (move CI and local to Node 22/24).
+
+## 2026-12-14 — GET /health checks the database and returns 503 when it is down
+Why: A deploy must be able to tell "app started" from "app works". The body has only status, version and db state, no error text, so it cannot leak connection details. It runs at request time (connection()), never as a build-time snapshot.
+Rejected: A static 200 (passes even when the database is down); returning the error message (leaks host and port).
+Revisit when: Health needs more checks (queue worker, disk space) in Phase 5.
+
+## 2026-12-14 — Auth hardening after independent review: endpoint allowlist, per-area keys, real-IP header, sessions end on role change
+Why: An independent review (fresh agent, given the code only) found: (1) rate limits could be bypassed with a fake X-Forwarded-For, or collapse into one shared bucket behind an appending proxy; (2) the 2FA requirement was enforced only by pages, and Better Auth's other endpoints (two-factor/disable, change-password, revoke-sessions) were reachable; (3) one shared secret let a cabinet cookie be valid for admin endpoints, and a role change did not end sessions; (4) a correct password on the wrong host returned a different error than a wrong password; (6) "trust this device" could skip TOTP for 30 days. Fixes: only 6 endpoints are exposed (others 404); getStaffSession denies by default; signing/encryption key derived per area (HMAC of BETTER_AUTH_SECRET); client IP only from X-Real-IP (AUTH_IP_HEADER), which our reverse proxy must set; a DB trigger deletes a user's sessions when role or authz_version changes; wrong-area sign-in answers exactly like a wrong password; trustDevice is rejected. 28 DB tests cover each fix. This supersedes the earlier "Rate limit storage ... keyed by client IP from the reverse proxy header" entry for the header choice.
+Rejected: Trusting X-Forwarded-For with trustedProxies (we do not know the proxy chain yet); deleting sessions in application code on role change (a forgotten code path would keep old sessions).
+Revisit when: We add a screen that needs another Better Auth endpoint (add it to ALLOWED_PATHS with a test), or the reverse proxy is configured (Phase 5).
+Still open: the bootstrap password printed by staff:create is not forced to change (fixed by invitations in Stage 3).
+
+## 2026-12-14 — Staff auth: one Better Auth instance per entry point; session row stores its area; no cookie cache; TOTP 2FA required for mall staff only
+Why: Stage 1 C. Separate instances give admin and cabinet separate cookies (__Host-admin_session, __Host-cabinet_session, other auth cookies __Host-admin.*) and separate CSRF origins. A database hook refuses to create a session when the user's role does not fit the area, and stores the area on the session; getStaffSession() checks area and the CURRENT role on every request, so a role change or deleted session takes effect on the next request (tests: revocation, role change). Cookie cache is off for the same reason (one extra DB read per page is fine at our size). 2FA is forced for admin staff (F14); for tenants it is offered but optional, as F14 says "recommended". Origin/CSRF checks are forced on because Better Auth turns them off under NODE_ENV=test. 25 DB tests + 17 unit tests.
+Rejected: One shared instance with a role check only in pages (one cookie would work on both hosts); cookieCache (a revoked session would live until the cache expires); forcing 2FA on tenants now (not asked; F14 says recommended).
+Revisit when: Customer accounts arrive (R2: a third instance for the site), or a second app server is added (move rate-limit storage from memory to the database or Redis).
+
+## 2026-12-14 — Rate limit storage is in memory and keyed by client IP from the reverse proxy header
+Why: One app server (#35), so in-memory counters are correct and cost nothing. Better Auth needs the real client IP; without a forwarded-for header all clients share one bucket (seen in dev: our own screenshot run hit 429). In production the reverse proxy must overwrite X-Forwarded-For with the real client address so a client cannot spoof it.
+Rejected: Database storage (extra table and writes for one server); no limit in dev (we want to see it working).
+Revisit when: More than one app instance, or the reverse proxy is chosen in Stage 1 D / Phase 5 (configure trusted IP header there).
+
+## 2026-12-14 — Dev server listens on localhost only (was 0.0.0.0)
+Why: The developer noticed the port was open. next dev listened on all interfaces, so anyone on the same Wi-Fi could open the dev app. "-H 127.0.0.1" broke Next's dev rewrite proxy (it calls http://localhost:3000, which resolved to ::1), so we use "-H localhost", still loopback only. Postgres was already bound to 127.0.0.1:5433.
+Rejected: Firewall rule only (depends on each machine's settings); 127.0.0.1 (breaks rewrites in dev).
+Revisit when: Someone needs to test on a phone in the same network (then bind to the LAN on purpose, for that session only).
+
+## 2026-12-14 — RLS context is set per transaction with set_config(..., true); auth tables (users) have no RLS; audit chain runs as SECURITY DEFINER
+Why: Stage 1 B. Transaction-local settings disappear at commit or rollback, so a pooled connection never carries one user's context into another request. Login has to find a user by email before any context exists, so users (and Better Auth's session tables in Stage 1 C) are protected by the auth layer instead of RLS. The audit hash trigger must read the last row even when the caller's RLS context hides other stores' rows, so it runs as the owner with a fixed search_path; an advisory lock plus taking the id after the lock keeps id order equal to chain order. UUID defaults moved into the database (gen_random_uuid()) so raw SQL and tests get ids too. Verified by 12 integration tests (npm run test:db).
+Rejected: Session-level SET (leaks context across pooled connections); RLS on users with a special "login" context (more complex, no extra safety for a table the app must read during login); prisma-side uuid() defaults (raw SQL inserts fail).
+Revisit when: A connection pooler in transaction mode is added (check that set_config stays inside the transaction), or customer accounts (R2) need RLS on their own tables.
+
+## 2026-12-14 — Routing: our own proxy.ts (Next.js 16) handles host and locale; next-intl is used for messages only; URL segment "cy" maps to lang="uz-Cyrl"
+Why: Next.js 16.5 renamed middleware to proxy.ts and allows one proxy file. It must do two jobs: pick the area by Host (F32) and the locale by path, so a single small function (src/lib/routing.ts, 9 unit tests) is simpler than chaining next-intl's middleware with rewrites. The area folder is always inserted (/uz/x -> /uz/{area}/x), so one host can never open another area. "cy" in the URL is kept as decided (#34), but as a language tag it means Welsh, so html lang and hreflang use uz-Latn, uz-Cyrl and ru.
+Rejected: next-intl createMiddleware plus our rewrites (two layers rewriting the same path); "uz-cyrl" in the URL (longer, the developer already chose /cy).
+Revisit when: We need localized pathnames (e.g. /ru/magaziny), which next-intl's routing handles better.
+
 ## 2026-12-14 — Session cookies use the __Host- prefix per app: __Host-site_session (SameSite=Lax), __Host-admin_session and __Host-cabinet_session (SameSite=Strict)
 Why: Developer's rule on 2026-12-14: each app keeps its cookie only on its own host. The __Host- prefix makes the browser reject the cookie unless it is Secure, Path=/ and has no Domain, so it can never be sent to another subdomain. Lax on the public site keeps customers signed in when they arrive from Telegram or Instagram links; Strict on admin and cabinet blocks cross-site requests from carrying the session. Details in docs/ARCHITECTURE.md 5.0.1.
 Rejected: A shared cookie with Domain=.[domain] (every subdomain receives it, isolation breaks); Lax everywhere (weaker CSRF protection for staff panels).

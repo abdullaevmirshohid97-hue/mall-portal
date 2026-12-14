@@ -1,0 +1,71 @@
+// Host and locale routing rules shared by proxy.ts and the app.
+// Pure functions only, so they can be unit-tested without Next.js.
+
+export const LOCALES = ["uz", "cy", "ru"] as const;
+export type Locale = (typeof LOCALES)[number];
+export const DEFAULT_LOCALE: Locale = "uz";
+
+// URL segment -> BCP 47 tag for <html lang> and hreflang.
+// "cy" is only our URL segment; as a language tag it would mean Welsh.
+export const HTML_LANG: Record<Locale, string> = {
+  uz: "uz-Latn",
+  cy: "uz-Cyrl",
+  ru: "ru",
+};
+
+export const AREAS = ["site", "admin", "cabinet"] as const;
+export type Area = (typeof AREAS)[number];
+
+// Subdomain prefix -> app area. Everything else is the public site.
+const AREA_BY_SUBDOMAIN: Record<string, Area> = {
+  admin: "admin",
+  kabinet: "cabinet",
+};
+
+export function isLocale(value: string | undefined): value is Locale {
+  return value !== undefined && (LOCALES as readonly string[]).includes(value);
+}
+
+/** "admin.example.uz:443" -> "admin"; "example.uz" -> "site". */
+export function resolveArea(host: string | null): Area {
+  if (!host) return "site";
+  const hostname = host.split(":")[0].toLowerCase();
+  const first = hostname.split(".")[0];
+  return AREA_BY_SUBDOMAIN[first] ?? "site";
+}
+
+/** Locale from the first path segment, or null if it is missing. */
+export function localeFromPath(pathname: string): Locale | null {
+  const first = pathname.split("/")[1];
+  return isLocale(first) ? first : null;
+}
+
+/**
+ * Pick a locale from the Accept-Language header.
+ * Russian -> ru, Uzbek Cyrillic -> cy, anything else -> uz (default).
+ */
+export function pickLocale(acceptLanguage: string | null): Locale {
+  if (!acceptLanguage) return DEFAULT_LOCALE;
+  const tags = acceptLanguage
+    .split(",")
+    .map((part) => part.split(";")[0].trim().toLowerCase())
+    .filter(Boolean);
+  for (const tag of tags) {
+    if (tag === "uz-cyrl" || tag.startsWith("uz-cyrl-")) return "cy";
+    if (tag === "uz" || tag.startsWith("uz-")) return "uz";
+    if (tag === "ru" || tag.startsWith("ru-")) return "ru";
+  }
+  return DEFAULT_LOCALE;
+}
+
+/**
+ * Public path -> internal app path for an area.
+ * "/uz/stores" on admin host -> "/uz/admin/stores".
+ * The area folder is always inserted, so "/uz/admin" on the site host
+ * becomes "/uz/site/admin" (404) and one host can never open another area.
+ */
+export function internalPath(area: Area, pathname: string): string {
+  const [, locale, ...rest] = pathname.split("/");
+  const tail = rest.join("/");
+  return `/${locale}/${area}${tail ? `/${tail}` : ""}`;
+}

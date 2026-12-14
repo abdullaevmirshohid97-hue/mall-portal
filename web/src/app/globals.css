@@ -1,0 +1,33 @@
+@import "tailwindcss";
+
+/* v3 design tokens (design canvas, 2026-12-14) */
+:root {
+  --navy: #0f1828;
+  --panel: #16233a;
+  --line: #2a3852;
+  --paper: #fbf9f5;
+  --sand: #f4f1ea;
+  --ink: #142033;
+  --gold: #c29a52;
+  --gold-light: #e2c48c;
+  --gold-text: #7a5c27;
+}
+
+@theme inline {
+  --color-navy: var(--navy);
+  --color-panel: var(--panel);
+  --color-line: var(--line);
+  --color-paper: var(--paper);
+  --color-sand: var(--sand);
+  --color-ink: var(--ink);
+  --color-gold: var(--gold);
+  --color-gold-light: var(--gold-light);
+  --color-gold-text: var(--gold-text);
+  --font-sans: var(--font-inter);
+  --font-serif: var(--font-cormorant);
+}
+
+body {
+  background: var(--paper);
+  color: var(--ink);
+}

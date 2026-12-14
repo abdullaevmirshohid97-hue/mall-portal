@@ -1,0 +1,75 @@
+# CI for the web app: lint, types, unit tests, migrations + DB tests, build.
+# A pull request cannot be merged as "green" unless every step passes (AGENTS.md 7).
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  web:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: web
+
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_DB: mall
+          # Throwaway database that lives only for this CI run.
+          POSTGRES_HOST_AUTH_METHOD: trust
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U postgres -d mall"
+          --health-interval 5s --health-timeout 5s --health-retries 10
+
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 20
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+
+      - name: Create DB roles and env (random passwords per run)
+        run: |
+          MIGRATOR_PW=$(openssl rand -hex 16)
+          APP_PW=$(openssl rand -hex 16)
+          echo "::add-mask::$MIGRATOR_PW"
+          echo "::add-mask::$APP_PW"
+          PGHOST=localhost DB_MIGRATOR_PASSWORD=$MIGRATOR_PW DB_APP_PASSWORD=$APP_PW \
+            sh ../infra/postgres/init/01-roles.sh
+          {
+            echo "MIGRATION_DATABASE_URL=postgresql://db_migrator:$MIGRATOR_PW@localhost:5432/mall"
+            echo "DATABASE_URL=postgresql://db_app:$APP_PW@localhost:5432/mall"
+            echo "BETTER_AUTH_SECRET=$(openssl rand -base64 32)"
+            echo "ADMIN_ORIGIN=http://admin.localhost:3000"
+            echo "CABINET_ORIGIN=http://kabinet.localhost:3000"
+          } > .env
+
+      - run: npm ci
+      - run: npm run lint
+      - name: Unit tests
+        run: npm test
+      - name: Apply migrations (as db_migrator)
+        run: npm run db:deploy
+      - name: DB tests (RLS, audit log, auth)
+        run: npm run test:db
+      - run: npm run build
+      - name: Type check (after build generates route types)
+        run: npx tsc --noEmit
+      - name: Audit production dependencies
+        # High findings today are only in the Prisma CLI (dev tool); see docs/decisions.md.
+        run: npm audit --omit=dev --audit-level=critical

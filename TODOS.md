@@ -1,18 +1,15 @@
 ## Now
-Phase 3 (compressed): three entry points (site, admin., kabinet.) with customer-only signup and per-store customer base added to PRD (F32, F33), ARCHITECTURE and STAGES; PR #1 (docs only) open.
-Next: developer reviews and merges PR #1; customer's lawyers answer #36 and #38; then Stage 1.
+Phase 4 (Build): Stage 1 finished as 0.1.0 on branch stage-1 (PR #2, CI green); waiting for merge and tag v0.1.0.
+Next: Stage 2 — stores, catalog, permission matrix, public pages (0.2.0).
 
 ## Open
-- [ ] Review and merge PR #1 (PRD v0.4, decisions, STAGES)
 - [ ] Ask the customer OPEN_QUESTIONS #31 (what "automatic cash register" means) and #32 (which payment providers each store has)
 - [ ] Ask the customer's lawyers #36 (server location for personal data) and #38 (which customer data a store may see and export)
 - [ ] Decide customer signup method (#37: phone SMS code or Telegram)
 - [ ] Decide remaining stack proposals: Tailwind UI, aiogram, media on volume, monitoring (OPEN_QUESTIONS #34)
 - [ ] RESEARCH part 2: map editor approach, bot library, similar products
-- [ ] Stage 1 A: Next.js skeleton, i18n (Latin, Cyrillic, Russian), design tokens
-- [ ] Stage 1 B: PostgreSQL schema and migrations
-- [ ] Stage 1 C: auth, roles, admin 2FA, rate limiting
-- [ ] Stage 1 D: /health, CI, .env.example
+- [ ] Configure the reverse proxy to set X-Real-IP to the real client IP (rate limit and session IP depend on it)
+- [ ] Stage 3 invitations: replace the staff:create bootstrap password with an invite link and a forced password set
 
 ## Phases
 - [ ] 1. Brainstorm: docs/brainstorm/, docs/OPEN_QUESTIONS.md, docs/PRD.md v1
@@ -23,6 +20,10 @@ Next: developer reviews and merges PR #1; customer's lawyers answer #36 and #38;
 - [ ] 6. Reflect: PORTFOLIO.md, ai-log/PROGRESS.md
 
 ## Done
+- [x] Stage 1 A: Next.js skeleton, three hosts, three languages (0.1.0)
+- [x] Stage 1 B: Prisma schema, DB roles, RLS, append-only audit log (0.1.0)
+- [x] Stage 1 C: Better Auth staff sign-in, admin 2FA, revocation, rate limits, independent review (0.1.0)
+- [x] Stage 1 D: /health, CI, .env.example, project README (0.1.0)
 - [x] Fork the template (0.0.0)
 - [x] Choose a project: projects/mall-portal (0.0.0)
 - [x] Brainstorm rounds 1–2 and PRD v0.1 draft (0.0.0)

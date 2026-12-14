@@ -98,3 +98,44 @@
 - **Tekshiruv savoli:** Nega cookie ga `Domain=.[domen]` qo'ysak, ajratish buziladi?
 - **Javob (2026-12-14):** `Set-Cookie: __Host-mall_session=TOKEN; Path=/; Secure; HttpOnly; SameSite=Lax` — "har bir ilova o'z cookie sini faqat o'z hostida saqlashi kerak". To'g'ri va amaliy: `__Host-` prefiksi `Domain` ni taqiqlaydi. Qo'shimcha: har host uchun alohida nom, admin/kabinetda `SameSite=Strict` (ARCHITECTURE 5.0.1).
 - **Holat:** understood
+
+## 2026-12-14 — Next.js 16 proxy: rewrite va redirect; til kodi va URL segmenti
+- **Faza / stage:** 4, Stage 1 A
+- **Qaror / vaziyat:** `src/proxy.ts` (Next.js 16 da `middleware` o'rniga) har so'rovda: tilsiz manzilni `/uz`, `/cy` yoki `/ru` ga **redirect** qiladi; tilli manzilni host bo'yicha `/[til]/site|admin|cabinet/...` ga **rewrite** qiladi. Qoidalar `src/lib/routing.ts` da, 9 ta unit test bilan.
+- **Nega:** **Redirect** — brauzerga "boshqa manzilga o't" deydi, URL o'zgaradi (307). **Rewrite** — server ichida boshqa sahifani ko'rsatadi, foydalanuvchi URL i o'zgarmaydi: `admin.[domen]/uz` ko'rinadi, ichkarida `/uz/admin` ishlaydi. Proxy faqat yo'naltiradi; ruxsat tekshiruvi emas (har amal serverda qayta tekshiriladi). `cy` — URL dagi qisqa nom; til kodi sifatida u uelscha, shuning uchun `<html lang>` da `uz-Cyrl` ishlatiladi (SEO va ekran o'qigichlar uchun).
+- **Muqobil:** next-intl ning tayyor middleware i — faqat til bo'lsa qulay, lekin host bo'yicha ajratish bilan ikki qatlam bir yo'lni qayta yozadi.
+- **Tekshiruv savoli:** Nega `localhost:3000/uz/admin` superadmin paneli emas, 404 qaytaradi?
+- **Holat:** needs review
+
+## 2026-12-14 — RLS konteksti, SECURITY DEFINER va append-only audit
+- **Faza / stage:** 4, Stage 1 B
+- **Qaror / vaziyat:** Har so'rov tranzaksiyasi boshida `set_config('app.store_ids', …, true)` qo'yiladi (`withDbContext`). Audit log ga `db_app` faqat yoza va o'qiy oladi; trigger o'zgartirishni bloklaydi; har qator oldingisining xeshini saqlaydi; zanjir triggeri `SECURITY DEFINER`.
+- **Nega:** Oxiridagi `true` — sozlama faqat shu tranzaksiyada yashaydi. Ulanishlar qayta ishlatiladi (pool): oddiy `SET` bo'lsa, bir foydalanuvchining do'koni keyingi so'rovga "yopishib" qolardi. **SECURITY DEFINER** — funksiya chaqiruvchi emas, egasi huquqi bilan ishlaydi: ijarachi kontekstida boshqa do'konlarning audit qatorlari ko'rinmaydi, lekin zanjir uchun oxirgi qator xeshi kerak. **Xesh zanjiri** — bitta eski yozuvni kimdir (hatto bazaga to'g'ridan-to'g'ri kirib) o'zgartirsa, undan keyingi barcha xeshlar mos kelmay qoladi va `audit_log_verify()` qaysi qator buzilganini ko'rsatadi.
+- **Muqobil:** Audit ni alohida tashqi xizmatga yozish (masalan, faqat qo'shiladigan log storage) — katta tizimlarda kuchliroq, pilot uchun ortiqcha.
+- **Tekshiruv savoli:** Agar `set_config(..., false)` (sessiya darajasi) ishlatsak, ulanishlar havzasida qanday xato chiqishi mumkin?
+- **Holat:** needs review
+
+## 2026-12-14 — Port ochiq bo'lishi: 0.0.0.0, 127.0.0.1 va localhost
+- **Faza / stage:** 4, Stage 1 C
+- **Qaror / vaziyat:** `next dev` fon rejimida `0.0.0.0:3000` da tinglagan edi — kompyuteringizdagi hamma tarmoq kartalarida. Endi `next dev -H localhost`: faqat shu kompyuterning o'zidan ochiladi.
+- **Nega:** `0.0.0.0` = "hamma manzillarda tingla": bir Wi-Fi dagi boshqa odam `http://<sizning IP>:3000` ni ochishi mumkin edi. `127.0.0.1` / `::1` (localhost) — faqat shu kompyuter ichidagi "loopback". Bu server emas, sizning kompyuteringiz edi; Postgres esa boshidan `127.0.0.1:5433` da edi. `127.0.0.1` ni sinab ko'rdik — Next ichki rewrite i `localhost` ga murojaat qilib `::1` ga tushdi va ishlamadi, shuning uchun `localhost`.
+- **Muqobil:** Firewall bilan yopish — har kompyuterda alohida sozlash kerak; telefonda test qilish kerak bo'lsa, LAN ga ataylab va vaqtincha ochiladi.
+- **Tekshiruv savoli:** `netstat` da `0.0.0.0:3000` va `[::1]:3000` ni ko'rsangiz, qaysi biri tarmoqqa ochiq?
+- **Holat:** needs review
+
+## 2026-12-14 — Xodimlar kirishi: Better Auth, 2FA (TOTP), zaxira kodlar, rate limit
+- **Faza / stage:** 4, Stage 1 C
+- **Qaror / vaziyat:** Admin va kabinet uchun ikkita alohida Better Auth nusxasi. Ro'yxatdan o'tish o'chiq (faqat taklif; hozircha `npm run staff:create`). Sessiya qatori qaysi kirish nuqtasiga tegishli ekanini (`area`) saqlaydi. Markaz xodimiga 2FA majburiy: kirgandan so'ng `/security` sahifasiga yo'naltiriladi. Parol, TOTP va zaxira kod uchun daqiqasiga 5 ta urinish.
+- **Nega:** **TOTP** — telefondagi ilova (Google Authenticator va h.k.) har 30 soniyada yangi 6 xonali kod beradi; parol o'g'irlansa ham telefonsiz kirib bo'lmaydi. **Zaxira kodlar** — telefon yo'qolsa, har biri bir marta ishlaydi (test bor). **Rate limit** — parolni taxmin qilib topishni sekinlashtiradi: 6-urinish 429 xato. **Server tekshiruvi** — har sahifada sessiya bazadan o'qiladi va rol **hozirgi** holatda tekshiriladi, shuning uchun sessiya o'chirilsa yoki rol o'zgarsa, keyingi so'rovda kirish yopiladi (cookie keshi ataylab o'chirilgan). Noto'g'ri parol va "bu yerga rolingiz to'g'ri kelmaydi" bir xil xabar beradi — tashqaridan hisob borligini bilib bo'lmaydi.
+- **Muqobil:** Bitta umumiy auth (bitta cookie ikkala hostda) — sodda, lekin ijarachi sessiyasi admin hostga ham yuborilardi; SMS kod — pulli va SIM almashtirish hujumiga zaif, TOTP bepul.
+- **Tekshiruv savoli:** Nega parol to'g'ri bo'lsa ham, 2FA yoqilgan xodimga birinchi qadamda sessiya cookie berilmaydi?
+- **Javob (2026-12-14):** Uch bosqich: parol tekshiriladi → server vaqtinchalik holat yaratadi → TOTP to'g'ri bo'lgach to'liq sessiya cookie beriladi. "Ikkala faktor tasdiqlanmaguncha foydalanuvchi authenticated emas." To'g'ri va to'liq. Bizda vaqtinchalik holat — qisqa muddatli `__Host-admin.two_factor` cookie; u faqat 2FA endpointlarini ochadi, boshqa sahifa yoki API ni emas. Testda: parol qadamidan keyin `__Host-admin_session` yo'q.
+- **Holat:** understood
+
+## 2026-12-14 — CI (Continuous Integration) va /health
+- **Faza / stage:** 4, Stage 1 D
+- **Qaror / vaziyat:** Har push va PR da GitHub Actions o'zi: lint → unit test → migratsiya → DB test (haqiqiy PostgreSQL bilan) → build → tip tekshiruvi → zaiflik auditi. `GET /health` bazaga `SELECT 1` yuboradi: ishlasa 200 va versiya, ishlamasa 503.
+- **Nega:** **CI** — "mening kompyuterimda ishlaydi" emas, toza mashinada ham ishlashini isbotlaydi; testi yiqilgan kod main ga kirmaydi. CI dagi baza parollari har safar tasodifiy yaratiladi va log da yashiriladi. **/health** — deploydan keyin "ilova ishga tushdimi va bazani ko'ryaptimi" degan savolga avtomatik javob; xato matni qaytarilmaydi, chunki unda server manzili bo'lishi mumkin.
+- **Muqobil:** CI da bazani mock qilish — tezroq, lekin RLS va triggerlar umuman tekshirilmaydi; bizning eng muhim himoyamiz aynan shular.
+- **Tekshiruv savoli:** Nega /health baza ishlamayotganda ham 200 qaytarsa yomon bo'ladi?
+- **Holat:** needs review

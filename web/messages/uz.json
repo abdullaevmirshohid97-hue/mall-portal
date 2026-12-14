@@ -1,0 +1,56 @@
+{
+  "common": {
+    "language": "Til",
+    "soon": "Bu bo'lim tez orada ishga tushadi."
+  },
+  "site": {
+    "title": "Poytaxt savdo majmuasi",
+    "tagline": "Do'konlar, aksiyalar va xarita — bir joyda",
+    "stores": "Do'konlar",
+    "map": "Xarita",
+    "promos": "Aksiyalar"
+  },
+  "admin": {
+    "title": "Superadmin paneli",
+    "subtitle": "Markaz xodimlari uchun"
+  },
+  "cabinet": {
+    "title": "Do'kon kabineti",
+    "subtitle": "Do'kon egalari va xodimlari uchun"
+  },
+  "auth": {
+    "loginTitle": "Tizimga kirish",
+    "email": "Email",
+    "password": "Parol",
+    "signIn": "Kirish",
+    "signingIn": "Tekshirilmoqda…",
+    "invalid": "Email yoki parol noto'g'ri.",
+    "tooMany": "Juda ko'p urinish. Bir daqiqadan keyin qayta urinib ko'ring.",
+    "failed": "Xatolik yuz berdi. Qayta urinib ko'ring.",
+    "inviteOnly": "Hisoblar faqat taklif orqali ochiladi. Ro'yxatdan o'tish yo'q.",
+    "codeTitle": "Tasdiqlash kodi",
+    "codeHint": "Autentifikator ilovasidagi 6 xonali kodni kiriting.",
+    "backupHint": "Zaxira kodlaringizdan birini kiriting. Har bir kod bir marta ishlaydi.",
+    "code": "Kod",
+    "verify": "Tasdiqlash",
+    "useBackup": "Zaxira kod bilan kirish",
+    "useTotp": "Ilovadagi kod bilan kirish",
+    "badCode": "Kod noto'g'ri yoki muddati o'tgan.",
+    "signOut": "Chiqish",
+    "signedInAs": "Siz kirdingiz:",
+    "role": "Rol",
+    "securityTitle": "Ikki bosqichli himoya (2FA)",
+    "securityRequired": "Markaz xodimlari uchun 2FA majburiy. Davom etish uchun uni yoqing.",
+    "securityOn": "2FA yoqilgan.",
+    "enableStep": "1. Parolingizni kiriting",
+    "enable": "2FA ni yoqish",
+    "scanStep": "2. QR kodni autentifikator ilovasida skanerlang",
+    "manualKey": "Yoki kalitni qo'lda kiriting:",
+    "backupStep": "3. Zaxira kodlarni xavfsiz joyga saqlang. Ular boshqa ko'rsatilmaydi.",
+    "confirmStep": "4. Ilovadagi kodni kiriting",
+    "finish": "Yoqishni yakunlash",
+    "done": "Tayyor! 2FA yoqildi.",
+    "toHome": "Bosh sahifaga",
+    "loading": "Yuklanmoqda…"
+  }
+}
