@@ -50,7 +50,7 @@ Qabul mezoni: asosiy ma'lumot 2–3 bosishda ochiladi.
 | Rejalashtiruvchi tashrif buyuruvchi | Uyda, telefon yoki kompyuterdan | Do'konlar, aksiyalar, ish vaqti, manzilni oldindan bilish |
 | Majmua ichidagi tashrif buyuruvchi | Telefon, mobil internet | Do'konni tez topish va xaritada ko'rish |
 | Telegram foydalanuvchisi | Saytga kirmasdan botdan foydalanadi | Do'kon topish, aksiyalar, manzil, aloqa |
-| Onlayn xaridor | Saytda yoki botda tovar tanlaydi | Katalog, narx, chegirma, xavfsiz to'lov, qaytarish, do'kon reytingi |
+| Onlayn xaridor (mijoz) | Saytda ro'yxatdan o'tadi, saytda yoki botda tovar tanlaydi | Katalog, narx, chegirma, xavfsiz to'lov, qaytarish, do'kon reytingi |
 | Ijarachi (do'kon) — **sotuvchi** | Majmuadagi do'kon egasi yoki xodimi | O'z do'koni ma'lumoti, katalog (rasmlar bilan), narx, chegirma, aksiya, promokod; o'z savdo jurnali; qaytarishlarni ko'rib chiqish |
 | Kontent-menejer | Majmua marketingi | Do'kon va aksiyalarni boshqarish, ijarachi o'zgarishlarini tasdiqlash; kontent mas'ullarini nazorat |
 | Superadmin — markaz, **nazoratchi** | Majmua ma'muriyati | Rollar, qavatlar va xarita muharriri, butun tizim; barcha do'konlar savdosini ko'rish |
@@ -110,6 +110,8 @@ Muhimlik: Must = MVP (TZ 3-bo'lim); Should = muddat yetsa; Could = keyingi bosqi
 | F29 | Do'kon ruxsatlari (superadmin): har do'kon uchun nimani tahrirlashi va ko'rishi mumkin — ma'lumot, katalog, aksiya, promokod, to'lov, olib ketish/yetkazish, savdo jurnali, analitika; kontentni faqat do'kon, faqat markaz yoki ikkalasi yuritadi | Must (R1) | dasturchi 2026-12-14 (#30) |
 | F30 | Avtomatik fiskal chek: har to'langan buyurtmaga do'konning o'z virtual kassasi orqali chek (kassa ID, MXIK, soliq stavkasi); chek havolasi xaridorga ko'rsatiladi (**ASSUMPTION**: "avtomatik kassa ochilish" shu ma'noda, #31) | Must (R2) | dasturchi 2026-12-14; RESEARCH 2.2 |
 | F31 | Do'kon to'lov kalitining hayot sikli: har do'kon va provayder uchun **kalit versiyalari** (bittasi faol), **almashtirish** (yangi versiya → test → faollashtirish; eskisi qisqa muddat faqat eski tranzaksiyalar webhookini tekshirish uchun), **bekor qilish** (darhol; shu do'kon to'lovi yangi kalit faollashguncha to'xtaydi), **almashtirish tarixi** (kim, qachon, nima uchun; o'zgarmaydigan jurnal, sir yozilmaydi). Kalit o'zgartirish 2FA qayta tasdig'ini talab qiladi. Tafsilot: ARCHITECTURE.md 5-bo'lim | Must (R2) | dasturchi 2026-12-14 |
+| F32 | Uchta alohida kirish nuqtasi: **sayt** (`[domen]`) — mehmonlar va mijozlar; **superadmin paneli** (`admin.[domen]`) — markaz xodimlari; **do'kon kabineti** (`kabinet.[domen]`) — do'kon egalari va xodimlari. Ro'yxatdan o'tish faqat saytda va faqat mijozlar uchun; markaz xodimi va do'kon akkauntlarini faqat superadmin taklif (invite) orqali yaratadi. Katalog, xarita va aksiyalarni ko'rish ro'yxatsiz (**ASSUMPTION**: buyurtma uchun mijoz akkaunti kerak, #37) | Must (R1: 3 kirish nuqtasi; mijoz ro'yxati R2) | dasturchi 2026-12-14 |
+| F33 | Do'konning mijozlar bazasi: har do'kon faqat **o'z** mijozlarini ko'radi (shu do'kondan buyurtma qilgan yoki unga obuna bo'lganlar): ism, telefon, buyurtmalar soni va summasi, oxirgi xarid, qaytarishlar, sharhlar, marketing roziligi. Reklama xabari faqat mijoz shu do'konga rozilik bergan bo'lsa; eksport superadmin ruxsati bilan (F29). Markaz barcha do'konlar bo'yicha umumiy ko'rinishni ko'radi | Must (R2) | dasturchi 2026-12-14 |
 | F28 | Tashqi kanallar: Instagram, Telegram kanal, Google Business, Yandex Kartalar profillariga havola; UTM sxemasi; sitemap va strukturalangan ma'lumot | Must | TZ 6, 12 |
 
 ## 6. Nofunksional talablar
@@ -123,7 +125,7 @@ Muhimlik: Must = MVP (TZ 3-bo'lim); Should = muddat yetsa; Could = keyingi bosqi
 - **SEO:** serverda render, sitemap, meta teglar, strukturalangan ma'lumot.
 - **Accessibility:** klaviatura va ekran o'qigich uchun asosiy qulayliklar.
 - **Xavfsizlik:** HTTPS, rolga asoslangan kirish, audit jurnali, rate limiting, kiritilgan ma'lumotni tekshirish, Mini App/bot avtorizatsiyasini serverda tekshirish.
-- **Shaxsiy ma'lumot:** telefon va Telegram ID faqat zarur bo'lsa; rozilik va maxfiylik siyosati. Xaridordan majburiy ro'yxatdan o'tish talab qilinmaydi.
+- **Shaxsiy ma'lumot:** telefon va Telegram ID faqat zarur bo'lsa; rozilik va maxfiylik siyosati. Do'kon faqat o'z mijozlarini ko'radi (F33); marketing roziligi har do'kon uchun alohida; serverlar joylashuvi talabi buyurtmachi yuristlari bilan tekshiriladi (#36). Xaridordan majburiy ro'yxatdan o'tish talab qilinmaydi.
 - **Ishonchlilik:** 99.5% mavjudlik, kunlik backup, xatolar monitoringi (**ASSUMPTION**: portfolio demo uchun DEPLOY.md da reja sifatida, OPEN_QUESTIONS #19).
 - **Egalik:** domen, kod, repo, baza buyurtmachiga tegishli.
 
@@ -134,9 +136,9 @@ Muhimlik: Must = MVP (TZ 3-bo'lim); Should = muddat yetsa; Could = keyingi bosqi
 - Ingliz tili. Haqiqiy suratga olish (demo uchun stock media).
 
 ## 8. Ekranlar / sahifalar ro'yxati
-**Sayt:** Bosh sahifa · Do'konlar (filtr, qidiruv) · Do'kon sahifasi (haqida, katalog, aksiyalar, reyting, aloqa) · Tovar · Savat va to'lov · Buyurtmalarim va qaytarish · Xarita (qavatlar, yo'l) · QR sahifasi · Aksiyalar · Xizmatlar va parking · Biz haqimizda / aloqa · Maxfiylik siyosati va oferta.
-**Ijarachi kabineti:** Bosh panel · Do'kon ma'lumotlari (standart, to'liqlik %) · Katalog · Aksiya va promokod · Buyurtmalar · Qaytarishlar · Savdo jurnali · Reyting va sharhlar · Statistika.
-**Admin panel:** Kirish (2FA) · Do'konlar · Kategoriyalar · Xarita muharriri · QR nuqtalar · Aksiyalar va promokod · Moderatsiya navbati (kontent, sharhlar) · To'lovlar va savdo (barcha do'konlar) · Kontent yangiligi va mas'ullar · Tashqi profillar · Foydalanuvchilar va rollar · Audit jurnali · Analitika · Import · Monitoring.
+**Sayt (`[domen]`):** Kirish / ro'yxatdan o'tish (faqat mijoz) · Bosh sahifa · Do'konlar (filtr, qidiruv) · Do'kon sahifasi (haqida, katalog, aksiyalar, reyting, aloqa) · Tovar · Savat va to'lov · Buyurtmalarim va qaytarish · Xarita (qavatlar, yo'l) · QR sahifasi · Aksiyalar · Xizmatlar va parking · Biz haqimizda / aloqa · Maxfiylik siyosati va oferta.
+**Do'kon kabineti (`kabinet.[domen]`):** Kirish (taklif orqali) · Bosh panel · Do'kon ma'lumotlari (standart, to'liqlik %) · Katalog · Aksiya va promokod · Buyurtmalar · Qaytarishlar · Savdo jurnali · Reyting va sharhlar · Mijozlar bazasi · Statistika.
+**Superadmin paneli (`admin.[domen]`):** Kirish (2FA, taklif orqali) · Do'konlar · Kategoriyalar · Xarita muharriri · QR nuqtalar · Aksiyalar va promokod · Moderatsiya navbati (kontent, sharhlar) · To'lovlar va savdo (barcha do'konlar) · Kontent yangiligi va mas'ullar · Tashqi profillar · Foydalanuvchilar va rollar · Audit jurnali · Analitika · Import · Monitoring.
 **Telegram bot:** Do'kon topish · Qavatlar xaritasi · Aksiyalar · Promokodlarim · Biz haqimizda · Manzil/ish vaqti · Bog'lanish · Til · Saytni ochish · Ijarachi rejimi. QR orqali kirganda "Siz shu yerdasiz".
 **Vizual maket:** https://claude.ai/artifact/YDTPR1puncCV5bxwBv4AsQ (3-variant).
 
