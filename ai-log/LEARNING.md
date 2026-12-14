@@ -172,3 +172,11 @@
 - **Muqobil:** Alohida REST API (`/api/stores`) + klient fetch. Mobil ilova yoki bot ham shu API dan foydalanishi kerak bo'lganda yaxshiroq (Stage 6 da bot uchun ichki API qo'shamiz).
 - **Tekshiruv savoli:** Analyst rolida "Saqlash" tugmasi ko'rinmaydi. Nega baribir serverda ham ruxsatni tekshiramiz?
 - **Holat:** needs review
+
+## 2026-12-14 — Katta rasmlar: asl nusxa + har ekranga mos o'lcham (responsive images)
+- **Faza / stage:** 4 (Stage 2B taklifi, F38)
+- **Qaror / vaziyat:** 4K asl rasm saqlanadi, undan avtomatik 480, 960, 1600, 2560 va 3840 px kenglikdagi WebP/AVIF nusxalar tayyorlanadi (sharp kutubxonasi). Brauzer `srcset` orqali o'z ekraniga mosini o'zi tanlaydi.
+- **Nega:** 4K rasm 8–30 MB; telefonda u bir necha soniya yuklanadi va internet pulini yeydi. Telefon ekraniga 960 px yetarli (~150 KB), zoom va 4K reklama ekrani esa 3840 px oladi. Asl nusxa saqlangani uchun keyin yangi format chiqsa qayta tayyorlash mumkin.
+- **Muqobil:** Bitta kichraytirilgan nusxa saqlash (oddiy, lekin 4K ekranda xira ko'rinadi va sifat abadiy yo'qoladi) yoki tayyor CDN xizmati (Cloudinary va h.k. — qulay, lekin oylik to'lov va ma'lumot chet elda).
+- **Tekshiruv savoli:** Nega mijozning telefoniga 4K asl rasmni to'g'ridan-to'g'ri yubormaymiz?
+- **Holat:** needs review
