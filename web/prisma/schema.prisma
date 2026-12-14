@@ -69,12 +69,92 @@ model User {
   /// Bumped when role or permissions change; future caches compare it (S21).
   authzVersion  Int       @default(1) @map("authz_version")
   invitedById   String?   @map("invited_by_id")
+  /// Set by Better Auth's two-factor plugin. Mandatory for mall staff (F14, S3).
+  twoFactorEnabled Boolean @default(false) @map("two_factor_enabled")
   createdAt     DateTime  @default(now()) @map("created_at")
   updatedAt     DateTime  @updatedAt @map("updated_at")
 
   memberships StoreMember[]
+  sessions    Session[]
+  accounts    Account[]
+  twoFactors  TwoFactor[]
 
   @@map("users")
+}
+
+// ---------------------------------------------------------------------------
+// Better Auth tables (Stage 1 C). Staff only. No RLS: login reads them before any
+// request context exists; only the auth layer touches them (decisions 2026-12-14).
+// ---------------------------------------------------------------------------
+
+model Session {
+  id        String   @id
+  token     String   @unique
+  expiresAt DateTime @map("expires_at")
+  ipAddress String?  @map("ip_address")
+  userAgent String?  @map("user_agent")
+  userId    String   @map("user_id")
+  /// Entry point that created the session: "admin" or "cabinet". A token from one
+  /// area is rejected on the other even if someone copies it into the other cookie.
+  area      String
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@map("sessions")
+}
+
+model Account {
+  id                    String    @id
+  accountId             String    @map("account_id")
+  providerId            String    @map("provider_id")
+  userId                String    @map("user_id")
+  accessToken           String?   @map("access_token")
+  refreshToken          String?   @map("refresh_token")
+  idToken               String?   @map("id_token")
+  accessTokenExpiresAt  DateTime? @map("access_token_expires_at")
+  refreshTokenExpiresAt DateTime? @map("refresh_token_expires_at")
+  scope                 String?
+  /// Password hash (scrypt) for the "credential" provider.
+  password              String?
+  createdAt             DateTime  @default(now()) @map("created_at")
+  updatedAt             DateTime  @updatedAt @map("updated_at")
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@map("accounts")
+}
+
+model Verification {
+  id         String   @id
+  identifier String
+  value      String
+  expiresAt  DateTime @map("expires_at")
+  createdAt  DateTime @default(now()) @map("created_at")
+  updatedAt  DateTime @updatedAt @map("updated_at")
+
+  @@index([identifier])
+  @@map("verifications")
+}
+
+model TwoFactor {
+  id                      String    @id
+  /// TOTP secret, encrypted by Better Auth.
+  secret                  String
+  backupCodes             String    @map("backup_codes")
+  userId                  String    @map("user_id")
+  verified                Boolean   @default(true)
+  failedVerificationCount Int       @default(0) @map("failed_verification_count")
+  lockedUntil             DateTime? @map("locked_until")
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([secret])
+  @@map("two_factors")
 }
 
 model Store {
