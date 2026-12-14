@@ -13,8 +13,11 @@ export async function requireStaff(
   locale: Locale,
   options: { allowWithoutTwoFactor?: boolean } = {},
 ): Promise<StaffSession> {
-  const session = await getStaffSession(area);
-  if (!session) redirect(`/${locale}/login`);
-  if (session.mustSetUpTwoFactor && !options.allowWithoutTwoFactor) redirect(`/${locale}/security`);
-  return session;
+  const session = await getStaffSession(area, options);
+  if (session) return session;
+  // Signed in but 2FA missing? Then the setup page lets them in; otherwise login.
+  if (!options.allowWithoutTwoFactor && (await getStaffSession(area, { allowWithoutTwoFactor: true }))) {
+    redirect(`/${locale}/security`);
+  }
+  redirect(`/${locale}/login`);
 }

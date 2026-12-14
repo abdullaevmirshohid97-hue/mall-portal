@@ -6,7 +6,7 @@ import { randomUUID } from "node:crypto";
 import { PrismaPg } from "@prisma/adapter-pg";
 import { hashPassword } from "better-auth/crypto";
 import { createOTP } from "@better-auth/utils/otp";
-import { symmetricDecrypt } from "better-auth/crypto";
+import { base32 } from "@better-auth/utils/base32";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { PrismaClient } from "@/generated/prisma/client";
 import { createAuth } from "./auth-options";
@@ -43,7 +43,7 @@ function post(auth: Auth, origin: string, path: string, body: unknown, opts: { i
       headers: {
         "content-type": "application/json",
         origin,
-        "x-forwarded-for": opts.ip ?? freshIp(),
+        "x-real-ip": opts.ip ?? freshIp(),
         ...(opts.cookie ? { cookie: opts.cookie } : {}),
       },
       body: JSON.stringify(body),
@@ -122,14 +122,31 @@ describe("staff sign-in", () => {
     expect(no.status).not.toBe(200);
   });
 
-  it("does not accept a cabinet session on the admin panel", async () => {
+  it("does not accept a cabinet session cookie on the admin panel (per-area key)", async () => {
     const res = await post(cabinet, CABINET, "/sign-in/email", { email: users.shop.email, password: PASSWORD });
-    const { token } = (await res.json()) as { token: string };
-    // Even with the raw token copied into the admin cookie, the signature check fails.
+    const signed = cookieHeader(res).split("; ").find((c) => c.startsWith("__Host-cabinet_session="))!;
+    const value = signed.slice(signed.indexOf("=") + 1);
+    // The whole signed cookie copied into the admin cookie name is still rejected.
     const session = await admin.api.getSession({
-      headers: new Headers({ cookie: `__Host-admin_session=${token}` }),
+      headers: new Headers({ cookie: `__Host-admin_session=${value}` }),
     });
     expect(session).toBeNull();
+  });
+
+  it("answers a correct password on the wrong host exactly like a wrong password", async () => {
+    const wrongHost = await post(cabinet, CABINET, "/sign-in/email", { email: users.boss.email, password: PASSWORD });
+    const wrongPw = await post(cabinet, CABINET, "/sign-in/email", { email: users.shop.email, password: "wrong-password-123" });
+    expect(wrongHost.status).toBe(401);
+    expect(await wrongHost.json()).toEqual(await wrongPw.json());
+  });
+
+  it("only exposes the endpoints we use: others are 404 (e.g. two-factor/disable)", async () => {
+    const login = await post(admin, ADMIN, "/sign-in/email", { email: users.boss.email, password: PASSWORD });
+    const cookie = cookieHeader(login);
+    for (const path of ["/two-factor/disable", "/change-password", "/update-user", "/revoke-sessions", "/list-sessions"]) {
+      const res = await post(admin, ADMIN, path, { password: PASSWORD }, { cookie });
+      expect(res.status, path).toBe(404);
+    }
   });
 
   it("rejects a wrong password", async () => {
@@ -154,7 +171,7 @@ describe("staff sign-in", () => {
           "content-type": "application/json",
           origin: "https://evil.example",
           cookie: cookieHeader(login),
-          "x-forwarded-for": freshIp(),
+          "x-real-ip": freshIp(),
         },
         body: "{}",
       }),
@@ -172,7 +189,7 @@ describe("staff sign-in", () => {
           "sec-fetch-site": "cross-site",
           "sec-fetch-mode": "navigate",
           "sec-fetch-dest": "document",
-          "x-forwarded-for": freshIp(),
+          "x-real-ip": freshIp(),
         },
         body: JSON.stringify({ email: users.boss.email, password: PASSWORD }),
       }),
@@ -206,16 +223,34 @@ describe("revocation (S20)", () => {
     expect(after).toBeNull();
   });
 
-  it("a role change takes effect immediately (no cached role)", async () => {
+  it("a role change ends all of the user's sessions (DB trigger)", async () => {
     const res = await post(admin, ADMIN, "/sign-in/email", { email: users.boss.email, password: PASSWORD });
     const cookie = cookieHeader(res);
-    await prisma.user.update({ where: { id: users.boss.id }, data: { role: "tenant" } });
+    expect(await admin.api.getSession({ headers: new Headers({ cookie }) })).not.toBeNull();
+    await prisma.user.update({ where: { id: users.boss.id }, data: { role: "analyst" } });
     try {
-      const after = await admin.api.getSession({ headers: new Headers({ cookie }) });
-      expect(after?.user.role).toBe("tenant"); // getStaffSession() then rejects it via isRoleAllowed
+      expect(await admin.api.getSession({ headers: new Headers({ cookie }) })).toBeNull();
+      expect(await prisma.session.count({ where: { userId: users.boss.id } })).toBe(0);
     } finally {
       await prisma.user.update({ where: { id: users.boss.id }, data: { role: "superadmin" } });
     }
+  });
+});
+
+describe("rate limit IP (S26)", () => {
+  it("a fake X-Forwarded-For per request does not give fresh attempts", async () => {
+    const statuses: number[] = [];
+    for (let i = 0; i < 6; i++) {
+      const res = await admin.handler(
+        new Request(`${ADMIN}/api/auth/sign-in/email`, {
+          method: "POST",
+          headers: { "content-type": "application/json", origin: ADMIN, "x-forwarded-for": `203.0.113.${i + 1}` },
+          body: JSON.stringify({ email: users.boss.email, password: `spoof-${i}-xxxxxxxx` }),
+        }),
+      );
+      statuses.push(res.status);
+    }
+    expect(statuses).toContain(429);
   });
 });
 
@@ -231,10 +266,12 @@ describe("two-factor (S3)", () => {
     const secret = new URL(totpURI).searchParams.get("secret")!;
 
     // 2. confirm with a code from the authenticator app
-    const row = await prisma.twoFactor.findFirst({ where: { userId: users.otp.id } });
-    const rawSecret = await symmetricDecrypt({ key: SECRET, data: row!.secret });
+    // what the authenticator app does: decode the base32 secret from the QR and make a code
+    const rawSecret = new TextDecoder().decode(base32.decode(secret));
     const code = await createOTP(rawSecret).totp();
-    expect(secret.length).toBeGreaterThan(0);
+    // the secret is stored encrypted, never as plain text
+    const row = await prisma.twoFactor.findFirst({ where: { userId: users.otp.id } });
+    expect(row!.secret).not.toContain(rawSecret);
     const verify = await post(admin, ADMIN, "/two-factor/verify-totp", { code }, { cookie });
     expect(verify.status).toBe(200);
     const user = await prisma.user.findUnique({ where: { id: users.otp.id } });
@@ -249,6 +286,10 @@ describe("two-factor (S3)", () => {
     // a wrong code is refused
     const bad = await post(admin, ADMIN, "/two-factor/verify-totp", { code: "000000" }, { cookie: challenge });
     expect(bad.status).not.toBe(200);
+
+    // "trust this device" (skip TOTP for 30 days) is refused
+    const trust = await post(admin, ADMIN, "/two-factor/verify-totp", { code: "123456", trustDevice: true }, { cookie: challenge });
+    expect(trust.status).toBe(400);
 
     // 4. a backup code finishes the sign-in, and cannot be used twice
     const ok = await post(admin, ADMIN, "/two-factor/verify-backup-code", { code: backupCodes[0] }, { cookie: challenge });
