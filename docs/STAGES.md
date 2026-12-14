@@ -2,13 +2,122 @@
 
 > Faza 3 da tuziladi. Har bosqich 1–3 kunlik ish. Har bosqich oxirida: VERSION + CHANGELOG + `docs_check.py` + git tag.
 
-## Stage 1 — <nomi> · 0.1.0
-**Maqsad:**
-**Vazifalar:**
-- [ ]
+**Tuzilma:** Reliz (R1, R2) → Stage (1–3 kunlik bosqich, o'z versiyasi bilan) → A/B/C/D qadamlar
+(har qadam — bitta kichik, ishlaydigan commit yoki commitlar to'plami).
+Talab qaysi F-raqamdan kelgani qavsda (`docs/PRD.md` v0.4).
+
+> **Holat:** reja (draft). Stack tafsilotlari `docs/ARCHITECTURE.md` tugagach aniqlashtiriladi.
+
+---
+
+## R1 — Portal (2 hafta): katalog, xarita, QR, bot, sayt · 0.1.0 → 0.6.0
+
+### Stage 1 — Skelet, baza, kirish · 0.1.0 · 2 kun
+**Maqsad:** loyiha ishga tushadi, baza bor, admin 2FA bilan kiradi, server sog'lig'i tekshiriladi.
+- **A.** Next.js loyiha, 3 kirish nuqtasi `Host` bo'yicha (`[domen]`, `admin.`, `kabinet.`) va host-only cookie lar, 3 til (lotin, kirill, rus) uchun i18n asosi, dizayn tokenlari (v3 palitra) (F32; S28).
+- **B.** PostgreSQL sxemasi va migratsiyalar (Prisma): do'kon, kategoriya, qavat, zona, aksiya, foydalanuvchi, rol, do'kon ruxsatlari (F10, F29); DB rollari `db_migrator`/`db_app`, RLS siyosatlari, himoyalangan `audit_log` (S23, S25).
+- **C.** Kirish (Better Auth): xodimlar faqat superadmin taklifi bilan (S29); rollar (superadmin, kontent-menejer, ijarachi, analitik), admin uchun majburiy 2FA, recovery kodlari, sessiyani bekor qilish, rate limiting; har amalda server-side ruxsat tekshiruvi (F14; S19, S22, S26).
+- **D.** `GET /health` (200 + versiya), CI (lint + test), `.env.example`.
+
 **Tayyor deb hisoblanadi (Definition of Done):**
-- [ ] ishlaydi va tekshirildi
-- [ ] testlar bor
+- [ ] lokalda ishlaydi, admin 2FA bilan kiradi
+- [ ] ARCHITECTURE 5.2 dagi S1, S3, S4, S19, S22, S23, S25, S26 bandlari bajarildi (testlar bilan)
+- [ ] migratsiya va kirish testlari bor
 - [ ] VERSION = 0.1.0, CHANGELOG yozildi, `git tag -a v0.1.0`
 
-## Stage 2 — <nomi> · 0.2.0
+### Stage 2 — Do'konlar, katalog, ruxsatlar · 0.2.0 · 3 kun
+**Maqsad:** markaz va do'kon kontentni kiritadi, ommaviy sahifalar ko'rsatadi.
+- **A.** Admin: do'kon va kategoriya CRUD, kartochka standarti va to'liqlik foizi (F5, F10, F20).
+- **B.** Do'kon katalogi: tovar, rasmlar, narx, chegirma, MXIK kod maydoni; moderatsiya navbati (F8, F9, F21).
+- **C.** Superadmin ruxsatlar matritsasi: har do'kon nimani tahrirlaydi/ko'radi; kontentni kim yuritadi (F29).
+- **D.** Ommaviy sahifalar: bosh sahifa, do'konlar ro'yxati, do'kon sahifasi; lotin/kirill/rus qidiruv (F1–F3).
+
+**Tayyor deb hisoblanadi:**
+- [ ] ijarachi faqat o'z do'konini va ruxsat berilgan bo'limlarni ko'radi (test bilan)
+- [ ] qidiruv lotin va kirillda bir xil natija beradi (test bilan)
+- [ ] VERSION = 0.2.0, CHANGELOG, `git tag -a v0.2.0`
+
+### Stage 3 — Xarita muharriri va xarita · 0.3.0 · 3 kun
+**Maqsad:** superadmin dasturchisiz qavat qo'shadi, zona chizadi va nashr qiladi (qat'iy talab).
+- **A.** Muharrir: qavat qo'shish/tartiblash, reja rasmini fon qilish, zona chizish (do'kon, xizmat, kirish, lift, eskalator, QR) (F18).
+- **B.** Zonani do'konga bog'lash, tekshiruv (bog'lanmagan, ustma-ust), qoralama → nashr, versiyalar (F18).
+- **C.** Ommaviy xarita: qavat tanlash, do'konni ajratish, masshtab, mobil (F4).
+- **D.** Marshrut: boshlang'ich nuqta → do'kon (Should, muddat yetsa) (F15).
+
+**Tayyor deb hisoblanadi:**
+- [ ] pilot 1-qavat 10–15 do'kon bilan muharrirda yaratildi va nashr qilindi
+- [ ] VERSION = 0.3.0, CHANGELOG, `git tag -a v0.3.0`
+
+### Stage 4 — Aksiyalar, promokod, QR · 0.4.0 · 2 kun
+**Maqsad:** do'kon tovarini aksiyaga qo'yadi; QR nuqtalar ishlaydi va hisoblanadi.
+- **A.** Aksiyalar: do'kon o'zi qo'yadi, muddat o'tsa avtomatik nofaol (F6).
+- **B.** Promokod: muddat, limit, kim yaratdi (F27).
+- **C.** QR nuqtalar: har nuqtaga kod, `?src=qr-…`, "Siz shu yerdasiz" (F15a, F19).
+- **D.** Har QR bo'yicha analitika (bot / sayt) (F19).
+
+**Tayyor deb hisoblanadi:**
+- [ ] muddati o'tgan aksiya ommaga chiqmaydi (test bilan)
+- [ ] VERSION = 0.4.0, CHANGELOG, `git tag -a v0.4.0`
+
+### Stage 5 — Telegram bot · 0.5.0 · 2 kun
+**Maqsad:** bot sayt bilan bitta bazadan ishlaydi.
+- **A.** Python bot skeleti, webhook, til tanlash (F7).
+- **B.** Do'kon qidirish, aksiyalar, manzil/ish vaqti, aloqa, "Saytni ochish" (F7).
+- **C.** `/start qr-…` orqali kirish va QR analitikasi (F19).
+- **D.** Ijarachi rejimi: o'z do'koni ma'lumoti va aksiyasi (ruxsatlar bo'yicha) (F8, F29).
+
+**Tayyor deb hisoblanadi:**
+- [ ] bot token faqat `.env` da; webhook so'rovi tekshiriladi
+- [ ] botda `DATABASE_URL` yo'q; ruxsati olingan ijarachining bot orqali keyingi so'rovi rad etiladi (S20, S24)
+- [ ] VERSION = 0.5.0, CHANGELOG, `git tag -a v0.5.0`
+
+### Stage 6 — Analitika, audit, ishga tushirish · 0.6.0 (R1) · 2 kun
+**Maqsad:** R1 serverda ishlaydi, orqaga qaytarish (rollback) yozilgan.
+- **A.** Hodisalar va hisobotlar: qidiruv, kartochka, aloqa bosish; kun/hafta/oy (F12).
+- **B.** Audit jurnali (F11); tashqi kanallar, sitemap, SEO (F28).
+- **C.** Deploy alohida serverga: firewall, resurs limitlari, nomli volume lar (S27); `docs/DEPLOY.md` (rollback bilan), `/health` tekshiruvi.
+- **D.** Smoke test, README skrinshotlar, R1 ni buyurtmachiga ko'rsatish.
+
+**Tayyor deb hisoblanadi:**
+- [ ] jonli URL README da
+- [ ] VERSION = 0.6.0, CHANGELOG, `git tag -a v0.6.0`
+
+---
+
+## R2 — Savdo (+3–4 hafta): to'lov, buyurtma, qaytarish, savdo jurnali · 0.7.0 → 1.0.0
+
+> To'lov superadmin sozlamasi bilan o'chiq holda quriladi va sandbox da tekshiriladi;
+> buyurtmachi yuristlari xulosasidan keyin yoqiladi. Ochiq savollar: #31, #32.
+
+### Stage 7 — Do'kon to'lov ulanishlari · 0.7.0 · 3 kun
+- **A.** Do'kon to'lov sozlamalari: provayder, merchant ID, virtual kassa ID; kalit hayot sikli — versiyalar, almashtirish, bekor qilish, tarix, 2FA qayta tasdig'i (F22, F31; ARCHITECTURE 5.1, checklist S9–S12).
+- **B.** Provayder adapteri + Payme Merchant API (sandbox) (F22).
+- **C.** Click Shop API (sandbox) (F22).
+- **D.** Webhook imzosini do'kon kaliti bilan tekshirish, summani serverda hisoblash; superadmin to'lovni yoqish/o'chirish.
+
+### Stage 8 — Mijoz akkaunti, savat va buyurtma · 0.8.0 · 3 kun
+- **A.** Mijoz ro'yxati va kirishi faqat saytda (telefon tasdig'i, #37; rate limiting); savat: bir do'kon — bir buyurtma; promokod qo'llash (F32, F23, F27).
+- **B.** Buyurtma holatlari: superadmin belgilagan jarayon bosqichlari (F23).
+- **C.** Do'kondan olib ketish oqimi: tayyor xabari, olib ketish kodi (F23).
+- **D.** Yetkazib berish: quriladi, o'chiq; superadmin har do'konga yoqadi (F23).
+
+### Stage 9 — Avtomatik fiskal chek · 0.9.0 · 2 kun
+- **A.** Tovar MXIK va soliq stavkasi tekshiruvi (F21, F30).
+- **B.** Chek ma'lumotini provayderga yuborish (masalan, Click `ofd_data`), qayta urinish (F30).
+- **C.** Chek havolasini xaridorga va savdo jurnaliga yozish (F30).
+- **D.** Xatolar monitoringi va admin ogohlantirishi.
+
+### Stage 10 — Qaytarish va reyting · 0.10.0 · 3 kun
+- **A.** Qaytarish qoidalari: markaz minimal qoidasi + do'kon qo'shimchalari (F24).
+- **B.** Qaytarish so'rovi (sabab, tavsif, rasm), do'kon ko'rib chiqishi, pulni do'kon hisobidan qaytarish (F24).
+- **C.** Reyting va sharh faqat xarid qilgan xaridordan (F25).
+- **D.** Sharh moderatsiyasi va do'kon javobi (F25).
+
+### Stage 11 — Savdo jurnali, mijozlar bazasi va markaz nazorati · 1.0.0 (R2) · 3 kun
+- **A.** Do'kon savdo jurnali: vaqt, tovar, summa, to'lov usuli, promokod, kanal, qaytarish; CSV/Excel (F26).
+- **B.** Do'kon mijozlar bazasi: faqat o'z mijozlari va xaridlari; eksport ruxsat bilan; aksiya xabarlari hamma obunachilarga (F33; S30).
+- **C.** Markaz: barcha do'konlar savdosi, qaytarishlar ulushi, reyting; to'lov va auth kodini mustaqil review, topilganlarni yopish (F26; S18).
+- **D.** Test xaridlar, yuristlar xulosasidan keyin production da yoqish.
+
+**Har R2 stage uchun Definition of Done:** sandbox da tekshirildi; to'lov va ruxsat testlari bor; ARCHITECTURE 5.2 dagi shu stage bandlari belgilandi;
+VERSION, CHANGELOG, `git tag`.

@@ -1,10 +1,18 @@
 ## Now
-Phase 2→3, compressed by developer override (2026-12-13): stack decided — Next.js full-stack, Python Telegram bot, Hostinger VPS (Clary infra), admin 2FA mandatory.
-Target: production-ready product in 2 weeks. Next: developer answers the planning questions, then docs/STAGES.md and Stage 1.
+Phase 3 (compressed): three entry points (site, admin., kabinet.) with customer-only signup and per-store customer base added to PRD (F32, F33), ARCHITECTURE and STAGES; PR #1 (docs only) open.
+Next: developer reviews and merges PR #1; customer's lawyers answer #36 and #38; then Stage 1.
 
 ## Open
-- [ ] Review docs/PRD.md v0.2 and approve or correct it
-- [ ] Phase 2: research (guide/02-research.md)
+- [ ] Review and merge PR #1 (PRD v0.4, decisions, STAGES)
+- [ ] Ask the customer OPEN_QUESTIONS #31 (what "automatic cash register" means) and #32 (which payment providers each store has)
+- [ ] Ask the customer's lawyers #36 (server location for personal data) and #38 (which customer data a store may see and export)
+- [ ] Decide customer signup method (#37: phone SMS code or Telegram)
+- [ ] Decide remaining stack proposals: Tailwind UI, aiogram, media on volume, monitoring (OPEN_QUESTIONS #34)
+- [ ] RESEARCH part 2: map editor approach, bot library, similar products
+- [ ] Stage 1 A: Next.js skeleton, i18n (Latin, Cyrillic, Russian), design tokens
+- [ ] Stage 1 B: PostgreSQL schema and migrations
+- [ ] Stage 1 C: auth, roles, admin 2FA, rate limiting
+- [ ] Stage 1 D: /health, CI, .env.example
 
 ## Phases
 - [ ] 1. Brainstorm: docs/brainstorm/, docs/OPEN_QUESTIONS.md, docs/PRD.md v1

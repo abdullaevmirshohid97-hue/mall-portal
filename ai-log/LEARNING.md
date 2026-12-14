@@ -29,3 +29,72 @@
 - **Muqobil:** Jimgina bitta talqinni tanlash. Bu tez, lekin buyurtmachi boshqa narsani nazarda tutgan bo'lsa, butun to'lov qismi behuda bo'lib chiqadi.
 - **Tekshiruv savoli:** ASSUMPTION ni PRD ga yozishdan nima foyda?
 - **Holat:** needs review
+
+## 2026-12-14 — To'lov agregatori va "sotuvchi kim" (merchant of record)
+- **Faza / stage:** 3 (Planning)
+- **Qaror / vaziyat:** Onlayn to'lov bitta litsenziyali to'lov tashkiloti (agregator) orqali; har do'kon sotuvchi, shuning uchun pul har do'konga alohida o'tishi (split / marketplace) kerak.
+- **Nega:** O'zbekistonda kichik sotuvchi Uzcard/Humo ga to'g'ridan-to'g'ri ulana olmaydi — faqat bank "acquirer" bo'la oladi. Agregator bitta API da barcha usullarni beradi va karta ma'lumotini o'z sahifasida oladi, shuning uchun bizning serverga karta raqami umuman kelmaydi (xavf va qonuniy javobgarlik kamayadi). "Sotuvchi kim" savoli pul kimning hisobiga tushishi, chekni kim berishi va qaytarishni kim qilishini hal qiladi.
+- **Muqobil:** Har usulga alohida integratsiya (Click, Payme, bank...) — ko'p shartnoma va ko'p nosozlik nuqtasi; markaz yagona sotuvchi — oddiyroq, lekin do'konlar bilan pul hisob-kitobi markazga tushadi.
+- **Tekshiruv savoli:** Nega to'lov summasini brauzerdan emas, serverda hisoblaymiz?
+- **Holat:** needs review
+
+## 2026-12-14 — Xarita "ma'lumot" sifatida (data-driven), statik fayl emas
+- **Faza / stage:** 3 (Planning)
+- **Qaror / vaziyat:** Qavatlar va zonalar bazada saqlanadi, admin xarita muharriri orqali qo'shadi; sayt ularni chizadi.
+- **Nega:** Agar xarita qo'lda chizilgan SVG fayl bo'lsa, har yangi do'kon yoki qavat uchun dasturchi faylni o'zgartirib, qayta deploy qilishi kerak. Ma'lumot bazada bo'lsa, xodim o'zi qo'shadi va darhol chiqadi; qidiruv, analitika va QR ham shu ma'lumotga bog'lanadi.
+- **Muqobil:** Statik SVG — juda tez boshlanadi va bitta qavat uchun yetarli; tayyor indoor-map xizmatlari — kuchli, lekin pullik va bog'lanib qolish xavfi.
+- **Tekshiruv savoli:** Statik SVG qachon yetarli bo'lardi?
+- **Holat:** needs review
+
+## 2026-12-14 — Reliz (release), stage va qadam
+- **Faza / stage:** 3 (Planning)
+- **Qaror / vaziyat:** Ish R1 va R2 relizlarga, har reliz stage'larga, har stage A/B/C/D qadamlarga bo'lindi (`docs/STAGES.md`).
+- **Nega:** **Reliz** — foydalanuvchiga chiqariladigan, o'z versiya raqami bor tayyor holat (masalan R1 = 0.6.0: portal ishlaydi, lekin to'lov hali yo'q). Relizdan keyin buyurtmachi foydalana boshlaydi va fikr beradi. **Stage** — 1–3 kunlik bo'lak, oxirida VERSION + CHANGELOG + git tag. **Qadam (A/B/C/D)** — bitta kichik commit. Agar biror narsa buzilsa, butun loyihani emas, bitta qadamni qaytarasiz.
+- **Muqobil:** Hammasini bitta katta relizda chiqarish. Bu faqat juda kichik loyihada yaxshi; bizda to'lov va fiskal chek 2 haftaga sig'maydi va portalni kechiktiradi.
+- **Tekshiruv savoli:** Nega to'lov R1 ga emas, R2 ga qo'yildi va R1 nimani beradi?
+- **Holat:** needs review
+
+## 2026-12-14 — Har do'kon o'z merchant hisobi va fiskal chek
+- **Faza / stage:** 2–3
+- **Qaror / vaziyat:** Bitta agregator + split o'rniga har do'kon o'z to'lov kalitlari va virtual kassasi bilan ulanadi; har to'lovga chek avtomatik chiqadi.
+- **Nega:** **Merchant** — to'lovni qabul qiluvchi, pul uning hisobiga tushadi. Har do'kon o'zi merchant bo'lsa, pul platformadan o'tmaydi va uni bo'lish (split) shart emas. Platforma faqat do'kon kaliti bilan to'lovni yaratadi va javobni (webhook) shu kalit bilan tekshiradi; kalitlar shifrlangan saqlanadi. **Fiskal chek** — soliq uchun majburiy elektron chek; u do'kon virtual kassasi va tovarning **MXIK** kodi orqali chiqadi, shuning uchun katalogda MXIK maydoni kerak.
+- **Muqobil:** Markaz merchant bo'lib, pulni agregator orqali do'konlarga bo'ladi (split). Bu markaz o'zi sotganda yoki do'konlarning o'z hisobi bo'lmaganda yaxshi, lekin huquqiy yuk ko'proq.
+- **Tekshiruv savoli:** Nega har do'konning to'lov kaliti shifrlangan bo'lishi va brauzerga hech qachon chiqmasligi kerak?
+- **Javob (2026-12-14):** "Xavfsizlik yuzasidan" — yo'nalish to'g'ri, lekin aniq xavf (kalit bilan soxta "to'landi" xabari, to'lovni bekor qilish/qaytarish) aytilmadi.
+- **Muvofiqlashtirildi (2026-12-14):** dasturchi talabi — kalit versiyalari, bekor qilish, almashtirish tarixi — PRD v0.4 F31, NFR va ARCHITECTURE 5.1–5.2 (S9–S12) bilan bog'landi. Holat dasturchi xavfni o'z so'zi bilan tushuntirgach `understood` bo'ladi.
+- **Holat:** needs review
+
+## 2026-12-14 — Kalit versiyasi, almashtirish (rotation) va bekor qilish (revocation)
+- **Faza / stage:** 3 (Planning), R2 Stage 7 da quriladi
+- **Qaror / vaziyat:** Dasturchi talabi bo'yicha har do'kon kaliti versiyalanadi, bekor qilinadi va tarixi saqlanadi. Men qo'shgan tafsilotlar: har tranzaksiya qaysi kalit versiyasi bilan yaratilganini saqlaydi; eski kalit 72 soat (ASSUMPTION, #33) faqat eski webhooklarni tekshiradi; envelope encryption.
+- **Nega:** Kalitni shunchaki ustidan yozsak, (1) kim va qachon almashtirgani yo'qoladi, (2) almashtirish paytida yo'lda bo'lgan to'lovlarning webhooki yangi kalit bilan mos kelmay xato beradi. **Rotation** — rejali almashtirish, eski kalit biroz "nafaqada" turadi. **Revocation** — favqulodda to'xtatish, eski kalit darhol ishlamaydi. **Envelope encryption** — har sir o'z kaliti bilan, u esa bitta master kalit bilan shifrlanadi; master kalitni almashtirish uchun butun bazani qayta yozish shart emas.
+- **Muqobil:** Har do'kon kalitini `.env` da saqlash — 2–3 do'kon uchun oddiy, lekin har o'zgarish deploy talab qiladi va tarix yo'q.
+- **Tekshiruv savoli:** Nega kalit bekor qilinganda emas, balki almashtirilganda eski kalitga "grace" muddati beriladi?
+- **Holat:** needs review
+
+## 2026-12-14 — Bot bazaga emas, ichki API ga ulanadi; fon vazifalari (worker)
+- **Faza / stage:** 3 (Planning)
+- **Qaror / vaziyat:** Python bot ma'lumotni Next.js ichki API si orqali oladi (servis tokeni bilan). Rejali ishlar (aksiya muddati, chek qayta yuborish, kalit grace) alohida `worker` jarayonida `pg-boss` navbati bilan.
+- **Nega:** Ruxsatlar, moderatsiya va analitika qoidalari bitta joyda (Next.js) yashasa, bot ularni chetlab o'ta olmaydi va ikki tilda ikki marta yozilmaydi. **Worker** — foydalanuvchi so'rovini kutmasdan ishlaydigan jarayon: "har 10 daqiqada muddati o'tgan aksiyani yop" kabi ishlar sahifa ochilishini sekinlashtirmaydi va xato bo'lsa qayta uriniladi.
+- **Muqobil:** Bot to'g'ridan-to'g'ri PostgreSQL ga ulanishi — tezroq, lekin qoidalar ikki joyda; Redis + BullMQ navbati — katta yuklamada yaxshi, lekin yana bitta servis.
+- **Tekshiruv savoli:** Agar bot bazaga to'g'ridan-to'g'ri ulansa va ijarachi ruxsati superadmin tomonidan o'chirilsa, qanday xato yuz berishi mumkin?
+- **Javob (2026-12-14):** To'g'ri va batafsil: permission bypass, eskirgan ruxsat (stale authorization), tenant isolation buzilishi, audit buzilishi; to'g'ri sxema bot → ichki API → PostgreSQL. Qo'shimcha majburiy talablar ham berildi (ARCHITECTURE 5.0, S19–S27). Matn tayyor tahlilga o'xshaydi — o'z so'zi bilan bir-ikki gaplik tushuntirishdan keyin `understood`.
+- **Holat:** needs review
+
+## 2026-12-14 — Qatlamli himoya: server tekshiruvi + PostgreSQL RLS
+- **Faza / stage:** 3 (Planning), Stage 1 da quriladi
+- **Qaror / vaziyat:** Dasturchi talabi bilan ruxsat har amalda serverda tekshiriladi va qo'shimcha ravishda PostgreSQL RLS yoqiladi. Men tanlagan tafsilot: ilova `mall_app` roli bilan ulanadi (`BYPASSRLS` yo'q), har tranzaksiyada `app.store_ids` o'rnatiladi; audit log faqat INSERT + xesh zanjiri.
+- **Nega:** **RLS (Row-Level Security)** — baza o'zi "bu foydalanuvchi qaysi qatorlarni ko'ra oladi" qoidasini qo'llaydi. Kodda bitta `where store_id = …` unutilsa ham, baza boshqa do'kon qatorini bermaydi. Bu **defense in depth** (qatlamli himoya): bir qatlam xato qilsa, ikkinchisi ushlab qoladi. Asosiy tekshiruv baribir serverda, chunki RLS "nima qilish mumkin" (masalan narxni o'zgartirish ruxsati) qoidalarini bilmaydi.
+- **Muqobil:** Faqat ilova kodidagi tekshiruv — oddiyroq, lekin bitta xato butun ijarachi ma'lumotini ochadi; har do'konga alohida baza — kuchli izolyatsiya, lekin 10–15 do'kon pilotiga juda og'ir.
+- **Tekshiruv savoli:** Nega ilova bazaga jadval egasi (`mall_owner`) roli bilan ulanmasligi kerak?
+- **Javob (2026-12-14):** "Mall owner alohida subdomen bo'lib ishlaydi, env ga kiritaman" — savol noto'g'ri tushunildi: `mall_owner` majmua egasi emas, PostgreSQL foydalanuvchisi edi. Nom chalkash bo'lgani uchun `db_migrator` / `db_app` ga o'zgartirildi (lessons.md). To'g'ri javob: egasi roli RLS ni chetlab o'tadi va jadvalni o'chira oladi; ilova shu rol bilan ishlasa, bitta xato yoki SQL injection butun bazani ochadi yoki buzadi.
+- **Holat:** needs review
+
+## 2026-12-14 — Subdomenlar, host-only cookie va mijoz/xodim ajratish
+- **Faza / stage:** 3 (Planning), Stage 1 da quriladi
+- **Qaror / vaziyat:** Sayt, superadmin paneli va do'kon kabineti alohida subdomenlarda, lekin bitta Next.js ilovada (`Host` bo'yicha yo'naltirish). Mijozlar faqat saytda ro'yxatdan o'tadi; xodimlar faqat taklif bilan. Do'kon faqat o'z mijozlarini ko'radi.
+- **Nega:** Brauzer cookie ni u qo'yilgan hostga yuboradi. Cookie `Domain` siz (host-only) qo'yilsa, `[domen]` dagi mijoz sessiyasi `admin.[domen]` ga umuman yuborilmaydi — bu bepul va kuchli ajratish. Uchta alohida ilova o'rniga bitta ilova: bitta build va deploy, kod takrorlanmaydi. Mijoz va xodim alohida jadvalda — mijoz xato bilan xodim huquqini ololmaydi.
+- **Muqobil:** Uchta alohida Next.js ilova — jamoalar yoki reliz sikllari har xil bo'lsa yaxshi, lekin 2 haftaga og'ir; bitta host `/admin` yo'li bilan — oddiy, lekin cookie va kirish qoidalari umumiy.
+- **Tekshiruv savoli:** Nega cookie ga `Domain=.[domen]` qo'ysak, ajratish buziladi?
+- **Javob (2026-12-14):** `Set-Cookie: __Host-mall_session=TOKEN; Path=/; Secure; HttpOnly; SameSite=Lax` — "har bir ilova o'z cookie sini faqat o'z hostida saqlashi kerak". To'g'ri va amaliy: `__Host-` prefiksi `Domain` ni taqiqlaydi. Qo'shimcha: har host uchun alohida nom, admin/kabinetda `SameSite=Strict` (ARCHITECTURE 5.0.1).
+- **Holat:** understood

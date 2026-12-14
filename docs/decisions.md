@@ -11,6 +11,96 @@ Rejected: <alternatives and why not>
 Revisit when: <the condition that would change it>
 -->
 
+## 2026-12-14 — Session cookies use the __Host- prefix per app: __Host-site_session (SameSite=Lax), __Host-admin_session and __Host-cabinet_session (SameSite=Strict)
+Why: Developer's rule on 2026-12-14: each app keeps its cookie only on its own host. The __Host- prefix makes the browser reject the cookie unless it is Secure, Path=/ and has no Domain, so it can never be sent to another subdomain. Lax on the public site keeps customers signed in when they arrive from Telegram or Instagram links; Strict on admin and cabinet blocks cross-site requests from carrying the session. Details in docs/ARCHITECTURE.md 5.0.1.
+Rejected: A shared cookie with Domain=.[domain] (every subdomain receives it, isolation breaks); Lax everywhere (weaker CSRF protection for staff panels).
+Revisit when: Single sign-on across the three apps is required.
+
+## 2026-12-14 — Promotions and ads are open to everyone (site visitors, registered customers, mall subscribers); no per-store consent gate (supersedes the consent part of "Each store has its own customer base" below)
+Why: Developer's correction on 2026-12-14: anyone who visits the website, registers or subscribes to the mall sees and receives promotional messages; there is no barrier. Stores still see only their own customer base. Customers get notifications by default and can unsubscribe; per-store marketing_consent is removed from store_customers.
+Rejected: Per-store marketing consent (added by the AI as an assumption; the developer does not want it).
+Revisit when: The customer's lawyers require explicit consent for a channel such as SMS (OPEN_QUESTIONS #38).
+
+## 2026-12-14 — Three entry points on separate subdomains (site, admin, cabinet) served by one Next.js app with host-based routing; self-signup only for customers on the site, staff accounts by superadmin invite
+Why: Developer's decision on 2026-12-14: the website, the superadmin panel and the store owners' cabinet are separate, and only customers register through the website. One app and one deploy keep the 2-week R1 realistic; middleware routes by Host, each host has its own host-only session cookie, and customers and staff live in separate tables with separate login flows, so a customer session can never open admin or cabinet. admin.[domain] can get an IP allowlist in Caddy. Tenants with payment permission must use 2FA because key changes require 2FA re-confirmation (F31).
+Rejected: Three separate Next.js apps (three builds and deploys, shared code duplicated); one host with /admin and /cabinet paths (shared cookies, no separate access rules per host); open signup for staff.
+Revisit when: Admin or cabinet needs a different release cycle or team; then split into separate apps.
+
+## 2026-12-14 — Each store has its own customer base derived from orders and follows, visible only to that store; marketing only with per-store consent
+Why: Developer's requirement on 2026-12-14: every store tracks its own customers. store_customers links a customer to a store on the first order or follow and keeps counts and totals; RLS limits it to the store; export needs the can_export_customers permission and is audited. Consent is per store so one store's opt-in does not let another store send messages.
+Rejected: Every store sees all mall customers (privacy and competition problem); a separate CRM product (out of scope, TZ puts CRM in stage 3).
+Revisit when: The customer's lawyers set other rules for sharing customer data with tenants (OPEN_QUESTIONS #38).
+
+## 2026-12-14 — Authorization is layered: server-side check on every operation, no permission cache in R1, PostgreSQL RLS as a second layer, no database credentials in the bot, tamper-protected audit log
+Why: Developer's mandatory security requirements on 2026-12-14. The main risk is bypassing RBAC and tenant isolation (permission bypass, stale authorization, cross-store data leaks, broken audit). Every request re-reads role, store membership and store permissions; a revoked permission fails the next request and removing a role revokes sessions. store_id comes from the session, never from the client. The app connects as a non-owner role without BYPASSRLS and sets app.user_id / app.store_ids per transaction, so RLS policies stop another store's rows even if a query is wrong. audit_log accepts INSERT only, a trigger rejects UPDATE/DELETE and each row stores the previous row's hash. Details in docs/ARCHITECTURE.md 5.0 and checklist S19–S27.
+Rejected: Application checks only (one missed filter leaks data); caching permissions in R1 (stale authorization; reads are cheap at pilot size); bot with its own database access.
+Revisit when: Load makes per-request permission reads slow; then add a cache with version-based invalidation (S21).
+
+## 2026-12-14 — Stack confirmed by the developer: PostgreSQL + Prisma, Better Auth, pg-boss, next-intl, own events table, bot through the internal API (supersedes the "proposed architecture baseline" entry below)
+Why: Developer confirmed OPEN_QUESTIONS #34 on 2026-12-14. Condition: Better Auth must pass separate tests for 2FA, session revocation, recovery codes and server-side authorization integration (checklist S26) in Stage 1. Still proposals: Tailwind UI, aiogram, media on a volume, monitoring.
+Rejected: The alternatives listed in the proposal entry below.
+Revisit when: Better Auth fails the Stage 1 tests; then switch to Auth.js with hand-written TOTP.
+
+## 2026-12-14 — Hosting: a dedicated server for the mall portal only (supersedes "Hosting: the existing Hostinger VPS infrastructure used for Clary")
+Why: Developer's instruction on 2026-12-14 ("forget Clary, now there is only the mall portal"; chose "separate server"). A shared VPS is a shared point of failure and resource exhaustion risk. One Docker Compose stack with edge/data networks, named volumes, a firewall (80, 443, SSH) and per-container resource limits (checklist S27).
+Rejected: Sharing a VPS with another project (one failure or resource spike affects both).
+Revisit when: The customer requires hosting under its own account (TZ 6), or load needs more than one server.
+
+## 2026-12-14 — Proposed architecture baseline: PostgreSQL + Prisma, Better Auth (TOTP 2FA), pg-boss worker, next-intl with /uz /cy /ru, own events table, media on a VPS volume (pending developer confirmation, OPEN_QUESTIONS #34)
+Why: Fits the decided Next.js full-stack on one VPS without extra services. PostgreSQL is named in the TZ and gives JSONB (zone polygons, 3-language text) and pg_trgm for Latin/Cyrillic/Russian search. Prisma is the easiest schema and migration tool for a junior; partial unique indexes go into SQL migrations. Better Auth ships a TOTP two-factor plugin, so mandatory admin 2FA is not hand-written. pg-boss runs scheduled and retried jobs on PostgreSQL, so no Redis. Own events table gives exact per-QR and per-channel counts and keeps visitor data with the customer. Media on a volume behind a storage interface is enough for a 10–15 store pilot. Details in docs/ARCHITECTURE.md 2.
+Rejected: MySQL (weaker JSON and trigram search); Drizzle (closer to SQL, less guidance for a junior); Auth.js (2FA must be built by hand); Redis + BullMQ (one more service to run and back up); Google Analytics only (QR attribution and data location); S3 storage from day one (extra service for a pilot).
+Revisit when: The developer chooses differently in #34, media grows past a few GB, or several web instances need shared rate limiting and sessions.
+
+## 2026-12-14 — The Python bot talks to the website through an internal Next.js API with a service token, not to the database directly
+Why: Permissions (F29), moderation (F9) and analytics events must follow one set of rules; with direct database access the Python bot would duplicate them and drift. The internal API exposes only the reads and writes the bot needs. Settles the open "bot via API or database" question from 2026-12-13.
+Rejected: Bot reads and writes PostgreSQL directly (two copies of business rules, wider database credentials).
+Revisit when: The internal API becomes a latency bottleneck for the bot.
+
+## 2026-12-14 — Store payment keys have versions, revocation and an append-only rotation history (envelope encryption, one active version per store and provider)
+Why: Developer's requirement on 2026-12-14: every store needs its own key versions, a revocation mechanism and a rotation history. Each transaction records the key version that created it, so a rotated key can still verify webhooks of in-flight payments during a grace window (ASSUMPTION 72 h, OPEN_QUESTIONS #33) while new payments use only the active version. Revocation is immediate and blocks that store's payments until a new key is active. History rows are append-only and never contain the secret. Changing a key needs 2FA re-confirmation. Details in docs/ARCHITECTURE.md 5.1; checklist items S9–S12.
+Rejected: Overwriting the key in place (no history, in-flight webhooks fail after rotation, no proof of who changed it); keys in environment variables per store (does not scale to many stores, needs a deploy per change).
+Revisit when: The hosting offers a managed KMS, or a provider supports several active keys at once.
+
+## 2026-12-14 — Each store connects its own payment merchant account and its own virtual cash register; the platform routes payments and never holds money (supersedes "one licensed payment aggregator" below)
+Why: Developer's answer on 2026-12-14 (customer side, lawyers decide): "each store connects to online payment with its own keys, and its cash register too". With per-store merchant accounts no split payout is needed: Payme Business documents no split API, and only ATMOS advertises splitting (docs/RESEARCH.md 2.1). Store credentials are stored encrypted per store; each payment is created and its webhook verified with that store's keys. Fiscal receipts are issued automatically through the store's own virtual cash register (MXIK code per product, RESEARCH 2.2). R2 starts with Payme and Click (Uzcard and Humo cards work through them) behind a provider adapter; other methods follow per store. Payments stay behind a superadmin flag.
+Rejected: One aggregator with split payouts (the mall would hold sellers' money, more legal load, and the main local providers do not document split); storing card data (PCI scope).
+Revisit when: The customer's lawyers require the mall to be the merchant of record, or a store has no merchant account of its own.
+
+## 2026-12-14 — Releases: R1 (2 weeks) = catalog, map, QR, bot, website; R2 (+3–4 weeks) = payments, orders, returns, sales journal; each stage split into A/B/C/D steps
+Why: Developer confirmed the split proposed in OPEN_QUESTIONS #28 on 2026-12-14. The commerce module does not fit 2 weeks; R1 gives a usable portal first. docs/STAGES.md lists the stages with versions 0.1.0–0.6.0 (R1) and 0.7.0–1.0.0 (R2).
+Rejected: Everything in one 2-week release (not realistic with payments, fiscal receipts and returns).
+Revisit when: R1 slips by more than 3 days, or the customer needs payments before the portal.
+
+## 2026-12-14 — Fulfilment: pickup from the store first; delivery is built but off, and the superadmin sets per store which methods are allowed and the process steps
+Why: Developer's answer on 2026-12-14 (#27): pickup first, online delivery later; "if it can be built, build it", with on/off in the superadmin's hands, per store. Modelled as fulfilment methods (pickup, delivery) with per-store permission and an ordered list of status steps the superadmin defines.
+Rejected: Delivery in R2 as a live feature (logistics and pricing not decided); hard-coded order statuses (superadmin must define the process).
+Revisit when: The mall signs a courier partner or wants delivery pricing rules.
+
+## 2026-12-14 — Per-store permission matrix set by the superadmin: content, catalog, promos, payments, fulfilment, analytics
+Why: Developer's answer on 2026-12-14 (#30): content can be managed by the store owner and by the mall; the superadmin decides per store what the store may edit and see, "even its analytics". Stores put their own products on promotion. One permissions record per store (flags per section) checked on the server for every tenant action.
+Rejected: Fixed roles only (superadmin, content manager, tenant, analyst) without per-store overrides; one responsible person per store as the only owner.
+Revisit when: The number of flags grows past what one screen can show; then group them into presets.
+
+## 2026-12-14 — Ratings only from verified buyers; returns follow a central minimum policy that each store can extend
+Why: Developer's answers on 2026-12-14 (#26, #29). A rating or review is allowed only for a completed order of that store; the mall's minimum return policy applies to all stores and a store may add longer terms or extra conditions.
+Rejected: Open reviews from anyone (fake reviews); per-store policies without a common minimum.
+Revisit when: The lawyers' review changes the return rules.
+
+## 2026-12-14 — Scope extended with a commerce module: tenant catalog, online payments, orders, returns, store ratings, sales journal (supersedes "Scope: customer TZ MVP" for these items)
+Why: Developer's answers on 2026-12-14. Each tenant is the seller (merchant), the mall is the controller and sees sales analytics of every store. Tenants manage their own catalog with photos, per-item discounts and promos; returns need a reason (did not like, wrong size, defect, other) and a description; store ratings are public. TZ section 9 had these in stages 2–3.
+Rejected: Keeping payments in stage 3 (developer wants them to work once lawyers approve); the mall as single seller (developer: stores sell, mall controls).
+Revisit when: The legal review (OPEN_QUESTIONS #24) forbids a part of the flow, or no aggregator supports per-store payouts (#25).
+
+## 2026-12-14 — Online payments go through one licensed payment aggregator, behind a feature flag until legal approval
+Why: Small merchants cannot connect to Uzcard/Humo directly; only banks acquire, so a licensed aggregator or bank gateway is the realistic path (sources in the session log, checked 2026-12-14). One API covers Uzcard, Humo (priority), Visa, Mastercard, Apple Pay, Google Pay, Click, Payme and UzQR (mandatory for merchants since 2026-07-01). Card data never touches our servers; we store only transaction IDs and status, verify webhook signatures and compute amounts on the server. The flag stays off until lawyers sign off (#24).
+Rejected: Separate integrations per method (many contracts, many failure points); storing card data (PCI scope, legal risk).
+Revisit when: The chosen aggregator lacks split payouts to each store (#25) or a method the developer requires.
+
+## 2026-12-14 — Floors and map zones are data (database + admin map editor), not hand-made SVG files
+Why: Developer's strict requirement on 2026-12-14: the pilot starts with floor 1 (10–15 stores), then 5–10 floors may follow, and staff must add floors, stores and zones themselves at any time. Floors, zones (polygons with store_id), entrances, lifts and QR points are rows; the public map renders them. Supersedes the "own static SVG from the floor plan" part of the Lean Hybrid map approach; the floor plan becomes an uploaded background layer in the editor.
+Rejected: A static SVG per floor edited by a developer (every change needs a deploy); a paid indoor-mapping SaaS (cost and vendor lock-in for a pilot).
+Revisit when: The mall needs true indoor positioning or 3D models beyond what a 2D/2.5D editor gives.
+
 ## 2026-12-13 — Delivery target: production-ready product in 2 weeks; remaining phases compressed (developer override)
 Why: Developer's instruction on 2026-12-13 ("vaqtimiz kam, 2 hafta ichida tayyor produkt"). Overrides the TZ estimate of 8–13 weeks and the AGENTS.md pacing; Phase 2 and Phase 3 are finished in about one day so Build can start.
 Rejected: Full TZ timeline (8–13 weeks); 1–2 week prototype only (developer wants a working product).
