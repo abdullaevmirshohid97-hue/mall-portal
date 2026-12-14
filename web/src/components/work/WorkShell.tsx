@@ -22,6 +22,7 @@ export type NavKey =
   | "stores"
   | "categories"
   | "map"
+  | "moderation"
   | "security";
 
 type NavItem = { key: NavKey; href?: string; icon: IconName; shortcut?: string };
@@ -51,6 +52,7 @@ function navFor(area: StaffArea, locale: Locale): NavGroup[] {
     {
       title: "catalog",
       items: [
+        { key: "moderation", href: `${p}/moderation`, icon: "check" },
         { key: "stores", href: `${p}/stores`, icon: "store" },
         { key: "categories", href: `${p}/categories`, icon: "grid" },
         { key: "map", icon: "map" },

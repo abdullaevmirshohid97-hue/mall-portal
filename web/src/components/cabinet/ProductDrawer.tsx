@@ -46,7 +46,8 @@ export async function ProductDrawer({
         mxik: product.mxik ?? "",
         categoryId: product.categoryId ?? "",
         inStock: product.inStock,
-        status: product.status,
+        // A product waiting for review was asked to go live: keep that choice in the form.
+        status: product.status === "pending" ? "published" : product.status,
       }
     : EMPTY;
 
@@ -71,6 +72,7 @@ export async function ProductDrawer({
           categories={categories.map((c) => ({ id: c.id, name: pickText(c.name, locale) }))}
           canEdit={canEdit}
           created={created}
+          review={product ? { status: product.status, note: product.reviewNote, required: actor.requiresReview } : { status: "draft", note: null, required: actor.requiresReview }}
         />
         {product && canEdit && <ProductDeleteButton id={product.id} locale={locale} />}
       </div>

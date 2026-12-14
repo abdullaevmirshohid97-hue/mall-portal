@@ -113,7 +113,7 @@ export async function CabinetHomeBody({ locale }: { locale: Locale }) {
 
 export type ProductsQuery = { q?: string; status?: string; new?: string; edit?: string; created?: string };
 
-const FILTERS = ["all", "published", "draft", "hidden", "low"] as const;
+const FILTERS = ["all", "published", "pending", "draft", "hidden", "low"] as const;
 type Filter = (typeof FILTERS)[number];
 
 export async function ProductsBody({ locale, query }: { locale: Locale; query: ProductsQuery }) {

@@ -20,7 +20,7 @@ export type GridItem = {
   name: string;
   priceUzs: number;
   salePriceUzs: number | null;
-  status: "draft" | "published" | "hidden";
+  status: "draft" | "pending" | "published" | "hidden";
   statusLabel: string;
   inStock: boolean;
   quality: Quality | null;
@@ -210,7 +210,13 @@ export function ProductGrid({ items, canReorder, editHref }: { items: GridItem[]
                 <span className="mt-auto flex flex-wrap items-center gap-1.5 pt-1 text-xs">
                   <span
                     className={`rounded px-1.5 py-0.5 font-semibold ${
-                      p.status === "published" ? "bg-success-soft text-success" : p.status === "hidden" ? "bg-warning-soft text-warning" : "bg-subtle text-ink-2"
+                      p.status === "published"
+                        ? "bg-success-soft text-success"
+                        : p.status === "pending"
+                          ? "bg-lapis-soft text-lapis"
+                          : p.status === "hidden"
+                            ? "bg-warning-soft text-warning"
+                            : "bg-subtle text-ink-2"
                     }`}
                   >
                     {p.statusLabel}

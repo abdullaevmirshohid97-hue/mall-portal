@@ -5,17 +5,20 @@ import { Suspense, type ReactNode } from "react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getTranslations } from "next-intl/server";
-import { missingCardItems, pickText, type LocalizedText, type StoreInput, type StoreStatus } from "@/lib/catalog";
+import { missingCardItems, pickText, storeStatus, type LocalizedText, type StoreInput, type StoreStatus } from "@/lib/catalog";
 import { canCatalog } from "@/lib/permissions";
 import { HTML_LANG, type Locale } from "@/lib/routing";
 import * as catalog from "@/server/catalog";
+import * as moderation from "@/server/moderation";
+import { PhotoStrip } from "@/components/media/PhotoStrip";
+import { ReviewDecision } from "./ReviewDecision";
 import { requireStaff } from "@/components/staff/require-staff";
 import { ContextCard, WorkShell } from "@/components/work/WorkShell";
 import { CategoryForm } from "./CategoryForm";
 import { DeleteForm } from "./DeleteForm";
 import { StoreForm, type StoreFormValues } from "./StoreForm";
 
-type Section = "home" | "stores" | "categories" | "security";
+type Section = "home" | "moderation" | "stores" | "categories" | "security";
 
 /** Panel and role under the logo: the role name, never "superadmin" for everyone. */
 async function AdminContext({ locale }: { locale: Locale }) {
@@ -110,7 +113,7 @@ export async function StoresListBody({ locale }: { locale: Locale }) {
                   </td>
                   <td className="px-5 py-3.5 tabular-nums">{s.unit ?? "—"}</td>
                   <td className="px-5 py-3.5">
-                    <StatusChip status={s.status} label={t(`status.${s.status}`)} />
+                    <StatusChip status={storeStatus(s.status)} label={t(`status.${storeStatus(s.status)}`)} />
                   </td>
                   <td className="px-5 py-3.5">
                     <Meter value={s.completeness} />
@@ -168,7 +171,7 @@ export async function StoreEditBody({ locale, id, created }: { locale: Locale; i
     telegram: store.telegram ?? undefined,
     open: hours?.daily.open,
     close: hours?.daily.close,
-    status: store.status,
+    status: storeStatus(store.status),
     categoryIds: store.categories.map((c) => c.categoryId),
   };
   const missing = missingCardItems({ ...initial, openingHours: hours, logoUrl: store.logoUrl });
@@ -179,7 +182,7 @@ export async function StoreEditBody({ locale, id, created }: { locale: Locale; i
         {t("back")}
       </Link>
       <div className="mt-3">
-        <PageHead title={pickText(store.name, locale)} action={<StatusChip status={store.status} label={t(`status.${store.status}`)} />} />
+        <PageHead title={pickText(store.name, locale)} action={<StatusChip status={storeStatus(store.status)} label={t(`status.${storeStatus(store.status)}`)} />} />
       </div>
 
       <div className="mt-6 grid gap-6 lg:grid-cols-[1fr_300px] lg:items-start">
@@ -318,15 +321,17 @@ export async function CategoryEditBody({ locale, id }: { locale: Locale; id: str
 export async function AdminHomeCards({ locale }: { locale: Locale }) {
   const { actor } = await session(locale);
   const t = await getTranslations("catalog");
-  const [stores, categories] = await Promise.all([catalog.listStores(actor), catalog.listCategories(actor)]);
+  const r = await getTranslations("review");
+  const [stores, categories, pending] = await Promise.all([catalog.listStores(actor), catalog.listCategories(actor), moderation.countReviewQueue(actor)]);
   const cards = [
+    { href: `/${locale}/moderation`, title: r("title"), text: r("count", { count: pending }), dot: pending ? "bg-saffron" : "bg-mint" },
     { href: `/${locale}/stores`, title: t("nav.stores"), text: t("storesCount", { count: stores?.length ?? 0 }), dot: "bg-coral" },
     { href: `/${locale}/categories`, title: t("nav.categories"), text: t("categoriesCount", { count: categories?.length ?? 0 }), dot: "bg-violet" },
   ];
   return (
     <div className="mt-8">
       <p className="eyebrow">{t("homeIntro")}</p>
-      <ul className="mt-4 grid gap-4 sm:grid-cols-2">
+      <ul className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
         {cards.map((c) => (
           <li key={c.href}>
             <Link href={c.href} className="block rounded-[10px] border border-line bg-surface p-5 transition hover:-translate-y-0.5 hover:shadow-lg">
@@ -340,5 +345,72 @@ export async function AdminHomeCards({ locale }: { locale: Locale }) {
         ))}
       </ul>
     </div>
+  );
+}
+
+// -------------------------------------------------------------- moderation
+
+const formatUzs = (n: number) => new Intl.NumberFormat("ru-RU").format(n).replace(/\u00a0/g, " ");
+
+/** Products the stores asked to publish, oldest first (F9). */
+export async function ReviewQueueBody({ locale }: { locale: Locale }) {
+  const { actor } = await session(locale);
+  const t = await getTranslations("review");
+  const c = await getTranslations("catalog");
+  const queue = await moderation.listReviewQueue(actor);
+  if (queue === null) return <section className="mx-auto max-w-6xl px-6 py-10"><p className="rounded-[10px] bg-warning-soft p-5">{c("errors.forbidden")}</p></section>;
+  const date = new Intl.DateTimeFormat(HTML_LANG[locale], { dateStyle: "medium", timeStyle: "short", timeZone: "Asia/Tashkent" });
+  const LANGS = [["uz", "UZ"], ["cy", "ЎЗ"], ["ru", "RU"]] as const;
+
+  return (
+    <section className="mx-auto max-w-6xl px-6 py-10">
+      <PageHead title={t("title")} action={<span className="text-sm text-ink-2">{t("count", { count: queue.length })}</span>} />
+      <p className="mt-2 max-w-3xl text-sm text-ink-2">{t("intro")}</p>
+      {queue.length === 0 ? (
+        <p className="mt-8 rounded-[10px] border border-line bg-surface p-8 text-ink-2">✓ {t("empty")}</p>
+      ) : (
+        <ul className="mt-8 grid gap-5">
+          {queue.map((p) => (
+            <li key={p.id} className="grid gap-5 rounded-[12px] border border-line bg-surface p-5 shadow-sm lg:grid-cols-[1fr_320px]">
+              <div className="grid min-w-0 gap-4">
+                <div className="flex flex-wrap items-baseline justify-between gap-2">
+                  <div>
+                    <p className="text-xs font-semibold tracking-wide text-ink-3 uppercase">
+                      {pickText(p.store.name, locale)}
+                      {p.store.unit ? ` · ${p.store.unit}` : ""}
+                    </p>
+                    <h2 className="text-lg font-bold">{pickText(p.name, locale)}</h2>
+                  </div>
+                  <span className="text-[15px] tabular-nums">
+                    <b>{formatUzs(p.salePriceUzs ?? p.priceUzs)}</b> <span className="text-xs text-ink-3">so&apos;m</span>
+                    {p.salePriceUzs && <s className="ml-1.5 text-xs text-ink-3">{formatUzs(p.priceUzs)}</s>}
+                  </span>
+                </div>
+                <PhotoStrip photos={p.images.map((i) => ({ id: i.id, widths: i.widths, width: i.width, height: i.height }))} title={pickText(p.name, locale)} size={120} />
+                <dl className="grid gap-x-6 gap-y-2 text-sm sm:grid-cols-[auto_1fr]">
+                  {LANGS.map(([l, label]) => (
+                    <div key={l} className="contents">
+                      <dt className="font-semibold text-ink-3">{label}</dt>
+                      <dd>
+                        <b className="font-semibold">{p.name[l] || "—"}</b>
+                        {p.description[l] && <span className="mt-0.5 block text-ink-2">{p.description[l]}</span>}
+                      </dd>
+                    </div>
+                  ))}
+                  <dt className="font-semibold text-ink-3">{t("category")}</dt>
+                  <dd>{p.category ? pickText(p.category.name, locale) : "—"}</dd>
+                  <dt className="font-semibold text-ink-3">MXIK</dt>
+                  <dd className="font-mono">{p.mxik ?? "—"}</dd>
+                </dl>
+              </div>
+              <div className="grid content-start gap-3 border-line lg:border-l lg:pl-5">
+                <p className="text-xs text-ink-3">{t("sentAt", { date: date.format(p.updatedAt) })}</p>
+                <ReviewDecision id={p.id} />
+              </div>
+            </li>
+          ))}
+        </ul>
+      )}
+    </section>
   );
 }

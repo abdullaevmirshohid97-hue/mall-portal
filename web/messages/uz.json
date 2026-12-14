@@ -109,7 +109,8 @@
     "status": {
       "draft": "Qoralama",
       "published": "Nashr qilingan",
-      "hidden": "Yashirilgan"
+      "hidden": "Yashirilgan",
+      "pending": "Tekshiruvda"
     },
     "section": {
       "names": "Nomi",
@@ -189,7 +190,8 @@
       "stores": "Do'konlar",
       "categories": "Kategoriyalar",
       "map": "Xarita",
-      "security": "Xavfsizlik"
+      "security": "Xavfsizlik",
+      "moderation": "Moderatsiya"
     },
     "quick": {
       "product": "Tovar",
@@ -328,8 +330,33 @@
       "published": "Saytda",
       "draft": "Qoralama",
       "hidden": "Yashirin",
-      "low": "Past sifat"
+      "low": "Past sifat",
+      "pending": "Tekshiruvda"
     },
-    "filterLabel": "Holat bo'yicha"
+    "filterLabel": "Holat bo'yicha",
+    "review": {
+      "sent": "Saqlandi va markazga tekshiruvga yuborildi. Tasdiqlangach saytda chiqadi.",
+      "waiting": "Tekshiruvda: markaz tasdiqlagach saytda ko'rinadi. Narx va mavjudlikni hozir ham o'zgartirsa bo'ladi.",
+      "returned": "Markaz qaytardi:",
+      "publishOption": "Saytga chiqarish (tekshiruvdan keyin)"
+    }
+  },
+  "review": {
+    "title": "Moderatsiya",
+    "count": "{count, plural, =0 {Tekshiruvda tovar yo'q} other {# ta tovar tekshiruvda}}",
+    "intro": "Do'konlar saytga chiqarmoqchi bo'lgan tovarlar. Tasdiqlasangiz darhol saytda chiqadi; qaytarsangiz do'kon sababini kabinetida ko'radi.",
+    "empty": "Hammasi ko'rib chiqilgan",
+    "approve": "Tasdiqlash",
+    "reject": "Qaytarish",
+    "sendBack": "Sabab bilan qaytarish",
+    "cancel": "Bekor",
+    "reason": "Qaytarish sababi",
+    "reasonHint": "Masalan: rasm xira, oq fonda qayta yuklang",
+    "category": "Kategoriya",
+    "sentAt": "Yuborilgan: {date}",
+    "errors": {
+      "notPending": "Bu tovar allaqachon ko'rib chiqilgan yoki do'kon qaytarib olgan.",
+      "required": "Sababni yozing (kamida 3 harf)."
+    }
   }
 }

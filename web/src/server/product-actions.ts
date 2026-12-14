@@ -14,6 +14,8 @@ export type ProductFormState = {
   errors?: FieldErrors;
   gaps?: PublishGap[];
   saved?: boolean;
+  /** Status after the save: "pending" means it went to mall review (F9). */
+  status?: string;
   values?: Record<string, unknown>;
   attempt: number;
 };
@@ -60,7 +62,7 @@ export async function saveProductAction(prev: ProductFormState, fd: FormData): P
   // A new product opens in edit mode right away, so the owner can add photos.
   if (!id) redirect(`/${localeOf(fd)}/products?edit=${result.id}&created=1`);
   refresh();
-  return { saved: true, attempt };
+  return { saved: true, status: result.status, attempt };
 }
 
 export async function deleteProductAction(fd: FormData): Promise<void> {

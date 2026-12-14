@@ -42,6 +42,7 @@ export function ProductForm({
   categories,
   canEdit,
   created,
+  review,
 }: {
   id?: string;
   locale: Locale;
@@ -49,6 +50,8 @@ export function ProductForm({
   categories: { id: string; name: string }[];
   canEdit: boolean;
   created?: boolean;
+  /** Mall review state (F9): current status, the reason it was sent back, and whether this store is reviewed. */
+  review: { status: string; note: string | null; required: boolean };
 }) {
   const t = useTranslations("products");
   const c = useTranslations("catalog");
@@ -70,8 +73,19 @@ export function ProductForm({
       )}
       {!formError && (state.saved || (created && state.attempt === 0)) && (
         <p role="status" className="rounded-[10px] bg-success-soft px-4 py-3 text-sm font-semibold text-success">
-          ✓ {state.saved ? t("saved") : t("created")}
+          ✓ {state.saved ? (state.status === "pending" ? t("review.sent") : t("saved")) : t("created")}
         </p>
+      )}
+      {!state.saved && review.status === "pending" && (
+        <p role="status" className="rounded-[10px] bg-lapis-soft px-4 py-3 text-sm font-semibold text-lapis">
+          {t("review.waiting")}
+        </p>
+      )}
+      {!state.saved && review.status !== "pending" && review.note && (
+        <div role="alert" className="rounded-[10px] border border-warning/30 bg-warning-soft px-4 py-3 text-sm">
+          <b className="block font-semibold text-warning">{t("review.returned")}</b>
+          <span className="text-ink">{review.note}</span>
+        </div>
       )}
 
       <fieldset disabled={!canEdit} className="grid gap-5">
@@ -128,7 +142,7 @@ export function ProductForm({
                 <select {...p} name="status" defaultValue={v.status} className={inputClass}>
                   {STORE_STATUSES.map((s) => (
                     <option key={s} value={s}>
-                      {c(`status.${s}`)}
+                      {s === "published" && review.required ? t("review.publishOption") : c(`status.${s}`)}
                     </option>
                   ))}
                 </select>
