@@ -11,6 +11,16 @@ Rejected: <alternatives and why not>
 Revisit when: <the condition that would change it>
 -->
 
+## 2026-12-14 — Three entry points on separate subdomains (site, admin, cabinet) served by one Next.js app with host-based routing; self-signup only for customers on the site, staff accounts by superadmin invite
+Why: Developer's decision on 2026-12-14: the website, the superadmin panel and the store owners' cabinet are separate, and only customers register through the website. One app and one deploy keep the 2-week R1 realistic; middleware routes by Host, each host has its own host-only session cookie, and customers and staff live in separate tables with separate login flows, so a customer session can never open admin or cabinet. admin.[domain] can get an IP allowlist in Caddy. Tenants with payment permission must use 2FA because key changes require 2FA re-confirmation (F31).
+Rejected: Three separate Next.js apps (three builds and deploys, shared code duplicated); one host with /admin and /cabinet paths (shared cookies, no separate access rules per host); open signup for staff.
+Revisit when: Admin or cabinet needs a different release cycle or team; then split into separate apps.
+
+## 2026-12-14 — Each store has its own customer base derived from orders and follows, visible only to that store; marketing only with per-store consent
+Why: Developer's requirement on 2026-12-14: every store tracks its own customers. store_customers links a customer to a store on the first order or follow and keeps counts and totals; RLS limits it to the store; export needs the can_export_customers permission and is audited. Consent is per store so one store's opt-in does not let another store send messages.
+Rejected: Every store sees all mall customers (privacy and competition problem); a separate CRM product (out of scope, TZ puts CRM in stage 3).
+Revisit when: The customer's lawyers set other rules for sharing customer data with tenants (OPEN_QUESTIONS #38).
+
 ## 2026-12-14 — Authorization is layered: server-side check on every operation, no permission cache in R1, PostgreSQL RLS as a second layer, no database credentials in the bot, tamper-protected audit log
 Why: Developer's mandatory security requirements on 2026-12-14. The main risk is bypassing RBAC and tenant isolation (permission bypass, stale authorization, cross-store data leaks, broken audit). Every request re-reads role, store membership and store permissions; a revoked permission fails the next request and removing a role revokes sessions. store_id comes from the session, never from the client. The app connects as a non-owner role without BYPASSRLS and sets app.user_id / app.store_ids per transaction, so RLS policies stop another store's rows even if a query is wrong. audit_log accepts INSERT only, a trigger rejects UPDATE/DELETE and each row stores the previous row's hash. Details in docs/ARCHITECTURE.md 5.0 and checklist S19–S27.
 Rejected: Application checks only (one missed filter leaks data); caching permissions in R1 (stale authorization; reads are cheap at pilot size); bot with its own database access.
