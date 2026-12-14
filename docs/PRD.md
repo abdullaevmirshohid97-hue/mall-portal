@@ -3,7 +3,7 @@
 > Faza 1 da birinchi versiya (nima va nega), Faza 3 da batafsil versiya.
 > Stakeholder hal qilishi kerak bo'lgan savollar → `OPEN_QUESTIONS.md`. Taxminlar **ASSUMPTION** deb belgilanadi.
 
-- **Versiya:** 0.4 · **Sana:** 2026-12-14 · **Holat:** draft (savdo moduli aniqlashtirildi: OPEN_QUESTIONS #24–#30 hal qilindi; #31–#32 ochiq)
+- **Versiya:** 0.4 · **Sana:** 2026-12-14 · **Holat:** draft (savdo moduli aniqlashtirildi: OPEN_QUESTIONS #24–#30 hal qilindi; #31–#33 ochiq; F31 kalit hayot sikli qo'shildi)
 - **Loyiha:** «Poytaxt» savdo majmuasi (Toshkent) uchun raqamli portal (`projects/mall-portal`)
 - **Manbalar:** 3 ta ovozli xabar, buyurtmachining TZ v1.0 (`projects/mall-portal/inputs/04-texnik-topshiriq.md`), `docs/brainstorm/01–04`, dasturchi javoblari 2026-12-14 (`ai-log/sessions/2026-12-14.md`)
 
@@ -109,6 +109,7 @@ Muhimlik: Must = MVP (TZ 3-bo'lim); Should = muddat yetsa; Could = keyingi bosqi
 | F27 | Promokod (ixtiyoriy): do'kon yoki markaz yaratadi; muddat, limit; onlayn to'lovda yoki kassada (ijarachi kabinet/botda belgilaydi) ishlatiladi; aksiya → savdo bog'lanishi analitikada | Must | TZ 12 |
 | F29 | Do'kon ruxsatlari (superadmin): har do'kon uchun nimani tahrirlashi va ko'rishi mumkin — ma'lumot, katalog, aksiya, promokod, to'lov, olib ketish/yetkazish, savdo jurnali, analitika; kontentni faqat do'kon, faqat markaz yoki ikkalasi yuritadi | Must (R1) | dasturchi 2026-12-14 (#30) |
 | F30 | Avtomatik fiskal chek: har to'langan buyurtmaga do'konning o'z virtual kassasi orqali chek (kassa ID, MXIK, soliq stavkasi); chek havolasi xaridorga ko'rsatiladi (**ASSUMPTION**: "avtomatik kassa ochilish" shu ma'noda, #31) | Must (R2) | dasturchi 2026-12-14; RESEARCH 2.2 |
+| F31 | Do'kon to'lov kalitining hayot sikli: har do'kon va provayder uchun **kalit versiyalari** (bittasi faol), **almashtirish** (yangi versiya → test → faollashtirish; eskisi qisqa muddat faqat eski tranzaksiyalar webhookini tekshirish uchun), **bekor qilish** (darhol; shu do'kon to'lovi yangi kalit faollashguncha to'xtaydi), **almashtirish tarixi** (kim, qachon, nima uchun; o'zgarmaydigan jurnal, sir yozilmaydi). Kalit o'zgartirish 2FA qayta tasdig'ini talab qiladi. Tafsilot: ARCHITECTURE.md 5-bo'lim | Must (R2) | dasturchi 2026-12-14 |
 | F28 | Tashqi kanallar: Instagram, Telegram kanal, Google Business, Yandex Kartalar profillariga havola; UTM sxemasi; sitemap va strukturalangan ma'lumot | Must | TZ 6, 12 |
 
 ## 6. Nofunksional talablar
@@ -116,7 +117,7 @@ Muhimlik: Must = MVP (TZ 3-bo'lim); Should = muddat yetsa; Could = keyingi bosqi
 - **Tillar:** interfeys 3 variantda — o'zbek lotin, o'zbek kirill, rus (dasturchi 2026-12-13; kirill tarjimasi #22).
 - **To'lov xavfsizligi:** karta ma'lumoti faqat to'lov tashkiloti sahifasida kiritiladi; bizda faqat tranzaksiya ID va holat; webhook imzosi serverda tekshiriladi; summa serverda hisoblanadi (brauzerga ishonilmaydi).
 - **Ijarachi izolyatsiyasi:** do'kon faqat o'z katalogi, buyurtmalari, savdo jurnali va qaytarishlarini ko'radi (F29 ruxsatlari doirasida); markaz hammasini ko'radi.
-- **Do'kon to'lov kalitlari:** bazada shifrlangan, faqat serverda ochiladi; logga va brauzerga chiqmaydi; kalitni faqat ruxsati bor foydalanuvchi o'zgartiradi, audit jurnaliga yoziladi.
+- **Do'kon to'lov kalitlari:** bazada shifrlangan, faqat serverda ochiladi; logga va brauzerga chiqmaydi; kalitni faqat ruxsati bor foydalanuvchi 2FA qayta tasdig'i bilan o'zgartiradi; versiya, bekor qilish va almashtirish tarixi F31 bo'yicha. Xavfsizlik tekshiruv ro'yxati: ARCHITECTURE.md 5-bo'lim.
 - **Dizayn:** zamonaviy, minimalistik, premium, chalg'itmaydigan.
 - **Tezlik:** mobil Lighthouse Performance ≥ 80; rasmlarni siqish, lazy loading; mobil internetda yengil sahifalar.
 - **SEO:** serverda render, sitemap, meta teglar, strukturalangan ma'lumot.
