@@ -1,9 +1,13 @@
 ## Now
-Phase 4 (Build): Stage 2 (0.2.0) on branch stage-2. 2.0 and 2A done; 2B in progress in design v3: products, big photos (480–3840 WebP), drag sorting and the cabinet are built and tested.
-Next in 2B: moderation queue (F9), store logo upload, independent review of the upload and product actions. Waiting: OPEN_QUESTIONS #45, #46, #56, #57, #58.
+Phase 4 (Build): Stage 2 (0.2.0) on branch stage-2. 2B in v3: products, big photos, touch drag, full-screen photo viewer and filters are built; independent security review done and all findings fixed.
+Next in 2B: moderation queue (F9), store logo upload. Planned and waiting for answers: desktop/kiosk apps (F46–F47, #59–#62), roles builder (F48, Stage 2C), ad playlists (F49, #63).
 
 ## Open
-- [ ] Independent review (fresh session) of Stage 2B write actions: product service, photo upload, /media route
+- [ ] Measure touch timings on a production build (dev numbers: tap→photo 22 ms, swipe 17 ms)
+- [ ] Escape % and _ in product search (contains) so they match literally
+- [ ] Write docs/DEPLOY.md load-protection part: nginx limit_req, static /media, CDN
+- [ ] Developer: choose desktop/kiosk technology (#59) and clarify "only desktop" (#60)
+- [ ] Ask the customer #61 (kiosk OS), #62 (offline sales), #63 (playlist rules)
 - [ ] Stage 2B: moderation queue for store changes (F9) and store logo upload
 - [ ] Before the repo goes public: add gitleaks (or similar) in CI as a second secret scanner
 - [ ] Retake the Stage 1 C auth screenshots in the new design (README 2FA image still shows the old colours)
@@ -25,6 +29,7 @@ Next in 2B: moderation queue (F9), store logo upload, independent review of the 
 - [ ] 6. Reflect: PORTFOLIO.md, ai-log/PROGRESS.md
 
 ## Done
+- [x] Stage 2B independent security review: 7 findings fixed (upload route, headers, store trigger, row locks, image limits, media streaming) (stage-2)
 - [x] Stage 2A: admin store and category CRUD with role checks, audit log and publish rule (stage-2)
 - [x] Hooks recovered and verified in real Claude Code sessions in the repo root: prompt log with session id and redaction, Bash secrets blocked, clean commands pass, pre-commit check (stage-2)
 - [x] Stage 1 A: Next.js skeleton, three hosts, three languages (0.1.0)

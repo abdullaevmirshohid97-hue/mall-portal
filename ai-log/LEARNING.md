@@ -197,3 +197,26 @@
 - **Tekshiruv savoli:** Agar baza o'chirildi, lekin fayl o'chirilmay qolsa nima bo'ladi, aksincha bo'lsa-chi?
 - **Holat:** needs review
 
+## 2026-12-14 — Pointer events: bitta kod barmoq, qalam va sichqoncha uchun
+- **Faza / stage:** 4 (Stage 2B, F39)
+- **Qaror / vaziyat:** HTML5 drag-and-drop o'rniga pointer events (`pointerdown/move/up`, `setPointerCapture`) bilan sudrab saralash; ⠿ tutqichda `touch-action: none`, qolgan joyda sahifa odatdagidek aylanadi.
+- **Nega:** HTML5 drag-and-drop sensorli ekranda (kassa monobloki, planshet) umuman ishlamaydi. Pointer events bitta API bilan hammasini qamrab oladi. Tutqich alohida bo'lgani uchun karta ustida barmoq bilan aylantirish buzilmaydi.
+- **Muqobil:** tayyor kutubxona (dnd-kit) — yaxshi, lekin yangi dependency; bizga bitta panjara uchun 150 qator yetdi.
+- **Tekshiruv savoli:** Nega butun kartaga emas, faqat tutqichga `touch-action: none` qo'ydik?
+- **Holat:** needs review
+
+## 2026-12-14 — DDoS va yuklama: himoya qatlamlari
+- **Faza / stage:** 4 (xavfsizlik), 5 (deploy)
+- **Qaror / vaziyat:** bitta Node jarayon ~350 so'rov/s ko'tardi. Haqiqiy DDoS ilovagacha yetmasligi kerak: CDN/DDoS xizmati → nginx (so'rov chegarasi, statik rasmlar) → ilova (har foydalanuvchiga limit, rasm navbati chegarasi).
+- **Nega:** hujum trafigini ilova ichida "sanash" ham CPU yeydi; uni tarmoq chetida to'xtatish arzon. Ilova ichidagi limit esa bitta akkauntning suiiste'molidan himoya qiladi.
+- **Muqobil:** faqat ilova ichida IP bo'yicha limit — proksi ortida IP soxtalashtiriladi va baribir server ishlaydi.
+- **Tekshiruv savoli:** Rasm qayta ishlash navbatini nega 8 bilan cheklab, qolganiga "band" javobini qaytaramiz?
+- **Holat:** needs review
+
+## 2026-12-14 — Offline-first: lokal kesh + sinxron navbat
+- **Faza / stage:** 3 (reja, F46, F47)
+- **Qaror / vaziyat:** desktop va kiosk ma'lumot va rasmlarni o'z diskida saqlaydi; birinchi marta to'liq yuklab oladi, keyin faqat o'zgarganini (versiya raqami bo'yicha). Internet yo'qligida qilingan amal navbatga yoziladi va ulanganda yuboriladi.
+- **Nega:** rasm har safar tarmoqdan kelmaydi — tez ochiladi, trafik tejaladi, internet uzilsa ham ishlaydi. Eng qiyin joyi — ziddiyat: ikki kassa oxirgi donani bir vaqtda sotsa, kim yutadi (#62).
+- **Muqobil:** har doim onlayn (oddiy, lekin internet uzilsa savdo to'xtaydi); faqat brauzer keshi (brauzer joy tugasa o'chirishi mumkin).
+- **Tekshiruv savoli:** Offline sotuvda qoldiq ziddiyati qanday paydo bo'ladi va uni kim hal qiladi?
+- **Holat:** needs review
