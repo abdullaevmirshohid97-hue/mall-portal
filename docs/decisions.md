@@ -11,6 +11,21 @@ Rejected: <alternatives and why not>
 Revisit when: <the condition that would change it>
 -->
 
+## 2026-12-14 — Authorization is layered: server-side check on every operation, no permission cache in R1, PostgreSQL RLS as a second layer, no database credentials in the bot, tamper-protected audit log
+Why: Developer's mandatory security requirements on 2026-12-14. The main risk is bypassing RBAC and tenant isolation (permission bypass, stale authorization, cross-store data leaks, broken audit). Every request re-reads role, store membership and store permissions; a revoked permission fails the next request and removing a role revokes sessions. store_id comes from the session, never from the client. The app connects as a non-owner role without BYPASSRLS and sets app.user_id / app.store_ids per transaction, so RLS policies stop another store's rows even if a query is wrong. audit_log accepts INSERT only, a trigger rejects UPDATE/DELETE and each row stores the previous row's hash. Details in docs/ARCHITECTURE.md 5.0 and checklist S19–S27.
+Rejected: Application checks only (one missed filter leaks data); caching permissions in R1 (stale authorization; reads are cheap at pilot size); bot with its own database access.
+Revisit when: Load makes per-request permission reads slow; then add a cache with version-based invalidation (S21).
+
+## 2026-12-14 — Stack confirmed by the developer: PostgreSQL + Prisma, Better Auth, pg-boss, next-intl, own events table, bot through the internal API (supersedes the "proposed architecture baseline" entry below)
+Why: Developer confirmed OPEN_QUESTIONS #34 on 2026-12-14. Condition: Better Auth must pass separate tests for 2FA, session revocation, recovery codes and server-side authorization integration (checklist S26) in Stage 1. Still proposals: Tailwind UI, aiogram, media on a volume, monitoring.
+Rejected: The alternatives listed in the proposal entry below.
+Revisit when: Better Auth fails the Stage 1 tests; then switch to Auth.js with hand-written TOTP.
+
+## 2026-12-14 — Hosting: a dedicated server for the mall portal only (supersedes "Hosting: the existing Hostinger VPS infrastructure used for Clary")
+Why: Developer's instruction on 2026-12-14 ("forget Clary, now there is only the mall portal"; chose "separate server"). A shared VPS is a shared point of failure and resource exhaustion risk. One Docker Compose stack with edge/data networks, named volumes, a firewall (80, 443, SSH) and per-container resource limits (checklist S27).
+Rejected: Sharing a VPS with another project (one failure or resource spike affects both).
+Revisit when: The customer requires hosting under its own account (TZ 6), or load needs more than one server.
+
 ## 2026-12-14 — Proposed architecture baseline: PostgreSQL + Prisma, Better Auth (TOTP 2FA), pg-boss worker, next-intl with /uz /cy /ru, own events table, media on a VPS volume (pending developer confirmation, OPEN_QUESTIONS #34)
 Why: Fits the decided Next.js full-stack on one VPS without extra services. PostgreSQL is named in the TZ and gives JSONB (zone polygons, 3-language text) and pg_trgm for Latin/Cyrillic/Russian search. Prisma is the easiest schema and migration tool for a junior; partial unique indexes go into SQL migrations. Better Auth ships a TOTP two-factor plugin, so mandatory admin 2FA is not hand-written. pg-boss runs scheduled and retried jobs on PostgreSQL, so no Redis. Own events table gives exact per-QR and per-channel counts and keeps visitor data with the customer. Media on a volume behind a storage interface is enough for a 10–15 store pilot. Details in docs/ARCHITECTURE.md 2.
 Rejected: MySQL (weaker JSON and trigram search); Drizzle (closer to SQL, less guidance for a junior); Auth.js (2FA must be built by hand); Redis + BullMQ (one more service to run and back up); Google Analytics only (QR attribution and data location); S3 storage from day one (extra service for a pilot).
