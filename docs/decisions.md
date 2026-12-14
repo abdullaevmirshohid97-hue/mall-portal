@@ -11,6 +11,31 @@ Rejected: <alternatives and why not>
 Revisit when: <the condition that would change it>
 -->
 
+## 2026-12-14 — Each store connects its own payment merchant account and its own virtual cash register; the platform routes payments and never holds money (supersedes "one licensed payment aggregator" below)
+Why: Developer's answer on 2026-12-14 (customer side, lawyers decide): "each store connects to online payment with its own keys, and its cash register too". With per-store merchant accounts no split payout is needed: Payme Business documents no split API, and only ATMOS advertises splitting (docs/RESEARCH.md 2.1). Store credentials are stored encrypted per store; each payment is created and its webhook verified with that store's keys. Fiscal receipts are issued automatically through the store's own virtual cash register (MXIK code per product, RESEARCH 2.2). R2 starts with Payme and Click (Uzcard and Humo cards work through them) behind a provider adapter; other methods follow per store. Payments stay behind a superadmin flag.
+Rejected: One aggregator with split payouts (the mall would hold sellers' money, more legal load, and the main local providers do not document split); storing card data (PCI scope).
+Revisit when: The customer's lawyers require the mall to be the merchant of record, or a store has no merchant account of its own.
+
+## 2026-12-14 — Releases: R1 (2 weeks) = catalog, map, QR, bot, website; R2 (+3–4 weeks) = payments, orders, returns, sales journal; each stage split into A/B/C/D steps
+Why: Developer confirmed the split proposed in OPEN_QUESTIONS #28 on 2026-12-14. The commerce module does not fit 2 weeks; R1 gives a usable portal first. docs/STAGES.md lists the stages with versions 0.1.0–0.6.0 (R1) and 0.7.0–1.0.0 (R2).
+Rejected: Everything in one 2-week release (not realistic with payments, fiscal receipts and returns).
+Revisit when: R1 slips by more than 3 days, or the customer needs payments before the portal.
+
+## 2026-12-14 — Fulfilment: pickup from the store first; delivery is built but off, and the superadmin sets per store which methods are allowed and the process steps
+Why: Developer's answer on 2026-12-14 (#27): pickup first, online delivery later; "if it can be built, build it", with on/off in the superadmin's hands, per store. Modelled as fulfilment methods (pickup, delivery) with per-store permission and an ordered list of status steps the superadmin defines.
+Rejected: Delivery in R2 as a live feature (logistics and pricing not decided); hard-coded order statuses (superadmin must define the process).
+Revisit when: The mall signs a courier partner or wants delivery pricing rules.
+
+## 2026-12-14 — Per-store permission matrix set by the superadmin: content, catalog, promos, payments, fulfilment, analytics
+Why: Developer's answer on 2026-12-14 (#30): content can be managed by the store owner and by the mall; the superadmin decides per store what the store may edit and see, "even its analytics". Stores put their own products on promotion. One permissions record per store (flags per section) checked on the server for every tenant action.
+Rejected: Fixed roles only (superadmin, content manager, tenant, analyst) without per-store overrides; one responsible person per store as the only owner.
+Revisit when: The number of flags grows past what one screen can show; then group them into presets.
+
+## 2026-12-14 — Ratings only from verified buyers; returns follow a central minimum policy that each store can extend
+Why: Developer's answers on 2026-12-14 (#26, #29). A rating or review is allowed only for a completed order of that store; the mall's minimum return policy applies to all stores and a store may add longer terms or extra conditions.
+Rejected: Open reviews from anyone (fake reviews); per-store policies without a common minimum.
+Revisit when: The lawyers' review changes the return rules.
+
 ## 2026-12-14 — Scope extended with a commerce module: tenant catalog, online payments, orders, returns, store ratings, sales journal (supersedes "Scope: customer TZ MVP" for these items)
 Why: Developer's answers on 2026-12-14. Each tenant is the seller (merchant), the mall is the controller and sees sales analytics of every store. Tenants manage their own catalog with photos, per-item discounts and promos; returns need a reason (did not like, wrong size, defect, other) and a description; store ratings are public. TZ section 9 had these in stages 2–3.
 Rejected: Keeping payments in stage 3 (developer wants them to work once lawyers approve); the mall as single seller (developer: stores sell, mall controls).
