@@ -161,8 +161,8 @@ erDiagram
 
 | Jadval | Asosiy maydonlar | Izoh |
 |---|---|---|
-| `customers` | telefon (tasdiqlangan), ism, `telegram_id` (ixtiyoriy), til, rozilik vaqti, holat | Faqat saytda ro'yxatdan o'tadi (F32); xodimlar jadvalidan butunlay alohida, alohida sessiya |
-| `store_customers` | store_id, customer_id, `first_order_at`, `last_order_at`, `orders_count`, `total_spent`, `returns_count`, `marketing_consent` (+ vaqti), `source` (order · follow) | F33; birinchi buyurtma yoki obunada yaratiladi, worker yangilab boradi; RLS bilan faqat o'z do'koni; eksport `can_export_customers` ruxsati bilan |
+| `customers` | telefon (tasdiqlangan), ism, `telegram_id` (ixtiyoriy), til, shartlarga rozilik vaqti, `notifications_on` (sukut bo'yicha yoqilgan; obunadan chiqsa o'chadi), holat | Faqat saytda ro'yxatdan o'tadi (F32); xodimlar jadvalidan butunlay alohida, alohida sessiya |
+| `store_customers` | store_id, customer_id, `first_order_at`, `last_order_at`, `orders_count`, `total_spent`, `returns_count`, `source` (order · follow) | F33; birinchi buyurtma yoki obunada yaratiladi, worker yangilab boradi; RLS bilan faqat o'z do'koni; eksport `can_export_customers` ruxsati bilan |
 | `payment_credentials`, `payment_credential_events` | 5.1-bo'limga qarang | F31 |
 | `fulfilment_flows` | `method` (pickup · delivery), `scope` (global yoki store_id), `enabled` | F23; superadmin yoqadi |
 | `flow_steps` | flow_id, tartib, kod (`new` · `paid` · `ready` · `picked_up`…), nomi (jsonb), mijozga xabar | F23; jarayon sxemasini superadmin yozadi |
@@ -366,7 +366,7 @@ Har band PRD talabi va bosqich bilan bog'langan. Stage tugaganda uning bandlari 
 | S27 | Server: alohida stack, nomli volume lar, firewall (80/443/SSH), konteyner resurs limitlari | NFR Ishonchlilik | 6 |
 | S28 | Uchta host: host-only cookie, har hostda alohida sessiya; mijoz sessiyasi admin/kabinetda rad etiladi (test bilan) | F32 | 1 |
 | S29 | Xodim akkauntlari faqat superadmin taklifi bilan; ochiq ro'yxat faqat saytda va faqat `customers` uchun; ro'yxat va OTP da rate limiting | F32 | 1, 8 |
-| S30 | Do'kon mijozlar bazasi: faqat o'z `store_customers` (RLS); eksport ruxsat bilan va audit ga yoziladi; marketing faqat rozilik bilan | F33, F29 | 11 |
+| S30 | Do'kon mijozlar bazasi: faqat o'z `store_customers` (RLS); eksport ruxsat bilan va audit ga yoziladi; reklama/aksiya yuborishda do'kon roziligi talab qilinmaydi, obunadan chiqish hurmat qilinadi | F33, F29 | 11 |
 
 ## 6. Papkalar tuzilmasi
 
