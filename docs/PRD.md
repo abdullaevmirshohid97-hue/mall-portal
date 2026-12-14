@@ -116,7 +116,7 @@ Muhimlik: Must = MVP (TZ 3-bo'lim); Should = muddat yetsa; Could = keyingi bosqi
 - **Responsive:** 360 px dan boshlab, asosiy brauzerlar; mobile-first.
 - **Tillar:** interfeys 3 variantda — o'zbek lotin, o'zbek kirill, rus (dasturchi 2026-12-13; kirill tarjimasi #22).
 - **To'lov xavfsizligi:** karta ma'lumoti faqat to'lov tashkiloti sahifasida kiritiladi; bizda faqat tranzaksiya ID va holat; webhook imzosi serverda tekshiriladi; summa serverda hisoblanadi (brauzerga ishonilmaydi).
-- **Ijarachi izolyatsiyasi:** do'kon faqat o'z katalogi, buyurtmalari, savdo jurnali va qaytarishlarini ko'radi (F29 ruxsatlari doirasida); markaz hammasini ko'radi.
+- **Ijarachi izolyatsiyasi:** do'kon faqat o'z katalogi, buyurtmalari, savdo jurnali va qaytarishlarini ko'radi (F29 ruxsatlari doirasida); markaz hammasini ko'radi. Ruxsat har amalda serverda qayta tekshiriladi va bekor qilinsa keyingi so'rov darhol rad etiladi; har so'rov `store_id` bilan cheklanadi; PostgreSQL RLS ikkinchi himoya qatlami; botda baza paroli yo'q (faqat ichki API); audit log o'zgartirishdan himoyalangan (dasturchi 2026-12-14; ARCHITECTURE 5.0, S19–S27).
 - **Do'kon to'lov kalitlari:** bazada shifrlangan, faqat serverda ochiladi; logga va brauzerga chiqmaydi; kalitni faqat ruxsati bor foydalanuvchi 2FA qayta tasdig'i bilan o'zgartiradi; versiya, bekor qilish va almashtirish tarixi F31 bo'yicha. Xavfsizlik tekshiruv ro'yxati: ARCHITECTURE.md 5-bo'lim.
 - **Dizayn:** zamonaviy, minimalistik, premium, chalg'itmaydigan.
 - **Tezlik:** mobil Lighthouse Performance ≥ 80; rasmlarni siqish, lazy loading; mobil internetda yengil sahifalar.
