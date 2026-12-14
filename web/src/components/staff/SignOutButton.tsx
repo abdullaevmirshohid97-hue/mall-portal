@@ -13,7 +13,7 @@ export function SignOutButton({ locale }: { locale: string }) {
         // eslint-disable-next-line @next/next/no-location-assign-relative-destination
         window.location.assign(`/${locale}/login`);
       }}
-      className="rounded border border-ink/20 px-3 py-1 text-sm hover:border-gold hover:text-gold-text"
+      className="rounded border border-ink/20 px-3 py-1 text-sm hover:border-coral hover:text-coral-ink"
     >
       {t("signOut")}
     </button>

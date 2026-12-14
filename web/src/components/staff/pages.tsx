@@ -45,9 +45,9 @@ async function StaffHomeBody({ area, locale }: { area: StaffArea; locale: Locale
   const c = await getTranslations("common");
   return (
     <section className="mx-auto max-w-4xl px-6 py-16">
-      <h1 className="font-serif text-4xl">{t("title")}</h1>
+      <h1 className="text-4xl font-extrabold tracking-tight">{t("title")}</h1>
       <p className="mt-2 text-ink/70">{t("subtitle")}</p>
-      <dl className="mt-8 grid gap-2 rounded-lg border border-ink/10 bg-paper p-6 text-sm sm:grid-cols-[auto_1fr]">
+      <dl className="mt-8 grid gap-2 rounded-lg border border-ink/10 bg-surface p-6 text-sm sm:grid-cols-[auto_1fr]">
         <dt className="text-ink/60">{a("signedInAs")}</dt>
         <dd className="font-medium">{session.name} · {session.email}</dd>
         <dt className="text-ink/60">{a("role")}</dt>
@@ -55,7 +55,7 @@ async function StaffHomeBody({ area, locale }: { area: StaffArea; locale: Locale
         <dt className="text-ink/60">2FA</dt>
         <dd className="font-medium">{session.twoFactorEnabled ? "✓" : "—"}</dd>
       </dl>
-      <p className="mt-6 rounded-lg border border-ink/10 bg-paper p-6 text-sm">{c("soon")}</p>
+      <p className="mt-6 rounded-lg border border-ink/10 bg-surface p-6 text-sm">{c("soon")}</p>
     </section>
   );
 }
@@ -77,13 +77,13 @@ async function StaffSecurityBody({ area, locale }: { area: StaffArea; locale: Lo
   const a = await getTranslations("auth");
   return (
     <section className="mx-auto max-w-4xl px-6 py-16">
-      <h1 className="font-serif text-4xl">{a("securityTitle")}</h1>
+      <h1 className="text-4xl font-extrabold tracking-tight">{a("securityTitle")}</h1>
       {session.twoFactorEnabled ? (
         <p className="mt-6 rounded border border-green-700/30 bg-green-50 p-4 text-green-900">{a("securityOn")}</p>
       ) : (
         <>
           {session.mustSetUpTwoFactor && (
-            <p className="mt-4 rounded border border-gold/40 bg-gold-light/30 p-4 text-sm">{a("securityRequired")}</p>
+            <p className="mt-4 rounded border border-sun/50 bg-sun/15 p-4 text-sm">{a("securityRequired")}</p>
           )}
           <div className="mt-8">
             <TwoFactorSetup locale={locale} />
