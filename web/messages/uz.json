@@ -1,0 +1,12 @@
+{
+  "common": { "language": "Til", "soon": "Bu bo'lim tez orada ishga tushadi." },
+  "site": {
+    "title": "Poytaxt savdo majmuasi",
+    "tagline": "Do'konlar, aksiyalar va xarita — bir joyda",
+    "stores": "Do'konlar",
+    "map": "Xarita",
+    "promos": "Aksiyalar"
+  },
+  "admin": { "title": "Superadmin paneli", "subtitle": "Markaz xodimlari uchun" },
+  "cabinet": { "title": "Do'kon kabineti", "subtitle": "Do'kon egalari va xodimlari uchun" }
+}
