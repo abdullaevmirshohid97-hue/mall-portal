@@ -1,6 +1,6 @@
 ## Now
 Phase 4 (Build), Stage 1 on branch stage-1 (PR #2): A (skeleton, 3 hosts, 3 languages) and B (Prisma schema, db_migrator/db_app, RLS, append-only audit log; 11 unit + 12 DB tests) done.
-Stage 1 C (Better Auth: invite-only staff, admin 2FA + backup codes, revocation, __Host- cookies, rate limits; 25 DB + 19 unit tests) done. Next: Stage 1 D — /health, CI, then 0.1.0.
+Stage 1 C (Better Auth: invite-only staff, admin 2FA + backup codes, revocation, __Host- cookies, rate limits; independent review fixed; 28 DB + 19 unit tests) done. Next: Stage 1 D — /health, CI, then 0.1.0.
 
 ## Open
 - [ ] Ask the customer OPEN_QUESTIONS #31 (what "automatic cash register" means) and #32 (which payment providers each store has)
@@ -9,7 +9,8 @@ Stage 1 C (Better Auth: invite-only staff, admin 2FA + backup codes, revocation,
 - [ ] Decide remaining stack proposals: Tailwind UI, aiogram, media on volume, monitoring (OPEN_QUESTIONS #34)
 - [ ] RESEARCH part 2: map editor approach, bot library, similar products
 - [ ] Stage 1 D: /health, CI, .env.example
-- [ ] Configure the reverse proxy to overwrite X-Forwarded-For (rate limit by real client IP) when the proxy is chosen
+- [ ] Configure the reverse proxy to set X-Real-IP to the real client IP (rate limit and session IP depend on it)
+- [ ] Stage 3 invitations: replace the staff:create bootstrap password with an invite link and a forced password set
 
 ## Phases
 - [ ] 1. Brainstorm: docs/brainstorm/, docs/OPEN_QUESTIONS.md, docs/PRD.md v1
