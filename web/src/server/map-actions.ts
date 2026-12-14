@@ -15,6 +15,7 @@ const NO_SESSION = { ok: false as const, error: "forbidden" as const };
 export async function openDraftAction(fromId?: string) {
   const who = await actor();
   if (!who) return NO_SESSION;
+  if (fromId !== undefined && typeof fromId !== "string") return { ok: false as const, error: "notFound" as const };
   const res = await map.openDraft(who, fromId);
   if (res.ok) refresh();
   return res;

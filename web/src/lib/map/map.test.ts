@@ -69,6 +69,9 @@ describe("map document", () => {
     expect(parseMapDoc({ floors: [f] }).ok).toBe(false);
     const g = { ...newFloor("f1", 1), background: { url: "https://evil.example/x.png", opacity: 1 } };
     expect(parseMapDoc({ floors: [g] }).ok).toBe(false);
+    // Review 2026-12-15: no climbing out of /media.
+    for (const url of ["/media/../api/x", "/media//x.png"]) expect(parseMapDoc({ floors: [{ ...g, background: { url, opacity: 1 } }] }).ok).toBe(false);
+    expect(parseMapDoc({ floors: [{ ...g, background: { url: "/media/plans/f1.webp", opacity: 1 } }] }).ok).toBe(true);
   });
 });
 

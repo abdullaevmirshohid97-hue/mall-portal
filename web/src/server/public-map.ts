@@ -45,7 +45,8 @@ export function publicDoc(doc: MapDoc, visible: Set<string>): MapDoc {
     ...doc,
     floors: doc.floors.map((f) => ({
       ...f,
-      zones: f.zones.map((z) => (z.storeId && !visible.has(z.storeId) ? { ...z, storeId: undefined } : z)),
+      // A hidden store's label goes too: staff may have typed its name there.
+      zones: f.zones.map((z) => (z.storeId && !visible.has(z.storeId) ? { ...z, storeId: undefined, label: undefined } : z)),
       markers: f.markers.map((m) => (m.storeId && !visible.has(m.storeId) ? { ...m, storeId: undefined } : m)),
     })),
   };
@@ -135,10 +136,17 @@ export const getPublicMap = cache(async (): Promise<PublicMap | null> => {
   });
 });
 
-/** Where a published store is on the published map, for the store page's "show on map" button. */
-export async function storeOnMap(storeId: string): Promise<{ floorId: string } | null> {
-  const m = await getPublicMap();
-  if (!m) return null;
-  for (const f of m.doc.floors) if (f.zones.some((z) => z.storeId === storeId)) return { floorId: f.id };
-  return null;
+/**
+ * Whether a published store is on the published map, for the store page's
+ * "show on map" button. One indexed query on the derived zones index (RLS:
+ * published version only), not the whole map per store page view.
+ */
+export async function storeOnMap(storeId: string): Promise<{ floorKey: string } | null> {
+  return withPublicDb(async (tx) => {
+    const z = await tx.zone.findFirst({
+      where: { storeId, mapVersion: { status: "published" }, store: { status: "published" } },
+      select: { floor: { select: { key: true } } },
+    });
+    return z ? { floorKey: z.floor.key } : null;
+  });
 }

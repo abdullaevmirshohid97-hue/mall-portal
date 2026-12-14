@@ -1,6 +1,6 @@
 ## Now
-Phase 4 (Build), Stage 3 on branch stage-3: map editor, versions/publish, public map with store panel, category by floor and multi-floor routes are done (commits up to 5ed3f7a); independent review running.
-Next: fix review findings, store interior photos (F51, #82), then release 0.3.0; roles builder + invitations (E) move to the next release.
+Phase 4 (Build), Stage 3 on branch stage-3: map editor, versions/publish, public map with store panel, category by floor and multi-floor routes are done; independent review findings fixed.
+Next: store interior photos (F51, #82), then release 0.3.0; roles builder + invitations (E) move to the next release.
 
 ## Open
 - [ ] Stage 3: store interior photos (F51) — store_photos table, cabinet upload, gallery in the map panel (#82)
@@ -37,6 +37,7 @@ Next: fix review findings, store interior photos (F51, #82), then release 0.3.0;
 - [ ] 6. Reflect: PORTFOLIO.md, ai-log/PROGRESS.md
 
 ## Done
+- [x] Stage 3 independent review: no critical/high; 1 medium (store page loaded the whole map) and 4 low findings fixed, 1 nit noted (stage-3)
 - [x] Stage 2 released: search (Latin/Cyrillic/Russian), public stores pages, mall review queue, permission matrix, store logo (0.2.0)
 - [x] Stage 2 independent review: 1 medium and 6 low findings fixed or capped (0.2.0)
 - [x] Stage 2B independent security review: 7 findings fixed (upload route, headers, store trigger, row locks, image limits, media streaming) (stage-2)

@@ -9,7 +9,7 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { newFloor, type MapDoc } from "@/lib/map/doc";
 import { rect } from "@/lib/map/geometry";
 import { withPublicDb } from "./db";
-import { getPublicMap } from "./public-map";
+import { getPublicMap, storeOnMap } from "./public-map";
 import { checkDraft, getEditorState, listVersions, openDraft, publishDraft, saveDraft, type Actor } from "./map";
 
 const owner = new Client({ connectionString: process.env.MIGRATION_DATABASE_URL });
@@ -129,11 +129,13 @@ describe("map versions", () => {
     expect(hidden?.number).toBe(2);
     expect(hidden?.doc.floors[0].zones[0].storeId).toBeUndefined();
     expect(hidden?.stores).toEqual([]);
+    expect(await storeOnMap(storeId)).toBeNull();
     await owner.query("UPDATE stores SET status = 'published' WHERE id = $1", [storeId]);
     try {
       const shown = await getPublicMap();
       expect(shown?.doc.floors[0].zones[0].storeId).toBe(storeId);
       expect(shown?.stores.map((x) => [x.id, x.productCount])).toEqual([[storeId, 0]]);
+      expect(await storeOnMap(storeId)).toEqual({ floorKey: "f1" });
     } finally {
       await owner.query("UPDATE stores SET status = 'draft' WHERE id = $1", [storeId]);
     }
@@ -147,5 +149,7 @@ describe("map versions", () => {
     const state = await getEditorState(boss);
     expect(state?.draft?.number).toBe(3);
     expect(state?.draft?.doc.floors[0].zones[0].storeId).toBeNull();
+    // A second rollback while that draft is open is refused, not silently ignored.
+    expect(await openDraft(boss, v1!.id)).toMatchObject({ ok: false, error: "stale" });
   });
 });

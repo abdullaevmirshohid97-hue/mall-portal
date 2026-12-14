@@ -141,7 +141,8 @@ export async function openDraft(actor: Actor, fromId?: string): Promise<MapResul
     // Serialize draft creation: two editors clicking "open" at once get one draft.
     await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext('map_versions.draft'))`;
     const existing = await tx.mapVersion.findFirst({ where: { status: "draft" }, select: { id: true } });
-    if (existing) return { ok: true as const, id: existing.id };
+    // Rolling back while a draft exists would silently hand back that draft instead.
+    if (existing) return fromId ? fail("stale") : { ok: true as const, id: existing.id };
     const source = fromId
       ? await tx.mapVersion.findUnique({ where: { id: fromId }, select: { id: true, number: true, doc: true } })
       : await tx.mapVersion.findFirst({ where: { status: "published" }, select: { id: true, number: true, doc: true } });

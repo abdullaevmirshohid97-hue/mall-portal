@@ -78,7 +78,7 @@ const floor = z
     northDeg: z.number().min(0).max(359.99),
     outline: z.array(point).max(LIMITS.pointsPerOutline),
     background: z
-      .object({ url: z.string().regex(/^\/media\/[A-Za-z0-9/_.-]{1,200}$/), opacity: z.number().min(0).max(1) })
+      .object({ url: z.string().regex(/^(?!.*\.\.)(?!.*\/\/)\/media\/[A-Za-z0-9/_.-]{1,200}$/), opacity: z.number().min(0).max(1) })
       .strict()
       .nullable()
       .optional(),
