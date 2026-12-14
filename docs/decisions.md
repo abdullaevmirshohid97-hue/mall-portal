@@ -11,6 +11,11 @@ Rejected: <alternatives and why not>
 Revisit when: <the condition that would change it>
 -->
 
+## 2026-12-14 — Session cookies use the __Host- prefix per app: __Host-site_session (SameSite=Lax), __Host-admin_session and __Host-cabinet_session (SameSite=Strict)
+Why: Developer's rule on 2026-12-14: each app keeps its cookie only on its own host. The __Host- prefix makes the browser reject the cookie unless it is Secure, Path=/ and has no Domain, so it can never be sent to another subdomain. Lax on the public site keeps customers signed in when they arrive from Telegram or Instagram links; Strict on admin and cabinet blocks cross-site requests from carrying the session. Details in docs/ARCHITECTURE.md 5.0.1.
+Rejected: A shared cookie with Domain=.[domain] (every subdomain receives it, isolation breaks); Lax everywhere (weaker CSRF protection for staff panels).
+Revisit when: Single sign-on across the three apps is required.
+
 ## 2026-12-14 — Promotions and ads are open to everyone (site visitors, registered customers, mall subscribers); no per-store consent gate (supersedes the consent part of "Each store has its own customer base" below)
 Why: Developer's correction on 2026-12-14: anyone who visits the website, registers or subscribes to the mall sees and receives promotional messages; there is no barrier. Stores still see only their own customer base. Customers get notifications by default and can unsubscribe; per-store marketing_consent is removed from store_customers.
 Rejected: Per-store marketing consent (added by the AI as an assumption; the developer does not want it).
