@@ -9,6 +9,8 @@ export const MAX_UPLOAD_BYTES = 30 * 1024 * 1024; // ASSUMPTION #51
 export const MAX_IMAGES_PER_PRODUCT = 8; // ASSUMPTION #51
 /** Below this (long side, px) we refuse the photo: it would look blurry even on a phone. */
 export const MIN_LONG_SIDE = 600;
+/** Longest side at most 4 × the shortest (1:4 covers tall banners; strips are refused). */
+export const MAX_ASPECT_RATIO = 4;
 /** Formats sharp can read in the prebuilt binaries. HEIC (iPhone default) is not one of them. */
 export const UPLOAD_FORMATS = ["jpeg", "png", "webp"] as const;
 export type UploadFormat = (typeof UPLOAD_FORMATS)[number];

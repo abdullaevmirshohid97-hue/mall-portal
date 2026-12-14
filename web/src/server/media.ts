@@ -4,11 +4,14 @@ import "server-only";
 // without metadata. Layout under MEDIA_ROOT:
 //   originals/<storeId>/<imageId>.<ext>   never served
 //   public/p/<imageId>/<width>.webp       served by app/media/[...path]/route.ts
-// In production the reverse proxy can serve public/ directly.
-import { mkdir, readFile, rm, writeFile } from "node:fs/promises";
+// In production the reverse proxy serves public/ directly (decisions 2026-12-14).
+import { createReadStream } from "node:fs";
+import { mkdir, rm, stat, writeFile } from "node:fs/promises";
 import path from "node:path";
+import { Readable } from "node:stream";
 import sharp, { type Metadata } from "sharp";
 import {
+  MAX_ASPECT_RATIO,
   MAX_UPLOAD_BYTES,
   MIN_LONG_SIDE,
   UPLOAD_FORMATS,
@@ -16,15 +19,21 @@ import {
   type UploadFormat,
 } from "@/lib/images";
 
-/** 100 megapixels: a 4K photo is ~18 MP; this stops "decompression bomb" files. */
-const MAX_PIXELS = 100_000_000;
+/**
+ * 50 megapixels: an 8K photo is ~33 MP, a 4K one ~18 MP. Decoding is what costs
+ * memory (4 bytes per pixel), so this stops "decompression bomb" files: a 2 MB
+ * PNG can claim 10 000 × 10 000 px and need 400 MB of RAM.
+ */
+const MAX_PIXELS = 50_000_000;
 const WEBP_QUALITY = 82;
+/** At most this many photos are decoded at the same time in one server process. */
+const MAX_PARALLEL = 2;
 
 export function mediaRoot(): string {
   return path.resolve(process.env.MEDIA_ROOT || ".media");
 }
 
-export type ImageError = "imageTooBig" | "imageFormat" | "imageTooSmall" | "imageBroken";
+export type ImageError = "imageTooBig" | "imageFormat" | "imageTooSmall" | "imageBroken" | "imageShape" | "imageBusy";
 
 export type ProcessedImage = {
   width: number;
@@ -34,11 +43,36 @@ export type ProcessedImage = {
   widths: number[];
 };
 
+// ------------------------------------------------------- concurrency gate
+
+let running = 0;
+const waiting: (() => void)[] = [];
+
+/** Runs `work` when one of the MAX_PARALLEL slots is free (first come, first served). */
+async function withSlot<T>(work: () => Promise<T>): Promise<T> {
+  if (running >= MAX_PARALLEL) await new Promise<void>((resolve) => waiting.push(resolve));
+  running++;
+  try {
+    return await work();
+  } finally {
+    running--;
+    waiting.shift()?.();
+  }
+}
+
+/** Queue length, so the upload route can refuse work instead of piling it up. */
+export function mediaQueueLength(): number {
+  return waiting.length;
+}
+
+// ------------------------------------------------------------- inspection
+
 /** Reads the photo's real format and size from its bytes (never trusts the file name or MIME type). */
 export async function inspectImage(buffer: Buffer): Promise<{ ok: true; image: ProcessedImage } | { ok: false; error: ImageError }> {
   if (buffer.byteLength > MAX_UPLOAD_BYTES) return { ok: false, error: "imageTooBig" };
   let meta: Metadata;
   try {
+    // Reads only the header: cheap, no pixel decoding.
     meta = await sharp(buffer, { limitInputPixels: MAX_PIXELS }).metadata();
   } catch {
     return { ok: false, error: "imageBroken" };
@@ -46,16 +80,21 @@ export async function inspectImage(buffer: Buffer): Promise<{ ok: true; image: P
   const format: string | undefined = meta.format === ("jpg" as string) ? "jpeg" : meta.format;
   if (!format || !(UPLOAD_FORMATS as readonly string[]).includes(format)) return { ok: false, error: "imageFormat" };
   if (!meta.width || !meta.height) return { ok: false, error: "imageBroken" };
+  if (meta.width * meta.height > MAX_PIXELS) return { ok: false, error: "imageTooBig" };
   // EXIF orientation 5–8 means the camera stored it sideways: swap to the visible size.
   const sideways = (meta.orientation ?? 1) >= 5;
   const width = sideways ? meta.height : meta.width;
   const height = sideways ? meta.width : meta.height;
   if (Math.max(width, height) < MIN_LONG_SIDE) return { ok: false, error: "imageTooSmall" };
+  // A 1000 × 20 000 strip is not a product photo and its copies would break WebP's 16 383 px limit.
+  if (Math.max(width, height) / Math.min(width, height) > MAX_ASPECT_RATIO) return { ok: false, error: "imageShape" };
   return {
     ok: true,
     image: { width, height, bytes: buffer.byteLength, format: format as UploadFormat, widths: variantWidthsFor(width) },
   };
 }
+
+// ------------------------------------------------------------------ files
 
 function publicDir(imageId: string) {
   return path.join(mediaRoot(), "public", "p", imageId);
@@ -64,32 +103,50 @@ function originalPath(storeId: string, imageId: string, format: UploadFormat) {
   return path.join(mediaRoot(), "originals", storeId, `${imageId}.${format === "jpeg" ? "jpg" : format}`);
 }
 
-/** Writes the private original and every WebP copy. Call removeImageFiles if the DB insert fails. */
+/**
+ * Writes the private original and every WebP copy. The photo is decoded ONCE:
+ * the largest copy is made from the original, and the smaller ones from that
+ * copy's pixels (cheaper and the same quality). Call removeImageFiles if the DB
+ * insert fails.
+ */
 export async function writeImageFiles(storeId: string, imageId: string, buffer: Buffer, image: ProcessedImage) {
   const dir = publicDir(imageId);
   await mkdir(dir, { recursive: true });
   await mkdir(path.dirname(originalPath(storeId, imageId, image.format)), { recursive: true });
   await writeFile(originalPath(storeId, imageId, image.format), buffer);
-  for (const width of image.widths) {
-    await sharp(buffer, { limitInputPixels: MAX_PIXELS })
-      .rotate() // apply EXIF orientation, then drop all metadata (no GPS leaks)
-      .resize({ width, withoutEnlargement: true })
-      .webp({ quality: WEBP_QUALITY })
-      .toFile(path.join(dir, `${width}.webp`));
-  }
+  await withSlot(async () => {
+    const widths = [...image.widths].sort((a, b) => b - a);
+    const { data, info } = await sharp(buffer, { limitInputPixels: MAX_PIXELS })
+      .rotate() // apply EXIF orientation; raw output carries no metadata (no GPS leaks)
+      .resize({ width: widths[0], withoutEnlargement: true })
+      .raw()
+      .toBuffer({ resolveWithObject: true });
+    const raw = { raw: { width: info.width, height: info.height, channels: info.channels } };
+    for (const width of widths) {
+      await sharp(data, raw).resize({ width }).webp({ quality: WEBP_QUALITY }).toFile(path.join(dir, `${width}.webp`));
+    }
+  });
 }
 
+/** Removes a photo's files. Never throws: a leftover file is logged, not fatal (the DB row is already gone). */
 export async function removeImageFiles(storeId: string, imageId: string, format: string) {
-  await rm(publicDir(imageId), { recursive: true, force: true });
-  if ((UPLOAD_FORMATS as readonly string[]).includes(format)) {
-    await rm(originalPath(storeId, imageId, format as UploadFormat), { force: true });
+  const targets = [publicDir(imageId)];
+  if ((UPLOAD_FORMATS as readonly string[]).includes(format)) targets.push(originalPath(storeId, imageId, format as UploadFormat));
+  for (const target of targets) {
+    try {
+      await rm(target, { recursive: true, force: true });
+    } catch (error) {
+      console.error(`media: could not remove ${path.relative(mediaRoot(), target)}`, error);
+    }
   }
 }
 
-/** Bytes of one public copy, or null. imageId and width must come from parseMediaPath. */
-export async function readPublicVariant(imageId: string, width: number): Promise<Buffer | null> {
+/** A stream of one public copy and its size, or null. imageId and width must come from parseMediaPath. */
+export async function openPublicVariant(imageId: string, width: number): Promise<{ stream: ReadableStream; size: number } | null> {
+  const file = path.join(publicDir(imageId), `${width}.webp`);
   try {
-    return await readFile(path.join(publicDir(imageId), `${width}.webp`));
+    const { size } = await stat(file);
+    return { stream: Readable.toWeb(createReadStream(file)) as ReadableStream, size };
   } catch {
     return null;
   }
