@@ -21,6 +21,7 @@ Talab qaysi F-raqamdan kelgani qavsda (`docs/PRD.md` v0.4).
 
 **Tayyor deb hisoblanadi (Definition of Done):**
 - [ ] lokalda ishlaydi, admin 2FA bilan kiradi
+- [ ] ARCHITECTURE 5.2 dagi S1, S3, S4 bandlari bajarildi
 - [ ] migratsiya va kirish testlari bor
 - [ ] VERSION = 0.1.0, CHANGELOG yozildi, `git tag -a v0.1.0`
 
@@ -88,7 +89,7 @@ Talab qaysi F-raqamdan kelgani qavsda (`docs/PRD.md` v0.4).
 > buyurtmachi yuristlari xulosasidan keyin yoqiladi. Ochiq savollar: #31, #32.
 
 ### Stage 7 — Do'kon to'lov ulanishlari · 0.7.0 · 3 kun
-- **A.** Do'kon to'lov sozlamalari: provayder, merchant ID, kalit (shifrlangan), virtual kassa ID (F22).
+- **A.** Do'kon to'lov sozlamalari: provayder, merchant ID, virtual kassa ID; kalit hayot sikli — versiyalar, almashtirish, bekor qilish, tarix, 2FA qayta tasdig'i (F22, F31; ARCHITECTURE 5.1, checklist S9–S12).
 - **B.** Provayder adapteri + Payme Merchant API (sandbox) (F22).
 - **C.** Click Shop API (sandbox) (F22).
 - **D.** Webhook imzosini do'kon kaliti bilan tekshirish, summani serverda hisoblash; superadmin to'lovni yoqish/o'chirish.
@@ -117,5 +118,5 @@ Talab qaysi F-raqamdan kelgani qavsda (`docs/PRD.md` v0.4).
 - **C.** To'lov va auth kodini mustaqil review (AGENTS.md 7-bo'lim), topilganlarni yopish.
 - **D.** Test xaridlar, yuristlar xulosasidan keyin production da yoqish.
 
-**Har R2 stage uchun Definition of Done:** sandbox da tekshirildi; to'lov va ruxsat testlari bor;
+**Har R2 stage uchun Definition of Done:** sandbox da tekshirildi; to'lov va ruxsat testlari bor; ARCHITECTURE 5.2 dagi shu stage bandlari belgilandi;
 VERSION, CHANGELOG, `git tag`.
