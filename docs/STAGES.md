@@ -14,9 +14,9 @@ Talab qaysi F-raqamdan kelgani qavsda (`docs/PRD.md` v0.4).
 
 ### Stage 1 — Skelet, baza, kirish · 0.1.0 · 2 kun
 **Maqsad:** loyiha ishga tushadi, baza bor, admin 2FA bilan kiradi, server sog'lig'i tekshiriladi.
-- **A.** Next.js loyiha, 3 til (lotin, kirill, rus) uchun i18n asosi, dizayn tokenlari (v3 palitra).
+- **A.** Next.js loyiha, 3 kirish nuqtasi `Host` bo'yicha (`[domen]`, `admin.`, `kabinet.`) va host-only cookie lar, 3 til (lotin, kirill, rus) uchun i18n asosi, dizayn tokenlari (v3 palitra) (F32; S28).
 - **B.** PostgreSQL sxemasi va migratsiyalar (Prisma): do'kon, kategoriya, qavat, zona, aksiya, foydalanuvchi, rol, do'kon ruxsatlari (F10, F29); DB rollari `db_migrator`/`db_app`, RLS siyosatlari, himoyalangan `audit_log` (S23, S25).
-- **C.** Kirish (Better Auth): rollar (superadmin, kontent-menejer, ijarachi, analitik), admin uchun majburiy 2FA, recovery kodlari, sessiyani bekor qilish, rate limiting; har amalda server-side ruxsat tekshiruvi (F14; S19, S22, S26).
+- **C.** Kirish (Better Auth): xodimlar faqat superadmin taklifi bilan (S29); rollar (superadmin, kontent-menejer, ijarachi, analitik), admin uchun majburiy 2FA, recovery kodlari, sessiyani bekor qilish, rate limiting; har amalda server-side ruxsat tekshiruvi (F14; S19, S22, S26).
 - **D.** `GET /health` (200 + versiya), CI (lint + test), `.env.example`.
 
 **Tayyor deb hisoblanadi (Definition of Done):**
@@ -95,8 +95,8 @@ Talab qaysi F-raqamdan kelgani qavsda (`docs/PRD.md` v0.4).
 - **C.** Click Shop API (sandbox) (F22).
 - **D.** Webhook imzosini do'kon kaliti bilan tekshirish, summani serverda hisoblash; superadmin to'lovni yoqish/o'chirish.
 
-### Stage 8 — Savat va buyurtma · 0.8.0 · 3 kun
-- **A.** Savat: bir do'kon — bir buyurtma; promokod qo'llash (F23, F27).
+### Stage 8 — Mijoz akkaunti, savat va buyurtma · 0.8.0 · 3 kun
+- **A.** Mijoz ro'yxati va kirishi faqat saytda (telefon tasdig'i, #37; rate limiting); savat: bir do'kon — bir buyurtma; promokod qo'llash (F32, F23, F27).
 - **B.** Buyurtma holatlari: superadmin belgilagan jarayon bosqichlari (F23).
 - **C.** Do'kondan olib ketish oqimi: tayyor xabari, olib ketish kodi (F23).
 - **D.** Yetkazib berish: quriladi, o'chiq; superadmin har do'konga yoqadi (F23).
@@ -113,10 +113,10 @@ Talab qaysi F-raqamdan kelgani qavsda (`docs/PRD.md` v0.4).
 - **C.** Reyting va sharh faqat xarid qilgan xaridordan (F25).
 - **D.** Sharh moderatsiyasi va do'kon javobi (F25).
 
-### Stage 11 — Savdo jurnali va markaz nazorati · 1.0.0 (R2) · 3 kun
+### Stage 11 — Savdo jurnali, mijozlar bazasi va markaz nazorati · 1.0.0 (R2) · 3 kun
 - **A.** Do'kon savdo jurnali: vaqt, tovar, summa, to'lov usuli, promokod, kanal, qaytarish; CSV/Excel (F26).
-- **B.** Markaz: barcha do'konlar savdosi, qaytarishlar ulushi, reyting (F26).
-- **C.** To'lov va auth kodini mustaqil review (AGENTS.md 7-bo'lim), topilganlarni yopish.
+- **B.** Do'kon mijozlar bazasi: faqat o'z mijozlari, xaridlar, rozilik; eksport ruxsat bilan (F33; S30).
+- **C.** Markaz: barcha do'konlar savdosi, qaytarishlar ulushi, reyting; to'lov va auth kodini mustaqil review, topilganlarni yopish (F26; S18).
 - **D.** Test xaridlar, yuristlar xulosasidan keyin production da yoqish.
 
 **Har R2 stage uchun Definition of Done:** sandbox da tekshirildi; to'lov va ruxsat testlari bor; ARCHITECTURE 5.2 dagi shu stage bandlari belgilandi;
