@@ -13,7 +13,11 @@ function createClient() {
 }
 
 const globalForPrisma = globalThis as unknown as { prisma?: PrismaClient };
-const prisma = globalForPrisma.prisma ?? createClient();
+/**
+ * Raw client for tables WITHOUT RLS (Better Auth: users, sessions, accounts, ...).
+ * Store data must go through withDbContext so RLS sees who is asking.
+ */
+export const prisma = globalForPrisma.prisma ?? createClient();
 if (process.env.NODE_ENV !== "production") globalForPrisma.prisma = prisma;
 
 type Tx = Parameters<Parameters<PrismaClient["$transaction"]>[0]>[0];
