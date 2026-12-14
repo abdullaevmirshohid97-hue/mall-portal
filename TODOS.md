@@ -1,5 +1,5 @@
 ## Now
-Phase 4 (Build): Stage 1 = 0.1.0 (PR #2, CI green, waiting for merge + tag). New scope from the developer: premium design, screens/kiosks with ads, kiosk → phone route (PRD v0.5 F34–F37).
+Phase 4 (Build): Stage 1 released — PR #2 merged into main, tag v0.1.0 (2026-12-14). Design and kiosk work continues on branch stage-2. New scope: premium design, screens/kiosks with ads, kiosk → phone route (PRD v0.5 F34–F37).
 Next: developer decides #39 (web/PWA vs React Native), #40 (design concept), #42 (kiosk in R1); then Stage 2 starts with the design system.
 
 ## Open
