@@ -164,6 +164,8 @@ model Store {
   name         Json
   description  Json?
   logoUrl      String?       @map("logo_url")
+  /// Lease unit number shown to visitors and on ads ("214"); geometry comes from zones.
+  unit         String?
   phone        String?
   telegram     String?
   openingHours Json?         @map("opening_hours")
