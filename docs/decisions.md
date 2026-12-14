@@ -11,6 +11,11 @@ Rejected: <alternatives and why not>
 Revisit when: <the condition that would change it>
 -->
 
+## 2026-12-14 — RLS context is set per transaction with set_config(..., true); auth tables (users) have no RLS; audit chain runs as SECURITY DEFINER
+Why: Stage 1 B. Transaction-local settings disappear at commit or rollback, so a pooled connection never carries one user's context into another request. Login has to find a user by email before any context exists, so users (and Better Auth's session tables in Stage 1 C) are protected by the auth layer instead of RLS. The audit hash trigger must read the last row even when the caller's RLS context hides other stores' rows, so it runs as the owner with a fixed search_path; an advisory lock plus taking the id after the lock keeps id order equal to chain order. UUID defaults moved into the database (gen_random_uuid()) so raw SQL and tests get ids too. Verified by 12 integration tests (npm run test:db).
+Rejected: Session-level SET (leaks context across pooled connections); RLS on users with a special "login" context (more complex, no extra safety for a table the app must read during login); prisma-side uuid() defaults (raw SQL inserts fail).
+Revisit when: A connection pooler in transaction mode is added (check that set_config stays inside the transaction), or customer accounts (R2) need RLS on their own tables.
+
 ## 2026-12-14 — Routing: our own proxy.ts (Next.js 16) handles host and locale; next-intl is used for messages only; URL segment "cy" maps to lang="uz-Cyrl"
 Why: Next.js 16.5 renamed middleware to proxy.ts and allows one proxy file. It must do two jobs: pick the area by Host (F32) and the locale by path, so a single small function (src/lib/routing.ts, 9 unit tests) is simpler than chaining next-intl's middleware with rewrites. The area folder is always inserted (/uz/x -> /uz/{area}/x), so one host can never open another area. "cy" in the URL is kept as decided (#34), but as a language tag it means Welsh, so html lang and hreflang use uz-Latn, uz-Cyrl and ru.
 Rejected: next-intl createMiddleware plus our rewrites (two layers rewriting the same path); "uz-cyrl" in the URL (longer, the developer already chose /cy).
