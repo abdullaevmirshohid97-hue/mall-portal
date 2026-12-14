@@ -33,7 +33,9 @@ export function DrawerPanel({ closeHref, title, closeLabel, children }: { closeH
         aria-modal="true"
         aria-labelledby="drawer-title"
         tabIndex={-1}
-        className="relative flex h-full w-full max-w-[720px] flex-col bg-canvas shadow-2xl outline-none"
+        // Focus lands here only so screen readers start inside; no visible ring for that.
+        style={{ outline: "none" }}
+        className="relative flex h-full w-full max-w-[720px] flex-col bg-canvas shadow-2xl"
       >
         <header className="flex items-center gap-3 border-b border-line bg-surface px-5 py-3.5">
           <h2 id="drawer-title" className="line-clamp-1 text-lg font-bold">
