@@ -215,7 +215,7 @@
     "searchBtn": "Qidirish",
     "empty": "Hali tovar yo'q. Birinchisini qo'shing — rasm bilan.",
     "noResults": "Hech narsa topilmadi.",
-    "orderHint": "Kartani sudrab joyini o'zgartiring — saytda ham shu tartibda chiqadi.",
+    "orderHint": "⠿ tutqichdan ushlab suring (barmoq yoki sichqoncha) — saytda ham shu tartibda chiqadi. Rasmni bossangiz katta ochiladi.",
     "orderSaving": "Saqlanmoqda…",
     "orderSaved": "Tartib saqlandi",
     "orderFailed": "Tartibni saqlab bo'lmadi",
@@ -314,6 +314,22 @@
       "addProduct": "Yangi tovar qo'shish",
       "sortProducts": "Tovarlar tartibini o'zgartirish",
       "soonSales": "Sotuv, ombor va xodimlar — keyingi bosqichlarda"
-    }
+    },
+    "viewPhoto": "Rasmni katta ko'rish",
+    "photoCount": "{n} rasm",
+    "edit": "Tahrirlash",
+    "photoPrev": "Oldingi rasm",
+    "photoNext": "Keyingi rasm",
+    "zoomIn": "Kattalashtirish",
+    "zoomOut": "Kichraytirish",
+    "photoOf": "{n} / {total}",
+    "filter": {
+      "all": "Hammasi",
+      "published": "Saytda",
+      "draft": "Qoralama",
+      "hidden": "Yashirin",
+      "low": "Past sifat"
+    },
+    "filterLabel": "Holat bo'yicha"
   }
 }
