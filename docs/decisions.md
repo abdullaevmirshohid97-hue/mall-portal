@@ -11,6 +11,36 @@ Rejected: <alternatives and why not>
 Revisit when: <the condition that would change it>
 -->
 
+## 2026-12-14 — Roles builder (F48) moves from Stage 2C to Stage 3, together with staff invitations (supersedes the F48 placement in the Stage 2C plan)
+Why: a role is only useful when it can be given to someone, and Stage 2 has no staff management UI (staff accounts are still created with `npm run staff:create`). Building the builder first would ship a screen nobody can use. Stage 2C keeps the per-store permission matrix (F29), which tenants feel at once.
+Rejected: a builder without invitations (unusable); squeezing invitations into Stage 2 (adds ~1 day to a 3-day stage).
+Revisit when: the customer needs a custom staff role before Stage 3.
+
+## 2026-12-14 — Store search runs in memory over published stores with one search key (Latin, Cyrillic, Russian); no search index yet
+Why: a mall has at most a few hundred stores (ASSUMPTION; the exact count is still open, #4), so filtering them in JS after one indexed query is well under 1 ms and keeps one function (`searchKey`) for text and query. Cyrillic is mapped to Uzbek Latin, apostrophes dropped, "ye" → "e", so «Шарқ», "Sharq" and "ШАРК" give the same result (unit-tested and DB-tested). Category names in all languages are part of the key.
+Rejected: PostgreSQL full-text search (no Uzbek dictionary; still needs the Cyrillic mapping); pg_trgm index (useful later for typos); an external engine (Meilisearch) — another service to run for 300 rows.
+Revisit when: product search across all stores is needed (thousands of rows), or typo tolerance is asked for (then pg_trgm on the stored key).
+
+## 2026-12-14 — Mall review (F9): new and changed products of a reviewed store wait as `pending`; price, sale price, stock and order stay live; the database enforces it
+Why: the customer wants the mall to see what goes on its site (F9), but a store must be able to change a price at once (#65). Name, description, category, MXIK and photos go back to review when a live product changes; draft and hidden apply at once. Triggers refuse a non-staff publish or content change on a live product, so a bug in the app cannot skip review. Review is per store (`store_permissions.requires_review`, default on), so trusted stores can skip it. Approval re-checks the publish rule (name, price, photo).
+Rejected: review only in the app (one missed check publishes); a copy of the product for the pending version (doubles the schema; the live version would stay visible meanwhile — kept as an option if the customer wants that, see #65).
+Revisit when: the customer answers #65, or the queue grows beyond what one content manager reviews a day.
+
+## 2026-12-14 — Permission matrix saves carry a version; a save from an older form is refused as stale
+Why: two superadmins editing the same store would otherwise silently overwrite each other (lost update). The form sends the version it was opened with; the server locks the row (`FOR UPDATE`), compares, saves, bumps the version (S21) and writes the audit row with before/after.
+Rejected: last write wins (silent loss of a security setting); a lock held while the form is open (stale locks).
+Revisit when: more admin forms need the same pattern (then a shared helper).
+
+## 2026-12-14 — Store logos: square WebP copies (128/256/512) with the whole logo fitted on a transparent background; no original kept
+Why: logos are shown small (64–88 px, up to 3× density) and must not be cropped (wide wordmarks). Keeping no original avoids storing EXIF data and saves space; the store can upload again. Same upload route pattern as product photos (Origin, 2FA session, rate limit, capped read, 5 MB, 200 px minimum).
+Rejected: a server action (1 MB body limit, auth after body read); cropping to a square (cuts wordmarks); SVG logos (script risk unless sanitised).
+Revisit when: kiosks need bigger logos, or SVG is asked for.
+
+## 2026-12-14 — Every DB transaction first awaits `io()` (Next 16 Cache Components)
+Why: Prisma names each interactive transaction with `crypto.randomUUID()`. The public pages read no cookies, so Next's prerender validation reached that call and reported "unstable value crypto.randomUUID() while prerendering". `await io()` in `withDbContext` marks database work as request-time; it resolves at once during a request and in tests.
+Rejected: `"use cache"` for public reads (would need cache invalidation on every publish; added later if load needs it); `connection()` per page (easy to forget on a new page).
+Revisit when: public pages get cached on purpose (then a cached read path without a transaction).
+
 ## 2026-12-14 — Performance budget: ≤ 20 ms for local touch feedback, ≤ 1 s for server actions; measured, not assumed
 Why: the developer asked for "no more than 20 ms, never over 1 s". One frame at 60 Hz is 16.7 ms, so local feedback (drag, swipe, open the viewer) must be done in the same frame; anything that goes to the server shows its result at once and confirms later. Measured on a 1366×768 touch device (dev build): tap → photo 22 ms, swipe → next photo 16–17 ms, sharp 1600 px copy 94 ms. Big originals (30–50 MB) are never decoded on screen: decoding a 50 MP JPEG takes hundreds of ms on any device; a screen-sized WebP copy is opened instead.
 Rejected: showing the original file in the viewer (slow decode, high RAM); no budget at all (regressions go unnoticed).

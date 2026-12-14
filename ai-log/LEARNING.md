@@ -220,3 +220,35 @@
 - **Muqobil:** har doim onlayn (oddiy, lekin internet uzilsa savdo to'xtaydi); faqat brauzer keshi (brauzer joy tugasa o'chirishi mumkin).
 - **Tekshiruv savoli:** Offline sotuvda qoldiq ziddiyati qanday paydo bo'ladi va uni kim hal qiladi?
 - **Holat:** needs review
+
+## 2026-12-14 — Himoya ikki qavat: ilova tekshiradi, baza ham tekshiradi (moderatsiya triggerlari)
+- **Faza / stage:** 4 (Stage 2B/2C, F9)
+- **Qaror / vaziyat:** Tekshiruv yoqilgan do'kon tovarni o'zi nashr qila olmaydi: servis `pending` qiladi, bundan tashqari PostgreSQL trigger ham markaz xodimi bo'lmagan kishining `published` qilishini yoki saytdagi tovarning nomi/rasmini o'zgartirishini rad etadi.
+- **Nega:** Ilovada bitta tekshiruv unutilsa (yangi endpoint, xato), trigger baribir to'xtatadi. Bu "defense in depth" — bitta qulf buzilsa, ikkinchisi turadi. Narx va qoldiq tekshiruvsiz o'zgaradi, chunki do'kon narxni darhol o'zgartira olishi kerak (#65).
+- **Muqobil:** Faqat ilovada tekshirish — oddiyroq, lekin bitta xato butun moderatsiyani chetlab o'tadi.
+- **Tekshiruv savoli:** Nega narx o'zgarishi tekshiruvga tushmaydi, lekin rasm o'zgarishi tushadi?
+- **Holat:** needs review
+
+## 2026-12-14 — "Yo'qolgan yangilanish" va versiya raqami (optimistic locking)
+- **Faza / stage:** 4 (Stage 2C, F29)
+- **Qaror / vaziyat:** Ruxsatlar formasi ochilgandagi versiyani yashirin maydonda yuboradi. Saqlashda server qatorni qulflaydi (`FOR UPDATE`), versiyani solishtiradi; boshqa kishi oldinroq saqlagan bo'lsa — "sahifani yangilang" xatosi.
+- **Nega:** Ikki superadmin bir vaqtda tahrirlasa, ikkinchisi birinchisining o'zgarishini bilmasdan o'chirib yuborardi. Xavfsizlik sozlamasi jimgina yo'qolmasligi kerak.
+- **Muqobil:** "Oxirgi yozgan yutadi" (oddiy, lekin ma'lumot yo'qoladi) yoki forma ochiq turgan vaqtda qulf (qulf osilib qoladi).
+- **Tekshiruv savoli:** Versiya tekshiruvi bo'lmasa, qanday holatda superadminning o'zgarishi yo'qoladi?
+- **Holat:** needs review
+
+## 2026-12-14 — Bitta qidiruv kaliti: lotin, kirill va rus bir xil topiladi
+- **Faza / stage:** 4 (Stage 2D, F3)
+- **Qaror / vaziyat:** Matn ham, qidiruv so'zi ham bitta funksiyadan o'tadi: kirill harflari o'zbek lotiniga (қ→q, ў→o, ш→sh), apostrof olib tashlanadi, "ye"→"e". Shunda «Шарқ», "Sharq" va "ШАРК" bitta "sharq" bo'ladi. Do'konlar xotirada filtrlanadi (bir necha yuz qator).
+- **Nega:** Toshkentda odamlar ikkala alifboda yozadi; bitta funksiya bo'lsa, saqlangan matn va so'rov hech qachon "ajrab" qolmaydi. Bir necha yuz qatorni JS da filtrlash 1 ms dan kam.
+- **Muqobil:** PostgreSQL full-text search (o'zbek lug'ati yo'q) yoki Meilisearch (alohida servis) — minglab tovar bo'ylab qidiruv kerak bo'lganda.
+- **Tekshiruv savoli:** Nega NFKD normalizatsiyani kirill harflarini almashtirishdan *keyin* qilamiz?
+- **Holat:** needs review
+
+## 2026-12-14 — Streaming va HTTP status: nega "topilmadi" sahifasi 200 qaytaradi
+- **Faza / stage:** 4 (Stage 2D)
+- **Qaror / vaziyat:** Next 16 sahifaning "qobig'ini" darhol yuboradi; do'kon bazadan keyinroq o'qiladi. Status kodi birinchi baytlar bilan ketib bo'lgan, shuning uchun noma'lum do'kon uchun 404 emas, 200 + `noindex` va tarjima qilingan "Do'kon topilmadi" paneli.
+- **Nega:** Bu Next hujjatida yozilgan xatti-harakat; `noindex` qidiruv tizimlariga bu sahifani indekslamaslikni aytadi. Tezlik (qobiq darhol chiqadi) foydaliroq.
+- **Muqobil:** proxy.ts da slugni oldindan tekshirib haqiqiy 404 qaytarish — har so'rovda qo'shimcha baza so'rovi.
+- **Tekshiruv savoli:** Nima uchun streaming boshlangandan keyin status kodini o'zgartirib bo'lmaydi?
+- **Holat:** needs review

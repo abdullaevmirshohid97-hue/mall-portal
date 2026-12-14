@@ -30,13 +30,13 @@ Talab qaysi F-raqamdan kelgani qavsda (`docs/PRD.md` v0.4).
 - **0.** Dizayn tizimi (#40): kunduzgi va tungi mavzu tokenlari, avtomatik tungi rejim, shrift, glass komponentlar (tugma, panel, chip, teg); bosh sahifa konsept v2 bo'yicha; xodimlar sahifalari yangi tokenlarda (F37).
 - **A.** Admin: do'kon va kategoriya CRUD, kartochka standarti va to'liqlik foizi (F5, F10, F20).
 - **B.** Do'kon katalogi yangi v3 dizaynda (#52): ish rejimi tokenlari va sidebar (admin, kabinet); tovar, **katta rasmlar** (2K/4K asl nusxa + avtomatik o'lchamlar, sifat belgisi, F38), **rasm tasmasida sudrab saralash** (F39), narx, chegirma narxi, MXIK kod, mavjudlik; moderatsiya navbati (F8, F9, F21). Variantlar (o'lcham/rang) va qoldiq soni — Stage 12 ombor jurnali bilan.
-- **C.** Superadmin ruxsatlar matritsasi: har do'kon nimani tahrirlaydi/ko'radi; kontentni kim yuritadi (F29). Bo'limlar va rollar konstruktori: superadmin kod yozmasdan bo'lim/rol ochadi va ruxsat belgilaydi (F48).
+- **C.** Superadmin ruxsatlar matritsasi: har do'kon nimani tahrirlaydi/ko'radi; kontentni kim yuritadi (F29). *(Bo'limlar va rollar konstruktori F48 — Stage 3 ga ko'chirildi, decisions 2026-12-14.)*
 - **D.** Ommaviy sahifalar: bosh sahifa, do'konlar ro'yxati, do'kon sahifasi; lotin/kirill/rus qidiruv (F1–F3).
 
 **Tayyor deb hisoblanadi:**
-- [ ] ijarachi faqat o'z do'konini va ruxsat berilgan bo'limlarni ko'radi (test bilan)
-- [ ] qidiruv lotin va kirillda bir xil natija beradi (test bilan)
-- [ ] VERSION = 0.2.0, CHANGELOG, `git tag -a v0.2.0`
+- [x] ijarachi faqat o'z do'konini va ruxsat berilgan bo'limlarni ko'radi (test bilan: `rls.db.test.ts`, `store-perms.test.ts`)
+- [x] qidiruv lotin va kirillda bir xil natija beradi (test bilan: `search.test.ts`, `directory.test.ts`, `public.db.test.ts`)
+- [x] VERSION = 0.2.0, CHANGELOG, `git tag -a v0.2.0`
 
 ### Stage 3 — Xarita muharriri va xarita · 0.3.0 · 3 kun
 **Maqsad:** superadmin dasturchisiz qavat qo'shadi, zona chizadi va nashr qiladi (qat'iy talab).
@@ -44,6 +44,7 @@ Talab qaysi F-raqamdan kelgani qavsda (`docs/PRD.md` v0.4).
 - **B.** Zonani do'konga bog'lash, tekshiruv (bog'lanmagan, ustma-ust), qoralama → nashr, versiyalar (F18).
 - **C.** Ommaviy xarita: qavat tanlash, do'konni ajratish, masshtab, mobil (F4).
 - **D.** Marshrut: boshlang'ich nuqta (kiosk, QR, kirish) → do'kon, qavatlar orasida lift/eskalator orqali, qadamlar va taxminiy vaqt; telefonda ham (Must) (F15).
+- **E.** Bo'limlar va rollar konstruktori: superadmin kod yozmasdan bo'lim/rol ochadi va ruxsat belgilaydi (F48), xodim taklif qilish bilan birga (rolni berish uchun xodimlar boshqaruvi kerak). Stage 2C dan ko'chirildi.
 
 **Tayyor deb hisoblanadi:**
 - [ ] pilot 1-qavat 10–15 do'kon bilan muharrirda yaratildi va nashr qilindi

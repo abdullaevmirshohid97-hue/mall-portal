@@ -2,7 +2,7 @@
 
 <p align="center">
   «Poytaxt» savdo majmuasi (Toshkent) uchun raqamli portal: xaridorlarga sayt, markaz xodimlariga superadmin paneli, do'konlarga kabinet.<br>
-  <sub>Versiya 0.1.0 · web · Next.js 16, PostgreSQL 16, Prisma 7, Better Auth</sub>
+  <sub>Versiya 0.2.0 · web · Next.js 16, PostgreSQL 16, Prisma 7, Better Auth</sub>
 </p>
 
 <p align="center"><a href="#2-qism-dasturchilar-uchun">Dasturchilar uchun</a> · Live demo: hali yo'q (Faza 5)</p>
@@ -98,7 +98,45 @@ Dasturchi bergan namunalar asosida: sensorli kassa (chapda menyu, o'rtada rasmli
 
 Yana: variant oynasi (`design-v4-variant.png`), tovar kartasining 4 holati (`design-v4-card.png`). Konsept fayli: `docs/design/concept-v4-store.html`.
 
-## Do'kon kabineti ilovada: tovarlar va katta rasmlar (Stage 2B, jarayonda)
+## Sayt: do'konlar va qidiruv (Stage 2D)
+
+Xaridor `localhost:3000` da do'kon nomini, raqamini yoki turini yozadi — lotin, kirill yoki rus harfida: «Шарқ», "Sharq" va "ШАРК" bir xil natija beradi. Do'konlar ro'yxatida kategoriya bo'yicha filtr, do'kon sahifasida logo, ish vaqti, telefon, Telegram va saytga chiqarilgan tovarlar (chegirma, "Tugagan" belgisi). Tovar rasmiga bosilsa to'liq ekranda ochiladi. Saytda faqat markaz tasdiqlagan tovarlar va nashr qilingan do'konlar ko'rinadi — buni baza (Row Level Security) ham tekshiradi.
+
+<table>
+<tr>
+<td width="50%"><img src="docs/screenshots/stage2d-site-search-cyrillic-uz.png" alt="Do'konlar sahifasi: kirillda «Шарқ» deb qidirilganda Sharq Libos topildi" width="100%"></td>
+<td width="50%"><img src="docs/screenshots/stage2d-site-store-uz.png" alt="Do'kon sahifasi: logo, ish vaqti, aloqa va tovarlar to'ri" width="100%"></td>
+</tr>
+<tr>
+<td><img src="docs/screenshots/stage2d-site-lightbox-uz.png" alt="Saytda tovar rasmi to'liq ekranda" width="100%"></td>
+<td><img src="docs/screenshots/stage2d-site-stores-mobile-ru.png" alt="Telefonda do'konlar ro'yxati rus tilida" width="60%"></td>
+</tr>
+</table>
+
+## Markaz tekshiruvi va ruxsatlar (Stage 2C)
+
+Tekshiruv yoqilgan do'kon yangi tovar qo'shsa yoki saytdagi tovarning nomi, tavsifi yoki rasmini o'zgartirsa, tovar "Tekshiruvda" holatiga o'tadi. Markaz xodimi admin panelidagi **Moderatsiya** navbatida rasmlar va uch tildagi matnni ko'rib, tasdiqlaydi yoki sabab yozib qaytaradi; do'kon sababni tovar panelida ko'radi. Narx, chegirma va mavjudlik tekshiruvsiz darhol o'zgaradi (ASSUMPTION, OPEN_QUESTIONS #65).
+
+<table>
+<tr>
+<td width="50%"><img src="docs/screenshots/stage2c-admin-moderation-uz.png" alt="Admin: moderatsiya navbati, tovar rasmlari, uch tildagi nom va tavsif, Tasdiqlash va Qaytarish tugmalari" width="100%"></td>
+<td width="50%"><img src="docs/screenshots/stage2c-cabinet-returned-uz.png" alt="Kabinet: markaz qaytargan tovar va qaytarish sababi" width="100%"></td>
+</tr>
+</table>
+
+Superadmin har do'kon uchun ruxsatlarni belgilaydi: kontentni kim yuritadi (do'kon, markaz yoki ikkalasi), tovar tahrirlash, markaz tekshiruvi, aksiyalar, savdo bo'limi, olib ketish/yetkazish va boshqalar. Kabinet menyusi shunga qarab o'zgaradi: ruxsat berilmagan bo'lim ko'rinmaydi. Do'kon logosini admin yuklaydi (kvadratga sig'diriladi, kesilmaydi).
+
+<table>
+<tr>
+<td width="62%"><img src="docs/screenshots/stage2c-admin-permissions-uz.png" alt="Admin: do'kon ruxsatlari matritsasi, kontent rejimi va bayroqlar" width="100%"></td>
+<td width="19%"><img src="docs/screenshots/stage2c-cabinet-nav-before-uz.png" alt="Kabinet menyusi oldin: Buyurtmalar bor, Sotuv yo'q" width="100%"></td>
+<td width="19%"><img src="docs/screenshots/stage2c-cabinet-nav-after-uz.png" alt="Kabinet menyusi keyin: Sotuv paydo bo'ldi, Buyurtmalar yo'qoldi" width="100%"></td>
+</tr>
+</table>
+
+Yana: tekshiruvga yuborilgan tovar (`stage2c-cabinet-sent-review-uz.png`), "Tekshiruvda" filtri (`stage2c-cabinet-pending-filter-uz.png`), admin bosh sahifasidagi moderatsiya kartasi (`stage2c-admin-home-uz.png`), logo yuklash (`stage2c-admin-logo-uz.png`), noma'lum do'kon sahifasi (`stage2d-site-notfound-uz.png`).
+
+## Do'kon kabineti ilovada: tovarlar va katta rasmlar (Stage 2B)
 
 Do'kon egasi `kabinet.localhost:3000` da tovar qo'shadi, 2K–4K rasmlarini yuklaydi va tovarlarni ⠿ tutqichdan ushlab sudrab tartiblaydi — barmoq (sensorli monoblok), sichqoncha yoki qalam bilan; saytda ham shu tartibda chiqadi. Rasm ustiga bossangiz to'liq ekranda ochiladi: barmoq bilan surib keyingi rasm, ikki barmoq bilan kattalashtirish, ikki marta tegish — 2.5×. Har rasmda sifat belgisi (4K / 2K / Past sifat); tepada holat bo'yicha filtr (Saytda, Qoralama, Yashirin, Past sifat). T tugmasi — Tovarlar.
 
