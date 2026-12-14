@@ -1,10 +1,12 @@
 ## Now
-Phase 3 (compressed): stack confirmed (#34), dedicated server (#35), layered authorization (server checks + RLS, ARCHITECTURE 5.0, S19–S27) added; PR #1 (docs only) open for review.
-Next: developer reviews and merges PR #1, then Stage 1 (skeleton, schema with RLS, Better Auth with 2FA tests).
+Phase 3 (compressed): three entry points (site, admin., kabinet.) with customer-only signup and per-store customer base added to PRD (F32, F33), ARCHITECTURE and STAGES; PR #1 (docs only) open.
+Next: developer reviews and merges PR #1; customer's lawyers answer #36 and #38; then Stage 1.
 
 ## Open
 - [ ] Review and merge PR #1 (PRD v0.4, decisions, STAGES)
 - [ ] Ask the customer OPEN_QUESTIONS #31 (what "automatic cash register" means) and #32 (which payment providers each store has)
+- [ ] Ask the customer's lawyers #36 (server location for personal data) and #38 (which customer data a store may see and export)
+- [ ] Decide customer signup method (#37: phone SMS code or Telegram)
 - [ ] Decide remaining stack proposals: Tailwind UI, aiogram, media on volume, monitoring (OPEN_QUESTIONS #34)
 - [ ] RESEARCH part 2: map editor approach, bot library, similar products
 - [ ] Stage 1 A: Next.js skeleton, i18n (Latin, Cyrillic, Russian), design tokens
