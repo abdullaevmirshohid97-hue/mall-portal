@@ -3,9 +3,17 @@
 > Faza 1 da birinchi versiya (nima va nega), Faza 3 da batafsil versiya.
 > Stakeholder hal qilishi kerak bo'lgan savollar → `OPEN_QUESTIONS.md`. Taxminlar **ASSUMPTION** deb belgilanadi.
 
-- **Versiya:** 0.4 · **Sana:** 2026-12-14 · **Holat:** draft (savdo moduli aniqlashtirildi: OPEN_QUESTIONS #24–#30 hal qilindi; #31–#33 ochiq; F31 kalit hayot sikli qo'shildi)
+- **Versiya:** 0.5 · **Sana:** 2026-12-14 · **Holat:** draft (ekranlar, kiosk va marshrut qo'shildi: F15 Must, F34–F37; dizayn konsepti; savollar #39–#44)
 - **Loyiha:** «Poytaxt» savdo majmuasi (Toshkent) uchun raqamli portal (`projects/mall-portal`)
 - **Manbalar:** 3 ta ovozli xabar, buyurtmachining TZ v1.0 (`projects/mall-portal/inputs/04-texnik-topshiriq.md`), `docs/brainstorm/01–04`, dasturchi javoblari 2026-12-14 (`ai-log/sessions/2026-12-14.md`)
+
+> v0.4 dan farqi (2026-12-14, dasturchi): (1) **Ekranlar va kiosklar** — majmuadagi barcha katta ekran va
+> kiosklarda aksiya reklamalari (video, rasm) doimiy aylanadi; ularni superadmin panelidagi marketing bo'limi
+> joylaydi (F34). (2) **Kiosk** — mijoz reklamani ko'radi, kioskda do'konni tanlaydi, xaritada yo'l ko'rsatiladi va
+> QR kod orqali yo'l telefonda (sayt yoki bot) davom etadi (F35). (3) Har reklama va aksiya do'konga bog'langan:
+> qavat va do'kon raqami ko'rinadi, "Yo'lni ko'rsatish" (F36). (4) Marshrut Should → **Must** (F15). (5) Dizayn:
+> premium, "wow" birinchi taassurot, shaffof oyna (glass) elementlari, harakat — g'alati ranglarsiz (F37).
+> Platforma (React Native yoki web) — #39 da tavsiya bilan.
 
 > v0.3 dan farqi (2026-12-14, dasturchi javoblari): (1) har do'kon onlayn to'lovga va kassaga **o'z kalitlari**
 > bilan ulanadi — pul to'g'ridan-to'g'ri do'konga, split kerak emas; har to'lovga avtomatik fiskal chek (F22, F30).
@@ -93,7 +101,7 @@ Muhimlik: Must = MVP (TZ 3-bo'lim); Should = muddat yetsa; Could = keyingi bosqi
 | F12 | Analitika: sayt tashriflari, qidiruvlar, kartochka ko'rishlar, aloqa bosishlar; kun/hafta/oy hisobot | Must | TZ 3 |
 | F13 | CSV/Excel orqali do'konlarni import qilish | Should | TZ 8 |
 | F14 | 2FA: adminlar uchun majburiy; ijarachi (to'lov va savdo ma'lumoti bor) uchun ham tavsiya | Must (decisions 2026-12-13) | TZ 7 |
-| F15 | Xaritada do'kongacha marshrut; boshlang'ich nuqtani foydalanuvchi tanlaydi (kirish yoki boshqa do'kon) (**ASSUMPTION**) | Should (dasturchi qarori, #18) | Brainstorm 03 |
+| F15 | Xaritada do'kongacha marshrut: boshlang'ich nuqta — kiosk, QR nuqta, kirish yoki boshqa do'kon; qavatlar orasida lift/eskalator orqali; qadamlar ro'yxati va taxminiy vaqt; telefonda (sayt va bot) ham ishlaydi | **Must** (dasturchi 2026-12-14; avval Should, #18) | Brainstorm 03; dasturchi 2026-12-14 |
 | F15a | QR orqali "Siz shu yerdasiz" boshlang'ich nuqtasi (QR nuqta xarita muharririda zona sifatida) | Should (v0.2 da Could edi) | TZ 9, 12 |
 | F16 | Telegram Mini App, tadbirlar taqvimi, fikr-mulohaza | Could (2-bosqich) | TZ 9 |
 | F17 | ~~Buyurtma/bron, onlayn to'lov, yetkazib berish, loyalty, CRM/POS — Could~~ → F21–F26 ga bo'lindi; loyalty va CRM/POS Could (3-bosqich) qoladi | — | TZ 9 |
@@ -113,6 +121,10 @@ Muhimlik: Must = MVP (TZ 3-bo'lim); Should = muddat yetsa; Could = keyingi bosqi
 | F32 | Uchta alohida kirish nuqtasi: **sayt** (`[domen]`) — mehmonlar va mijozlar; **superadmin paneli** (`admin.[domen]`) — markaz xodimlari; **do'kon kabineti** (`kabinet.[domen]`) — do'kon egalari va xodimlari. Ro'yxatdan o'tish faqat saytda va faqat mijozlar uchun; markaz xodimi va do'kon akkauntlarini faqat superadmin taklif (invite) orqali yaratadi. Katalog, xarita va aksiyalarni ko'rish ro'yxatsiz (**ASSUMPTION**: buyurtma uchun mijoz akkaunti kerak, #37) | Must (R1: 3 kirish nuqtasi; mijoz ro'yxati R2) | dasturchi 2026-12-14 |
 | F33 | Do'konning mijozlar bazasi: har do'kon faqat **o'z** mijozlarini ko'radi (shu do'kondan buyurtma qilgan yoki unga obuna bo'lganlar): ism, telefon, buyurtmalar soni va summasi, oxirgi xarid, qaytarishlar, sharhlar; eksport superadmin ruxsati bilan (F29). **Reklama va aksiya xabarlari uchun to'siq yo'q:** ularni saytga tashrif buyurgan, ro'yxatdan o'tgan va majmuaga (sayt yoki bot) obuna bo'lgan hamma ko'radi va oladi; do'konga alohida rozilik talab qilinmaydi. Yuborilgan xabarda obunadan chiqish imkoni bo'ladi. Markaz barcha do'konlar bo'yicha umumiy ko'rinishni ko'radi | Must (R2) | dasturchi 2026-12-14 |
 | F28 | Tashqi kanallar: Instagram, Telegram kanal, Google Business, Yandex Kartalar profillariga havola; UTM sxemasi; sitemap va strukturalangan ma'lumot | Must | TZ 6, 12 |
+| F34 | **Raqamli ekranlar (digital signage):** majmuadagi barcha ekran, monitor va kiosklarda aksiya reklamalari doimiy aylanadi (video yoki rasm). Superadmin panelidagi marketing bo'limi reklamani yuklaydi, muddatini, qaysi ekranlarda va qaysi tartibda chiqishini belgilaydi (pleylist); o'zgarish barcha ekranlarga avtomatik yetadi; internet uzilsa ekran oxirgi pleylistni ko'rsatishda davom etadi (**ASSUMPTION**). Har reklama do'konga (va ixtiyoriy aksiyaga) bog'langan | Must | dasturchi 2026-12-14 |
+| F35 | **Kiosk:** sensorli ekran; yuqorida reklama, pastda "Qayerga borasiz?" — do'kon/brend qidiruvi va tanlash, "Siz shu yerdasiz" (kioskning xaritadagi nuqtasi), xaritada marshrut (F15), taxminiy vaqt; **QR kod** — skanerlansa yo'l telefonda sayt yoki Telegram bot orqali davom etadi (ilova o'rnatish shart emas). Bir necha soniya tegilmasa reklama rejimiga qaytadi | Must | dasturchi 2026-12-14 |
+| F36 | Reklama/aksiya → do'kon → yo'l: har reklama va aksiyada do'kon nomi, qavati va do'kon raqami; "Yo'lni ko'rsatish" tugmasi saytda, kioskda va botda; qaysi reklamadan qancha yo'l so'ralgani analitikada (F12) | Must | dasturchi 2026-12-14 |
+| F37 | **Premium dizayn tizimi:** birinchi kirishda "wow" taassurot; minimalistik, chalg'itmaydigan; shaffof oyna (glass) panel va tugmalar, nozik harakat (animatsiya), katta sifatli video/foto; g'alati ranglarsiz — cheklangan palitra; sayt, kiosk, ekran va bot Mini App uchun bitta dizayn tizimi. Konsept: `docs/design/concept-v1.html` (tasdiq #40) | Must | dasturchi 2026-12-14; buyurtmachi ovozli xabar 3 |
 
 ## 6. Nofunksional talablar
 - **Responsive:** 360 px dan boshlab, asosiy brauzerlar; mobile-first.
@@ -120,7 +132,7 @@ Muhimlik: Must = MVP (TZ 3-bo'lim); Should = muddat yetsa; Could = keyingi bosqi
 - **To'lov xavfsizligi:** karta ma'lumoti faqat to'lov tashkiloti sahifasida kiritiladi; bizda faqat tranzaksiya ID va holat; webhook imzosi serverda tekshiriladi; summa serverda hisoblanadi (brauzerga ishonilmaydi).
 - **Ijarachi izolyatsiyasi:** do'kon faqat o'z katalogi, buyurtmalari, savdo jurnali va qaytarishlarini ko'radi (F29 ruxsatlari doirasida); markaz hammasini ko'radi. Ruxsat har amalda serverda qayta tekshiriladi va bekor qilinsa keyingi so'rov darhol rad etiladi; har so'rov `store_id` bilan cheklanadi; PostgreSQL RLS ikkinchi himoya qatlami; botda baza paroli yo'q (faqat ichki API); audit log o'zgartirishdan himoyalangan (dasturchi 2026-12-14; ARCHITECTURE 5.0, S19–S27).
 - **Do'kon to'lov kalitlari:** bazada shifrlangan, faqat serverda ochiladi; logga va brauzerga chiqmaydi; kalitni faqat ruxsati bor foydalanuvchi 2FA qayta tasdig'i bilan o'zgartiradi; versiya, bekor qilish va almashtirish tarixi F31 bo'yicha. Xavfsizlik tekshiruv ro'yxati: ARCHITECTURE.md 5-bo'lim.
-- **Dizayn:** zamonaviy, minimalistik, premium, chalg'itmaydigan.
+- **Dizayn:** zamonaviy, minimalistik, premium, chalg'itmaydigan; birinchi kirishda "wow" (F37). Harakat `prefers-reduced-motion` ni hurmat qiladi; glass effekti matn o'qilishini buzmaydi (kontrast WCAG AA).
 - **Tezlik:** mobil Lighthouse Performance ≥ 80; rasmlarni siqish, lazy loading; mobil internetda yengil sahifalar.
 - **SEO:** serverda render, sitemap, meta teglar, strukturalangan ma'lumot.
 - **Accessibility:** klaviatura va ekran o'qigich uchun asosiy qulayliklar.

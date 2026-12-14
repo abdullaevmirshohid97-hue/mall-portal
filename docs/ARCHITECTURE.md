@@ -65,6 +65,12 @@ orqali ishlaydi: ruxsatlar, moderatsiya va analitika qoidalari bir joyda qoladi.
 
 Uchalasi bitta Next.js ilova va bitta deploy; ajratish `Host` bo'yicha (decisions 2026-12-14). Bot `[domen]` ning ichki API siga ulanadi.
 
+**TAKLIF (PRD F34, F35; #39, #42): to'rtinchi kirish nuqtasi `ekran.[domen]`** — kiosk va katta ekranlar uchun. Odam emas, **qurilma** kiradi: superadmin har ekranni ro'yxatdan o'tkazadi va bir martalik juftlash kodi beradi; qurilma faqat o'z pleylistini o'qiy oladigan, bekor qilinadigan token oladi. Ekran turi: `kiosk` (sensorli, "Siz shu yerdasiz" zonasi bilan) yoki `display` (faqat reklama). Sahifalar shu Next.js ilovada (`app/[locale]/screen`), Chrome kiosk rejimida ochiladi; pleylist va media brauzer keshida saqlanadi (Service Worker), internet uzilsa ham aylanadi; yangilanish — har 60 s so'rov (**ASSUMPTION**). Kiosk QR kodi `[domen]/{til}/yol?from=<kiosk>&to=<do'kon>` yoki bot `/start route-<kiosk>-<do'kon>` ga olib boradi.
+
+Taklif qilingan jadvallar (R1): `screens` (nom, tur, zona/qavat, holat, oxirgi aloqa), `screen_tokens` (xesh, bekor qilish), `ad_items` (media, do'kon, aksiya, muddat, 9:16 / 16:9 fayl), `playlists` va `playlist_items` (tartib, davomiylik, qaysi ekranlar), `screen_events` (ko'rsatildi, tegildi, yo'l so'raldi, QR skan) — analitika F12, F36 uchun.
+
+**Platforma (#39, tavsiya):** telefon uchun alohida React Native ilova emas — sayt PWA sifatida (bosh ekranga qo'shiladi, tez ochiladi) va Telegram bot/Mini App. Premium ko'rinish CSS bilan: `backdrop-filter` (glass), CSS animatsiya va View Transitions, video fon (`<video muted autoplay playsinline>`), `prefers-reduced-motion` hurmat qilinadi.
+
 ## 2. Stack
 
 | Qatlam | Texnologiya | Nega | Asosiy muqobil | Qaror |
