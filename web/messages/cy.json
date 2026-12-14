@@ -82,6 +82,21 @@
         "escalator": "Эскалатор",
         "stairs": "Зина",
         "wc": "WC"
+      },
+      "route": "Йўл кўрсатиш",
+      "hideRoute": "Йўлни ёпиш",
+      "from": "Қаердан",
+      "onlyLift": "Фақат лифт (аравача билан)",
+      "summary": "≈ {min} дақиқа · {m} м",
+      "noRoute": "Бу дўконга йўл топилмади: харитада йўлак уланмаган.",
+      "startType": {
+        "entrance": "Кириш",
+        "qr": "QR нуқта"
+      },
+      "step": {
+        "walk": "{side, select, north {Шимол} east {Шарқ} south {Жануб} other {Ғарб}} томонга {m} м юринг",
+        "ride": "{side, select, north {Шимолий} east {Шарқий} south {Жанубий} center {Марказий} other {Ғарбий}} {via, select, lift {лифт} escalator {эскалатор} other {зина}} орқали {to}-қаватга {up, select, yes {чиқинг} other {тушинг}}",
+        "arrive": "Манзил: {name} · {unit}"
       }
     }
   },

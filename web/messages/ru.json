@@ -82,6 +82,21 @@
         "escalator": "Эскалатор",
         "stairs": "Лестница",
         "wc": "WC"
+      },
+      "route": "Проложить маршрут",
+      "hideRoute": "Скрыть маршрут",
+      "from": "Откуда",
+      "onlyLift": "Только лифт (с коляской)",
+      "summary": "≈ {min} мин · {m} м",
+      "noRoute": "Маршрут не найден: проход к магазину не нарисован на карте.",
+      "startType": {
+        "entrance": "Вход",
+        "qr": "QR-точка"
+      },
+      "step": {
+        "walk": "Идите {m} м на {side, select, north {север} east {восток} south {юг} other {запад}}",
+        "ride": "{up, select, yes {Поднимитесь} other {Спуститесь}} на {to} этаж: {via, select, lift {лифт} escalator {эскалатор} other {лестница}}, {side, select, north {северная сторона} east {восточная сторона} south {южная сторона} center {в центре} other {западная сторона}}",
+        "arrive": "Вы на месте: {name} · {unit}"
       }
     }
   },

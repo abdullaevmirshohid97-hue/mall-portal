@@ -17,6 +17,7 @@ import {
 } from "@/lib/map/doc";
 import { bbox, centroid, insideOrOn, type Point } from "@/lib/map/geometry";
 import { formatUzs } from "@/lib/products";
+import { findRoute, startZones, type Route, type Step } from "@/lib/map/route";
 import { matchesWords, queryWords, searchKeyOf } from "@/lib/search";
 import { FloorArt, type StoreInfo } from "@/components/map/FloorArt";
 import { GlyphIcon } from "@/components/map/icons";
@@ -107,20 +108,27 @@ export function PublicMap({
     [categories],
   );
 
-  const start = placed.find((p) => p.store.slug === initial.store);
+  const opened = placed.find((p) => p.store.slug === initial.store);
   const [floorId, setFloorId] = useState(
-    start?.floor.id ??
+    opened?.floor.id ??
       floors.find((f) => f.id === initial.floor)?.id ??
       floors[0]?.id,
   );
   const [selected, setSelected] = useState<string | null>(
-    start?.store.id ?? null,
+    opened?.store.id ?? null,
   );
   const [category, setCategory] = useState<string | null>(
     categories.find((c) => c.slug === initial.category)?.id ?? null,
   );
   const [q, setQ] = useState("");
   const [searchOpen, setSearchOpen] = useState(false);
+  // Route (F5): from an entrance or QR sticker to the selected store.
+  const starts = useMemo(() => startZones(doc), [doc]);
+  const [routing, setRouting] = useState(false);
+  const [fromId, setFromId] = useState(
+    starts.find((x) => x.zone.id === initial.from)?.zone.id ?? starts[0]?.zone.id ?? "",
+  );
+  const [onlyLift, setOnlyLift] = useState(false);
   const floor = floors.find((f) => f.id === floorId) ?? floors[0];
 
   // "You are here": a QR or entrance zone named in ?from= (kiosk stickers).
@@ -170,6 +178,7 @@ export function PublicMap({
   }, []);
 
   const selectStore = (id: string | null, focus = false) => {
+    if (id !== selected) setRouting(false);
     setSelected(id);
     const hit = id ? placed.find((p) => p.store.id === id) : undefined;
     const r = svgRef.current?.getBoundingClientRect();
@@ -195,6 +204,7 @@ export function PublicMap({
     vp.setView(screenFit(f));
     syncUrl({ store: undefined, floor: f.id });
     if (
+      !routing &&
       selected &&
       !placed.some((p) => p.store.id === selected && p.floor.id === f.id)
     )
@@ -269,6 +279,44 @@ export function PublicMap({
     ? placed.find((p) => p.store.id === selected)
     : undefined;
   const selZone = sel && sel.floor.id === floor?.id ? sel.zone.id : null;
+  const route = useMemo<Route | null>(
+    () => (routing && sel && fromId ? findRoute(doc, fromId, sel.zone.id, { onlyLift }) : null),
+    [routing, sel, fromId, onlyLift, doc],
+  );
+  const start = starts.find((x) => x.zone.id === fromId);
+  const legHere = route?.legs.find((l) => l.floorId === floor?.id);
+  const youHere = routing
+    ? start && start.floor.id === floor?.id
+      ? centroid(start.zone.points)
+      : null
+    : youAt && youAt.floorId === floor?.id
+      ? youAt.point
+      : null;
+  // On a phone the sheet covers the lower half: aim the view at the leg itself.
+  const legView = (f: Floor, r: Route | null) => {
+    const leg = r?.legs.find((l) => l.floorId === f.id);
+    if (!leg) return screenFit(f);
+    const b = bbox(leg.points);
+    return screenFit(f, [b.x + b.w / 2, b.y + b.h / 2]);
+  };
+  const beginRoute = (from = fromId, lift = onlyLift) => {
+    if (!sel) return;
+    setRouting(true);
+    const r = findRoute(doc, from, sel.zone.id, { onlyLift: lift });
+    const first = floors.find((f) => f.id === (r?.legs[0]?.floorId ?? start?.floor.id));
+    if (first) {
+      setFloorId(first.id);
+      vp.setView(legView(first, r));
+    }
+  };
+  const zoneName = (z: Zone, f: Floor) =>
+    (z.label ? pickText(z.label, locale) : t(`startType.${z.type === "qr" ? "qr" : "entrance"}`)) + ` · ${floorName(f)}`;
+  const stepText = (st: Step): string => {
+    if (st.kind === "walk") return t("step.walk", { side: st.side, m: st.meters });
+    if (st.kind === "ride")
+      return t("step.ride", { side: st.side, via: st.via, to: levelLabel(st.toLevel), up: st.toLevel > st.fromLevel ? "yes" : "no" });
+    return t("step.arrive", { name: sel ? pickText(sel.store.name, locale) : "", unit: sel?.store.unit ?? "" });
+  };
   const floorName = (f: Floor) =>
     pickText(f.name, locale) || levelLabel(f.level);
 
@@ -301,7 +349,8 @@ export function PublicMap({
             highlight={highlight}
             dim={highlight.size > 0}
             selectedId={selZone}
-            you={youAt && youAt.floorId === floor.id ? youAt.point : null}
+            you={youHere}
+            route={legHere?.points}
           />
         </svg>
 
@@ -571,7 +620,83 @@ export function PublicMap({
               </p>
             )}
 
-            {sel.store.products.length > 0 && (
+            {routing && (
+              <section className="mt-4" aria-label={t("route")}>
+                <label className="block text-xs font-bold tracking-wide text-ink-3 uppercase" htmlFor="route-from">
+                  {t("from")}
+                </label>
+                <select
+                  id="route-from"
+                  value={fromId}
+                  onChange={(e) => {
+                    setFromId(e.target.value);
+                    beginRoute(e.target.value);
+                  }}
+                  className="mt-1 w-full rounded-[12px] border border-line bg-surface px-3 py-2 text-sm"
+                >
+                  {starts.map((x) => (
+                    <option key={x.zone.id} value={x.zone.id}>
+                      {zoneName(x.zone, x.floor)}
+                    </option>
+                  ))}
+                </select>
+                <label className="mt-2 flex items-center gap-2 text-sm">
+                  <input
+                    type="checkbox"
+                    checked={onlyLift}
+                    onChange={(e) => {
+                      setOnlyLift(e.target.checked);
+                      beginRoute(fromId, e.target.checked);
+                    }}
+                    className="size-4 accent-[#b8892e]"
+                  />
+                  {t("onlyLift")}
+                </label>
+                {route ? (
+                  <>
+                    <p className="mt-3 text-lg font-extrabold">
+                      {t("summary", { min: Math.max(1, Math.round(route.seconds / 60)), m: route.meters })}
+                    </p>
+                    <ol className="mt-2 grid gap-1.5">
+                      {route.steps.map((st, i) => {
+                        const fid = st.kind === "ride" ? st.toFloorId : st.floorId;
+                        return (
+                          <li key={i}>
+                            <button
+                              type="button"
+                              onClick={() => {
+                                const f = floors.find((x) => x.id === fid);
+                                if (f) {
+                                  setFloorId(f.id);
+                                  vp.setView(legView(f, route));
+                                }
+                              }}
+                              className="flex w-full items-start gap-3 rounded-[14px] px-2 py-2 text-left text-sm hover:bg-ink/5 aria-[current=true]:bg-[#f3e8cf]"
+                              aria-current={st.kind !== "ride" && fid === floor.id ? "true" : undefined}
+                            >
+                              <span className="grid size-7 shrink-0 place-items-center rounded-full bg-[linear-gradient(135deg,#e2bf6e,#b8892e)] text-white">
+                                {st.kind === "ride" ? (
+                                  <GlyphIcon name={st.via} className="size-4" />
+                                ) : st.kind === "arrive" ? (
+                                  <GlyphIcon name="pin" className="size-4" />
+                                ) : (
+                                  <span className="text-xs font-bold">{i + 1}</span>
+                                )}
+                              </span>
+                              <span className="pt-1">{stepText(st)}</span>
+                            </button>
+                          </li>
+                        );
+                      })}
+                    </ol>
+                  </>
+                ) : (
+                  <p className="mt-3 rounded-[12px] bg-warning-soft p-3 text-sm">{t("noRoute")}</p>
+                )}
+              </section>
+            )}
+
+            {!routing && sel.store.products.length > 0 && (
               <>
                 <h3 className="mt-4 mb-2 text-sm font-bold tracking-wide text-ink-3 uppercase">
                   {t("products")}
@@ -621,11 +746,20 @@ export function PublicMap({
             )}
           </div>
           <div className="flex gap-2 border-t border-line/60 p-4">
+            {starts.length > 0 && (
+              <button
+                type="button"
+                onClick={() => (routing ? setRouting(false) : beginRoute())}
+                className="btn flex-1 justify-center border-[#b8892e] bg-[linear-gradient(135deg,#e2bf6e,#b8892e)] text-white"
+              >
+                {routing ? t("hideRoute") : t("route")}
+              </button>
+            )}
             <Link
               href={`/${locale}/stores/${sel.store.slug}`}
               className="btn btn-primary flex-1 justify-center"
             >
-              {sel.store.productCount > 0
+              {routing ? t("openStore") : sel.store.productCount > 0
                 ? t("openStoreCount", { n: sel.store.productCount })
                 : t("openStore")}
             </Link>

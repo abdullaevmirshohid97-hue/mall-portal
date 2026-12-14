@@ -82,6 +82,21 @@
         "escalator": "Eskalator",
         "stairs": "Zina",
         "wc": "WC"
+      },
+      "route": "Yo'l ko'rsatish",
+      "hideRoute": "Yo'lni yopish",
+      "from": "Qayerdan",
+      "onlyLift": "Faqat lift (aravacha bilan)",
+      "summary": "≈ {min} daqiqa · {m} m",
+      "noRoute": "Bu do'konga yo'l topilmadi: xaritada yo'lak ulanmagan.",
+      "startType": {
+        "entrance": "Kirish",
+        "qr": "QR nuqta"
+      },
+      "step": {
+        "walk": "{side, select, north {Shimol} east {Sharq} south {Janub} other {G'arb}} tomonga {m} m yuring",
+        "ride": "{side, select, north {Shimoliy} east {Sharqiy} south {Janubiy} center {Markaziy} other {G'arbiy}} {via, select, lift {lift} escalator {eskalator} other {zina}} orqali {to}-qavatga {up, select, yes {chiqing} other {tushing}}",
+        "arrive": "Manzil: {name} · {unit}"
       }
     }
   },
