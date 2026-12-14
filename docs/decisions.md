@@ -11,6 +11,11 @@ Rejected: <alternatives and why not>
 Revisit when: <the condition that would change it>
 -->
 
+## 2026-12-14 — Promotions and ads are open to everyone (site visitors, registered customers, mall subscribers); no per-store consent gate (supersedes the consent part of "Each store has its own customer base" below)
+Why: Developer's correction on 2026-12-14: anyone who visits the website, registers or subscribes to the mall sees and receives promotional messages; there is no barrier. Stores still see only their own customer base. Customers get notifications by default and can unsubscribe; per-store marketing_consent is removed from store_customers.
+Rejected: Per-store marketing consent (added by the AI as an assumption; the developer does not want it).
+Revisit when: The customer's lawyers require explicit consent for a channel such as SMS (OPEN_QUESTIONS #38).
+
 ## 2026-12-14 — Three entry points on separate subdomains (site, admin, cabinet) served by one Next.js app with host-based routing; self-signup only for customers on the site, staff accounts by superadmin invite
 Why: Developer's decision on 2026-12-14: the website, the superadmin panel and the store owners' cabinet are separate, and only customers register through the website. One app and one deploy keep the 2-week R1 realistic; middleware routes by Host, each host has its own host-only session cookie, and customers and staff live in separate tables with separate login flows, so a customer session can never open admin or cabinet. admin.[domain] can get an IP allowlist in Caddy. Tenants with payment permission must use 2FA because key changes require 2FA re-confirmation (F31).
 Rejected: Three separate Next.js apps (three builds and deploys, shared code duplicated); one host with /admin and /cabinet paths (shared cookies, no separate access rules per host); open signup for staff.
