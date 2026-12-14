@@ -1,20 +1,17 @@
 import type { Metadata } from "next";
-import { Cormorant_Garamond, Inter } from "next/font/google";
+import { Manrope } from "next/font/google";
 import { notFound } from "next/navigation";
 import { NextIntlClientProvider } from "next-intl";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { HTML_LANG, LOCALES, isLocale } from "@/lib/routing";
+import { themeBootScript } from "@/lib/theme";
 import "../globals.css";
 
-const inter = Inter({
-  variable: "--font-inter",
-  subsets: ["latin", "cyrillic", "cyrillic-ext"],
-});
-
-const cormorant = Cormorant_Garamond({
-  variable: "--font-cormorant",
-  weight: ["500", "600"],
-  subsets: ["latin", "cyrillic", "cyrillic-ext"],
+// Manrope: has full Cyrillic for /cy and /ru (Plus Jakarta Sans from the
+// concept has only cyrillic-ext, so Russian would fall back to another font).
+const manrope = Manrope({
+  variable: "--font-manrope",
+  subsets: ["latin", "latin-ext", "cyrillic", "cyrillic-ext"],
 });
 
 export function generateStaticParams() {
@@ -41,8 +38,13 @@ export default async function LocaleLayout({
   return (
     <html
       lang={HTML_LANG[locale]}
-      className={`${inter.variable} ${cormorant.variable} h-full antialiased`}
+      className={`${manrope.variable} h-full antialiased`}
+      // data-theme is set by the boot script before React hydrates.
+      suppressHydrationWarning
     >
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: themeBootScript() }} />
+      </head>
       <body className="min-h-full flex flex-col font-sans">
         <NextIntlClientProvider>{children}</NextIntlClientProvider>
       </body>

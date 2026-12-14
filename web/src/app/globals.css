@@ -1,33 +1,234 @@
 @import "tailwindcss";
 
-/* v3 design tokens (design canvas, 2026-12-14) */
+/* Design system v2 (docs/design/concept-v2-day.html, decision 2026-12-14).
+   Day is the base; night switches on in the evening or with device dark mode
+   (src/lib/theme.ts sets <html data-theme> before the first paint). */
+@custom-variant night (&:where([data-theme=night], [data-theme=night] *));
+
 :root {
-  --navy: #0f1828;
-  --panel: #16233a;
-  --line: #2a3852;
-  --paper: #fbf9f5;
-  --sand: #f4f1ea;
-  --ink: #142033;
-  --gold: #c29a52;
-  --gold-light: #e2c48c;
-  --gold-text: #7a5c27;
+  color-scheme: light;
+  --canvas: #f6f4f0;
+  --surface: #ffffff;
+  --ink: #0f1115;
+  --ink-2: #4a4c52; /* 8:1 on canvas */
+  --ink-3: #66686e; /* 5:1 on canvas, small labels */
+  --line: rgb(15 17 21 / 0.09);
+  --primary: #0f1115; /* black buttons: white on coral fails AA at 14px */
+  --on-primary: #ffffff;
+
+  --coral: #ff5b3a;
+  --coral-ink: #b8321a; /* coral that is safe for small text */
+  --sun: #ffb21e;
+  --sky: #2f7bff;
+  --mint: #12b886;
+  --violet: #7c5cff;
+
+  --glass: rgb(255 255 255 / 0.58);
+  --glass-2: rgb(255 255 255 / 0.8);
+  --edge: rgb(255 255 255 / 0.9);
+  --glass-shadow: inset 0 1px 0 rgb(255 255 255 / 0.9), 0 18px 50px rgb(30 34 60 / 0.1);
+  --blob: 0.5;
+  --scene: linear-gradient(180deg, #fbfaf7 0%, #f6f4f0 60%, #efece6 100%);
+}
+
+[data-theme="night"] {
+  color-scheme: dark;
+  --canvas: #0a0a0c;
+  --surface: #141418;
+  --ink: #f4efe6;
+  --ink-2: #c9c3b8;
+  --ink-3: #a09a90;
+  --line: rgb(255 255 255 / 0.1);
+  --primary: #f1e2c4; /* champagne, from the night concept v1 */
+  --on-primary: #1a1408;
+  --coral-ink: #ff9b85;
+
+  --glass: rgb(255 255 255 / 0.05);
+  --glass-2: rgb(255 255 255 / 0.09);
+  --edge: rgb(255 255 255 / 0.13);
+  --glass-shadow: inset 0 1px 0 rgb(255 255 255 / 0.12), 0 20px 60px rgb(0 0 0 / 0.45);
+  --blob: 0.2;
+  --scene: linear-gradient(180deg, #07070a 0%, #0d0d12 55%, #151219 100%);
 }
 
 @theme inline {
-  --color-navy: var(--navy);
-  --color-panel: var(--panel);
-  --color-line: var(--line);
-  --color-paper: var(--paper);
-  --color-sand: var(--sand);
+  --color-canvas: var(--canvas);
+  --color-surface: var(--surface);
   --color-ink: var(--ink);
-  --color-gold: var(--gold);
-  --color-gold-light: var(--gold-light);
-  --color-gold-text: var(--gold-text);
-  --font-sans: var(--font-inter);
-  --font-serif: var(--font-cormorant);
+  --color-ink-2: var(--ink-2);
+  --color-ink-3: var(--ink-3);
+  --color-line: var(--line);
+  --color-primary: var(--primary);
+  --color-on-primary: var(--on-primary);
+  --color-coral: var(--coral);
+  --color-coral-ink: var(--coral-ink);
+  --color-sun: var(--sun);
+  --color-sky: var(--sky);
+  --color-mint: var(--mint);
+  --color-violet: var(--violet);
+  --font-sans: var(--font-manrope), system-ui, sans-serif;
 }
 
 body {
-  background: var(--paper);
+  background: var(--canvas);
   color: var(--ink);
+  transition: background-color 0.4s, color 0.4s;
+}
+
+@layer components {
+  .glass {
+    background: linear-gradient(135deg, var(--glass-2), var(--glass));
+    border: 1px solid var(--edge);
+    backdrop-filter: blur(24px) saturate(160%);
+    -webkit-backdrop-filter: blur(24px) saturate(160%);
+    box-shadow: var(--glass-shadow);
+  }
+
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.6em;
+    white-space: nowrap;
+    border-radius: 999px;
+    padding: 0.9em 1.5em;
+    font-size: 14px;
+    font-weight: 600;
+    line-height: 1;
+    color: var(--ink);
+    transition: transform 0.3s, opacity 0.3s;
+  }
+  .btn:hover {
+    transform: translateY(-1px);
+  }
+  .btn:disabled,
+  .btn[aria-disabled="true"] {
+    opacity: 0.6;
+    transform: none;
+    cursor: not-allowed;
+  }
+  .btn-primary {
+    background: var(--primary);
+    color: var(--on-primary);
+    box-shadow: 0 10px 26px rgb(15 17 21 / 0.22);
+  }
+
+  .chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.55em;
+    border-radius: 999px;
+    padding: 0.6em 1.05em;
+    font-size: 13px;
+    font-weight: 500;
+    line-height: 1;
+  }
+
+  .eyebrow {
+    font-size: 11px;
+    font-weight: 700;
+    line-height: 1;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    color: var(--ink-3);
+  }
+
+  .text-grad {
+    background: linear-gradient(100deg, var(--coral), var(--sun) 35%, var(--violet) 70%, var(--coral));
+    background-size: 200% 100%;
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    animation: shine 9s linear infinite;
+  }
+
+  /* Background scene: soft colour blobs that the glass panels blur. */
+  .scene {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    background: var(--scene);
+    pointer-events: none;
+  }
+  .scene .blob {
+    position: absolute;
+    border-radius: 50%;
+    filter: blur(70px);
+    opacity: var(--blob);
+    animation: roam 18s ease-in-out infinite alternate;
+  }
+}
+
+@keyframes shine {
+  to {
+    background-position: -200% 0;
+  }
+}
+@keyframes roam {
+  to {
+    transform: translate(-40px, 30px) scale(1.08);
+  }
+}
+@keyframes float {
+  50% {
+    transform: translateY(-10px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+/* Floor map pieces (home illustration now, the real map in Stage 3). */
+@layer components {
+  .map-room {
+    fill: var(--surface);
+    stroke: var(--line);
+    stroke-width: 1.4;
+  }
+  .map-room-dest {
+    fill: color-mix(in srgb, var(--coral) 14%, var(--surface));
+    stroke: var(--coral);
+    stroke-width: 2.5;
+  }
+  .map-label {
+    fill: var(--ink-3);
+    font-size: 22px;
+    font-weight: 600;
+  }
+  .map-route {
+    fill: none;
+    stroke-width: 7;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    stroke-dasharray: 14 12;
+    animation: flow 1.2s linear infinite;
+  }
+  .map-pulse {
+    fill: var(--sky);
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: pulse 2s ease-out infinite;
+  }
+}
+
+@keyframes flow {
+  to {
+    stroke-dashoffset: -26;
+  }
+}
+@keyframes pulse {
+  0% {
+    opacity: 0.6;
+    transform: scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(3.4);
+  }
 }
