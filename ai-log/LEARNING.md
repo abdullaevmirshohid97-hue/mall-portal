@@ -89,3 +89,11 @@
 - **Tekshiruv savoli:** Nega ilova bazaga jadval egasi (`mall_owner`) roli bilan ulanmasligi kerak?
 - **Javob (2026-12-14):** "Mall owner alohida subdomen bo'lib ishlaydi, env ga kiritaman" — savol noto'g'ri tushunildi: `mall_owner` majmua egasi emas, PostgreSQL foydalanuvchisi edi. Nom chalkash bo'lgani uchun `db_migrator` / `db_app` ga o'zgartirildi (lessons.md). To'g'ri javob: egasi roli RLS ni chetlab o'tadi va jadvalni o'chira oladi; ilova shu rol bilan ishlasa, bitta xato yoki SQL injection butun bazani ochadi yoki buzadi.
 - **Holat:** needs review
+
+## 2026-12-14 — Subdomenlar, host-only cookie va mijoz/xodim ajratish
+- **Faza / stage:** 3 (Planning), Stage 1 da quriladi
+- **Qaror / vaziyat:** Sayt, superadmin paneli va do'kon kabineti alohida subdomenlarda, lekin bitta Next.js ilovada (`Host` bo'yicha yo'naltirish). Mijozlar faqat saytda ro'yxatdan o'tadi; xodimlar faqat taklif bilan. Do'kon faqat o'z mijozlarini ko'radi.
+- **Nega:** Brauzer cookie ni u qo'yilgan hostga yuboradi. Cookie `Domain` siz (host-only) qo'yilsa, `[domen]` dagi mijoz sessiyasi `admin.[domen]` ga umuman yuborilmaydi — bu bepul va kuchli ajratish. Uchta alohida ilova o'rniga bitta ilova: bitta build va deploy, kod takrorlanmaydi. Mijoz va xodim alohida jadvalda — mijoz xato bilan xodim huquqini ololmaydi.
+- **Muqobil:** Uchta alohida Next.js ilova — jamoalar yoki reliz sikllari har xil bo'lsa yaxshi, lekin 2 haftaga og'ir; bitta host `/admin` yo'li bilan — oddiy, lekin cookie va kirish qoidalari umumiy.
+- **Tekshiruv savoli:** Nega cookie ga `Domain=.[domen]` qo'ysak, ajratish buziladi?
+- **Holat:** needs review
