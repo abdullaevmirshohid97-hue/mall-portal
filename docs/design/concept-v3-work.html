@@ -162,6 +162,58 @@ label.f{display:grid;gap:6px;font-weight:600;font-size:13px}
 .filter{display:flex;gap:8px;padding:12px 18px;border-bottom:1px solid var(--line)}
 .compare{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-top:18px}
 .compare div{border-radius:12px;padding:18px;font-size:13px}
+
+/* ===== v3.1: images, POS, stock count, staff ===== */
+.ph{position:relative;border-radius:10px;overflow:hidden;display:grid;place-items:center;font-size:64px;color:rgba(27,36,51,.75)}
+.ph::after{content:attr(data-r);position:absolute;left:8px;bottom:8px;font-size:11px;font-weight:600;background:rgba(255,255,255,.85);color:#1B2433;border-radius:6px;padding:1px 6px}
+.ph[data-r=""]::after{display:none}
+td.num{white-space:nowrap}
+.g1{background:linear-gradient(160deg,#E9DCCB,#C9B49A)} .g2{background:linear-gradient(160deg,#DCE6F2,#A9BFD9)}
+.g3{background:linear-gradient(160deg,#F2E3E3,#D9AFAF)} .g4{background:linear-gradient(160deg,#E3EEE6,#A9CBB4)}
+.g5{background:linear-gradient(160deg,#EEE8F5,#BFB0D9)} .g6{background:linear-gradient(160deg,#F5EEDC,#D9C38F)}
+.pgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;padding:18px}
+.pcard{background:var(--surface);border:1px solid var(--line);border-radius:12px;overflow:hidden;position:relative}
+.pcard .ph{aspect-ratio:4/5;border-radius:0;font-size:84px}
+.pcard .pb{padding:10px 12px}
+.pcard .pb b{display:block;font-size:14px}
+.pcard .pb span{font-size:13px;color:var(--ink-2)}
+.grip{position:absolute;top:8px;left:8px;background:rgba(255,255,255,.92);border-radius:7px;padding:2px 7px;font-weight:700;color:#4A5568;font-size:13px}
+.pcard.drag{transform:rotate(-2deg) translateY(-6px);box-shadow:0 18px 36px rgba(19,28,43,.25);border-color:var(--lapis)}
+.dropslot{border:2px dashed var(--lapis);background:var(--lapis-soft);border-radius:12px;display:grid;place-items:center;color:var(--lapis);font-weight:600}
+.qual{position:absolute;top:8px;right:8px;font-size:11px;font-weight:700;border-radius:6px;padding:1px 6px}
+.q-ok{background:var(--success-soft);color:var(--success)} .q-low{background:var(--warning-soft);color:var(--warning)}
+.shop{display:grid;grid-template-columns:96px 680px 1fr;gap:18px;padding:24px;background:#FFFFFF;border-radius:14px;border:1px solid #D5DAE1;box-shadow:0 10px 30px rgba(19,28,43,.14)}
+.thumbs{display:grid;gap:10px;align-content:start}
+.thumbs .ph{aspect-ratio:4/5;width:96px;font-size:30px;border:2px solid transparent}
+.thumbs .ph.on{border-color:#1F5FBF}
+.hero-img{aspect-ratio:4/5;font-size:260px;width:100%}
+.zoom{position:absolute;right:14px;top:14px;background:rgba(255,255,255,.92);border-radius:999px;padding:6px 12px;font-size:13px;font-weight:600;color:#1B2433}
+.pos{display:grid;grid-template-columns:1fr 400px;min-height:720px}
+.pos .left{padding:20px;display:grid;gap:14px;align-content:start}
+.pos .right{background:var(--surface);border-left:1px solid var(--line);display:flex;flex-direction:column}
+.sellers{display:flex;gap:8px;flex-wrap:wrap}
+.seller{display:flex;align-items:center;gap:8px;border:1px solid var(--line-strong);border-radius:999px;padding:4px 12px 4px 4px;font-weight:600;background:var(--surface)}
+.seller i{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-size:12px;background:var(--subtle);color:var(--ink-2)}
+.seller.on{border-color:var(--lapis);background:var(--lapis-soft);color:var(--lapis)} .seller.on i{background:var(--lapis);color:#fff}
+.tiles{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.tile{background:var(--surface);border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.tile .ph{aspect-ratio:1/1;border-radius:0;font-size:56px}
+.tile div.t{padding:8px 10px;font-size:13px} .tile b{display:block}
+.line{display:flex;gap:10px;align-items:center;padding:12px 18px;border-bottom:1px solid var(--line)}
+.line .ph{width:48px;height:60px;font-size:26px;flex:none}
+.line p{flex:1;font-size:13px;color:var(--ink-2)} .line p b{display:block;color:var(--ink);font-size:14px}
+.total{margin-top:auto;padding:16px 18px;border-top:1px solid var(--line);background:var(--subtle);display:grid;gap:10px}
+.total .r{display:flex;justify-content:space-between;font-size:13px;color:var(--ink-2)}
+.total .big{font-size:24px;font-weight:700;color:var(--ink)}
+.paybtns{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
+.btn-xl{height:52px;font-size:16px;justify-content:center}
+.diff-plus{color:var(--success);font-weight:700} .diff-minus{color:var(--danger);font-weight:700} .diff-0{color:var(--ink-3)}
+.progress{height:8px;border-radius:99px;background:var(--line);overflow:hidden}.progress b{display:block;height:100%;background:var(--lapis)}
+.scan{display:flex;gap:12px;align-items:center;padding:14px 18px;background:var(--lapis-soft);border-bottom:1px solid var(--line);color:var(--lapis);font-weight:600}
+.plan{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.plan div{border:1.5px solid var(--line-strong);border-radius:10px;padding:12px;font-size:13px;color:var(--ink-2)}
+.plan div b{display:block;color:var(--ink);font-size:14px;margin-bottom:2px}
+.plan div.on{border-color:var(--lapis);background:var(--lapis-soft)}
 </style>
 </head>
 <body>
@@ -387,6 +439,175 @@ label.f{display:grid;gap:6px;font-weight:600;font-size:13px}
           <tr><td><div class="prod"><div class="thumb">🧥</div>Qishki palto, jun</div></td><td><span class="pill p-bad">Tugadi</span></td><td class="num">1 290 000</td><td><span class="step"><span>−</span><b>0</b><span>+</span></span></td></tr>
           <tr><td><div class="prod"><div class="thumb">🧣</div>Kashmir sharf</div></td><td><span class="pill p-warn">Kam: 2</span></td><td class="num">340 000</td><td><span class="step"><span>−</span><b>2</b><span>+</span></span></td></tr>
         </table></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+
+<!-- ============ 7. PRODUCT GRID ============ -->
+<section id="products">
+  <h2>7. Tovarlar — katta rasmlar va rasmga qarab saralash</h2>
+  <p class="lead" style="margin-bottom:16px">Tovarlar ro'yxati jadval emas, rasm tasmasi: do'konchi tovarni rasmidan taniydi. Kartani sudrab (drag) joyini o'zgartiradi — saytda ham shu tartibda chiqadi. Har rasmda sifat belgisi: <b>4K ✓</b> yoki <b>Past sifat</b> (1600 px dan kichik).</p>
+  <div class="app" style="min-height:760px">
+    <aside class="side">
+      <div class="brand"><i></i>POYTAXT</div>
+      <div class="store-pick"><small>Do'kon</small><b>Sharq Libos</b> · A-112</div>
+      <nav class="nav">
+        <a href="#">Bosh sahifa</a><div class="nav-l">Ish</div>
+        <a href="#">Sotuv (kassa)<span class="k">S</span></a><a href="#" class="on">Tovarlar<span class="k">T</span></a><a href="#">Ombor<span class="badge">4</span></a><a href="#">Aksiyalar<span class="k">A</span></a><a href="#">Buyurtmalar</a>
+        <div class="nav-l">Jamoa</div><a href="#">Xodimlar va oylik</a><a href="#">Hisobotlar</a>
+      </nav>
+    </aside>
+    <div class="main">
+      <div class="top"><div class="search">Tovar qidirish</div><div class="quick"><span class="btn">Ro'yxat ☰</span><span class="btn" style="border-color:var(--lapis);color:var(--lapis)">Rasmlar ▦</span><span class="btn btn-primary">+ Tovar</span></div></div>
+      <div class="content" style="padding:0">
+        <div class="tabs" style="background:var(--surface)"><span class="on">Hammasi 148</span><span>Ustki kiyim 22</span><span>Ayollar 41</span><span>Aksessuar 30</span><span style="margin-left:auto;color:var(--lapis)">Tartib: qo'lda (sudrab) ▾</span></div>
+        <div class="pgrid">
+          <div class="pcard"><span class="grip">⠿ 1</span><span class="qual q-ok">4K ✓</span><div class="ph g1" data-r="3840×4800">🧥</div><div class="pb"><b>Jun qishki palto</b><span>1 290 000 so'm · qoldiq 12</span></div></div>
+          <div class="pcard drag"><span class="grip">⠿ 2</span><span class="qual q-ok">2K ✓</span><div class="ph g2" data-r="2048×2560">👗</div><div class="pb"><b>Ipak ko'ylak</b><span>720 000 so'm · qoldiq 14</span></div></div>
+          <div class="dropslot">Shu yerga qo'yish</div>
+          <div class="pcard"><span class="grip">⠿ 4</span><span class="qual q-low">Past sifat</span><div class="ph g3" data-r="900×1125">🧣</div><div class="pb"><b>Kashmir sharf</b><span>340 000 so'm · qoldiq 2</span></div></div>
+          <div class="pcard"><span class="grip">⠿ 5</span><span class="qual q-ok">4K ✓</span><div class="ph g4" data-r="3000×3750">👢</div><div class="pb"><b>Charm etik</b><span>890 000 so'm · qoldiq 1</span></div></div>
+          <div class="pcard"><span class="grip">⠿ 6</span><span class="qual q-ok">4K ✓</span><div class="ph g5" data-r="3840×4800">👜</div><div class="pb"><b>Teri sumka</b><span>1 150 000 so'm · qoldiq 6</span></div></div>
+          <div class="pcard"><span class="grip">⠿ 7</span><span class="qual q-ok">2K ✓</span><div class="ph g6" data-r="2160×2700">🧤</div><div class="pb"><b>Teri qo'lqop</b><span>160 000 so'm · qoldiq 3</span></div></div>
+          <div class="pcard"><span class="grip">⠿ 8</span><span class="qual q-ok">4K ✓</span><div class="ph g2" data-r="3840×4800">👔</div><div class="pb"><b>Klassik ko'ylak</b><span>410 000 so'm · qoldiq 20</span></div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 8. CUSTOMER VIEW ============ -->
+<section id="customer">
+  <h2>8. Mijoz ko'radigan tovar sahifasi — rasm asosiy o'rinda</h2>
+  <p class="lead" style="margin-bottom:16px">Rasm ekranning 60% qismini egallaydi, bosilsa to'liq ekran va kattalashtirish (zoom) — matoning tuzilishi ham ko'rinadi. Telefon, kiosk va 4K reklama ekrani uchun har biriga mos o'lchamdagi nusxa avtomatik tayyorlanadi.</p>
+  <div class="shop">
+    <div class="thumbs"><div class="ph g1 on" data-r="1">🧥</div><div class="ph g6" data-r="2">🧵</div><div class="ph g2" data-r="3">🏷</div><div class="ph g4" data-r="4">📐</div></div>
+    <div style="position:relative"><div class="ph g1 hero-img" data-r="Asl rasm 3840×4800 · ekranga 1600 px, zoomda 3840 px">🧥</div><span class="zoom">🔍 Kattalashtirish</span></div>
+    <div style="display:grid;gap:14px;align-content:start;color:#1B2433">
+      <div class="kicker" style="margin:0">Sharq Libos · 1-qavat · A-112</div>
+      <div style="font-size:28px;font-weight:700;letter-spacing:-.02em;line-height:1.2">Jun qishki palto</div>
+      <div style="display:flex;gap:10px;align-items:baseline"><span style="font-size:28px;font-weight:700">1 032 000 so'm</span><s style="color:#667085">1 290 000</s><span class="pill p-bad" style="background:#FDECEA;color:#B42318">−20%</span></div>
+      <div style="font-size:13px;color:#4A5568">O'lcham</div>
+      <div style="display:flex;gap:8px"><span class="btn btn-sm">S</span><span class="btn btn-sm" style="border-color:#1F5FBF;color:#1F5FBF;background:#EAF1FC">M</span><span class="btn btn-sm">L</span><span class="btn btn-sm" style="color:#98A2B3;text-decoration:line-through">XL</span></div>
+      <span class="pill p-ok" style="background:#E6F4EC;color:#16794C;width:max-content">Do'konda bor: 12 dona</span>
+      <span class="btn btn-primary btn-xl" style="background:#F5A524;border-color:#F5A524">Yo'lni ko'rsatish — 2 daqiqa</span>
+      <span class="btn btn-xl" style="justify-content:center">Saqlab qo'yish ♡</span>
+      <div style="font-size:13px;color:#4A5568;line-height:1.6">100% merino jun, Italiya matosi. Qo'lda tikilgan yoqa. Kimyoviy tozalash.</div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 9. POS ============ -->
+<section id="pos">
+  <h2>9. Sotuv (kassa) — sotuvchi nomi bilan</h2>
+  <p class="lead" style="margin-bottom:16px">Kassada avval sotuvchi tanlanadi (yoki o'z PIN kodi bilan kiradi). <b>To'landi</b> bosilganda: tovar "sotildi" bo'lib yoziladi, ombordan qoldiq kamayadi, sotuv shu xodimning KPI siga qo'shiladi.</p>
+  <div class="app">
+    <aside class="side">
+      <div class="brand"><i></i>POYTAXT</div>
+      <div class="store-pick"><small>Do'kon</small><b>Sharq Libos</b> · A-112</div>
+      <nav class="nav">
+        <a href="#">Bosh sahifa</a><div class="nav-l">Ish</div>
+        <a href="#" class="on">Sotuv (kassa)<span class="k">S</span></a><a href="#">Tovarlar<span class="k">T</span></a><a href="#">Ombor<span class="badge">4</span></a><a href="#">Aksiyalar<span class="k">A</span></a><a href="#">Buyurtmalar</a>
+        <div class="nav-l">Jamoa</div><a href="#">Xodimlar va oylik</a><a href="#">Hisobotlar</a>
+      </nav>
+    </aside>
+    <div class="main">
+      <div class="top"><div class="search" style="max-width:560px">▮▯▮ Shtrix-kodni skanerlang yoki tovar nomini yozing</div><div class="quick"><span class="btn">Qaytarish</span><span class="btn">Kechiktirilgan chek</span></div></div>
+      <div class="pos">
+        <div class="left">
+          <div><div class="kicker">Kim sotyapti</div><div class="sellers"><span class="seller on"><i>AN</i>Anvar</span><span class="seller"><i>MS</i>Malika</span><span class="seller"><i>JR</i>Jasur</span><span class="seller"><i>+</i>PIN bilan kirish</span></div></div>
+          <div class="tiles">
+            <div class="tile"><div class="ph g2" data-r="">👖</div><div class="t"><b>Klassik shim</b>380 000</div></div>
+            <div class="tile"><div class="ph g4" data-r="">👕</div><div class="t"><b>Paxta futbolka</b>150 000</div></div>
+            <div class="tile"><div class="ph g2" data-r="">👔</div><div class="t"><b>Klassik ko'ylak</b>410 000</div></div>
+            <div class="tile"><div class="ph g6" data-r="">👟</div><div class="t"><b>Krossovka</b>690 000</div></div>
+          </div>
+        </div>
+        <div class="right">
+          <div class="card-h"><b>Chek №1048</b><span class="pill p-info">Sotuvchi: Anvar</span></div>
+          <div class="line"><div class="ph g2" data-r="">👖</div><p><b>Klassik shim · 32</b>380 000 × 2</p><b>760 000</b></div>
+          <div class="line"><div class="ph g2" data-r="">👔</div><p><b>Klassik ko'ylak · M</b>410 000 × 1</p><b>410 000</b></div>
+          <div class="total">
+            <div class="r"><span>Tovarlar</span><span>3 dona</span></div>
+            <div class="r"><span>Anvar KPI (5%)</span><span>+58 500</span></div>
+            <div class="r" style="align-items:baseline"><span>Jami</span><span class="big">1 170 000 so'm</span></div>
+            <div class="paybtns"><span class="btn">Naqd</span><span class="btn">Karta</span><span class="btn">Click / Payme</span></div>
+            <span class="btn btn-primary btn-xl">To'landi — sotildi deb yozish <span class="kbd">F9</span></span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 10. STOCK COUNT ============ -->
+<section id="stockcount">
+  <h2>10. Ombor reviziyasi (sverka) — qo'ldagi tovar = kompyuterdagi tovar</h2>
+  <p class="lead" style="margin-bottom:16px">Reviziya boshlanadi → tovarlar skaner yoki qo'lda sanaladi → tizim farqni o'zi ko'rsatadi. Farq sababi bilan (yo'qolgan, nuqson, xato kiritilgan) tasdiqlanadi va har o'zgarish jurnalga yoziladi: kim, qachon, qancha.</p>
+  <div class="app" style="min-height:700px">
+    <aside class="side">
+      <div class="brand"><i></i>POYTAXT</div>
+      <div class="store-pick"><small>Do'kon</small><b>Sharq Libos</b> · A-112</div>
+      <nav class="nav">
+        <a href="#">Bosh sahifa</a><div class="nav-l">Ish</div>
+        <a href="#">Sotuv (kassa)<span class="k">S</span></a><a href="#">Tovarlar<span class="k">T</span></a><a href="#" class="on">Ombor<span class="badge">4</span></a><a href="#">Aksiyalar<span class="k">A</span></a><a href="#">Buyurtmalar</a>
+        <div class="nav-l">Jamoa</div><a href="#">Xodimlar va oylik</a><a href="#">Hisobotlar</a>
+      </nav>
+    </aside>
+    <div class="main">
+      <div class="top"><div><b style="font-size:16px">Reviziya №7 · Ustki kiyim</b><div style="font-size:12px;color:var(--ink-3)">Boshladi: Malika · 14.12 · 09:40</div></div><div class="quick"><span class="btn">To'xtatib turish</span><span class="btn btn-primary">Farqlarni tasdiqlash (3)</span></div></div>
+      <div class="scan">▮▯▮ Skaner tayyor — tovarni o'qing. Sanalgan: 18 / 22 tovar turi <div style="flex:1;max-width:260px;margin-left:auto" class="progress"><b style="width:82%"></b></div></div>
+      <div class="content">
+        <div class="card"><table>
+          <tr><th>Tovar</th><th class="num">Tizimda</th><th class="num">Sanaldi</th><th class="num">Farq</th><th>Sabab</th></tr>
+          <tr><td><div class="prod"><div class="ph g1" data-r="" style="width:44px;height:55px;font-size:24px">🧥</div><div>Jun qishki palto · M<small>SL-0412</small></div></div></td><td class="num">12</td><td class="num">12</td><td class="num diff-0">0</td><td><span class="pill p-ok">Mos</span></td></tr>
+          <tr style="background:var(--danger-soft)"><td><div class="prod"><div class="ph g3" data-r="" style="width:44px;height:55px;font-size:24px">🧣</div><div>Kashmir sharf<small>SL-0388</small></div></div></td><td class="num">4</td><td class="num">2</td><td class="num diff-minus">−2</td><td><span class="btn btn-sm">Yo'qolgan ▾</span></td></tr>
+          <tr style="background:var(--success-soft)"><td><div class="prod"><div class="ph g6" data-r="" style="width:44px;height:55px;font-size:24px">🧤</div><div>Teri qo'lqop<small>SL-0177</small></div></div></td><td class="num">3</td><td class="num">4</td><td class="num diff-plus">+1</td><td><span class="btn btn-sm">Xato kiritilgan ▾</span></td></tr>
+          <tr style="background:var(--danger-soft)"><td><div class="prod"><div class="ph g4" data-r="" style="width:44px;height:55px;font-size:24px">👢</div><div>Charm etik · 38<small>SL-0291</small></div></div></td><td class="num">2</td><td class="num">1</td><td class="num diff-minus">−1</td><td><span class="btn btn-sm">Nuqson ▾</span></td></tr>
+          <tr><td><div class="prod"><div class="ph g2" data-r="" style="width:44px;height:55px;font-size:24px">👗</div><div>Ipak ko'ylak<small>SL-0520</small></div></div></td><td class="num">14</td><td class="num" style="color:var(--ink-3)">—</td><td class="num diff-0">sanalmagan</td><td></td></tr>
+        </table></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 11. STAFF / KPI ============ -->
+<section id="staff">
+  <h2>11. Xodimlar va oylik — faqat oylik, faqat KPI yoki oylik + KPI</h2>
+  <p class="lead" style="margin-bottom:16px">Do'kon admini har xodimga oylik turini tanlaydi va foizni o'zi tahrirlaydi. KPI har sotuvdan avtomatik hisoblanadi; qaytarilgan tovarning KPI si ayiriladi.</p>
+  <div class="app" style="min-height:720px">
+    <aside class="side">
+      <div class="brand"><i></i>POYTAXT</div>
+      <div class="store-pick"><small>Do'kon</small><b>Sharq Libos</b> · A-112</div>
+      <nav class="nav">
+        <a href="#">Bosh sahifa</a><div class="nav-l">Ish</div>
+        <a href="#">Sotuv (kassa)<span class="k">S</span></a><a href="#">Tovarlar<span class="k">T</span></a><a href="#">Ombor<span class="badge">4</span></a><a href="#">Aksiyalar<span class="k">A</span></a><a href="#">Buyurtmalar</a>
+        <div class="nav-l">Jamoa</div><a href="#" class="on">Xodimlar va oylik</a><a href="#">Hisobotlar</a>
+      </nav>
+    </aside>
+    <div class="main">
+      <div class="top"><b style="font-size:16px">Dekabr 2026 · 1–14</b><div class="quick"><span class="btn">Eksport (Excel)</span><span class="btn btn-primary">+ Xodim</span></div></div>
+      <div class="content">
+        <div class="grid2" style="grid-template-columns:1.75fr 1fr">
+          <div class="card"><table>
+            <tr><th>Xodim</th><th>Oylik turi</th><th class="num">Sotuv</th><th class="num">Dona</th><th class="num">KPI</th><th class="num">Jami</th></tr>
+            <tr style="background:var(--lapis-soft)"><td><div class="prod"><div class="avatar">AN</div><div>Anvar<small>Sotuvchi</small></div></div></td><td>Oylik + KPI 5%</td><td class="num">18 400 000</td><td class="num">41</td><td class="num">920 000</td><td class="num"><b>3 920 000</b></td></tr>
+            <tr><td><div class="prod"><div class="avatar">MS</div><div>Malika<small>Katta sotuvchi</small></div></div></td><td>Faqat KPI 8%</td><td class="num">22 100 000</td><td class="num">37</td><td class="num">1 768 000</td><td class="num"><b>1 768 000</b></td></tr>
+            <tr><td><div class="prod"><div class="avatar">JR</div><div>Jasur<small>Omborchi</small></div></div></td><td>Faqat oylik</td><td class="num">—</td><td class="num">—</td><td class="num">—</td><td class="num"><b>4 500 000</b></td></tr>
+          </table></div>
+          <div class="card">
+            <div class="card-h"><b>Anvar — oylik sozlamasi</b><span class="pill p-info">Do'kon admini</span></div>
+            <div style="padding:18px;display:grid;gap:14px">
+              <div class="plan"><div><b>Faqat oylik</b>Har oy belgilangan summa</div><div><b>Faqat KPI</b>Sotuvdan foiz</div><div class="on"><b>Oylik + KPI</b>Ikkalasi birga</div></div>
+              <div class="row2"><label class="f">Belgilangan oylik, so'm<span class="in">3 000 000</span></label><label class="f">KPI, sotuv summasidan<span class="in focus">5 %</span></label></div>
+              <label class="f">Kategoriya bo'yicha alohida foiz <span class="hint">ixtiyoriy</span><span class="in">Oyoq kiyim — 7% · Aksessuar — 10%</span></label>
+              <div style="font-size:13px;color:var(--ink-2);background:var(--subtle);border:1px solid var(--line);border-radius:8px;padding:10px 12px">Misol: Anvar 2 ta shim (760 000) va 1 ta ko'ylak (410 000) sotdi → KPI <b style="color:var(--ink)">58 500 so'm</b> shu kunning o'zida qo'shildi.</div>
+              <div style="display:flex;justify-content:flex-end;gap:10px"><span class="btn">Bekor</span><span class="btn btn-primary">Saqlash</span></div>
+            </div>
+          </div>
+        </div>
       </div>
     </div>
   </div>
