@@ -8,6 +8,7 @@ import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { MAX_UPLOAD_BYTES, imageUrl, pickWidth, srcSet, type Quality } from "@/lib/images";
 import { deleteProductImageAction, setProductCoverAction } from "@/server/product-actions";
+import { Lightbox } from "@/components/media/Lightbox";
 
 /**
  * Sends one file as the raw request body. XMLHttpRequest (not fetch) because it
@@ -40,6 +41,7 @@ export function ProductPhotos({ productId, images, max, canEdit }: { productId: 
   const [progress, setProgress] = useState<Progress>(null);
   const [errors, setErrors] = useState<string[]>([]);
   const [over, setOver] = useState(false);
+  const [viewing, setViewing] = useState<number | null>(null);
   const [busy, startTransition] = useTransition();
   const free = max - images.length;
   const errorText = (code: string) => (t.has(`errors.${code}`) ? t(`errors.${code}`) : code);
@@ -93,7 +95,7 @@ export function ProductPhotos({ productId, images, max, canEdit }: { productId: 
         <ul className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-3">
           {images.map((img, i) => (
             <li key={img.id} className="overflow-hidden rounded-[10px] border border-line bg-subtle">
-              <div className="relative aspect-[4/5]">
+              <button type="button" onClick={() => setViewing(i)} aria-label={`${t("viewPhoto")} ${i + 1}`} className="relative block aspect-[4/5] w-full cursor-zoom-in">
                 {/* eslint-disable-next-line @next/next/no-img-element -- our own WebP sizes, see lib/images.ts */}
                 <img
                   src={imageUrl(img.id, pickWidth(img.widths, 480))}
@@ -111,7 +113,7 @@ export function ProductPhotos({ productId, images, max, canEdit }: { productId: 
                 >
                   {t(`quality.${img.quality}`)}
                 </span>
-              </div>
+              </button>
               <div className="flex items-center gap-1 px-2 py-1.5 text-xs">
                 <span className="text-ink-3 tabular-nums">
                   {img.width}×{img.height}
@@ -183,6 +185,22 @@ export function ProductPhotos({ productId, images, max, canEdit }: { productId: 
             <li key={i}>{m}</li>
           ))}
         </ul>
+      )}
+      {viewing !== null && images[viewing] && (
+        <Lightbox
+          photos={images}
+          start={viewing}
+          title={t("photos.title")}
+          onClose={() => setViewing(null)}
+          labels={{
+            close: t("close"),
+            prev: t("photoPrev"),
+            next: t("photoNext"),
+            zoomIn: t("zoomIn"),
+            zoomOut: t("zoomOut"),
+            counter: (n, total) => t("photoOf", { n, total }),
+          }}
+        />
       )}
     </section>
   );

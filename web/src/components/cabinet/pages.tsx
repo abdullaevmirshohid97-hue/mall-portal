@@ -111,7 +111,10 @@ export async function CabinetHomeBody({ locale }: { locale: Locale }) {
 
 // ---------------------------------------------------------------- products
 
-export type ProductsQuery = { q?: string; new?: string; edit?: string; created?: string };
+export type ProductsQuery = { q?: string; status?: string; new?: string; edit?: string; created?: string };
+
+const FILTERS = ["all", "published", "draft", "hidden", "low"] as const;
+type Filter = (typeof FILTERS)[number];
 
 export async function ProductsBody({ locale, query }: { locale: Locale; query: ProductsQuery }) {
   const tenant = await requireTenant(locale);
@@ -122,7 +125,13 @@ export async function ProductsBody({ locale, query }: { locale: Locale; query: P
   if (!actor) return <NoStore text={w("noStore")} />;
 
   const q = query.q?.trim().slice(0, 80) || undefined;
-  const list = await products.listProducts(actor, q);
+  const filter: Filter = (FILTERS as readonly string[]).includes(query.status ?? "") ? (query.status as Filter) : "all";
+  const all = await products.listProducts(actor, q);
+  const qualityOfCover = (p: (typeof all)[number]) => (p.images[0] ? qualityOf(p.images[0].width, p.images[0].height) : null);
+  const matches = (p: (typeof all)[number], f: Filter) =>
+    f === "all" ? true : f === "low" ? qualityOfCover(p) === "low" : p.status === f;
+  const counts = Object.fromEntries(FILTERS.map((f) => [f, all.filter((p) => matches(p, f)).length])) as Record<Filter, number>;
+  const list = all.filter((p) => matches(p, filter));
   const items: GridItem[] = list.map((p) => ({
     id: p.id,
     name: pickText(p.name, locale),
@@ -131,16 +140,23 @@ export async function ProductsBody({ locale, query }: { locale: Locale; query: P
     status: p.status,
     statusLabel: c(`status.${p.status}`),
     inStock: p.inStock,
-    cover: p.images[0] ? { id: p.images[0].id, widths: p.images[0].widths, quality: qualityOf(p.images[0].width, p.images[0].height) } : null,
+    quality: qualityOfCover(p),
+    photos: p.images.map((i) => ({ id: i.id, widths: i.widths, width: i.width, height: i.height })),
   }));
-  const base = `/${locale}/products${q ? `?q=${encodeURIComponent(q)}` : ""}`;
+  const params = (extra: Record<string, string | undefined>) => {
+    const sp = new URLSearchParams();
+    for (const [k, v] of Object.entries({ q, status: filter === "all" ? undefined : filter, ...extra })) if (v) sp.set(k, v);
+    const str = sp.toString();
+    return `/${locale}/products${str ? `?${str}` : ""}`;
+  };
+  const base = params({});
   const drawerOpen = query.new === "1" || Boolean(query.edit);
 
   return (
     <section className="mx-auto max-w-7xl px-4 py-6 lg:px-6">
       <div className="flex flex-wrap items-center gap-3">
         <h1 className="text-2xl font-bold tracking-tight">{t("title")}</h1>
-        <span className="text-sm text-ink-3 tabular-nums">{t("count", { n: list.length })}</span>
+        <span className="text-sm text-ink-3 tabular-nums">{t("count", { n: all.length })}</span>
         <form role="search" action={`/${locale}/products`} className="ml-auto flex w-full gap-2 sm:w-auto">
           <label htmlFor="product-q" className="sr-only">
             {t("search")}
@@ -152,15 +168,29 @@ export async function ProductsBody({ locale, query }: { locale: Locale; query: P
             placeholder={t("search")}
             className="h-10 w-full rounded-[9px] border border-line-strong bg-surface px-3 text-sm outline-none focus:border-lapis focus:ring-2 focus:ring-lapis/25 sm:w-64"
           />
+          {filter !== "all" && <input type="hidden" name="status" value={filter} />}
           <button className="btn btn-sm">{t("searchBtn")}</button>
         </form>
       </div>
+      <nav aria-label={t("filterLabel")} className="mt-4 flex gap-1 overflow-x-auto border-b border-line">
+        {FILTERS.map((f) => (
+          <Link
+            key={f}
+            href={params({ status: f === "all" ? undefined : f })}
+            aria-current={f === filter ? "page" : undefined}
+            className="-mb-px flex shrink-0 items-center gap-1.5 border-b-2 border-transparent px-3 py-2.5 text-sm font-semibold whitespace-nowrap text-ink-2 hover:text-ink aria-[current=page]:border-saffron aria-[current=page]:text-ink"
+          >
+            {t(`filter.${f}`)}
+            <span className="rounded-full bg-subtle px-1.5 text-xs text-ink-3 tabular-nums">{counts[f]}</span>
+          </Link>
+        ))}
+      </nav>
       {!tenant.canEditCatalog && <p className="mt-4 rounded-[10px] bg-warning-soft px-4 py-3 text-sm">{t("readOnly")}</p>}
 
       {items.length === 0 ? (
         <p className="mt-6 rounded-[10px] border border-line bg-surface p-8 text-ink-2">{q ? t("noResults") : t("empty")}</p>
       ) : (
-        <ProductGrid items={items} canReorder={tenant.canEditCatalog && !q} editHref={(base.includes("?") ? `${base}&` : `${base}?`) + "edit="} />
+        <ProductGrid items={items} canReorder={tenant.canEditCatalog && !q && filter === "all"} editHref={(base.includes("?") ? `${base}&` : `${base}?`) + "edit="} />
       )}
 
       {drawerOpen && (
