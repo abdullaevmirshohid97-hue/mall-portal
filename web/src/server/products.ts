@@ -100,6 +100,14 @@ export async function getProduct(a: TenantActor, id: string): Promise<ProductRec
   return row ? asRecord(row) : null;
 }
 
+/** Mall categories for the product form (read-only for tenants). */
+export async function listCategoryOptions(a: TenantActor): Promise<{ id: string; name: LocalizedText }[]> {
+  const rows = await withDbContext(ctx(a), (tx) =>
+    tx.category.findMany({ select: { id: true, name: true }, orderBy: [{ sortOrder: "asc" }, { slug: "asc" }] }),
+  );
+  return rows.map((c) => ({ id: c.id, name: c.name as LocalizedText }));
+}
+
 // ----------------------------------------------------------------- writes
 
 function knownError(error: unknown): FieldErrors | null {
