@@ -502,7 +502,7 @@ td.num{white-space:nowrap}
 <!-- ============ 9. POS ============ -->
 <section id="pos">
   <h2>9. Sotuv (kassa) — sotuvchi nomi bilan</h2>
-  <p class="lead" style="margin-bottom:16px">Kassada avval sotuvchi tanlanadi (yoki o'z PIN kodi bilan kiradi). <b>To'landi</b> bosilganda: tovar "sotildi" bo'lib yoziladi, ombordan qoldiq kamayadi, sotuv shu xodimning KPI siga qo'shiladi.</p>
+  <p class="lead" style="margin-bottom:16px">Kassada avval sotuvchi tanlanadi (yoki o'z PIN kodi bilan kiradi). <b>To'landi</b> bosilganda: tovar "sotildi" bo'lib yoziladi, ombordan qoldiq kamayadi, sotuv shu xodimning KPI siga qo'shiladi. Kassir tannarx va foizlarni ko'rmaydi — faqat sotuv narxi va ruxsat berilgan chegirma.</p>
   <div class="app">
     <aside class="side">
       <div class="brand"><i></i>POYTAXT</div>
@@ -531,7 +531,7 @@ td.num{white-space:nowrap}
           <div class="line"><div class="ph g2" data-r="">👔</div><p><b>Klassik ko'ylak · M</b>410 000 × 1</p><b>410 000</b></div>
           <div class="total">
             <div class="r"><span>Tovarlar</span><span>3 dona</span></div>
-            <div class="r"><span>Anvar KPI (5%)</span><span>+58 500</span></div>
+            <div class="r"><span>Mijoz telefoni (xarid botda saqlanadi)</span><span style="color:var(--ink)">+998 90 *** 45 67</span></div>
             <div class="r" style="align-items:baseline"><span>Jami</span><span class="big">1 170 000 so'm</span></div>
             <div class="paybtns"><span class="btn">Naqd</span><span class="btn">Karta</span><span class="btn">Click / Payme</span></div>
             <span class="btn btn-primary btn-xl">To'landi — sotildi deb yozish <span class="kbd">F9</span></span>
@@ -576,7 +576,7 @@ td.num{white-space:nowrap}
 <!-- ============ 11. STAFF / KPI ============ -->
 <section id="staff">
   <h2>11. Xodimlar va oylik — faqat oylik, faqat KPI yoki oylik + KPI</h2>
-  <p class="lead" style="margin-bottom:16px">Do'kon admini har xodimga oylik turini tanlaydi va foizni o'zi tahrirlaydi. KPI har sotuvdan avtomatik hisoblanadi; qaytarilgan tovarning KPI si ayiriladi.</p>
+  <p class="lead" style="margin-bottom:16px">Do'kon admini har xodimga oylik turini tanlaydi va foizni o'zi tahrirlaydi. KPI har sotuvdan (chegirmadan keyingi to'langan summadan) avtomatik hisoblanadi; qaytarilgan tovarning KPI si ayiriladi. Do'kon chegirmasi belgilangan oylikni kamaytirmaydi. Plan bajarilsa — qat'iy bonus.</p>
   <div class="app" style="min-height:720px">
     <aside class="side">
       <div class="brand"><i></i>POYTAXT</div>
@@ -603,12 +603,121 @@ td.num{white-space:nowrap}
               <div class="plan"><div><b>Faqat oylik</b>Har oy belgilangan summa</div><div><b>Faqat KPI</b>Sotuvdan foiz</div><div class="on"><b>Oylik + KPI</b>Ikkalasi birga</div></div>
               <div class="row2"><label class="f">Belgilangan oylik, so'm<span class="in">3 000 000</span></label><label class="f">KPI, sotuv summasidan<span class="in focus">5 %</span></label></div>
               <label class="f">Kategoriya bo'yicha alohida foiz <span class="hint">ixtiyoriy</span><span class="in">Oyoq kiyim — 7% · Aksessuar — 10%</span></label>
+              <label class="f">Bonus (plan) <span class="hint">oylik sotuv chegarasidan oshsa — qat'iy summa</span><span class="in">100 000 000 so'mdan oshsa → +1 500 000 so'm</span></label>
               <div style="font-size:13px;color:var(--ink-2);background:var(--subtle);border:1px solid var(--line);border-radius:8px;padding:10px 12px">Misol: Anvar 2 ta shim (760 000) va 1 ta ko'ylak (410 000) sotdi → KPI <b style="color:var(--ink)">58 500 so'm</b> shu kunning o'zida qo'shildi.</div>
               <div style="display:flex;justify-content:flex-end;gap:10px"><span class="btn">Bekor</span><span class="btn btn-primary">Saqlash</span></div>
             </div>
           </div>
         </div>
       </div>
+    </div>
+  </div>
+</section>
+
+
+<!-- ============ 12. STOCK LEDGER ============ -->
+<section id="ledger">
+  <h2>12. Ombor jurnali — har dona tovarning yo'li: kirimdan sotuvgacha</h2>
+  <p class="lead" style="margin-bottom:16px">Har harakat o'chirilmaydigan jurnalga yoziladi: kirim (prixod), sotuv, qaytarish, hisobdan chiqarish, reviziya. Sotuv va ombordan ayirish <b>bitta tranzaksiyada</b> — biri bo'lib, ikkinchisi bo'lmay qolishi mumkin emas; qoldiq minusga tushmaydi; "To'landi" ikki marta bosilsa ham ikki marta sotilmaydi.</p>
+  <div class="app" style="min-height:760px">
+    <aside class="side">
+      <div class="brand"><i></i>POYTAXT</div>
+      <div class="store-pick"><small>Do'kon</small><b>Sharq Libos</b> · A-112</div>
+      <nav class="nav">
+        <a href="#">Bosh sahifa</a><div class="nav-l">Ish</div>
+        <a href="#">Sotuv (kassa)<span class="k">S</span></a><a href="#">Tovarlar<span class="k">T</span></a><a href="#" class="on">Ombor<span class="badge">4</span></a><a href="#">Aksiyalar<span class="k">A</span></a><a href="#">Buyurtmalar</a>
+        <div class="nav-l">Jamoa</div><a href="#">Xodimlar va rollar</a><a href="#">Hisobotlar</a>
+      </nav>
+    </aside>
+    <div class="main">
+      <div class="top"><div class="search">▮▯▮ Seriya, shtrix-kod yoki chek raqami: <b style="color:var(--ink);margin-left:6px">1132AB</b></div><div class="quick"><span class="btn">Reviziya</span><span class="btn btn-primary">+ Kirim</span></div></div>
+      <div class="content">
+        <div class="grid2" style="grid-template-columns:1fr 1.25fr">
+          <div class="card">
+            <div style="display:flex;gap:16px;padding:18px;border-bottom:1px solid var(--line)"><div class="ph g2" data-r="" style="width:120px;height:150px;font-size:64px;flex:none">👖</div>
+              <div style="display:grid;gap:6px;align-content:start"><b style="font-size:18px">Ko'k jinsi shim</b><span style="color:var(--ink-2)">O'lcham 34 · rang ko'k · SKU SL-0734</span><span>Seriya: <b>1132AB</b> · partiya P-0045</span><span class="pill p-ok" style="width:max-content">Sotilgan</span></div></div>
+            <div style="padding:18px;display:grid;gap:14px;font-size:13px">
+              <div style="display:flex;gap:12px"><span class="ic" style="width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:var(--lapis-soft);color:var(--lapis);flex:none">↓</span><div><b style="font-size:14px">Kirim (prixod)</b><div style="color:var(--ink-2)">02.12.2026 10:14 · Jasur (omborchi) · partiya P-0045, 20 dona</div><div style="color:var(--ink-2)">Tannarx: <b style="color:var(--ink)">210 000</b> <span class="pill p-warn" style="font-size:11px">faqat ega ko'radi</span></div></div></div>
+              <div style="display:flex;gap:12px"><span style="width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:var(--subtle);color:var(--ink-2);flex:none;border:1px solid var(--line)">₸</span><div><b style="font-size:14px">Sotuv narxi belgilandi</b><div style="color:var(--ink-2)">02.12.2026 10:20 · Dilnoza (ega) · 380 000 so'm</div></div></div>
+              <div style="display:flex;gap:12px"><span style="width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:var(--success-soft);color:var(--success);flex:none">✓</span><div><b style="font-size:14px">Sotildi</b><div style="color:var(--ink-2)">14.12.2026 15:32 · sotuvchi Anvar · chek №1048 · aksiya −10% → <b style="color:var(--ink)">342 000</b> · karta</div><div style="color:var(--ink-2)">Mijoz: +998 90 *** 45 67 (xarid uning botida)</div></div></div>
+              <div style="display:flex;gap:12px"><span style="width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:var(--warning-soft);color:var(--warning);flex:none">↺</span><div><b style="font-size:14px">Qaytarish muddati</b><div style="color:var(--ink-2)">17.12.2026 gacha (do'kon qoidasi: 3 kun) — chek yo'qolsa ham mijoz telefoni yoki seriya bo'yicha topiladi</div></div></div>
+            </div>
+          </div>
+          <div class="card">
+            <div class="tabs"><span class="on">Harakatlar jurnali</span><span>Qoldiqlar</span><span>Partiyalar</span></div>
+            <table>
+              <tr><th>Vaqt</th><th>Harakat</th><th>Tovar</th><th class="num">Soni</th><th>Kim</th></tr>
+              <tr><td class="num" style="text-align:left">14.12 15:32</td><td><span class="pill p-ok">Sotuv</span></td><td>Ko'k jinsi 34 · 1132AB</td><td class="num diff-minus">−1</td><td>Anvar</td></tr>
+              <tr><td class="num" style="text-align:left">14.12 14:05</td><td><span class="pill p-ok">Sotuv</span></td><td>Klassik ko'ylak M</td><td class="num diff-minus">−1</td><td>Malika</td></tr>
+              <tr><td class="num" style="text-align:left">14.12 12:40</td><td><span class="pill p-warn">Qaytarish</span></td><td>Krossovka 41</td><td class="num diff-plus">+1</td><td>Malika</td></tr>
+              <tr><td class="num" style="text-align:left">14.12 09:58</td><td><span class="pill p-bad">Hisobdan chiqarish</span></td><td>Charm etik 38 · nuqson</td><td class="num diff-minus">−1</td><td>Jasur</td></tr>
+              <tr><td class="num" style="text-align:left">13.12 18:20</td><td><span class="pill p-info">Reviziya</span></td><td>Kashmir sharf</td><td class="num diff-minus">−2</td><td>Malika</td></tr>
+              <tr><td class="num" style="text-align:left">02.12 10:14</td><td><span class="pill p-info">Kirim</span></td><td>Ko'k jinsi 30–36 · P-0045</td><td class="num diff-plus">+20</td><td>Jasur</td></tr>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 13. ROLES ============ -->
+<section id="roles">
+  <h2>13. Xodimlar va rollar — kim nimani ko'radi (do'kon egasi sozlaydi)</h2>
+  <p class="lead" style="margin-bottom:16px">Do'kon egasi xodim qo'shadi, rol beradi va har rolga ruxsatlarni yoqadi/o'chiradi (RBAC). Tannarx, ustama, daromad va oyliklar faqat egaga ko'rinadi.</p>
+  <div class="app" style="min-height:680px">
+    <aside class="side">
+      <div class="brand"><i></i>POYTAXT</div>
+      <div class="store-pick"><small>Do'kon</small><b>Sharq Libos</b> · A-112</div>
+      <nav class="nav">
+        <a href="#">Bosh sahifa</a><div class="nav-l">Ish</div>
+        <a href="#">Sotuv (kassa)<span class="k">S</span></a><a href="#">Tovarlar<span class="k">T</span></a><a href="#">Ombor<span class="badge">4</span></a><a href="#">Aksiyalar<span class="k">A</span></a><a href="#">Buyurtmalar</a>
+        <div class="nav-l">Jamoa</div><a href="#" class="on">Xodimlar va rollar</a><a href="#">Hisobotlar</a>
+      </nav>
+    </aside>
+    <div class="main">
+      <div class="top"><b style="font-size:16px">Rollar va ruxsatlar</b><div class="quick"><span class="btn">+ Rol</span><span class="btn btn-primary">+ Xodim</span></div></div>
+      <div class="content">
+        <div class="card"><table>
+          <tr><th style="width:38%">Ruxsat</th><th>Ega / admin</th><th>Kassir</th><th>Sotuvchi</th><th>Omborchi</th></tr>
+          <tr><td><b>Sotish (kassa)</b></td><td>✅</td><td>✅</td><td>✅</td><td>—</td></tr>
+          <tr><td><b>Chegirma berish</b><div class="hint">aksiyadan tashqari qo'lda chegirma</div></td><td>✅ cheksiz</td><td><span class="pill p-info">≤ 5%</span></td><td>—</td><td>—</td></tr>
+          <tr><td><b>Sotuv narxini o'zgartirish</b></td><td>✅</td><td>—</td><td>—</td><td>—</td></tr>
+          <tr><td><b>Tannarx, ustama, daromadni ko'rish</b></td><td>✅</td><td>—</td><td>—</td><td>—</td></tr>
+          <tr><td><b>Kirim (prixod) va hisobdan chiqarish</b></td><td>✅</td><td>—</td><td>—</td><td>✅</td></tr>
+          <tr><td><b>Reviziya o'tkazish</b></td><td>✅</td><td>—</td><td>—</td><td>✅ (tasdig'i ega)</td></tr>
+          <tr><td><b>Qaytarishni qabul qilish</b></td><td>✅</td><td>✅</td><td>—</td><td>—</td></tr>
+          <tr><td><b>O'z sotuvi va KPI sini ko'rish</b></td><td>✅ hammaniki</td><td>✅ o'ziniki</td><td>✅ o'ziniki</td><td>—</td></tr>
+          <tr><td><b>Xodimlar, oylik va bonuslar</b></td><td>✅</td><td>—</td><td>—</td><td>—</td></tr>
+        </table></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 14. BOT ============ -->
+<section id="bot" class="board">
+  <h2>14. Mijozning botida — "Mening xaridlarim"</h2>
+  <p class="lead">Kassada mijoz telefoni kiritilsa, xarid rasmi bilan uning Telegram botiga tushadi. Chek yo'qolsa ham tovar, sana, narx va qaytarish muddati ko'rinib turadi — do'kon ham, mijoz ham bir xil yozuvni ko'radi.</p>
+  <div style="display:flex;gap:40px;align-items:flex-start;margin-top:20px">
+    <div style="width:380px;border-radius:36px;background:#131C2B;padding:14px;box-shadow:0 20px 40px rgba(19,28,43,.25)">
+      <div style="border-radius:26px;overflow:hidden;background:#F4F5F7">
+        <div style="background:#fff;padding:14px 16px;border-bottom:1px solid #E3E6EB;display:flex;gap:10px;align-items:center"><span class="avatar" style="background:#131C2B;color:#F5A524">P</span><div><b>POYTAXT Mall</b><div style="font-size:12px;color:#667085">bot</div></div></div>
+        <div style="padding:14px;display:grid;gap:12px">
+          <div style="background:#fff;border:1px solid #E3E6EB;border-radius:14px;overflow:hidden">
+            <div class="ph g2" data-r="" style="aspect-ratio:4/3;border-radius:0;font-size:90px">👖</div>
+            <div style="padding:12px;display:grid;gap:4px;font-size:13px;color:#4A5568"><b style="font-size:15px;color:#1B2433">Ko'k jinsi shim · 34</b>Sharq Libos · A-112 · 14.12.2026 15:32<div>342 000 so'm <s>380 000</s> · chek №1048 · seriya 1132AB</div><span class="pill p-warn" style="width:max-content;margin-top:4px">Qaytarish: 3 kun qoldi</span></div>
+            <div style="display:grid;grid-template-columns:1fr 1fr;border-top:1px solid #E3E6EB"><span style="text-align:center;padding:10px;color:#1F5FBF;font-weight:600;border-right:1px solid #E3E6EB">🧾 Chek</span><span style="text-align:center;padding:10px;color:#1F5FBF;font-weight:600">↺ Qaytarish / almashtirish</span></div>
+          </div>
+          <div style="background:#fff;border:1px solid #E3E6EB;border-radius:14px;padding:10px;display:flex;gap:10px;align-items:center;font-size:13px;color:#4A5568"><div class="ph g2" data-r="" style="width:56px;height:56px;font-size:30px;flex:none">👔</div><div><b style="color:#1B2433">Klassik ko'ylak · M</b><br>Sharq Libos · 410 000 · 14.12</div></div>
+          <div style="background:#fff;border:1px solid #E3E6EB;border-radius:14px;padding:10px;display:flex;gap:10px;align-items:center;font-size:13px;color:#4A5568"><div class="ph g6" data-r="" style="width:56px;height:56px;font-size:30px;flex:none">👟</div><div><b style="color:#1B2433">Krossovka · 41</b><br>Nur Sport · 690 000 · 02.12 · <span style="color:#667085">muddati tugagan</span></div></div>
+        </div>
+      </div>
+    </div>
+    <div class="roles" style="grid-template-columns:1fr;max-width:520px;margin:0">
+      <div class="role"><b>Chek yo'qolsa</b>Do'kon mijoz telefoni, seriya yoki sana bo'yicha sotuvni topadi; qaytarish shu sotuvga bog'lanadi va ombor jurnaliga "+1 qaytarish" bo'lib yoziladi.</div>
+      <div class="role"><b>Qaytarish muddati</b>Har do'kon o'z qoidasini qo'yadi (masalan, 3 kun), markazning minimal qoidasidan kam bo'lmaydi. Muddat tugagach tugma o'chadi.</div>
+      <div class="role"><b>Shaxsiy ma'lumot</b>Telefon faqat mijoz roziligi bilan kiritiladi; mijoz faqat o'z xaridlarini, do'kon faqat o'z sotuvlarini ko'radi.</div>
     </div>
   </div>
 </section>
