@@ -1,7 +1,7 @@
 # Arxitektura
 
 > Faza 3. Asos: `docs/PRD.md` v0.4, `docs/RESEARCH.md`, `docs/decisions.md`. Har bir muhim tanlov `decisions.md` da.
-> **Holat:** 2026-12-14, draft. **TAKLIF** belgisi bor tanlovlarni dasturchi tasdiqlaydi (OPEN_QUESTIONS #34).
+> **Holat:** 2026-12-14, draft. Stack asosiy qismi tasdiqlandi (#34); **TAKLIF** belgisi qolganlari hali ochiq.
 > Relizlar: R1 = portal (Stage 1–6), R2 = savdo (Stage 7–11), `docs/STAGES.md`.
 
 ## 1. Umumiy ko'rinish
@@ -16,7 +16,7 @@ flowchart LR
     QR[QR stikerlar<br/>kirish, lift, eskalator]
   end
 
-  subgraph VPS[Hostinger VPS · Docker Compose]
+  subgraph VPS[Alohida server · faqat mall portal · Docker Compose]
     C[Caddy<br/>HTTPS, reverse proxy]
     W[web: Next.js<br/>sayt + admin + kabinet + API]
     J[worker: fon vazifalari<br/>pg-boss]
@@ -61,17 +61,17 @@ orqali ishlaydi: ruxsatlar, moderatsiya va analitika qoidalari bir joyda qoladi.
 |---|---|---|---|---|
 | Frontend + backend | Next.js (App Router), TypeScript, route handlers / server actions | Bitta kod, bitta deploy; SEO uchun server render | Alohida NestJS API | decisions 2026-12-13 |
 | UI | Tailwind CSS + o'z komponentlar, v3 dizayn tokenlari | Maketdagi premium uslubni aniq takrorlash | Tayyor UI kit | **TAKLIF** |
-| i18n | `next-intl`, URL da til: `/uz`, `/cy`, `/ru` | 3 interfeys varianti, SEO uchun alohida URL | Cookie bo'yicha til (SEO yomon) | **TAKLIF** |
-| Database | PostgreSQL 16 | TZ taklifi; relyatsion ma'lumot + JSONB (zona poligonlari, tarjimalar) + `pg_trgm` qidiruv | MySQL | **TAKLIF** |
-| ORM / migratsiya | Prisma | Junior uchun o'qilishi oson sxema, migratsiyalar; maxsus indekslar SQL migratsiyada | Drizzle (SQL ga yaqinroq) | **TAKLIF** |
-| Auth | Better Auth: email/parol + TOTP 2FA, sessiya cookie | 2FA plagini tayyor; rollarni o'zimiz boshqaramiz | Auth.js (2FA ni o'zimiz yozamiz) | **TAKLIF** (Stage 1 da versiya tekshiriladi) |
-| Fon vazifalari | `pg-boss` (PostgreSQL ustidagi navbat) | Redis kerak emas; qayta urinish va jadval bor | Redis + BullMQ | **TAKLIF** |
+| i18n | `next-intl`, URL da til: `/uz`, `/cy`, `/ru` | 3 interfeys varianti, SEO uchun alohida URL | Cookie bo'yicha til (SEO yomon) | tasdiqlandi (#34) |
+| Database | PostgreSQL 16 | TZ taklifi; relyatsion ma'lumot + JSONB (zona poligonlari, tarjimalar) + `pg_trgm` qidiruv | MySQL | tasdiqlandi (#34) |
+| ORM / migratsiya | Prisma | Junior uchun o'qilishi oson sxema, migratsiyalar; maxsus indekslar SQL migratsiyada | Drizzle (SQL ga yaqinroq) | tasdiqlandi (#34); RLS siyosatlari SQL migratsiyada |
+| Auth | Better Auth: email/parol + TOTP 2FA, sessiya cookie | 2FA plagini tayyor; rollarni o'zimiz boshqaramiz | Auth.js (2FA ni o'zimiz yozamiz) | tasdiqlandi (#34); Stage 1 da 2FA, sessiyani bekor qilish, recovery va RBAC integratsiyasi testlari (S26) |
+| Fon vazifalari | `pg-boss` (PostgreSQL ustidagi navbat) | Redis kerak emas; qayta urinish va jadval bor | Redis + BullMQ | tasdiqlandi (#34) |
 | Telegram bot | Python 3.12, `aiogram` 3, webhook | Dasturchi Python tanladi; async, faol hamjamiyat | python-telegram-bot | decisions 2026-12-13 (kutubxona **TAKLIF**) |
 | Media | Rasm fayllari VPS volume da, `sharp` bilan siqish (WebP, o'lchamlar), saqlash interfeysi orqali | Pilot uchun oddiy; keyin S3-mos saqlashga ko'chirish oson | Darhol S3-mos (MinIO / bulut) | **TAKLIF** |
 | Xarita | Bazadagi poligonlardan SVG chizish; muharrir — brauzerda SVG ustida o'z komponent | Qavat va zona — ma'lumot (decisions 2026-12-14) | Indoor-map SaaS | decisions 2026-12-14 (kutubxona RESEARCH 2-qismda) |
-| Analitika | O'z `events` jadvali (server tomonda yoziladi) | QR va kanal bo'yicha aniq hisob, shaxsiy ma'lumot bizda | Google Analytics (QR atributsiyasi qiyin) | **TAKLIF** |
+| Analitika | O'z `events` jadvali (server tomonda yoziladi) | QR va kanal bo'yicha aniq hisob, shaxsiy ma'lumot bizda | Google Analytics (QR atributsiyasi qiyin) | tasdiqlandi (#34) |
 | To'lov (R2) | Provayder adapteri: Payme Merchant API, Click Shop API | Har do'kon o'z kalitlari bilan | Agregator + split | decisions 2026-12-14 |
-| Hosting | Hostinger VPS, Docker Compose, Caddy | Mavjud infratuzilma | Yangi provayder | decisions 2026-12-13 |
+| Hosting | Alohida server (VPS) faqat mall portal uchun; bitta Docker Compose stack, Caddy | Boshqa loyiha bilan resurs va nosozlik bo'lishmaydi | Boshqa loyiha bilan umumiy VPS | decisions 2026-12-14 (#35) |
 | Monitoring | `/health`, tashqi uptime tekshiruvi, xatolar logi; Sentry (ixtiyoriy) | 99.5% maqsadini kuzatish | — | **TAKLIF** |
 
 ## 3. Ma'lumotlar modeli
@@ -214,6 +214,7 @@ sequenceDiagram
 ### 4.4 Bot so'rovi (F7)
 Telegram → Caddy → `bot` (`X-Telegram-Bot-Api-Secret-Token` tekshiruvi) → Next.js `GET /api/internal/stores?q=…`
 (servis tokeni, faqat o'qish va hodisa yozish huquqi) → javob → bot xabari va "Saytni ochish" tugmasi.
+Bot har so'rovda foydalanuvchining `telegram_id` sini yuboradi; ruxsat Next.js da **har safar bazadan** tekshiriladi, bot o'zida ruxsat saqlamaydi.
 Ijarachi rejimi: bot foydalanuvchining `telegram_id` si `users` ga bog'langan bo'lsa, o'zgarish 4.1 oqimiga tushadi.
 
 ### 4.5 Buyurtma va to'lov (R2: F22, F23, F30, F31)
@@ -259,7 +260,15 @@ pul **do'konning o'sha provayder hisobi** orqali qaytariladi (cancel/refund) →
 - **Avtorizatsiya:** har server amalida 3 tekshiruv — rol → `store_members` (shu do'konmi) → `store_permissions` bayrog'i. Brauzerdagi yashirin tugma himoya hisoblanmaydi.
 - **Bot ↔ web:** ichki API faqat servis tokeni bilan, faqat kerakli amallar; Telegram webhook maxfiy tokeni tekshiriladi.
 - **Sirlar:** `.env` (DB parol, auth sir, master kalit, bot token, servis token); `NEXT_PUBLIC_*` da sir yo'q.
-- **Infra:** Clary bilan bir VPS da, lekin alohida Docker tarmog'i, alohida DB foydalanuvchisi va bazasi (#35).
+- **Infra:** server faqat mall portal uchun (#35). Docker tarmoqlari: `edge` (Caddy, web, bot) va `data` (web, worker, postgres); bot `data` tarmog'ida emas. Har konteynerga xotira/CPU limiti; doimiy ma'lumot nomli volume larda; firewall: faqat 80, 443 va SSH (kalit bilan); PostgreSQL tashqariga ochilmaydi.
+
+**RBAC va tenant isolation (majburiy, dasturchi 2026-12-14).** Asosiy xavf — rol va ijarachi chegarasini chetlab o'tish (permission bypass, eskirgan ruxsat, boshqa do'kon ma'lumotining ochilishi, audit buzilishi). Shuning uchun:
+1. **Yagona darvoza:** sayt, kabinet, admin va bot — hammasi Next.js server qatlami orqali. Botda PostgreSQL paroli va `DATABASE_URL` yo'q.
+2. **Har amalda qayta tekshiruv:** rol → `store_members` → `store_permissions` har so'rovda bazadan o'qiladi. R1 da ruxsatlar keshlanmaydi.
+3. **Darhol bekor qilish:** ruxsat yoki rol o'zgarsa, keyingi so'rov rad etiladi; rol olinganda foydalanuvchi sessiyalari bekor qilinadi. Kelajakda kesh qo'shilsa — `store_permissions.version` va `users.authz_version` bo'yicha invalidatsiya (versiya o'zgarsa kesh yaroqsiz).
+4. **Tenant chegarasi:** ijarachiga tegishli har so'rov `store_id` (hujjatlarda `tenant_id` deb ham ataladi) bilan cheklanadi; `store_id` brauzerdan emas, sessiya va `store_members` dan olinadi.
+5. **PostgreSQL RLS — ikkinchi qatlam:** ilova `mall_app` roli bilan ulanadi (jadval egasi emas, `BYPASSRLS` yo'q); har so'rov tranzaksiyasi boshida `set_config('app.user_id', …, true)`, `app.store_ids`, `app.is_mall_staff` o'rnatiladi; ijarachi jadvallarida siyosat `store_id = ANY(app.store_ids) OR app.is_mall_staff`. Migratsiyalar alohida `mall_owner` roli bilan. Kodda xato bo'lsa ham baza boshqa do'kon qatorini bermaydi.
+6. **Audit himoyasi:** `audit_log` va `payment_credential_events` ga `mall_app` faqat `INSERT`/`SELECT` qila oladi; `UPDATE`/`DELETE` ni trigger ham rad etadi; har yozuv oldingisining xeshini saqlaydi (zanjir), buzilish tekshiruv skripti bilan aniqlanadi; kunlik nusxa backup ga.
 
 ### 5.1 Do'kon to'lov kalitining hayot sikli (PRD F31)
 
@@ -323,6 +332,15 @@ Har band PRD talabi va bosqich bilan bog'langan. Stage tugaganda uning bandlari 
 | S16 | Shaxsiy ma'lumot: faqat zarur maydonlar, rozilik, o'chirish imkoni | NFR Shaxsiy ma'lumot | 2, 8 |
 | S17 | Backup shifrlangan va tiklash sinab ko'rilgan | NFR Ishonchlilik | 6 |
 | S18 | To'lov va auth kodi mustaqil review dan o'tadi; topilganlar yopiladi | AGENTS.md 7 | 11 |
+| S19 | Har amalda ruxsat serverda qayta tekshiriladi (rol → a'zolik → do'kon ruxsati); R1 da ruxsat keshi yo'q | F29, NFR Ijarachi izolyatsiyasi | 1, 2 |
+| S20 | Ruxsat bekor qilinsa keyingi so'rov rad etiladi; rol olinsa sessiyalar bekor qilinadi (test bilan, web va bot uchun) | F29, F14 | 2, 5 |
+| S21 | Kesh qo'shilsa — versiya bo'yicha invalidatsiya (`authz_version`) | F29 | keyin |
+| S22 | Har ijarachi so'rovi `store_id` bilan cheklanadi; `store_id` sessiyadan olinadi; boshqa do'kon ma'lumotiga kirish testlari | NFR Ijarachi izolyatsiyasi | 1, 2 |
+| S23 | PostgreSQL RLS: `mall_app` roli, `BYPASSRLS` yo'q, ijarachi jadvallarida siyosat; RLS testlari | NFR Ijarachi izolyatsiyasi | 1 |
+| S24 | Botda PostgreSQL paroli yo'q; bot `data` tarmog'ida emas; faqat ichki API va servis tokeni | F7 | 5 |
+| S25 | Audit log o'zgartirishdan himoyalangan: faqat INSERT, trigger, xesh zanjiri, kunlik nusxa | F11 | 1, 6 |
+| S26 | Better Auth: 2FA, sessiyani bekor qilish, recovery kodlari va server-side RBAC integratsiyasi alohida testlar bilan | F14 | 1 |
+| S27 | Server: alohida stack, nomli volume lar, firewall (80/443/SSH), konteyner resurs limitlari | NFR Ishonchlilik | 6 |
 
 ## 6. Papkalar tuzilmasi
 
@@ -367,7 +385,7 @@ mall-portal/
 │   ├── tests/
 │   └── pyproject.toml
 ├── infra/
-│   ├── docker-compose.yml       # web, worker, bot, postgres (Clary dan alohida tarmoq)
+│   ├── docker-compose.yml       # web, worker, bot, postgres; tarmoqlar edge/data, resurs limitlari
 │   ├── Caddyfile.snippet
 │   └── backup/
 ├── docs/  ai-log/  scripts/     # hujjatlar va mentor qoidalari (mavjud)
