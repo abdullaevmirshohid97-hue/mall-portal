@@ -98,3 +98,11 @@
 - **Tekshiruv savoli:** Nega cookie ga `Domain=.[domen]` qo'ysak, ajratish buziladi?
 - **Javob (2026-12-14):** `Set-Cookie: __Host-mall_session=TOKEN; Path=/; Secure; HttpOnly; SameSite=Lax` — "har bir ilova o'z cookie sini faqat o'z hostida saqlashi kerak". To'g'ri va amaliy: `__Host-` prefiksi `Domain` ni taqiqlaydi. Qo'shimcha: har host uchun alohida nom, admin/kabinetda `SameSite=Strict` (ARCHITECTURE 5.0.1).
 - **Holat:** understood
+
+## 2026-12-14 — Next.js 16 proxy: rewrite va redirect; til kodi va URL segmenti
+- **Faza / stage:** 4, Stage 1 A
+- **Qaror / vaziyat:** `src/proxy.ts` (Next.js 16 da `middleware` o'rniga) har so'rovda: tilsiz manzilni `/uz`, `/cy` yoki `/ru` ga **redirect** qiladi; tilli manzilni host bo'yicha `/[til]/site|admin|cabinet/...` ga **rewrite** qiladi. Qoidalar `src/lib/routing.ts` da, 9 ta unit test bilan.
+- **Nega:** **Redirect** — brauzerga "boshqa manzilga o't" deydi, URL o'zgaradi (307). **Rewrite** — server ichida boshqa sahifani ko'rsatadi, foydalanuvchi URL i o'zgarmaydi: `admin.[domen]/uz` ko'rinadi, ichkarida `/uz/admin` ishlaydi. Proxy faqat yo'naltiradi; ruxsat tekshiruvi emas (har amal serverda qayta tekshiriladi). `cy` — URL dagi qisqa nom; til kodi sifatida u uelscha, shuning uchun `<html lang>` da `uz-Cyrl` ishlatiladi (SEO va ekran o'qigichlar uchun).
+- **Muqobil:** next-intl ning tayyor middleware i — faqat til bo'lsa qulay, lekin host bo'yicha ajratish bilan ikki qatlam bir yo'lni qayta yozadi.
+- **Tekshiruv savoli:** Nega `localhost:3000/uz/admin` superadmin paneli emas, 404 qaytaradi?
+- **Holat:** needs review
