@@ -1,12 +1,14 @@
 // What each mall staff role may do in the admin catalog (stores, categories).
 // ASSUMPTION (decisions 2026-12-14): only the superadmin deletes; the content
 // manager creates, edits, publishes and hides; the analyst only reads.
+// "permissions" = the store permission matrix (F29): superadmin only, because it
+// decides what a tenant may do and whether its products skip mall review.
 // Checked on the server for every action; the UI only hides what is not allowed.
 
-export type CatalogAction = "view" | "edit" | "delete";
+export type CatalogAction = "view" | "edit" | "delete" | "permissions";
 
 const CATALOG: Record<string, readonly CatalogAction[]> = {
-  superadmin: ["view", "edit", "delete"],
+  superadmin: ["view", "edit", "delete", "permissions"],
   content_manager: ["view", "edit"],
   analyst: ["view"],
 };

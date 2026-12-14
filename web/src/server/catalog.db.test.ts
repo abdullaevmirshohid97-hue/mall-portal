@@ -11,8 +11,10 @@ import {
   deleteCategory,
   deleteStore,
   getStore,
+  getStorePerms,
   listStores,
   updateStore,
+  updateStorePerms,
   type Actor,
 } from "./catalog";
 
@@ -154,6 +156,54 @@ describe("categories", () => {
       ok: false,
       errors: { "name.cy": "required", "name.ru": "required" },
     });
+  });
+});
+
+describe("store permission matrix (F29)", () => {
+  const form = (contentMode: string, on: string[]) => ({ contentMode, flags: Object.fromEntries(on.map((f) => [f, "on"])) });
+
+  it("starts from the defaults; only the superadmin saves; each save bumps the version and is audited", async () => {
+    const res = await createStore(editor, storeForm());
+    expect(res.ok).toBe(true);
+    if (!res.ok) return;
+    createdStores.push(res.id);
+
+    expect(await getStorePerms(editor, res.id)).toMatchObject({ version: 0, perms: { contentMode: "both", requiresReview: true } });
+    expect(await getStorePerms(tenant, res.id)).toBeNull();
+
+    const next = form("store", ["canEditCatalog", "canViewSales", "pickupEnabled"]);
+    for (const who of [editor, analyst, tenant]) {
+      expect(await updateStorePerms(who, res.id, next, "0")).toEqual({ ok: false, errors: { _form: "forbidden" } });
+    }
+    expect(await updateStorePerms(superadmin, res.id, next, "0")).toEqual({ ok: true, id: res.id });
+
+    const saved = await getStorePerms(editor, res.id);
+    expect(saved?.version).toBe(1);
+    // Unchecked boxes are off, including review (the store becomes trusted).
+    expect(saved?.perms).toMatchObject({ contentMode: "store", canEditCatalog: true, canViewSales: true, requiresReview: false, canPromote: false });
+
+    expect(await updateStorePerms(superadmin, res.id, form("mall", ["requiresReview"]), "1")).toEqual({ ok: true, id: res.id });
+    expect((await getStorePerms(editor, res.id))?.version).toBe(2);
+
+    const audit = (await auditRows(res.id)).filter((r) => r.action === "store.permissions.update");
+    expect(audit).toHaveLength(2);
+    expect(audit[0]).toMatchObject({ actor_id: superadmin.userId, before: null });
+    expect(audit[1].before).toMatchObject({ contentMode: "store", canViewSales: true });
+    expect(audit[1].after).toMatchObject({ contentMode: "mall", requiresReview: true, version: 2 });
+  });
+
+  it("refuses a save made from an old copy of the form, and bad input", async () => {
+    const res = await createStore(editor, storeForm());
+    if (!res.ok) throw new Error("store");
+    createdStores.push(res.id);
+    expect((await updateStorePerms(superadmin, res.id, form("both", []), "0")).ok).toBe(true);
+    // Someone else opened the form at version 0 and saves after us.
+    expect(await updateStorePerms(superadmin, res.id, form("store", []), "0")).toEqual({ ok: false, errors: { _form: "stale" } });
+    expect(await updateStorePerms(superadmin, res.id, form("everyone", []), "1")).toEqual({ ok: false, errors: { _form: "invalid" } });
+    expect(await updateStorePerms(superadmin, res.id, form("both", []), "1; DROP")).toEqual({ ok: false, errors: { _form: "invalid" } });
+    expect(await updateStorePerms(superadmin, "not-a-uuid", form("both", []), "0")).toEqual({ ok: false, errors: { _form: "notFound" } });
+    expect(await updateStorePerms(superadmin, randomUUID(), form("both", []), "0")).toEqual({ ok: false, errors: { _form: "notFound" } });
+    expect((await getStorePerms(editor, res.id))?.perms.contentMode).toBe("both");
   });
 });
 

@@ -15,6 +15,7 @@ import {
   type StoreInput,
 } from "@/lib/catalog";
 import { canCatalog, type CatalogAction } from "@/lib/permissions";
+import { DEFAULT_STORE_PERMS, parseStorePerms, storePermsSelect, type StorePerms } from "@/lib/store-perms";
 import { withDbContext, type DbContext } from "./db";
 
 export type Actor = { userId: string; role: string };
@@ -191,6 +192,60 @@ export async function deleteStore(actor: Actor, id: string): Promise<ActionResul
     await tx.store.delete({ where: { id } });
     await audit(tx, actor, "store.delete", "store", id, before, null);
     return { ok: true, id } as const;
+  });
+}
+
+// ----------------------------------------------------- permission matrix (F29)
+
+export type StorePermsRecord = { perms: StorePerms; version: number };
+
+/** The store's permission row, or the defaults (version 0) when the mall never set one. */
+export async function getStorePerms(actor: Actor, storeId: string): Promise<StorePermsRecord | null> {
+  if (!allowed(actor, "view") || !UUID.test(storeId)) return null;
+  return withDbContext(contextFor(actor), async (tx) => {
+    const row = await tx.storePermission.findUnique({ where: { storeId }, select: { ...storePermsSelect, version: true } });
+    if (!row) return { perms: DEFAULT_STORE_PERMS, version: 0 };
+    const { version, ...perms } = row;
+    return { perms, version };
+  });
+}
+
+/**
+ * Saves the whole matrix. `expectedVersion` is the version the form was opened
+ * with: if someone saved in between, the save is refused ("stale") instead of
+ * silently overwriting their change. Every save bumps the version (S21) and is audited.
+ */
+export async function updateStorePerms(
+  actor: Actor,
+  storeId: string,
+  raw: { contentMode?: unknown; flags: Partial<Record<string, unknown>> },
+  expectedVersion: unknown,
+): Promise<ActionResult> {
+  if (!allowed(actor, "permissions")) return FORBIDDEN;
+  if (!UUID.test(storeId)) return NOT_FOUND;
+  const perms = parseStorePerms(raw);
+  if (!perms) return fail({ _form: "invalid" });
+  const expected = typeof expectedVersion === "string" && /^\d{1,9}$/.test(expectedVersion) ? Number(expectedVersion) : NaN;
+  if (!Number.isInteger(expected)) return fail({ _form: "invalid" });
+
+  return withDbContext(contextFor(actor), async (tx) => {
+    const store = await tx.store.findUnique({ where: { id: storeId }, select: { id: true } });
+    if (!store) return NOT_FOUND;
+    // Row lock: two superadmins saving at once cannot both pass the version check.
+    const locked = await tx.$queryRaw<{ version: number }[]>`
+      SELECT version FROM store_permissions WHERE store_id = ${storeId}::uuid FOR UPDATE`;
+    const current = locked[0]?.version ?? 0;
+    if (current !== expected) return fail({ _form: "stale" });
+
+    const before = current === 0 ? null : await tx.storePermission.findUnique({ where: { storeId }, select: storePermsSelect });
+    const after = await tx.storePermission.upsert({
+      where: { storeId },
+      create: { storeId, ...perms },
+      update: { ...perms, version: { increment: 1 } },
+      select: { ...storePermsSelect, version: true },
+    });
+    await audit(tx, actor, "store.permissions.update", "store", storeId, before, after);
+    return { ok: true, id: storeId } as const;
   });
 }
 
