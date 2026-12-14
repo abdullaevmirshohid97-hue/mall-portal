@@ -87,20 +87,26 @@ Yana: ombor reviziyasi (`design-v3-stockcount.png`), rollar va ruxsatlar (`desig
 
 ## Do'kon kabineti ilovada: tovarlar va katta rasmlar (Stage 2B, jarayonda)
 
-Do'kon egasi `kabinet.localhost:3000` da tovar qo'shadi, 2K–4K rasmlarini yuklaydi va tovarlarni rasmiga qarab sudrab tartiblaydi — saytda ham shu tartibda chiqadi. Har rasmda sifat belgisi (4K / 2K / Past sifat). Klaviatura va telefonda kartadagi ← → tugmalari bilan suriladi; T tugmasi — Tovarlar.
+Do'kon egasi `kabinet.localhost:3000` da tovar qo'shadi, 2K–4K rasmlarini yuklaydi va tovarlarni ⠿ tutqichdan ushlab sudrab tartiblaydi — barmoq (sensorli monoblok), sichqoncha yoki qalam bilan; saytda ham shu tartibda chiqadi. Rasm ustiga bossangiz to'liq ekranda ochiladi: barmoq bilan surib keyingi rasm, ikki barmoq bilan kattalashtirish, ikki marta tegish — 2.5×. Har rasmda sifat belgisi (4K / 2K / Past sifat); tepada holat bo'yicha filtr (Saytda, Qoralama, Yashirin, Past sifat). T tugmasi — Tovarlar.
 
 <table>
 <tr>
-<td width="50%"><img src="docs/screenshots/stage2b-products-grid-uz.png" alt="Kabinetdagi tovarlar: katta rasmli kartalar, tartib raqami, rasm sifati belgisi, narx va holat" width="100%"></td>
-<td width="50%"><img src="docs/screenshots/stage2b-product-photos-uz.png" alt="Tovar paneli: yuklangan 4K rasmlar, asosiy rasm belgisi, yangi rasm qo'shish maydoni" width="100%"></td>
+<td width="50%"><img src="docs/screenshots/stage2b-products-grid-uz.png" alt="Kabinetdagi tovarlar: katta rasmli kartalar, tutqich va tartib raqami, sifat belgisi, chegirma, holat filtri" width="100%"></td>
+<td width="50%"><img src="docs/screenshots/stage2b-lightbox-uz.png" alt="Rasm ustiga bosilganda to'liq ekranli ko'rish oynasi: rasm, hisoblagich, kichik rasmlar qatori" width="100%"></td>
 </tr>
 <tr>
-<td><img src="docs/screenshots/stage2b-product-new-errors-uz.png" alt="Yangi tovar: nomi va narxi to'ldirilmagani uchun xato" width="100%"></td>
-<td><img src="docs/screenshots/stage2b-products-mobile-uz.png" alt="Telefonda tovarlar: ikki ustun, oldinga va orqaga surish tugmalari" width="100%"></td>
+<td><img src="docs/screenshots/stage2b-touch-monoblock-uz.png" alt="Sensorli monoblok 1366×768: jinsi barmoq bilan birinchi o'ringa sudralgan, Tartib saqlandi" width="100%"></td>
+<td><img src="docs/screenshots/stage2b-lightbox-pinch-uz.png" alt="Ikki barmoq bilan kattalashtirilgan rasm (pinch zoom)" width="100%"></td>
+</tr>
+<tr>
+<td><img src="docs/screenshots/stage2b-product-photos-uz.png" alt="Tovar paneli: yuklangan 4K rasmlar, asosiy rasm belgisi, yangi rasm qo'shish maydoni" width="100%"></td>
+<td><img src="docs/screenshots/stage2b-products-mobile-uz.png" alt="Telefonda tovarlar: ikki ustun" width="100%"></td>
 </tr>
 </table>
 
-Yana: sudrab joylangandan keyin (`stage2b-products-dragged-uz.png`), kabinet bosh sahifasi (`stage2b-cabinet-home-uz.png`), tungi rejim (`stage2b-products-night-uz.png`), kirill va rus (`stage2b-product-edit-cy.png`, `stage2b-products-ru.png`), admin panel v3 da (`stage2b-admin-stores-v3-uz.png`, `stage2b-admin-store-edit-v3-uz.png`).
+Tezlik (sensorli 1366×768 qurilma, dev rejim, Playwright + CDP touch): tegish → rasm ko'rindi **22 ms**, tiniq 1600 px nusxa **94 ms**, surish → keyingi rasm **16–17 ms**. Yuklama testi (production build, bitta Node jarayon, 100 parallel): `/media` ~365 so'rov/s, p95 ~350 ms, xatosiz; bitta foydalanuvchi uchun `/media` p50 3 ms.
+
+Yana: qoralama filtri (`stage2b-products-filter-draft-uz.png`), barmoq bilan ochilgan rasm (`stage2b-lightbox-touch-uz.png`), sudrab joylangandan keyin (`stage2b-products-dragged-uz.png`), xato bilan yangi tovar (`stage2b-product-new-errors-uz.png`), bo'sh ro'yxat (`stage2b-products-empty-uz.png`), kabinet bosh sahifasi (`stage2b-cabinet-home-uz.png`), tungi rejim (`stage2b-products-night-uz.png`), kirill va rus (`stage2b-product-edit-cy.png`, `stage2b-products-ru.png`), admin panel v3 da (`stage2b-admin-stores-v3-uz.png`, `stage2b-admin-store-edit-v3-uz.png`).
 
 Rasmlar: asl nusxa yopiq papkada saqlanadi (EXIF/GPS tashqariga chiqmaydi), mijozga faqat 480–3840 px WebP nusxalar `/media/p/<id>/<kenglik>.webp` orqali beriladi. JPG, PNG, WebP; 30 MB gacha; kamida 600 px; tovarga 8 tagacha. iPhone HEIC hozircha qabul qilinmaydi (OPEN_QUESTIONS #58).
 
