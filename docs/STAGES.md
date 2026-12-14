@@ -38,16 +38,18 @@ Talab qaysi F-raqamdan kelgani qavsda (`docs/PRD.md` v0.4).
 - [x] qidiruv lotin va kirillda bir xil natija beradi (test bilan: `search.test.ts`, `directory.test.ts`, `public.db.test.ts`)
 - [x] VERSION = 0.2.0, CHANGELOG, `git tag -a v0.2.0`
 
-### Stage 3 — Xarita muharriri va xarita · 0.3.0 · 3 kun
-**Maqsad:** superadmin dasturchisiz qavat qo'shadi, zona chizadi va nashr qiladi (qat'iy talab).
-- **A.** Muharrir: qavat qo'shish/tartiblash, reja rasmini fon qilish, zona chizish (do'kon, xizmat, kirish, lift, eskalator, QR) (F18).
-- **B.** Zonani do'konga bog'lash, tekshiruv (bog'lanmagan, ustma-ust), qoralama → nashr, versiyalar (F18).
-- **C.** Ommaviy xarita: qavat tanlash, do'konni ajratish, masshtab, mobil (F4).
-- **D.** Marshrut: boshlang'ich nuqta (kiosk, QR, kirish) → do'kon, qavatlar orasida lift/eskalator orqali, qadamlar va taxminiy vaqt; telefonda ham (Must) (F15).
-- **E.** Bo'limlar va rollar konstruktori: superadmin kod yozmasdan bo'lim/rol ochadi va ruxsat belgilaydi (F48), xodim taklif qilish bilan birga (rolni berish uchun xodimlar boshqaruvi kerak). Stage 2C dan ko'chirildi.
+### Stage 3 — Xarita muharriri va xarita · 0.3.0 · ~5 kun (rejada 3; buyurtmachi talablari 2026-12-15)
+**Maqsad:** superadmin dasturchisiz qavatni noldan chizadi, do'konlarni joylaydi va nashr qiladi (qat'iy talab). Maketlar: `docs/design/stage3-plan-v2.html`.
+- **A.** Muharrir (1.5 kun): qavat qo'shish/tartiblash/o'chirish; bino konturi; zonani chizish (to'rtburchak, ko'pburchak), surish, o'lchamini o'zgartirish, nuqtalardan shakl, burish; lift, zina, eskalator, WC istalgan joyda; belgilar (WC, info, namozxona, bankomat va h.k.) va emblema/logo; matn; masshtab metrda; shimol yo'nalishi; bekor qilish/qaytarish; fon rasmi ixtiyoriy (F18).
+- **B.** Zonani do'konga bog'lash; tekshiruv: bog'lanmagan, ustma-ust, yo'lakka ulanmagan; qoralama → nashr (faqat superadmin), versiyalar, eski versiyadan qoralama; audit (F18, #66).
+- **C.** Ommaviy xarita: qavat tanlash, do'konni ajratish, masshtab, telefonda 2 barmoq; do'konda brend nomi + logo + raqam; do'konni bossa — ichki rasmlar va tovarlar paneli; do'kon sahifasida "Xaritada ko'rish" (zonasi bo'lmasa yo'q) (F4, F51, #71, #72).
+- **C2.** Kategoriya bo'yicha qavatlar: "Kosmetika" yoki "Ayollar ichki kiyimi" qaysi qavatlarda va har qavatda nechta do'kon; qavatni bossa xaritada yonadi (F50).
+- **D.** Marshrut (1 kun): admin yo'laklar tarmog'ini chizadi; qavatlar orasida lift, zina, eskalator orqali eng qisqa yo'l (Dijkstra); 2 tagacha variant; qadamlar tomon bilan (sharq/g'arb), metr va vaqt; "faqat lift" (F15, #69).
+- **E.** Rollar konstruktori va xodim taklifi (1 kun; kechiksa keyingi relizga, #70) (F48).
 
 **Tayyor deb hisoblanadi:**
 - [ ] pilot 1-qavat 10–15 do'kon bilan muharrirda yaratildi va nashr qilindi
+- [ ] 1-qavatdan 3-qavatdagi do'kongacha marshrut to'g'ri (test bilan); qoralama saytda ko'rinmaydi (test bilan)
 - [ ] VERSION = 0.3.0, CHANGELOG, `git tag -a v0.3.0`
 
 ### Stage 4 — Aksiyalar, promokod, QR · 0.4.0 · 2 kun

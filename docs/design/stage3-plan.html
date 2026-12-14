@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="utf-8">
+<title>Stage 3 reja — maketlar</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+  :root{
+    --canvas:#f3f5f8; --surface:#fff; --ink:#1b2433; --ink-2:#4a5568; --ink-3:#667085;
+    --line:#e3e6eb; --line-strong:#cdd3dc; --saffron:#f5a524; --saffron-soft:#fff4de; --saffron-ink:#8a5a00;
+    --nav:#131b2b; --nav-2:#1c2638; --red:#d64545; --red-soft:#fdecec; --blue:#2f6fde; --green:#1f9d6a;
+  }
+  *{box-sizing:border-box} body{margin:0;font:14px/1.45 "Manrope","Segoe UI",system-ui,sans-serif;color:var(--ink);background:#dfe3ea}
+  .shot{margin:0 auto 40px;background:var(--canvas);overflow:hidden;position:relative}
+  .desk{width:1440px;height:900px;display:flex}
+  .mob{width:390px;height:844px}
+  /* admin shell */
+  .side{width:240px;background:var(--nav);color:#dbe2ec;padding:18px 12px;display:flex;flex-direction:column;gap:4px;flex:none}
+  .logo{font-weight:800;letter-spacing:.32em;color:#fff;padding:6px 8px 14px}.logo b{color:var(--saffron)}
+  .who{background:var(--nav-2);border-radius:10px;padding:10px 12px;margin-bottom:10px;font-size:12px;color:#9fb0c6}.who b{display:block;color:#fff;font-size:14px}
+  .nav{padding:9px 12px;border-radius:8px;font-weight:600;display:flex;justify-content:space-between}.nav.on{background:var(--nav-2);box-shadow:inset 3px 0 var(--saffron);color:#fff}
+  .navh{font-size:11px;letter-spacing:.12em;color:#7d8ca3;padding:12px 12px 4px}
+  .new{font-size:10px;background:var(--saffron);color:#3b2600;border-radius:6px;padding:1px 6px;font-weight:700}
+  .main{flex:1;padding:22px 28px;display:flex;flex-direction:column;gap:14px;min-width:0}
+  h1{font-size:24px;margin:0} .sub{color:var(--ink-2);margin:2px 0 0}
+  .row{display:flex;gap:10px;align-items:center}.grow{flex:1}
+  .btn{border:1px solid var(--line-strong);background:#fff;border-radius:9px;padding:8px 14px;font-weight:700;color:var(--ink)}
+  .btn.pri{background:var(--saffron);border-color:var(--saffron);color:#2b1c00}.btn.sm{padding:5px 10px;font-size:12px}
+  .card{background:var(--surface);border:1px solid var(--line);border-radius:14px}
+  .tabs{display:flex;gap:6px}.tab{padding:7px 14px;border-radius:999px;border:1px solid var(--line-strong);background:#fff;font-weight:700}.tab.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+  .badge{white-space:nowrap;font-size:12px;font-weight:700;border-radius:999px;padding:3px 10px}
+  .b-draft{background:var(--saffron-soft);color:var(--saffron-ink)}.b-pub{background:#e3f6ee;color:#137a50}.b-arch{background:#eef0f4;color:var(--ink-3)}.b-red{background:var(--red-soft);color:var(--red)}
+  .tools{width:58px;display:flex;flex-direction:column;gap:6px;padding:8px}
+  .tool{width:42px;height:42px;border-radius:10px;border:1px solid var(--line);display:grid;place-items:center;font-size:18px;background:#fff;position:relative}
+  .tool.on{background:var(--ink);color:#fff}
+  .tool small{position:absolute;left:50px;white-space:nowrap;font-size:11px;color:var(--ink-3);background:#fff;padding:1px 6px;border-radius:5px;border:1px solid var(--line)}
+  .panel{width:330px;padding:16px;display:flex;flex-direction:column;gap:12px;overflow:hidden}
+  .lbl{font-size:12px;color:var(--ink-3);font-weight:700;letter-spacing:.04em;text-transform:uppercase}
+  .field{border:1px solid var(--line-strong);border-radius:9px;padding:8px 10px;background:#fff;display:flex;justify-content:space-between}
+  .seg{display:flex;flex-wrap:wrap;gap:6px}.chip{white-space:nowrap;font-size:12px;border:1px solid var(--line-strong);border-radius:999px;padding:3px 10px;font-weight:600}.chip.on{background:var(--saffron-soft);border-color:var(--saffron);color:var(--saffron-ink)}
+  .issue{display:flex;gap:8px;align-items:flex-start;font-size:13px;padding:8px 10px;border-radius:9px;background:var(--red-soft)}
+  .issue.ok{background:#e9f7f0}
+  .note{position:absolute;background:#1b2433;color:#fff;font-size:12px;padding:6px 10px;border-radius:8px;max-width:240px;box-shadow:0 6px 18px rgb(0 0 0/.18)}
+  .note:before{content:attr(data-n);background:var(--saffron);color:#2b1c00;font-weight:800;border-radius:50%;width:18px;height:18px;display:inline-grid;place-items:center;margin-right:6px;font-size:11px}
+  table{border-collapse:collapse;width:100%}td,th{padding:10px 12px;border-bottom:1px solid var(--line);text-align:left}th{font-size:12px;color:var(--ink-3)}
+  /* site */
+  .site{background:radial-gradient(900px 400px at 70% -10%,#fde3a8 0,transparent 60%),radial-gradient(700px 500px at 100% 70%,#fbd3c6 0,transparent 60%),#f6f3ee}
+  .top{margin:20px 40px 0;height:60px;border-radius:999px;background:rgb(255 255 255/.8);display:flex;align-items:center;padding:0 24px;gap:14px;box-shadow:0 10px 30px rgb(0 0 0/.06)}
+  .top .logo{color:var(--ink);padding:0}.pill{background:#eceae6;border-radius:999px;padding:5px 12px;font-weight:600;font-size:13px}.pill.on{background:var(--ink);color:#fff}
+  .glass{background:rgb(255 255 255/.82);border:1px solid rgb(255 255 255/.9);border-radius:22px;box-shadow:0 10px 40px rgb(0 0 0/.06)}
+  .store{display:flex;gap:10px;align-items:center;padding:9px 10px;border-radius:12px}.store.on{background:var(--saffron-soft);outline:2px solid var(--saffron)}
+  .lg{width:36px;height:36px;border-radius:9px;background:#111;color:#fff;font-weight:800;font-size:12px;display:grid;place-items:center;flex:none}
+  .step{display:flex;gap:10px;font-size:13px;padding:6px 0}.step i{font-style:normal;width:22px;height:22px;border-radius:50%;background:var(--ink);color:#fff;display:grid;place-items:center;font-size:11px;flex:none}
+  .cap{max-width:1440px;margin:0 auto 10px;font:700 18px/1.3 "Segoe UI",sans-serif;color:#1b2433}
+</style>
+</head>
+<body>
+
+<!-- ============ 1. MAP EDITOR ============ -->
+<div class="cap">1 · Admin: xarita muharriri (Stage 3 A)</div>
+<div class="shot desk" id="s1">
+  <aside class="side">
+    <div class="logo">■ POYTAXT</div>
+    <div class="who">Markaz paneli<b>Superadmin</b></div>
+    <div class="nav">Bosh sahifa</div>
+    <div class="navh">KATALOG</div>
+    <div class="nav">Moderatsiya</div><div class="nav">Do'konlar</div><div class="nav">Kategoriyalar</div>
+    <div class="nav on">Xarita <span class="new">YANGI</span></div>
+    <div class="nav" style="opacity:.55">Aksiyalar</div>
+    <div class="navh">MARKAZ</div>
+    <div class="nav">Rollar va xodimlar <span class="new">YANGI</span></div>
+    <div class="nav">Xavfsizlik</div>
+  </aside>
+  <div class="main" style="padding-right:0">
+    <div class="row" style="padding-right:28px">
+      <div class="grow"><h1>Xarita muharriri</h1><p class="sub">Qoralamada chizing, tekshiring va nashr qiling. Saytda faqat nashr qilingan versiya ko'rinadi.</p></div>
+      <span class="badge b-draft">Qoralama · v4</span>
+      <button class="btn">Versiyalar</button><button class="btn">Tekshirish</button><button class="btn pri">Nashr qilish…</button>
+    </div>
+    <div class="row" style="padding-right:28px">
+      <div class="tabs"><span class="tab">B1 · Avtoturargoh</span><span class="tab on">1-qavat</span><span class="tab">2-qavat</span><span class="tab">3-qavat</span><span class="tab" style="border-style:dashed">＋ Qavat</span></div>
+      <div class="grow"></div><button class="btn sm">⇅ Tartib</button><button class="btn sm">🖼 Reja rasmini almashtirish</button><button class="btn sm">📏 Masshtab: 1 m = 9.6 px</button>
+    </div>
+    <div class="card" style="flex:1;display:flex;min-height:0;border-top-right-radius:0;border-bottom-right-radius:0">
+      <div class="tools">
+        <div class="tool on">↖</div><div class="tool">▭</div><div class="tool">⬠</div><div class="tool">✥</div><div class="tool">⋯<small>Yo'lak</small></div><div class="tool">⌖</div>
+        <div style="flex:1"></div><div class="tool">＋</div><div class="tool">－</div><div class="tool">⤢</div>
+      </div>
+      <div style="flex:1;position:relative;border-left:1px solid var(--line);border-right:1px solid var(--line);background:#eef1f5">
+        <svg class="plan" data-mode="editor" viewBox="0 0 1000 600" style="width:100%;height:100%"></svg>
+        <div class="note" data-n="1" style="left:30px;top:14px">Fon — yuklangan qavat rejasi (PNG/JPG/PDF sahifa)</div>
+        <div class="note" data-n="2" style="left:520px;top:14px">Tanlangan zona: nuqtalarni sudrab shakl o'zgaradi</div>
+        <div class="note" data-n="3" style="left:30px;bottom:14px">Qizil punktir — do'konga bog'lanmagan; shtrix — ustma-ust</div>
+        <div class="note" data-n="4" style="right:14px;bottom:14px">Kulrang nuqtalar — yo'laklar grafi (marshrut uchun)</div>
+      </div>
+      <div class="panel">
+        <div class="lbl">Tanlangan zona</div>
+        <div class="seg"><span class="chip on">Do'kon</span><span class="chip">Xizmat</span><span class="chip">Kirish</span><span class="chip">Lift</span><span class="chip">Eskalator</span><span class="chip">QR nuqta</span><span class="chip">Bo'sh joy</span></div>
+        <div><div class="lbl" style="margin-bottom:4px">Do'kon</div><div class="field"><span><b>Sharq Libos</b> · A-105</span><span>▾</span></div></div>
+        <div><div class="lbl" style="margin-bottom:4px">Kirish eshigi (marshrut shu nuqtaga keladi)</div><div class="field"><span>Pastki devor, o'rtada</span><span>⌖</span></div></div>
+        <div class="row"><button class="btn sm">Nusxalash</button><button class="btn sm" style="color:var(--red)">O'chirish</button></div>
+        <div class="lbl" style="margin-top:6px">Tekshiruv · 1-qavat</div>
+        <div class="issue">⚠ <span><b>A-103</b> — do'konga bog'lanmagan</span></div>
+        <div class="issue">⚠ <span><b>A-107</b> va <b>A-108</b> ustma-ust tushgan (6 m²)</span></div>
+        <div class="issue ok">✓ <span>12 do'kon zonasi, barchasi yo'lakka ulangan</span></div>
+        <div class="issue ok">✓ <span>Lift va eskalator 2-qavat bilan bog'langan</span></div>
+        <p class="sub" style="font-size:12px">Xato bo'lsa "Nashr qilish" ishlamaydi. Ogohlantirish bo'lsa — sabab yozib nashr qilish mumkin.</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ============ 2. PUBLISH + VERSIONS ============ -->
+<div class="cap">2 · Admin: nashr qilish va versiyalar (Stage 3 B)</div>
+<div class="shot desk" id="s2">
+  <aside class="side">
+    <div class="logo">■ POYTAXT</div><div class="who">Markaz paneli<b>Superadmin</b></div>
+    <div class="nav">Bosh sahifa</div><div class="navh">KATALOG</div><div class="nav">Moderatsiya</div><div class="nav">Do'konlar</div><div class="nav">Kategoriyalar</div>
+    <div class="nav on">Xarita</div><div class="nav" style="opacity:.55">Aksiyalar</div><div class="navh">MARKAZ</div><div class="nav">Rollar va xodimlar</div><div class="nav">Xavfsizlik</div>
+  </aside>
+  <div class="main">
+    <div class="row"><div class="grow"><h1>Xarita versiyalari</h1><p class="sub">Har nashr saqlanadi. Eski versiyadan yangi qoralama ochib, orqaga qaytish mumkin.</p></div><button class="btn pri">Qoralamani ochish</button></div>
+    <div class="card" style="overflow:hidden">
+      <table>
+        <tr><th>Versiya</th><th>Holat</th><th>Qavatlar · zonalar</th><th>Muallif</th><th>Sana</th><th>O'zgarish</th><th></th></tr>
+        <tr><td><b>v4</b></td><td><span class="badge b-draft">Qoralama</span></td><td>4 · 63</td><td>Superadmin</td><td>15-dek, 11:20</td><td>+2 do'kon, A-107 chegarasi</td><td><button class="btn sm">Ochish</button></td></tr>
+        <tr><td><b>v3</b></td><td><span class="badge b-pub">Saytda</span></td><td>4 · 61</td><td>Kontent-menejer</td><td>14-dek, 18:02</td><td>2-qavat qo'shildi</td><td><button class="btn sm">Ko'rish</button></td></tr>
+        <tr><td><b>v2</b></td><td><span class="badge b-arch">Arxiv</span></td><td>3 · 40</td><td>Superadmin</td><td>12-dek, 10:41</td><td>Pilot: 1-qavat</td><td><button class="btn sm">Shundan qoralama</button></td></tr>
+        <tr><td><b>v1</b></td><td><span class="badge b-arch">Arxiv</span></td><td>1 · 14</td><td>Superadmin</td><td>11-dek, 16:05</td><td>Birinchi nashr</td><td><button class="btn sm">Shundan qoralama</button></td></tr>
+      </table>
+    </div>
+    <div style="position:absolute;inset:0;background:rgb(15 20 30/.45);display:grid;place-items:center">
+      <div class="card" style="width:620px;padding:24px;display:flex;flex-direction:column;gap:14px;box-shadow:0 30px 80px rgb(0 0 0/.3)">
+        <h1 style="font-size:20px">v4 ni nashr qilish</h1>
+        <p class="sub">Nashrdan keyin saytda, botda va kiosklarda darhol yangi xarita chiqadi. v3 arxivga o'tadi.</p>
+        <div class="row" style="gap:16px">
+          <svg class="plan" data-mode="diff" viewBox="0 0 1000 600" style="width:300px;height:180px;border-radius:10px;background:#eef1f5"></svg>
+          <div style="display:flex;flex-direction:column;gap:6px;font-size:13px">
+            <div><span class="badge b-pub">＋2</span> yangi zona: A-111, A-112</div>
+            <div><span class="badge b-draft">~1</span> o'zgargan: A-107</div>
+            <div><span class="badge b-red">－0</span> o'chirilgan</div>
+            <div class="issue" style="margin-top:6px">⚠ 1 ogohlantirish: A-103 bog'lanmagan</div>
+          </div>
+        </div>
+        <div><div class="lbl" style="margin-bottom:4px">Izoh (jurnalga yoziladi)</div><div class="field" style="height:56px"><span style="color:var(--ink-3)">A-103 ijarachisi hali tanlanmagan, bo'sh zona sifatida qoldi</span></div></div>
+        <div class="row" style="justify-content:flex-end"><button class="btn">Bekor</button><button class="btn pri">Nashr qilish</button></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ============ 3. PUBLIC MAP DESKTOP ============ -->
+<div class="cap">3 · Sayt: xarita va marshrut, kompyuter (Stage 3 C + D)</div>
+<div class="shot desk site" id="s3" style="flex-direction:column">
+  <div class="top"><span class="logo">P O Y T A X T <b>.</b></span><span class="pill">Do'konlar</span><span class="pill on">Xarita</span><span class="pill">Aksiyalar</span><div class="grow"></div><b>O'zbek</b><span style="color:var(--ink-3)">Ўзбек · Русский</span></div>
+  <div style="display:flex;gap:20px;padding:20px 40px;flex:1;min-height:0">
+    <div class="glass" style="width:360px;padding:16px;display:flex;flex-direction:column;gap:10px">
+      <div class="field" style="border-radius:999px;padding:10px 16px"><span>Sharq</span><span>✕</span></div>
+      <div class="seg"><span class="chip">Hammasi</span><span class="chip on">Kiyim</span><span class="chip">Poyabzal</span><span class="chip">Kosmetika</span></div>
+      <div class="store on"><div class="lg">SL</div><div class="grow"><b>Sharq Libos</b><div class="sub" style="font-size:12px">1-qavat · A-105 · Ochiq, 21:00 gacha</div></div></div>
+      <div class="store"><div class="lg" style="background:#7b4b2a">SP</div><div class="grow"><b>Sharq Poyabzal</b><div class="sub" style="font-size:12px">2-qavat · B-210</div></div></div>
+      <hr style="border:0;border-top:1px solid var(--line);width:100%">
+      <div class="lbl">Yo'l · Janubiy kirishdan</div>
+      <div class="field"><span>📍 Qayerdan: <b>Janubiy kirish</b></span><span>▾</span></div>
+      <div class="row" style="font-size:13px"><span class="badge b-pub">≈ 2 daqiqa</span><span class="sub">140 m · lift kerak emas</span><span class="grow"></span><span class="chip">♿ Lift</span></div>
+      <div class="step"><i>1</i>Janubiy kirishdan ichkariga, asosiy yo'lak bo'ylab to'g'riga 75 m</div>
+      <div class="step"><i>2</i>Markaziy chorrahadan o'tib, yana 50 m to'g'riga</div>
+      <div class="step"><i>3</i>Chap tomonda — <b>Sharq Libos, A-105</b></div>
+      <div class="row"><button class="btn sm">Do'kon sahifasi</button><button class="btn sm">Telefonga yuborish (QR)</button></div>
+    </div>
+    <div class="glass" style="flex:1;position:relative;overflow:hidden">
+      <div style="position:absolute;left:16px;top:16px" class="tabs"><span class="tab">B1</span><span class="tab on">1</span><span class="tab">2</span><span class="tab">3</span></div>
+      <div style="position:absolute;right:16px;top:16px;display:flex;flex-direction:column;gap:6px"><span class="tool">＋</span><span class="tool">－</span><span class="tool">⤢</span></div>
+      <svg class="plan" data-mode="public" viewBox="0 0 1000 600" style="width:100%;height:100%"></svg>
+    </div>
+  </div>
+</div>
+
+<!-- ============ 4. PUBLIC MAP MOBILE ============ -->
+<div class="cap" style="max-width:860px">4 · Telefon: xarita (chapda) va marshrut (o'ngda), 390 px</div>
+<div style="display:flex;gap:40px;justify-content:center" id="s4">
+  <div class="shot mob site" style="margin:0;position:relative">
+    <div class="top" style="margin:12px;height:48px;padding:0 16px"><span class="logo" style="font-size:13px">P O Y T A X T</span><div class="grow"></div><span class="pill">UZ</span></div>
+    <div style="position:absolute;left:12px;right:12px;top:72px" class="field"><span>🔍 Do'kon yoki brend…</span></div>
+    <div style="position:absolute;left:12px;top:120px" class="tabs"><span class="tab">B1</span><span class="tab on">1</span><span class="tab">2</span><span class="tab">3</span></div>
+    <svg class="plan" data-mode="mobile" viewBox="180 0 640 600" style="position:absolute;top:160px;left:0;width:390px;height:400px"></svg>
+    <div class="glass" style="position:absolute;left:0;right:0;bottom:0;border-radius:22px 22px 0 0;padding:10px 16px 20px">
+      <div style="width:40px;height:4px;border-radius:4px;background:#ccc;margin:0 auto 10px"></div>
+      <div class="store" style="padding:0"><div class="lg">SL</div><div class="grow"><b>Sharq Libos</b><div class="sub" style="font-size:12px">1-qavat · A-105 · Ochiq</div></div></div>
+      <div class="row" style="margin-top:12px"><button class="btn pri grow">Yo'lni ko'rsatish</button><button class="btn">📞</button><button class="btn">✈</button></div>
+    </div>
+  </div>
+  <div class="shot mob site" style="margin:0;position:relative">
+    <div class="top" style="margin:12px;height:48px;padding:0 16px"><span>←</span><b>Yo'l</b><div class="grow"></div><span class="badge b-pub">≈ 2 daq</span></div>
+    <div style="position:absolute;left:12px;right:12px;top:72px" class="field"><span>📍 <b>Siz shu yerdasiz:</b> Janubiy kirish (QR)</span></div>
+    <svg class="plan" data-mode="mobileRoute" viewBox="0 120 1000 480" style="position:absolute;top:120px;left:0;width:390px;height:330px"></svg>
+    <div class="glass" style="position:absolute;left:0;right:0;bottom:0;border-radius:22px 22px 0 0;padding:14px 16px 20px">
+      <div class="lbl">140 m · 3 qadam</div>
+      <div class="step"><i>1</i>Asosiy yo'lak bo'ylab to'g'riga 75 m</div>
+      <div class="step"><i>2</i>Chorrahadan o'tib, yana 50 m</div>
+      <div class="step"><i>3</i>Chapda — Sharq Libos, A-105</div>
+      <div class="row" style="margin-top:8px"><button class="btn grow">Ortga</button><button class="btn pri grow">Keyingi qadam</button></div>
+    </div>
+  </div>
+</div>
+<div style="height:40px"></div>
+
+<!-- ============ 5. ROLES BUILDER ============ -->
+<div class="cap">5 · Admin: rollar konstruktori va xodim taklifi (Stage 3 E)</div>
+<div class="shot desk" id="s5">
+  <aside class="side">
+    <div class="logo">■ POYTAXT</div><div class="who">Markaz paneli<b>Superadmin</b></div>
+    <div class="nav">Bosh sahifa</div><div class="navh">KATALOG</div><div class="nav">Moderatsiya</div><div class="nav">Do'konlar</div><div class="nav">Kategoriyalar</div>
+    <div class="nav">Xarita</div><div class="nav" style="opacity:.55">Aksiyalar</div><div class="navh">MARKAZ</div><div class="nav on">Rollar va xodimlar</div><div class="nav">Xavfsizlik</div>
+  </aside>
+  <div class="main">
+    <div class="row"><div class="grow"><h1>Rollar va xodimlar</h1><p class="sub">Kod yozmasdan yangi rol oching va bo'limlarga ruxsat bering. Tizim rollarini (Superadmin) o'zgartirib bo'lmaydi.</p></div><button class="btn">＋ Rol</button><button class="btn pri">＋ Xodim taklif qilish</button></div>
+    <div style="display:flex;gap:16px;flex:1;min-height:0">
+      <div class="card" style="width:280px;padding:10px">
+        <div class="store"><b class="grow">Superadmin</b><span class="badge b-arch">tizim</span></div>
+        <div class="store on"><b class="grow">Kontent-menejer</b><span class="sub">3 kishi</span></div>
+        <div class="store"><b class="grow">Analitik</b><span class="sub">1</span></div>
+        <div class="store"><b class="grow">Marketing</b><span class="badge b-draft">yangi</span></div>
+        <div class="store"><b class="grow">Xaritachi</b><span class="sub">0</span></div>
+      </div>
+      <div class="card grow" style="overflow:hidden">
+        <table>
+          <tr><th>Bo'lim</th><th>Ko'rish</th><th>Tahrirlash</th><th>Tasdiqlash / nashr</th><th>O'chirish</th></tr>
+          <tr><td>Do'konlar</td><td>☑</td><td>☑</td><td>☑</td><td>☐</td></tr>
+          <tr><td>Kategoriyalar</td><td>☑</td><td>☑</td><td>—</td><td>☐</td></tr>
+          <tr><td>Moderatsiya</td><td>☑</td><td>—</td><td>☑</td><td>—</td></tr>
+          <tr><td>Xarita</td><td>☑</td><td>☑ qoralama</td><td>☐ nashr</td><td>☐</td></tr>
+          <tr><td>Aksiyalar</td><td>☑</td><td>☑</td><td>☑</td><td>☐</td></tr>
+          <tr><td>Analitika</td><td>☑</td><td>—</td><td>—</td><td>—</td></tr>
+          <tr><td>Rollar va xodimlar</td><td>☐</td><td>☐</td><td>—</td><td>☐</td></tr>
+          <tr><td>Xavfsizlik va audit</td><td>☐</td><td>—</td><td>—</td><td>—</td></tr>
+        </table>
+        <div class="row" style="padding:12px;justify-content:flex-end"><span class="sub grow" style="font-size:12px">Saqlash audit jurnaliga yoziladi; shu roldagi xodimlarning sessiyalari yangilanadi.</span><button class="btn pri">Saqlash</button></div>
+      </div>
+      <div class="card" style="width:330px;padding:16px;display:flex;flex-direction:column;gap:10px">
+        <div class="lbl">Xodim taklif qilish</div>
+        <div class="field"><span>dilnoza@poytaxt.uz</span></div>
+        <div class="field"><span>Rol: <b>Kontent-menejer</b></span><span>▾</span></div>
+        <p class="sub" style="font-size:12px">Bir martalik havola 48 soat amal qiladi. Xodim parolni o'zi qo'yadi va 2FA ni yoqadi — undan oldin panelga kira olmaydi.</p>
+        <button class="btn pri">Havola yaratish</button>
+        <div class="field" style="background:var(--saffron-soft);font-size:12px"><span>https://admin.poytaxt.uz/invite/7Kq…</span><span>⧉</span></div>
+        <div class="lbl" style="margin-top:8px">Kutilayotgan takliflar</div>
+        <div class="row" style="font-size:13px"><span class="grow">aziz@… · Analitik</span><span class="sub">31 soat</span><button class="btn sm">Bekor</button></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+const S=[ // id, x, y, w, h, label, kind
+ ['A-101',40,40,160,210,'Bella','s'],['A-102',210,40,130,210,'Kids Joy','s'],['A-103',350,40,120,210,'','u'],
+ ['A-104',550,40,140,210,'Lumière','s'],['A-105',700,40,130,210,'Sharq Libos','t'],['A-106',840,40,120,210,'Oxford','s'],
+ ['A-107',40,350,150,210,'Step','s'],['A-108',180,350,150,210,'Glam','s'],['LIFT',340,350,60,90,'Lift','l'],['ESK',410,350,60,130,'Eskalator','e'],
+ ['A-109',550,350,150,210,'Mandarin','s'],['A-110',710,350,140,210,'Atlas','s'],['WC',860,350,100,110,'WC','v'],
+];
+const fill={s:'#fff',t:'#fff4de',u:'#fff',l:'#e3ecfb',e:'#e3ecfb',v:'#eef0f4'};
+function plan(svg){
+  const m=svg.dataset.mode, ed=m==='editor', pub=m!=='editor'&&m!=='diff';
+  let o=`<defs><pattern id="h${m}" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="8" height="8" fill="#fdecec"/><line x1="0" y1="0" x2="0" y2="8" stroke="#d64545" stroke-width="3"/></pattern></defs>`;
+  o+=`<rect x="20" y="20" width="960" height="560" rx="18" fill="${ed?'#f7f4ee':'#fbfaf7'}" stroke="#cdd3dc" stroke-width="3"/>`;
+  if(ed){for(let x=40;x<980;x+=40)o+=`<line x1="${x}" y1="20" x2="${x}" y2="580" stroke="#e8e2d6"/>`;for(let y=40;y<580;y+=40)o+=`<line x1="20" y1="${y}" x2="980" y2="${y}" stroke="#e8e2d6"/>`;}
+  o+=`<rect x="20" y="260" width="960" height="80" fill="${ed?'#efe9de':'#f1eee8'}"/><rect x="480" y="20" width="60" height="560" fill="${ed?'#efe9de':'#f1eee8'}"/>`;
+  for(const [id,x,y,w,h,l,k] of S){
+    let f=fill[k],st='#cdd3dc',sw=2,da='';
+    if(k==='t'){st='#f5a524';sw=pub?5:4;}
+    if(ed&&k==='u'){st='#d64545';da='stroke-dasharray="10 6"';f='#fff';}
+    if(m==='diff'&&(id==='A-107')){f='#fff4de';st='#f5a524'}
+    o+=`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="8" fill="${f}" stroke="${st}" stroke-width="${sw}" ${da}/>`;
+    if(m!=='diff'){
+      o+=`<text x="${x+w/2}" y="${y+h/2-4}" text-anchor="middle" font-size="${k==='l'||k==='e'||k==='v'?15:17}" font-weight="700" fill="#1b2433">${l||'—'}</text>`;
+      if(k!=='l'&&k!=='e'&&k!=='v')o+=`<text x="${x+w/2}" y="${y+h/2+18}" text-anchor="middle" font-size="13" fill="#667085">${id}</text>`;
+    }
+  }
+  if(ed){o+=`<rect x="180" y="350" width="10" height="210" fill="url(#h${m})" stroke="#d64545" stroke-width="2"/>`;
+    for(const [x,y] of [[700,40],[830,40],[830,250],[700,250]])o+=`<rect x="${x-7}" y="${y-7}" width="14" height="14" fill="#fff" stroke="#1b2433" stroke-width="3"/>`;
+    o+=`<circle cx="765" cy="250" r="9" fill="#2f6fde"/>`;
+    const N=[[60,300],[200,300],[340,300],[510,300],[620,300],[765,300],[900,300],[510,120],[510,480],[370,440]];
+    o+=`<polyline points="60,300 900,300" fill="none" stroke="#9aa3b1" stroke-width="3" stroke-dasharray="2 8"/><polyline points="510,120 510,480" fill="none" stroke="#9aa3b1" stroke-width="3" stroke-dasharray="2 8"/>`;
+    for(const [x,y] of N)o+=`<circle cx="${x}" cy="${y}" r="7" fill="#fff" stroke="#667085" stroke-width="3"/>`;
+  }
+  if(m==='diff'){for(const [x,y,w,h] of [[560,270,120,60],[720,270,120,60]])o+=`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="6" fill="#e3f6ee" stroke="#1f9d6a" stroke-width="4"/>`;}
+  // entrances + QR
+  o+=`<rect x="8" y="275" width="24" height="50" rx="6" fill="#1f9d6a"/><text x="104" y="336" font-size="14" font-weight="700" fill="#137a50">Janubiy kirish</text>`;
+  o+=`<rect x="968" y="275" width="24" height="50" rx="6" fill="#1f9d6a"/>`;
+  if(m!=='diff')o+=`<g transform="translate(70,318)"><rect width="26" height="26" rx="5" fill="#1b2433"/><rect x="5" y="5" width="7" height="7" fill="#fff"/><rect x="14" y="14" width="7" height="7" fill="#fff"/></g>`;
+  if(pub&&m!=='mobile'){
+    o+=`<polyline points="36,300 765,300 765,256" fill="none" stroke="#f5a524" stroke-width="12" stroke-linecap="round" stroke-linejoin="round" opacity=".35"/>`;
+    o+=`<polyline points="36,300 765,300 765,256" fill="none" stroke="#c97a00" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="1 12"/>`;
+    o+=`<circle cx="40" cy="300" r="14" fill="#2f6fde" stroke="#fff" stroke-width="5"/>`;
+    o+=`<g transform="translate(765,92)"><circle r="26" fill="#1b2433"/><text y="6" text-anchor="middle" font-size="16" font-weight="800" fill="#fff">SL</text></g>`;
+  }
+  if(m==='mobile'){o+=`<g transform="translate(765,92)"><circle r="30" fill="#1b2433"/><text y="6" text-anchor="middle" font-size="18" font-weight="800" fill="#fff">SL</text></g>`;}
+  svg.innerHTML=o;
+}
+document.querySelectorAll('svg.plan').forEach(plan);
+</script>
+</body>
+</html>

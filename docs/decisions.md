@@ -11,6 +11,11 @@ Rejected: <alternatives and why not>
 Revisit when: <the condition that would change it>
 -->
 
+## 2026-12-15 — Stage 3 scope grows to the customer's map requirements: free drawing, stairs, store panel, category by floor, multi-floor routes (~5 days instead of 3)
+Why: the customer (2026-12-15) sent a reference picture and answers #66–#80: floors are drawn from scratch in the editor (no plan files, no fixed floor count); zones are moved, resized, reshaped and rotated; lifts, stairs, escalators and WC go anywhere; icons and emblems are placed; clicking a store shows its interior photos and products (F51); a category shows which floors have it (F50); routes go between floors by lift, stairs or escalator with side words (east/west). Only the superadmin publishes (#66).
+Rejected: a photo-realistic 3D map as in the reference picture — it is a render, not something a browser draws from data; we draw a 2D top view in the same warm style (shadows, logos, glowing route) and keep "3D view" as a later Could. Real brand logos in demo data — demo uses made-up names; tenants upload their own logos.
+Revisit when: the pilot shows that the 2D view is hard to read, or the customer asks for 3D explicitly.
+
 ## 2026-12-14 — Roles builder (F48) moves from Stage 2C to Stage 3, together with staff invitations (supersedes the F48 placement in the Stage 2C plan)
 Why: a role is only useful when it can be given to someone, and Stage 2 has no staff management UI (staff accounts are still created with `npm run staff:create`). Building the builder first would ship a screen nobody can use. Stage 2C keeps the per-store permission matrix (F29), which tenants feel at once.
 Rejected: a builder without invitations (unusable); squeezing invitations into Stage 2 (adds ~1 day to a 3-day stage).
