@@ -75,6 +75,7 @@ Ma'lumotlar bazasi darajasida ham himoya bor (PostgreSQL Row Level Security): il
 
 ```bash
 git clone https://github.com/abdullaevmirshohid97-hue/mall-portal.git && cd mall-portal
+git config core.hooksPath scripts/git-hooks   # sir, .env yoki kalit fayli commitga kirmasin
 cp infra/.env.example infra/.env          # uzun tasodifiy parollar yozing
 docker compose -f infra/docker-compose.dev.yml --env-file infra/.env up -d
 cd web && cp .env.example .env            # ulanishlar, BETTER_AUTH_SECRET, ADMIN_ORIGIN, CABINET_ORIGIN
@@ -82,7 +83,10 @@ npm install && npm run db:deploy
 npm run staff:create -- --email boss@example.uz --name "Ism" --role superadmin
 npm run dev                               # http://localhost:3000, http://admin.localhost:3000
 npm test && npm run test:db               # unit va DB testlari
+cd .. && python -m unittest discover -s scripts/tests   # hook testlari
 ```
+
+Claude Code ni repo ildizida (`mall-portal/`) oching: `.claude/settings.json` dagi hooklar (prompt logi, sir tekshiruvi) faqat shunda ishlaydi.
 
 Batafsil: [web/README.md](web/README.md).
 

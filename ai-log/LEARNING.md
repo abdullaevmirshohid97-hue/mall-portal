@@ -156,3 +156,11 @@
 - **Muqobil:** Har komponentda `dark:` klasslari (har joyda ikki rang yozish, unutish oson); mavzuni serverda soat bo'yicha tanlash (server vaqti va mijoz vaqti farq qilishi mumkin, sahifani keshlab bo'lmaydi).
 - **Tekshiruv savoli:** Agar mavzuni React komponenti `useEffect` ichida tanlasa, kechqurun sahifa ochilganda foydalanuvchi nimani ko'radi?
 - **Holat:** needs review
+
+## 2026-12-14 — Fail-closed va fail-open: xavfsizlik tekshiruvi buzilsa nima bo'ladi
+- **Faza / stage:** 4 (hooklarni tiklash)
+- **Qaror / vaziyat:** Sir tekshiruvi (`security_check.py`) endi **fail-closed**: kirish buzilgan bo'lsa, skript qulasa yoki Python topilmasa — amal bloklanadi. Prompt logi (`log_prompt.py`) esa ataylab **fail-open**: u buzilsa ham prompt o'tadi, xato `.claude/hook-errors.log` ga yoziladi. Qo'shimcha himoya qatlami — git **pre-commit** hook: qaysi asbob yoki kim yozganidan qat'i nazar, staged diffda sir, haqiqiy `.env` yoki kalit fayli bo'lsa commit to'xtaydi.
+- **Nega:** Xavfsizlik tekshiruvi "ishlamay qolsa — o'tkazib yuboraveraman" desa, eng yomon paytda (xato bo'lganda) himoya yo'qoladi va buni hech kim sezmaydi — bugun aynan shunday bo'ldi. Log esa qulay vosita: uning xatosi ishingizni to'xtatmasligi kerak. Bitta qatlam yetmaydi: Claude Code hooki faqat Claude ichida ishlaydi, pre-commit esa hamma uchun.
+- **Muqobil:** Hammasini fail-open qoldirish (qulay, lekin himoya jim o'chadi); hammasini fail-closed qilish (log xatosi ham ishni to'xtatardi); tayyor skaner (gitleaks) — kuchliroq, lekin qo'shimcha o'rnatish talab qiladi; repo ochiq bo'lishidan oldin CI ga qo'shamiz.
+- **Tekshiruv savoli:** Nega sir tekshiruvini fail-closed, prompt logini esa fail-open qildik? Teskarisi bo'lsa nima bo'lardi?
+- **Holat:** needs review
