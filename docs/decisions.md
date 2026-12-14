@@ -11,6 +11,11 @@ Rejected: <alternatives and why not>
 Revisit when: <the condition that would change it>
 -->
 
+## 2026-12-14 — Store payment keys have versions, revocation and an append-only rotation history (envelope encryption, one active version per store and provider)
+Why: Developer's requirement on 2026-12-14: every store needs its own key versions, a revocation mechanism and a rotation history. Each transaction records the key version that created it, so a rotated key can still verify webhooks of in-flight payments during a grace window (ASSUMPTION 72 h, OPEN_QUESTIONS #33) while new payments use only the active version. Revocation is immediate and blocks that store's payments until a new key is active. History rows are append-only and never contain the secret. Changing a key needs 2FA re-confirmation. Details in docs/ARCHITECTURE.md 5.1; checklist items S9–S12.
+Rejected: Overwriting the key in place (no history, in-flight webhooks fail after rotation, no proof of who changed it); keys in environment variables per store (does not scale to many stores, needs a deploy per change).
+Revisit when: The hosting offers a managed KMS, or a provider supports several active keys at once.
+
 ## 2026-12-14 — Each store connects its own payment merchant account and its own virtual cash register; the platform routes payments and never holds money (supersedes "one licensed payment aggregator" below)
 Why: Developer's answer on 2026-12-14 (customer side, lawyers decide): "each store connects to online payment with its own keys, and its cash register too". With per-store merchant accounts no split payout is needed: Payme Business documents no split API, and only ATMOS advertises splitting (docs/RESEARCH.md 2.1). Store credentials are stored encrypted per store; each payment is created and its webhook verified with that store's keys. Fiscal receipts are issued automatically through the store's own virtual cash register (MXIK code per product, RESEARCH 2.2). R2 starts with Payme and Click (Uzcard and Humo cards work through them) behind a provider adapter; other methods follow per store. Payments stay behind a superadmin flag.
 Rejected: One aggregator with split payouts (the mall would hold sellers' money, more legal load, and the main local providers do not document split); storing card data (PCI scope).
