@@ -1,6 +1,6 @@
 ## Now
-Phase 3 (compressed): PRD v0.3 — scope extended with a commerce module (tenant catalog, payments after legal review, orders, returns, ratings, sales journal) and a universal map editor.
-Next: developer decides the release split (OPEN_QUESTIONS #28), then docs/RESEARCH.md (aggregator, map editor), ARCHITECTURE.md, STAGES.md and Stage 1.
+Phase 2→3, compressed by developer override (2026-12-13): stack decided — Next.js full-stack, Python Telegram bot, Hostinger VPS (Clary infra), admin 2FA mandatory.
+Target: production-ready product in 2 weeks. Next: developer answers the planning questions, then docs/STAGES.md and Stage 1.
 
 ## Open
 - [ ] Review docs/PRD.md v0.2 and approve or correct it

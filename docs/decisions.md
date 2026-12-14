@@ -11,21 +11,6 @@ Rejected: <alternatives and why not>
 Revisit when: <the condition that would change it>
 -->
 
-## 2026-12-14 — Scope extended with a commerce module: tenant catalog, online payments, orders, returns, store ratings, sales journal (supersedes "Scope: customer TZ MVP" for these items)
-Why: Developer's answers on 2026-12-14. Each tenant is the seller (merchant), the mall is the controller and sees sales analytics of every store. Tenants manage their own catalog with photos, per-item discounts and promos; returns need a reason (did not like, wrong size, defect, other) and a description; store ratings are public. TZ section 9 had these in stages 2–3.
-Rejected: Keeping payments in stage 3 (developer wants them to work once lawyers approve); the mall as single seller (developer: stores sell, mall controls).
-Revisit when: The legal review (OPEN_QUESTIONS #24) forbids a part of the flow, or no aggregator supports per-store payouts (#25).
-
-## 2026-12-14 — Online payments go through one licensed payment aggregator, behind a feature flag until legal approval
-Why: Small merchants cannot connect to Uzcard/Humo directly; only banks acquire, so a licensed aggregator or bank gateway is the realistic path (sources in the session log, checked 2026-12-14). One API covers Uzcard, Humo (priority), Visa, Mastercard, Apple Pay, Google Pay, Click, Payme and UzQR (mandatory for merchants since 2026-07-01). Card data never touches our servers; we store only transaction IDs and status, verify webhook signatures and compute amounts on the server. The flag stays off until lawyers sign off (#24).
-Rejected: Separate integrations per method (many contracts, many failure points); storing card data (PCI scope, legal risk).
-Revisit when: The chosen aggregator lacks split payouts to each store (#25) or a method the developer requires.
-
-## 2026-12-14 — Floors and map zones are data (database + admin map editor), not hand-made SVG files
-Why: Developer's strict requirement on 2026-12-14: the pilot starts with floor 1 (10–15 stores), then 5–10 floors may follow, and staff must add floors, stores and zones themselves at any time. Floors, zones (polygons with store_id), entrances, lifts and QR points are rows; the public map renders them. Supersedes the "own static SVG from the floor plan" part of the Lean Hybrid map approach; the floor plan becomes an uploaded background layer in the editor.
-Rejected: A static SVG per floor edited by a developer (every change needs a deploy); a paid indoor-mapping SaaS (cost and vendor lock-in for a pilot).
-Revisit when: The mall needs true indoor positioning or 3D models beyond what a 2D/2.5D editor gives.
-
 ## 2026-12-13 — Delivery target: production-ready product in 2 weeks; remaining phases compressed (developer override)
 Why: Developer's instruction on 2026-12-13 ("vaqtimiz kam, 2 hafta ichida tayyor produkt"). Overrides the TZ estimate of 8–13 weeks and the AGENTS.md pacing; Phase 2 and Phase 3 are finished in about one day so Build can start.
 Rejected: Full TZ timeline (8–13 weeks); 1–2 week prototype only (developer wants a working product).

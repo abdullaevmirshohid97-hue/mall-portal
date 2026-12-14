@@ -3,20 +3,9 @@
 > Faza 1 da birinchi versiya (nima va nega), Faza 3 da batafsil versiya.
 > Stakeholder hal qilishi kerak bo'lgan savollar → `OPEN_QUESTIONS.md`. Taxminlar **ASSUMPTION** deb belgilanadi.
 
-- **Versiya:** 0.3 · **Sana:** 2026-12-14 · **Holat:** draft (doira kengaydi: savdo moduli qo'shildi, OPEN_QUESTIONS #16, #24–#29)
+- **Versiya:** 0.2 · **Sana:** 2026-12-13 · **Holat:** draft (doira hal qilindi: TZ MVP + marshrut Should, OPEN_QUESTIONS #18)
 - **Loyiha:** «Poytaxt» savdo majmuasi (Toshkent) uchun raqamli portal (`projects/mall-portal`)
-- **Manbalar:** 3 ta ovozli xabar, buyurtmachining TZ v1.0 (`projects/mall-portal/inputs/04-texnik-topshiriq.md`), `docs/brainstorm/01–04`, dasturchi javoblari 2026-12-14 (`ai-log/sessions/2026-12-14.md`)
-
-> v0.2 dan farqi (2026-12-14, dasturchi javoblari): (1) qavatlar soni cheklanmagan — pilot 1-qavat
-> 10–15 do'kon bilan boshlanadi, keyin qolgan qavatlar (5–10 bo'lishi mumkin); xarita admin
-> **xarita muharriri** orqali universal to'ldiriladi (qat'iy talab). (2) **Savdo moduli**: har do'kon
-> **sotuvchi**, markaz **nazoratchi** (barcha savdo analitikasini ko'radi); do'kon o'z katalogini rasmlar
-> bilan yuritadi, tovarga chegirma va aksiya qiladi; onlayn to'lov (Uzcard, Humo birinchi; Visa,
-> Mastercard, Apple Pay, Google Pay, Click, Payme, UzQR) **yuristlar tekshiruvidan keyin** ishga tushadi;
-> qaytarish sababi bilan; do'kon reytingi; do'konning savdo jurnali. (3) TZ 12-bo'lim tavsiyalari Must ga
-> o'tdi: QR nuqtalar va har QR analitikasi, kartochka standarti va kontent mas'uli, Instagram/Google/Yandex
-> bilan bog'lash, ixtiyoriy promokod. (4) Interfeys 3 variantda: lotin, kirill, rus.
-> TZ da savdo moduli 3-bosqich edi — bu **doira kengayishi**, muddatga ta'siri #28 da.
+- **Manbalar:** 3 ta ovozli xabar, buyurtmachining TZ v1.0 (`projects/mall-portal/inputs/04-texnik-topshiriq.md`), `docs/brainstorm/01–04`
 
 > v0.1 dan farqi: buyurtmachining TZ si keldi. Marketplace va onlayn to'lov 3-bosqichga, marshrut
 > 2-bosqichga o'tdi (TZ bo'yicha); bot ma'lumot botiga aylandi; analitika, rollar, moderatsiya,
@@ -42,11 +31,10 @@ Qabul mezoni: asosiy ma'lumot 2–3 bosishda ochiladi.
 | Rejalashtiruvchi tashrif buyuruvchi | Uyda, telefon yoki kompyuterdan | Do'konlar, aksiyalar, ish vaqti, manzilni oldindan bilish |
 | Majmua ichidagi tashrif buyuruvchi | Telefon, mobil internet | Do'konni tez topish va xaritada ko'rish |
 | Telegram foydalanuvchisi | Saytga kirmasdan botdan foydalanadi | Do'kon topish, aksiyalar, manzil, aloqa |
-| Onlayn xaridor | Saytda yoki botda tovar tanlaydi | Katalog, narx, chegirma, xavfsiz to'lov, qaytarish, do'kon reytingi |
-| Ijarachi (do'kon) — **sotuvchi** | Majmuadagi do'kon egasi yoki xodimi | O'z do'koni ma'lumoti, katalog (rasmlar bilan), narx, chegirma, aksiya, promokod; o'z savdo jurnali; qaytarishlarni ko'rib chiqish |
-| Kontent-menejer | Majmua marketingi | Do'kon va aksiyalarni boshqarish, ijarachi o'zgarishlarini tasdiqlash; kontent mas'ullarini nazorat |
-| Superadmin — markaz, **nazoratchi** | Majmua ma'muriyati | Rollar, qavatlar va xarita muharriri, butun tizim; barcha do'konlar savdosini ko'rish |
-| Analitik | Marketing / direktor | Hisobotlar: kun/hafta/oy, QR nuqtalar, savdo |
+| Ijarachi (do'kon) | Majmuadagi do'kon xodimi | O'z do'koni ma'lumoti, mahsulot, narx, aksiyani yangilash |
+| Kontent-menejer | Majmua marketingi | Do'kon va aksiyalarni boshqarish, ijarachi o'zgarishlarini tasdiqlash |
+| Superadmin | Majmua ma'muriyati | Rollar, qavatlar, butun tizim |
+| Analitik | Marketing / direktor | Hisobotlar: kun/hafta/oy |
 
 ## 4. Asosiy foydalanish ssenariylari (user stories)
 - Men tashrif buyuruvchi sifatida "Oyoq kiyim" kategoriyasini tanlab, do'konlar ro'yxatini ko'rmoqchiman.
@@ -58,13 +46,6 @@ Qabul mezoni: asosiy ma'lumot 2–3 bosishda ochiladi.
 - Men ijarachi sifatida bot yoki kabinet orqali mahsulot, narx va aksiyani qo'shmoqchiman; ular admin tasdiqlagandan keyin chiqadi.
 - Men kontent-menejer sifatida ijarachi o'zgarishini tasdiqlash yoki rad etishni va o'zgarishlar tarixini ko'rishni xohlayman.
 - Men analitik sifatida qaysi qidiruvlar va qaysi do'kon kartochkalari ko'proq ochilayotganini haftalik ko'rmoqchiman.
-- Men superadmin sifatida yangi qavat qo'shib, unga do'kon zonalarini chizib, har zonani do'konga bog'lab, nashr qilmoqchiman — dasturchisiz.
-- Men tashrif buyuruvchi sifatida lift yonidagi QR ni skanerlab, botga yoki saytga o'tib, "Siz shu yerdasiz" nuqtasidan do'konga yo'l olmoqchiman.
-- Men xaridor sifatida do'kon katalogidan tovar tanlab, Uzcard/Humo yoki boshqa usul bilan to'lab, promokod qo'llamoqchiman.
-- Men xaridor sifatida tovar mos kelmasa (yoqmadi, o'lcham, nuqson) sababini yozib qaytarish so'rovini yubormoqchiman.
-- Men xaridor sifatida do'kon reytingi va sharhlarini ko'rib tanlamoqchiman.
-- Men ijarachi sifatida savdo jurnalimda qaysi tovar qachon va qanchaga sotilganini, qaysi to'lov usuli va promokod bilan, ko'rmoqchiman.
-- Men markaz sifatida qaysi do'kon qancha savdo qilayotganini va qaytarishlar ulushini ko'rmoqchiman.
 
 ## 5. Funksional talablar
 Muhimlik: Must = MVP (TZ 3-bo'lim); Should = muddat yetsa; Could = keyingi bosqich (TZ 9-bo'lim).
@@ -74,7 +55,7 @@ Muhimlik: Must = MVP (TZ 3-bo'lim); Should = muddat yetsa; Could = keyingi bosqi
 | F1 | Bosh sahifa: banner/hero (dron video joyi), ish vaqti, manzil, aloqa, do'kon qidiruvi, aksiyalar | Must | TZ 3 |
 | F2 | Do'konlar katalogi: nom, kategoriya, qavat, kalit so'z bo'yicha filtr; natija xaritaga bog'langan | Must | TZ 3 |
 | F3 | Qidiruv: o'zbek lotin va kirill, rus tilida | Must | TZ 6 |
-| F4 | Interaktiv xarita: qavat tanlash (qavatlar soni cheklanmagan), SVG zonalar (`store_id` bilan), do'konni ranglab ajratish, masshtab; mobilda to'g'ri ishlaydi; ma'lumot bazadan (F18), qotib qolgan shablon emas | Must | TZ 3, 6; dasturchi 2026-12-14 |
+| F4 | Interaktiv xarita: qavat tanlash, SVG zonalar (`store_id` bilan), do'konni ranglab ajratish, masshtab; mobilda to'g'ri ishlaydi | Must | TZ 3, 6 |
 | F5 | Do'kon kartochkasi: foto, tavsif, tovar turlari, qavat, ish vaqti, telefon, Telegram, xaritadagi joy | Must | TZ 2, 3 |
 | F6 | Aksiyalar: muddat, shart, do'kon, banner; muddat o'tsa avtomatik nofaol | Must | TZ 3 |
 | F7 | Telegram bot: til, do'kon/kategoriya qidirish, aksiyalar, manzil/ish vaqti, aloqa, "Xaritada ko'rish" (sayt mobil sahifasi); sayt bilan bitta baza | Must | TZ 3, 4 |
@@ -84,28 +65,15 @@ Muhimlik: Must = MVP (TZ 3-bo'lim); Should = muddat yetsa; Could = keyingi bosqi
 | F11 | O'zgarishlar jurnali (audit log) | Must | TZ 3, 7 |
 | F12 | Analitika: sayt tashriflari, qidiruvlar, kartochka ko'rishlar, aloqa bosishlar; kun/hafta/oy hisobot | Must | TZ 3 |
 | F13 | CSV/Excel orqali do'konlarni import qilish | Should | TZ 8 |
-| F14 | 2FA: adminlar uchun majburiy; ijarachi (to'lov va savdo ma'lumoti bor) uchun ham tavsiya | Must (decisions 2026-12-13) | TZ 7 |
+| F14 | Adminlar uchun 2FA | Should (**ASSUMPTION**: demo uchun, OPEN_QUESTIONS #19) | TZ 7 |
 | F15 | Xaritada do'kongacha marshrut; boshlang'ich nuqtani foydalanuvchi tanlaydi (kirish yoki boshqa do'kon) (**ASSUMPTION**) | Should (dasturchi qarori, #18) | Brainstorm 03 |
-| F15a | QR orqali "Siz shu yerdasiz" boshlang'ich nuqtasi (QR nuqta xarita muharririda zona sifatida) | Should (v0.2 da Could edi) | TZ 9, 12 |
-| F16 | Telegram Mini App, tadbirlar taqvimi, fikr-mulohaza | Could (2-bosqich) | TZ 9 |
-| F17 | ~~Buyurtma/bron, onlayn to'lov, yetkazib berish, loyalty, CRM/POS — Could~~ → F21–F26 ga bo'lindi; loyalty va CRM/POS Could (3-bosqich) qoladi | — | TZ 9 |
-| F18 | **Xarita muharriri** (admin): qavat qo'shish/o'chirish/tartiblash; qavat rejasini fon sifatida yuklash; do'kon, bo'sh joy, xizmat, kirish, lift/eskalator, QR nuqta zonalarini chizish va tahrirlash; zonani `store_id` ga bog'lash; tekshiruv (bog'lanmagan zona, ustma-ust tushish); qoralama → nashr, versiyalar | Must (**qat'iy**) | dasturchi 2026-12-14 |
-| F19 | QR nuqtalar: kirish, lift, eskalator yonida; har QR o'z kodi (`?src=qr-…`, bot uchun `/start qr-…`); bir QR → bot yoki sayt tanlovi; har QR uchun alohida analitika | Must | TZ 12; dasturchi 2026-12-14 |
-| F20 | Kartochka standarti (majburiy maydonlar, rasm talablari, 3 tilda tavsif, aksiya sharti), to'liqlik foizi; har do'konga kontent mas'uli; 30 kundan eski kontentga eslatma | Must | TZ 12 |
-| F21 | Do'kon katalogi (ijarachi o'zi yuritadi): tovar, rasmlar, narx, o'lcham/variant, qoldiq, tovarga chegirma; moderatsiya F9 bo'yicha | Must | dasturchi 2026-12-14; TZ 9 (2-bosqich edi) |
-| F22 | Onlayn to'lov: Uzcard, Humo (birinchi o'rinda); Visa, Mastercard; Apple Pay, Google Pay; Click, Payme; UzQR. Litsenziyali to'lov tashkiloti orqali, karta ma'lumoti bizda saqlanmaydi; har do'kon — sotuvchi (pul do'konga tushadi). **Yuristlar tekshiruvidan keyin** yoqiladi (#24) | Must (huquqiy tasdiq bilan) | dasturchi 2026-12-14; TZ 9 |
-| F23 | Buyurtma: savat, buyurtma holati, chek; olib ketish/yetkazish usuli (**ASSUMPTION**: avval do'kondan olib ketish, #27) | Must (F22 bilan) | dasturchi 2026-12-14 |
-| F24 | Qaytarish: sabab (yoqmadi, o'lcham to'g'ri kelmadi, nuqson, boshqa) + tavsif + rasm; do'kon ko'rib chiqadi; holat va pulni qaytarish to'lov tashkiloti orqali; qoidalar huquqiy tekshiruvdan (#24) | Must (F22 bilan) | dasturchi 2026-12-14 |
-| F25 | Do'kon reytingi va sharhlar (**ASSUMPTION**: faqat xarid qilganlar baho qo'yadi, sharh moderatsiyadan o'tadi, #26) | Must | dasturchi 2026-12-14 |
-| F26 | Savdo jurnali: ijarachi — faqat o'z savdosi (vaqt, tovar, soni, summa, to'lov usuli, promokod, kanal, qaytarish), CSV/Excel eksport; markaz — barcha do'konlar savdosi, qaytarishlar ulushi, reyting | Must | dasturchi 2026-12-14 |
-| F27 | Promokod (ixtiyoriy): do'kon yoki markaz yaratadi; muddat, limit; onlayn to'lovda yoki kassada (ijarachi kabinet/botda belgilaydi) ishlatiladi; aksiya → savdo bog'lanishi analitikada | Must | TZ 12 |
-| F28 | Tashqi kanallar: Instagram, Telegram kanal, Google Business, Yandex Kartalar profillariga havola; UTM sxemasi; sitemap va strukturalangan ma'lumot | Must | TZ 6, 12 |
+| F15a | QR orqali "Siz shu yerdasiz" boshlang'ich nuqtasi | Could (2-bosqich) | TZ 9 |
+| F16 | Telegram Mini App, tovar katalogi, tadbirlar taqvimi, fikr-mulohaza, ijarachi analitikasi | Could (2-bosqich) | TZ 9 |
+| F17 | Buyurtma/bron, onlayn to'lov (Click/Payme va boshqalar), yetkazib berish, loyalty, CRM/POS | Could (3-bosqich) | TZ 9 |
 
 ## 6. Nofunksional talablar
 - **Responsive:** 360 px dan boshlab, asosiy brauzerlar; mobile-first.
-- **Tillar:** interfeys 3 variantda — o'zbek lotin, o'zbek kirill, rus (dasturchi 2026-12-13; kirill tarjimasi #22).
-- **To'lov xavfsizligi:** karta ma'lumoti faqat to'lov tashkiloti sahifasida kiritiladi; bizda faqat tranzaksiya ID va holat; webhook imzosi serverda tekshiriladi; summa serverda hisoblanadi (brauzerga ishonilmaydi).
-- **Ijarachi izolyatsiyasi:** do'kon faqat o'z katalogi, buyurtmalari, savdo jurnali va qaytarishlarini ko'radi; markaz hammasini ko'radi.
+- **Tillar:** o'zbek va rus, interfeysda til almashtirish.
 - **Dizayn:** zamonaviy, minimalistik, premium, chalg'itmaydigan.
 - **Tezlik:** mobil Lighthouse Performance ≥ 80; rasmlarni siqish, lazy loading; mobil internetda yengil sahifalar.
 - **SEO:** serverda render, sitemap, meta teglar, strukturalangan ma'lumot.
@@ -116,17 +84,15 @@ Muhimlik: Must = MVP (TZ 3-bo'lim); Should = muddat yetsa; Could = keyingi bosqi
 - **Egalik:** domen, kod, repo, baza buyurtmachiga tegishli.
 
 ## 7. Doiradan tashqari (Out of scope, MVP)
-- ~~Marketplace, buyurtma, onlayn to'lov~~ — v0.3 da doiraga kirdi (F21–F26); yetkazib berish #27 gacha ochiq.
-- Loyalty dasturi, CRM/POS integratsiyasi (TZ: 3-bosqich).
-- Telegram Mini App (2-bosqich); xarita sayt mobil sahifasida ochiladi.
+- Marketplace, buyurtma, onlayn to'lov, yetkazib berish (TZ: 3-bosqich).
+- QR navigatsiya (TZ: 2-bosqich). Marshrutning o'zi Should sifatida MVP da, muddat yetsa (F15).
+- Telegram Mini App (2-bosqich); MVP da xarita sayt mobil sahifasida ochiladi.
 - Ingliz tili. Haqiqiy suratga olish (demo uchun stock media).
 
 ## 8. Ekranlar / sahifalar ro'yxati
-**Sayt:** Bosh sahifa · Do'konlar (filtr, qidiruv) · Do'kon sahifasi (haqida, katalog, aksiyalar, reyting, aloqa) · Tovar · Savat va to'lov · Buyurtmalarim va qaytarish · Xarita (qavatlar, yo'l) · QR sahifasi · Aksiyalar · Xizmatlar va parking · Biz haqimizda / aloqa · Maxfiylik siyosati va oferta.
-**Ijarachi kabineti:** Bosh panel · Do'kon ma'lumotlari (standart, to'liqlik %) · Katalog · Aksiya va promokod · Buyurtmalar · Qaytarishlar · Savdo jurnali · Reyting va sharhlar · Statistika.
-**Admin panel:** Kirish (2FA) · Do'konlar · Kategoriyalar · Xarita muharriri · QR nuqtalar · Aksiyalar va promokod · Moderatsiya navbati (kontent, sharhlar) · To'lovlar va savdo (barcha do'konlar) · Kontent yangiligi va mas'ullar · Tashqi profillar · Foydalanuvchilar va rollar · Audit jurnali · Analitika · Import · Monitoring.
-**Telegram bot:** Do'kon topish · Qavatlar xaritasi · Aksiyalar · Promokodlarim · Biz haqimizda · Manzil/ish vaqti · Bog'lanish · Til · Saytni ochish · Ijarachi rejimi. QR orqali kirganda "Siz shu yerdasiz".
-**Vizual maket:** https://claude.ai/artifact/YDTPR1puncCV5bxwBv4AsQ (3-variant).
+**Sayt:** Bosh sahifa · Do'konlar (filtr, qidiruv) · Do'kon kartochkasi · Xarita (qavatlar) · Aksiyalar · Aksiya sahifasi · Biz haqimizda / manzil / aloqa · Maxfiylik siyosati.
+**Admin panel:** Kirish · Do'konlar · Kategoriyalar · Qavatlar va zonalar · Aksiyalar · Moderatsiya navbati · Foydalanuvchilar va rollar · Audit jurnali · Analitika · Import.
+**Telegram bot:** Do'kon topish · Qavatlar xaritasi · Aksiyalar · Biz haqimizda · Manzil/ish vaqti · Bog'lanish · Til · Ijarachi rejimi.
 
 ## 9. Texnik yo'nalish (Faza 3 da to'ldiriladi)
 TZ taklif qiladi: Next.js/React, REST/GraphQL API, PostgreSQL, ob'ektli media saqlash, Telegram Bot API (webhook).
@@ -139,9 +105,6 @@ Bular Research va Planning fazalarida tekshiriladi. Batafsil: `ARCHITECTURE.md`,
 | Qavat rejalari yo'q | Xarita demo darajasida | O'ylab topilgan qavat rejasi SVG, keyin haqiqiysi bilan almashtiriladi |
 | Lotin/kirill qidiruvi | Foydalanuvchi topa olmasligi | Transliteratsiya va testlar (TZ 8) |
 | TZ "dastlabki" | Talablar o'zgarishi | O'zgarishlar OPEN_QUESTIONS va decisions.md da |
-| Savdo moduli qo'shildi (katalog, to'lov, qaytarish, reyting, jurnal) | 2 haftalik muddatga sig'maydi | Ikki relizga bo'lish taklifi (#28) |
-| To'lov huquqiy tasdig'i kechikadi | Savdo ishga tushmaydi | To'lov "yoqish/o'chirish" sozlamasi orqasida quriladi; test muhitida (sandbox) tekshiriladi; tasdiqdan keyin yoqiladi |
-| Har do'kon sotuvchi → pul har do'konga alohida tushishi kerak | Agregator buni qo'llamasa, sxema ishlamaydi | Agregator tanlovida "marketplace / split" imkoniyati majburiy mezon (#25) |
 
-Asosiy taxminlar (**ASSUMPTION**): demo ma'lumot (pilot: 1-qavat, 10–15 do'kon; tizim cheksiz qavatga tayyor); stock media; «Poytaxt» nomi
-o'ylab topilgan deb olinadi (#20); CSV import "Should"; avval do'kondan olib ketish (#27); reyting faqat xaridorlardan (#26).
+Asosiy taxminlar (**ASSUMPTION**): demo ma'lumot (1 qavat pilot, 10–15 do'kon); stock media; «Poytaxt» nomi
+o'ylab topilgan deb olinadi (#20); 2FA va CSV import "Should"; ishonchlilik talablari reja sifatida (#19).
