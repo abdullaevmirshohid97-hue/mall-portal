@@ -29,7 +29,7 @@ Talab qaysi F-raqamdan kelgani qavsda (`docs/PRD.md` v0.4).
 **Maqsad:** markaz va do'kon kontentni kiritadi, ommaviy sahifalar ko'rsatadi.
 - **0.** Dizayn tizimi (#40): kunduzgi va tungi mavzu tokenlari, avtomatik tungi rejim, shrift, glass komponentlar (tugma, panel, chip, teg); bosh sahifa konsept v2 bo'yicha; xodimlar sahifalari yangi tokenlarda (F37).
 - **A.** Admin: do'kon va kategoriya CRUD, kartochka standarti va to'liqlik foizi (F5, F10, F20).
-- **B.** Do'kon katalogi: tovar, rasmlar, narx, chegirma, MXIK kod maydoni; moderatsiya navbati (F8, F9, F21).
+- **B.** Do'kon katalogi yangi v3 dizaynda (#52): ish rejimi tokenlari va sidebar (admin, kabinet); tovar, **katta rasmlar** (2K/4K asl nusxa + avtomatik o'lchamlar, sifat belgisi, F38), **rasm tasmasida sudrab saralash** (F39), narx, chegirma narxi, MXIK kod, mavjudlik; moderatsiya navbati (F8, F9, F21). Variantlar (o'lcham/rang) va qoldiq soni — Stage 12 ombor jurnali bilan.
 - **C.** Superadmin ruxsatlar matritsasi: har do'kon nimani tahrirlaydi/ko'radi; kontentni kim yuritadi (F29).
 - **D.** Ommaviy sahifalar: bosh sahifa, do'konlar ro'yxati, do'kon sahifasi; lotin/kirill/rus qidiruv (F1–F3).
 
@@ -97,7 +97,7 @@ Talab qaysi F-raqamdan kelgani qavsda (`docs/PRD.md` v0.4).
 
 ---
 
-## R2 — Savdo (+3–4 hafta): to'lov, buyurtma, qaytarish, savdo jurnali · 0.8.0 → 1.0.0
+## R2 — Savdo (+4–5 hafta): to'lov, buyurtma, qaytarish, ombor va kassa, savdo jurnali · 0.8.0 → 1.0.0
 
 > To'lov superadmin sozlamasi bilan o'chiq holda quriladi va sandbox da tekshiriladi;
 > buyurtmachi yuristlari xulosasidan keyin yoqiladi. Ochiq savollar: #31, #32.
@@ -126,7 +126,13 @@ Talab qaysi F-raqamdan kelgani qavsda (`docs/PRD.md` v0.4).
 - **C.** Reyting va sharh faqat xarid qilgan xaridordan (F25).
 - **D.** Sharh moderatsiyasi va do'kon javobi (F25).
 
-### Stage 12 — Savdo jurnali, mijozlar bazasi va markaz nazorati · 1.0.0 (R2) · 3 kun
+### Stage 12 — Ombor jurnali, kassa (POS), xodimlar va KPI · 0.12.0 · 4 kun
+- **A.** Tovar variantlari (o'lcham, rang, SKU, shtrix-kod); kirim: partiya (raqam, sana, tannarx) yoki donalab seriya; o'chirilmaydigan harakatlar jurnali, qoldiq minusga tushmaydi (F40).
+- **B.** Kassa: sotuvchi/PIN, skaner, chegirma chegarasi, "To'landi" = sotuv + ombordan ayirish + KPI bitta tranzaksiyada, takroriy bosishdan himoya; qaytarish/almashtirish (F41, F24).
+- **C.** Mijozni aniqlash: bot QR, telefon, gift karta; xarid rasmi bilan mijoz botida (F43, F45); reviziya (sverka) (F40).
+- **D.** Do'kon xodimlari va rollari (RBAC), oylik turlari, KPI, plan bonusi, hisobot va Excel (F42, F44).
+
+### Stage 13 — Savdo jurnali, mijozlar bazasi va markaz nazorati · 1.0.0 (R2) · 3 kun
 - **A.** Do'kon savdo jurnali: vaqt, tovar, summa, to'lov usuli, promokod, kanal, qaytarish; CSV/Excel (F26).
 - **B.** Do'kon mijozlar bazasi: faqat o'z mijozlari va xaridlari; eksport ruxsat bilan; aksiya xabarlari hamma obunachilarga (F33; S30).
 - **C.** Markaz: barcha do'konlar savdosi, qaytarishlar ulushi, reyting; to'lov va auth kodini mustaqil review, topilganlarni yopish (F26; S18).

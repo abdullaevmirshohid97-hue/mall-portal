@@ -3,7 +3,7 @@
 > Faza 1 da birinchi versiya (nima va nega), Faza 3 da batafsil versiya.
 > Stakeholder hal qilishi kerak bo'lgan savollar → `OPEN_QUESTIONS.md`. Taxminlar **ASSUMPTION** deb belgilanadi.
 
-- **Versiya:** 0.6 · **Sana:** 2026-12-14 · **Holat:** draft (tovar rasmlari, ombor jurnali, kassa, KPI, mijoz xaridlari, do'kon rollari: F38–F44; dizayn v3; savollar #45–#54)
+- **Versiya:** 0.6 · **Sana:** 2026-12-14 · **Holat:** draft (tovar rasmlari, ombor jurnali, kassa, KPI, mijoz xaridlari, do'kon rollari: F38–F45; dizayn v3; savollar #45–#55)
 - **Loyiha:** «Poytaxt» savdo majmuasi (Toshkent) uchun raqamli portal (`projects/mall-portal`)
 - **Manbalar:** 3 ta ovozli xabar, buyurtmachining TZ v1.0 (`projects/mall-portal/inputs/04-texnik-topshiriq.md`), `docs/brainstorm/01–04`, dasturchi javoblari 2026-12-14 (`ai-log/sessions/2026-12-14.md`)
 
@@ -132,6 +132,7 @@ Muhimlik: Must = MVP (TZ 3-bo'lim); Should = muddat yetsa; Could = keyingi bosqi
 | F42 | **Xodimlar oyligi va KPI:** do'kon admini har xodimga oylik turini tanlaydi: faqat belgilangan oylik, faqat KPI yoki oylik + KPI; KPI — har sotuvchining o'z foizi, **chegirmadan keyingi to'langan summadan** (ixtiyoriy: kategoriya bo'yicha alohida foiz); do'kon chegirmasi belgilangan oylikni kamaytirmaydi; qaytarishda KPI ayiriladi; **plan va bonus:** oylik sotuv chegarasidan oshsa qat'iy bonus (masalan, 100 mln dan oshsa +X so'm); davr hisoboti va Excel eksport. Oylik ma'lumoti faqat do'kon admini va xodimning o'ziga ko'rinadi | Must (reliz #52) | dasturchi 2026-12-14 (#48) |
 | F43 | **Mijozning xaridlar tarixi (bot va sayt):** kassada mijoz aniqlansa (#54), har xarid rasmi bilan mijozning botida va profilida saqlanadi: do'kon, tovar, variant, seriya, sana, narx, chek; qaytarish muddati va "Qaytarish / almashtirish" tugmasi do'kon qoidasi bo'yicha (F24); chek yo'qolsa ham xarid isbotlanadi | Must (reliz #52) | dasturchi 2026-12-14 |
 | F44 | **Do'kon xodimlari va rollari (RBAC):** do'kon egasi o'z xodimlarini qo'shadi (faqat o'z do'koniga), rol beradi (omborchi, sotuvchi, kassir, menejer va o'zi yaratgan rollar) va har rol uchun ruxsatlarni yoqadi/o'chiradi: sotish, chegirma chegarasi, narx o'zgartirish, tannarx/daromad ko'rish, kirim, reviziya, qaytarish, hisobotlar, oyliklar. Superadmin faqat do'kon egasini taklif qiladi (F32 ga aniqlik) | Must | dasturchi 2026-12-14 (#49) |
+| F45 | **Mijozning gift kartasi:** mijoz kassada o'z kartasi (raqam yoki QR) bilan aniqlanadi; karta mijoz akkauntiga bog'lanadi va xaridlar F43 bo'yicha uning tarixiga tushadi (**ASSUMPTION**: markaz chiqaradi, barcha do'konlarda ishlaydi; pul balansi — #55) | Must (R2, Stage 12) | dasturchi 2026-12-14 (#54) |
 
 ## 6. Nofunksional talablar
 - **Responsive:** 360 px dan boshlab, asosiy brauzerlar; mobile-first.

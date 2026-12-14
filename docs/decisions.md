@@ -11,6 +11,16 @@ Rejected: <alternatives and why not>
 Revisit when: <the condition that would change it>
 -->
 
+## 2026-12-14 — Stage 2B = big images + drag sorting in design v3; stock, POS, KPI and store roles become R2 Stage 12
+Why: developer decision (#52). Images and ordering are catalog work that the public pages (2D) need now; stock, POS, KPI and roles depend on fiscal receipts (Stage 10) and feed the sales log, so they go right before it. The old Stage 12 (sales log, 1.0.0) is now Stage 13; R2 grows by ~4 days. Supersedes the stage list in the 2026-12-14 kiosk entry.
+Rejected: building POS in R1 (R1 would slip by a week and POS would ship without receipts).
+Revisit when: the customer needs in-store sales before R2.
+
+## 2026-12-14 — Serial numbers: per unit or per batch, chosen per product (#53); customer identified by bot, phone or gift card (#54)
+Why: developer decisions. Clothes with tags (jeans "1132AB") need per-unit tracing for returns; cheap items are received as a batch. Three ways to identify a customer at the till so a lost receipt never blocks a return.
+Rejected: forcing per-unit serials on every product (slows the till for socks and accessories).
+Revisit when: the gift card design is answered (#55).
+
 ## 2026-12-14 — Stock is an append-only movement ledger; sale and stock deduction in one transaction
 Why: the developer requires that a sale always leaves the stock and every step is traceable (receipt date, batch/serial, sale time, seller). Quantity on hand is the sum of movements (receipt, sale, return, write-off, count adjustment), never edited in place; a sale writes the receipt, its movements and KPI in one DB transaction with a CHECK that stock cannot go below zero and an idempotency key so a double click cannot sell twice. Cost price lives only in owner-visible columns (RLS + role check).
 Rejected: a mutable `quantity` column (no history, lost updates when two cashiers sell at once); deducting stock in a background job (a crash between sale and deduction leaves stock wrong).
