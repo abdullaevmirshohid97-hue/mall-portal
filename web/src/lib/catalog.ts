@@ -10,6 +10,11 @@ export type LocalizedText = Partial<Record<TextLocale, string>>;
 export const STORE_STATUSES = ["draft", "published", "hidden"] as const;
 export type StoreStatus = (typeof STORE_STATUSES)[number];
 
+/** Narrows the DB enum (which also has "pending", for products) to a store status. */
+export function storeStatus(s: string): StoreStatus {
+  return (STORE_STATUSES as readonly string[]).includes(s) ? (s as StoreStatus) : "draft";
+}
+
 /** Error codes are i18n keys under catalog.errors. */
 export type FieldErrors = Record<string, string>;
 

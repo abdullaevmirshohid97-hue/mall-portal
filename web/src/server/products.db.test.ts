@@ -22,6 +22,8 @@ import {
   setProductCover,
   updateProduct,
 } from "./products";
+import { approveProduct, listReviewQueue, rejectProduct } from "./moderation";
+import { withPublicDb } from "./db";
 import type { TenantActor } from "./tenant";
 
 const owner = new Client({ connectionString: process.env.MIGRATION_DATABASE_URL });
@@ -29,8 +31,13 @@ const run = randomUUID().slice(0, 8);
 let media = "";
 let storeA = "";
 let storeB = "";
+let storeR = "";
 let a: TenantActor;
 let b: TenantActor;
+/** Tenant of a store under mall review (F9). Stores A and B are trusted (review off). */
+let r: TenantActor;
+const editor = { userId: `editor-${run}`, role: "content_manager" };
+const analyst = { userId: `analyst-${run}`, role: "analyst" };
 
 const form = (extra: Record<string, unknown> = {}) => ({ name: { uz: `Jinsi ${run}` }, description: {}, price: "349 000", ...extra });
 
@@ -39,8 +46,9 @@ async function jpeg(width: number, height: number) {
   return new Blob([new Uint8Array(buf)], { type: "image/jpeg" });
 }
 
-async function newStore(slug: string) {
-  const { rows } = await owner.query("INSERT INTO stores (slug, name, updated_at) VALUES ($1, $2, now()) RETURNING id", [slug, { uz: slug }]);
+async function newStore(slug: string, requiresReview: boolean, status = "draft") {
+  const { rows } = await owner.query("INSERT INTO stores (slug, name, status, updated_at) VALUES ($1, $2, $3, now()) RETURNING id", [slug, { uz: slug }, status]);
+  await owner.query("INSERT INTO store_permissions (store_id, requires_review, updated_at) VALUES ($1, $2, now())", [rows[0].id, requiresReview]);
   return rows[0].id as string;
 }
 
@@ -48,14 +56,16 @@ beforeAll(async () => {
   await owner.connect();
   media = await mkdtemp(path.join(tmpdir(), "poytaxt-media-"));
   process.env.MEDIA_ROOT = media;
-  storeA = await newStore(`prod-a-${run}`);
-  storeB = await newStore(`prod-b-${run}`);
-  a = { userId: `tenant-a-${run}`, storeId: storeA, canEditCatalog: true };
-  b = { userId: `tenant-b-${run}`, storeId: storeB, canEditCatalog: true };
+  storeA = await newStore(`prod-a-${run}`, false);
+  storeB = await newStore(`prod-b-${run}`, false);
+  storeR = await newStore(`prod-r-${run}`, true, "published");
+  a = { userId: `tenant-a-${run}`, storeId: storeA, canEditCatalog: true, requiresReview: false };
+  b = { userId: `tenant-b-${run}`, storeId: storeB, canEditCatalog: true, requiresReview: false };
+  r = { userId: `tenant-r-${run}`, storeId: storeR, canEditCatalog: true, requiresReview: true };
 });
 
 afterAll(async () => {
-  await owner.query("DELETE FROM stores WHERE id = ANY($1::uuid[])", [[storeA, storeB].filter(Boolean)]);
+  await owner.query("DELETE FROM stores WHERE id = ANY($1::uuid[])", [[storeA, storeB, storeR].filter(Boolean)]);
   await rm(media, { recursive: true, force: true });
   await owner.end();
   await prisma.$disconnect();
@@ -128,7 +138,7 @@ describe("product photos", () => {
     expect(existsSync(path.join(media, "public", "p", added.id, "2048.webp"))).toBe(true);
     expect(existsSync(path.join(media, "originals", storeA, `${added.id}.jpg`))).toBe(true);
 
-    expect(await updateProduct(a, created.id, form({ status: "published" }))).toEqual({ ok: true, id: created.id });
+    expect(await updateProduct(a, created.id, form({ status: "published" }))).toEqual({ ok: true, id: created.id, status: "published" });
     // The last photo of a published product stays.
     expect(await deleteProductImage(a, added.id)).toEqual({ ok: false, errors: { image: "lastPhoto" } });
   });
@@ -186,5 +196,85 @@ describe("product photos", () => {
         [created.id, storeB],
       ),
     ).rejects.toThrow();
+  });
+});
+
+describe("mall review (F9)", () => {
+  const publicIds = () => withPublicDb((tx) => tx.product.findMany({ where: { storeId: storeR }, select: { id: true } })).then((rows) => rows.map((x) => x.id));
+
+  async function withPhoto(name = `Palto ${run}`) {
+    const created = await createProduct(r, form({ name: { uz: name } }));
+    if (!created.ok) throw new Error("create failed");
+    const photo = await addProductImage(r, created.id, await jpeg(800, 1000));
+    if (!photo.ok) throw new Error("photo failed");
+    return { id: created.id, photoId: photo.id };
+  }
+
+  it("publishing waits for review; visitors see it only after approval", async () => {
+    const { id } = await withPhoto();
+    expect(await updateProduct(r, id, form({ name: { uz: `Palto ${run}` }, status: "published" }))).toEqual({ ok: true, id, status: "pending" });
+    expect(await publicIds()).not.toContain(id);
+    expect((await listReviewQueue(editor))?.some((p) => p.id === id)).toBe(true);
+
+    expect(await approveProduct(editor, id)).toEqual({ ok: true, id });
+    expect((await getProduct(r, id))?.status).toBe("published");
+    expect(await publicIds()).toContain(id);
+    expect(await approveProduct(editor, id)).toEqual({ ok: false, errors: { _form: "notPending" } });
+    const { rows } = await owner.query("SELECT action FROM audit_log WHERE entity_id = $1 AND action LIKE 'product.review.%'", [id]);
+    expect(rows.map((x) => x.action)).toEqual(["product.review.approve"]);
+  });
+
+  it("price and stock change at once on a live product; name, category and photos go back to review", async () => {
+    const { id, photoId } = await withPhoto(`Etik ${run}`);
+    await updateProduct(r, id, form({ name: { uz: `Etik ${run}` }, status: "published" }));
+    await approveProduct(editor, id);
+
+    expect(await updateProduct(r, id, form({ name: { uz: `Etik ${run}` }, price: "299 000", inStock: false, status: "published" }))).toMatchObject({ status: "published" });
+    expect(await updateProduct(r, id, form({ name: { uz: `Etik yangi ${run}` }, status: "published" }))).toMatchObject({ status: "pending" });
+    expect(await publicIds()).not.toContain(id);
+
+    await approveProduct(editor, id);
+    expect((await addProductImage(r, id, await jpeg(800, 1000))).ok).toBe(true);
+    expect((await getProduct(r, id))?.status).toBe("pending");
+    await approveProduct(editor, id);
+    expect((await setProductCover(r, photoId)).ok).toBe(true);
+    expect((await getProduct(r, id))?.status).toBe("pending");
+  });
+
+  it("send back needs a reason; the store sees it and the next send clears it", async () => {
+    const { id } = await withPhoto(`Sharf ${run}`);
+    await updateProduct(r, id, form({ name: { uz: `Sharf ${run}` }, status: "published" }));
+    expect(await rejectProduct(editor, id, " ")).toEqual({ ok: false, errors: { note: "required" } });
+    expect(await rejectProduct(analyst, id, "Rasm xira")).toEqual({ ok: false, errors: { _form: "forbidden" } });
+    expect(await rejectProduct(editor, id, "Rasm xira, oq fonda qayta yuklang")).toEqual({ ok: true, id });
+    expect(await getProduct(r, id)).toMatchObject({ status: "draft", reviewNote: "Rasm xira, oq fonda qayta yuklang" });
+
+    await updateProduct(r, id, form({ name: { uz: `Sharf ${run}` }, status: "published" }));
+    expect(await getProduct(r, id)).toMatchObject({ status: "pending", reviewNote: null });
+  });
+
+  it("the database refuses a direct publish or a photo change by the store (trigger)", async () => {
+    const { id, photoId } = await withPhoto(`Sumka ${run}`);
+    const asTenant = <T>(work: Parameters<typeof prisma.$transaction>[0] extends (tx: infer X) => unknown ? (tx: X) => Promise<T> : never) =>
+      prisma.$transaction(async (tx) => {
+        await tx.$queryRaw`SELECT set_config('app.store_ids', ${`{${storeR}}`}, true), set_config('app.is_mall_staff', 'false', true)`;
+        return work(tx);
+      });
+    await expect(asTenant((tx) => tx.product.update({ where: { id }, data: { status: "published" } }))).rejects.toThrow(/mall review/);
+
+    await updateProduct(r, id, form({ name: { uz: `Sumka ${run}` }, status: "published" }));
+    await approveProduct(editor, id);
+    await expect(asTenant((tx) => tx.productImage.delete({ where: { id: photoId } }))).rejects.toThrow(/mall review/);
+    await expect(asTenant((tx) => tx.product.update({ where: { id }, data: { name: { uz: "Boshqa" } } }))).rejects.toThrow(/mall review/);
+    // Hiding a live product needs no review, and deleting it takes its photos with it.
+    expect(await updateProduct(r, id, form({ name: { uz: `Sumka ${run}` }, status: "hidden" }))).toMatchObject({ status: "hidden" });
+    expect((await deleteProduct(r, id)).ok).toBe(true);
+  });
+
+  it("approval re-checks the publish rule", async () => {
+    const { id, photoId } = await withPhoto(`Qolqop ${run}`);
+    await updateProduct(r, id, form({ name: { uz: `Qolqop ${run}` }, status: "published" }));
+    await owner.query("DELETE FROM product_images WHERE id = $1", [photoId]);
+    expect(await approveProduct(editor, id)).toEqual({ ok: false, errors: { _form: "publishBlocked" }, gaps: ["image"] });
   });
 });

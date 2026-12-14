@@ -15,6 +15,7 @@ import {
   type ProductStatus,
   type PublishGap,
 } from "@/lib/products";
+import { contentChanged, nextStatus, type ReviewStatus } from "@/lib/moderation";
 import { matchesWords, queryWords, searchKeyOf } from "@/lib/search";
 import { withDbContext } from "./db";
 import { inspectImage, mediaQueueLength, removeImageFiles, writeImageFiles } from "./media";
@@ -24,7 +25,7 @@ const MAX_MEDIA_QUEUE = 8;
 import type { TenantActor } from "./tenant";
 
 export type ProductResult =
-  | { ok: true; id: string }
+  | { ok: true; id: string; status?: ReviewStatus }
   | { ok: false; errors: FieldErrors; gaps?: PublishGap[] };
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -68,6 +69,7 @@ const productSelect = {
   categoryId: true,
   inStock: true,
   status: true,
+  reviewNote: true,
   position: true,
   updatedAt: true,
   images: { select: imageSelect, orderBy: [{ position: "asc" }, { createdAt: "asc" }] },
@@ -128,6 +130,19 @@ async function lockProduct(tx: Tx, a: TenantActor, productId: string): Promise<b
   const rows = await tx.$queryRaw<{ id: string }[]>`
     SELECT id FROM products WHERE id = ${productId}::uuid AND store_id = ${a.storeId}::uuid FOR UPDATE`;
   return rows.length > 0;
+}
+
+/**
+ * Before a photo of a live product changes: under review the product goes back
+ * to "pending" first (the DB refuses photo changes of a live product, F9).
+ * Call after lockProduct. Returns the status the product has now.
+ */
+async function reviewBeforePhotoChange(tx: Tx, a: TenantActor, productId: string): Promise<ReviewStatus> {
+  const p = await tx.product.findUniqueOrThrow({ where: { id: productId }, select: { status: true } });
+  if (p.status !== "published" || !a.requiresReview) return p.status;
+  await tx.product.update({ where: { id: productId }, data: { status: "pending", reviewNote: null } });
+  await audit(tx, a, "product.review.request", productId, { status: "published" }, { status: "pending", reason: "photos" });
+  return "pending";
 }
 
 function knownError(error: unknown): FieldErrors | null {
@@ -191,6 +206,11 @@ export async function updateProduct(a: TenantActor, id: string, raw: unknown): P
         const gaps = productPublishGaps({ name: v.name, priceUzs: v.priceUzs, imageCount: before._count.images });
         if (gaps.length) return fail({ status: "publishBlocked" }, gaps);
       }
+      const changed = contentChanged(
+        { name: before.name, description: before.description, categoryId: before.categoryId, mxik: before.mxik },
+        { name: v.name, description: v.description, categoryId: v.categoryId, mxik: v.mxik },
+      );
+      const status = nextStatus({ requested: v.status, before: before.status, requiresReview: a.requiresReview, changed });
       await tx.product.update({
         where: { id },
         data: {
@@ -201,13 +221,15 @@ export async function updateProduct(a: TenantActor, id: string, raw: unknown): P
           mxik: v.mxik,
           categoryId: v.categoryId,
           inStock: v.inStock,
-          status: v.status,
+          status,
+          // Sent (again) for review: the old rejection reason no longer applies.
+          ...(status === "pending" && before.status !== "pending" ? { reviewNote: null } : {}),
           searchText: productSearchText(v.name),
         },
       });
       const { images: _images, _count, ...plain } = before;
-      await audit(tx, a, "product.update", id, plain, v);
-      return { ok: true as const, id };
+      await audit(tx, a, "product.update", id, plain, { ...v, status });
+      return { ok: true as const, id, status };
     });
   } catch (error) {
     const known = knownError(error);
@@ -305,6 +327,7 @@ export async function addProductImage(a: TenantActor, productId: string, file: B
       if (!(await lockProduct(tx, a, productId))) throw new ImageRejected(NOT_FOUND);
       const agg = await tx.productImage.aggregate({ where: { productId }, _count: true, _max: { position: true } });
       if (agg._count >= MAX_IMAGES_PER_PRODUCT) throw new ImageRejected(fail({ image: "imageLimit" }));
+      await reviewBeforePhotoChange(tx, a, productId);
       const row = {
         id: imageId,
         productId,
@@ -346,6 +369,7 @@ export async function deleteProductImage(a: TenantActor, imageId: string): Promi
       select: { status: true, _count: { select: { images: true } } },
     });
     if (product.status === "published" && product._count.images <= 1) return "lastPhoto" as const;
+    await reviewBeforePhotoChange(tx, a, img.productId);
     await tx.productImage.delete({ where: { id: imageId } });
     await audit(tx, a, "product.image.delete", img.productId, img, null);
     return img;
@@ -363,6 +387,8 @@ export async function setProductCover(a: TenantActor, imageId: string): Promise<
   return withDbContext(ctx(a), async (tx) => {
     const img = await tx.productImage.findFirst({ where: { id: imageId, storeId: a.storeId }, select: { productId: true } });
     if (!img) return NOT_FOUND;
+    if (!(await lockProduct(tx, a, img.productId))) return NOT_FOUND;
+    await reviewBeforePhotoChange(tx, a, img.productId);
     const all = await tx.productImage.findMany({
       where: { productId: img.productId },
       select: { id: true },
