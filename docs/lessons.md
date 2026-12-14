@@ -7,6 +7,7 @@ that prevents it next time. Newest first.
 - YYYY-MM-DD — <what happened> → Rule: <what we do from now on>
   e.g. 2026-12-20 — Deploy failed because .env was missing on the server → Rule: every new env var goes into .env.example in the same commit.
 -->
+- 2026-12-14 — Claude Code was opened in d:\dev, so the repo hooks (prompt log, secret check) silently never ran all day; the edit check also ignored files written through Bash and allowed edits when it crashed → Rule: open the agent in the repo root, make security hooks fail closed, and back them with a git pre-commit check that no tool can skip.
 - 2026-12-14 — The concept font Plus Jakarta Sans has only cyrillic-ext, so /ru and /cy would silently render in a fallback font → Rule: before picking a font, check its subsets in next/font font-data.json for every language we ship (latin, latin-ext, cyrillic).
 - 2026-12-14 — Vitest failed every file with "Cannot read properties of undefined (reading 'config')" when started from Git Bash at /d/dev (lowercase d:), but passed from PowerShell at D:\ → Rule: on Windows run Node test tools from PowerShell or a path with the uppercase drive letter; the same file under two drive spellings loads twice.
 - 2026-12-14 — I reported "Stage 1 100% done" while the pages were plain placeholders; the developer judged the product by its look → Rule: when a stage is done, say plainly which parts are placeholders (design, demo data) and when the real version comes.

@@ -11,6 +11,11 @@ Rejected: <alternatives and why not>
 Revisit when: <the condition that would change it>
 -->
 
+## 2026-12-14 — Secret checks fail closed and run at two layers: Claude Code hook and git pre-commit
+Why: The /baho review found that the project hooks never ran today: Claude Code was opened in d:\dev, so mall-portal/.claude/settings.json was not loaded, and the edit check only covered Edit/Write while many files were written through Bash. security_check.py also allowed the edit when its input was bad or it crashed. Now the PreToolUse wrapper covers Edit, Write, MultiEdit, NotebookEdit, Bash and PowerShell and blocks (exit 2) when Python is missing or the check crashes; a git pre-commit hook (core.hooksPath scripts/git-hooks) blocks staged secrets, real .env files and private key files for every tool and person. The prompt logger is the opposite: it must never block a prompt, so it always exits 0 and writes failures to the gitignored .claude/hook-errors.log. 28 tests with synthetic secrets run locally and in CI.
+Rejected: only fixing the folder Claude Code is opened in (Bash writes and human commits would still be unchecked); a secret-scanning dependency such as gitleaks (one more tool to install; our patterns cover the keys this project uses).
+Revisit when: The project adds a provider whose keys our patterns do not know, or before the repo goes public: then add gitleaks in CI.
+
 ## 2026-12-14 — Design tokens as CSS variables; Manrope instead of Plus Jakarta Sans
 Why: Stage 2.0. All colours live in globals.css variables mapped to Tailwind (`bg-canvas`, `text-ink`, `bg-primary`...); the night theme only swaps the variables, so components carry no `dark:` pairs. Plus Jakarta Sans (concept v2) has no basic Cyrillic subset in Google Fonts, so Russian and Uzbek Cyrillic would fall back; Manrope has latin, latin-ext and cyrillic and looks close. Primary buttons are ink-black by day and champagne by night.
 Rejected: Tailwind `dark:` classes everywhere (two colours per element, easy to miss); Plus Jakarta Sans (no Cyrillic); Onest/Golos (good Cyrillic, but less like the approved concept).
