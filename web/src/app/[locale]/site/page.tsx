@@ -1,33 +1,96 @@
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { notFound } from "next/navigation";
 import { LocaleSwitcher } from "@/components/LocaleSwitcher";
+import { RouteIllustration } from "@/components/site/RouteIllustration";
+import { Scene } from "@/components/ui/Scene";
+import { ThemeToggle } from "@/components/ui/ThemeToggle";
 import { isLocale } from "@/lib/routing";
 
+// Home page, design concept v2. Search, stores, map and promos are wired to
+// real data in Stage 2D, 3 and 4; until then they are marked "soon".
 export default async function SiteHome({ params }: PageProps<"/[locale]/site">) {
   const { locale } = await params;
   if (!isLocale(locale)) notFound();
   setRequestLocale(locale);
-  const t = await getTranslations("site");
+  const t = await getTranslations("site.home");
   const c = await getTranslations("common");
 
+  const features = [
+    { key: "stores", color: "bg-coral" },
+    { key: "map", color: "bg-sky" },
+    { key: "promos", color: "bg-violet" },
+  ] as const;
+
   return (
-    <main className="flex-1 bg-navy text-paper">
-      <header className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-4 px-6 py-6">
-        <span className="font-serif text-2xl tracking-[0.3em] text-gold-light">POYTAXT</span>
-        <LocaleSwitcher current={locale} />
+    <main className="relative isolate flex-1 overflow-hidden">
+      <Scene />
+
+      <header className="glass relative z-10 mx-4 mt-4 flex items-center justify-between gap-4 rounded-full py-2.5 pr-2.5 pl-6 sm:mx-10 sm:mt-6">
+        <span className="text-[17px] font-extrabold tracking-[0.3em] sm:text-[19px]">
+          POYTAXT<span className="text-coral">.</span>
+        </span>
+        <div className="flex items-center gap-3 sm:gap-5">
+          <LocaleSwitcher current={locale} />
+          <ThemeToggle labels={{ day: c("themeDay"), night: c("themeNight") }} />
+        </div>
       </header>
-      <section className="mx-auto max-w-6xl px-6 py-16 md:py-24">
-        <h1 className="font-serif text-4xl leading-tight sm:text-5xl md:text-7xl">{t("title")}</h1>
-        <p className="mt-6 max-w-xl text-lg text-paper/80">{t("tagline")}</p>
-        <ul className="mt-12 flex flex-wrap gap-4">
-          {(["stores", "map", "promos"] as const).map((key) => (
-            <li key={key} className="rounded-full border border-line px-5 py-2 text-gold-light">
-              {t(key)}
-            </li>
-          ))}
-        </ul>
-        <p className="mt-16 text-sm text-paper/50">{c("soon")}</p>
-      </section>
+
+      <div className="relative z-10 mx-auto grid max-w-[1360px] gap-10 px-6 pt-14 pb-10 sm:px-10 lg:grid-cols-[1fr_430px] lg:items-center lg:gap-16 lg:px-20 lg:pt-20">
+        <section>
+          <p className="eyebrow">{t("eyebrow")}</p>
+          <h1 className="mt-5 text-[44px] leading-[1.02] font-extrabold tracking-[-0.035em] sm:text-6xl lg:text-[76px]">
+            {t.rich("heroTitle", { accent: (chunks) => <span className="text-grad">{chunks}</span> })}
+          </h1>
+          <p className="mt-6 max-w-[540px] text-base leading-relaxed text-ink-2 sm:text-lg">{t("heroLead")}</p>
+
+          <div className="glass mt-8 flex max-w-[620px] items-center gap-3 rounded-full py-2 pr-2 pl-6">
+            <label htmlFor="site-search" className="sr-only">
+              {t("searchPlaceholder")}
+            </label>
+            <input
+              id="site-search"
+              disabled
+              placeholder={t("searchPlaceholder")}
+              aria-describedby="site-search-soon"
+              className="min-w-0 flex-1 bg-transparent text-[15px] text-ink outline-none placeholder:text-ink-3 disabled:cursor-not-allowed"
+            />
+            <button type="button" className="btn btn-primary" aria-disabled="true" disabled>
+              {t("searchButton")}
+            </button>
+          </div>
+          <p id="site-search-soon" className="mt-3 pl-6 text-sm text-ink-3">
+            {t("searchSoon")}
+          </p>
+        </section>
+
+        <article className="glass rounded-[30px] p-3.5 motion-safe:animate-[float_7s_ease-in-out_infinite]">
+          <div className="overflow-hidden rounded-[20px] bg-canvas">
+            <RouteIllustration escalator={t("escalator")} eta={t("routeEta")} />
+          </div>
+          <div className="px-2 pt-5 pb-1.5">
+            <p className="eyebrow">{t("routeEyebrow")}</p>
+            <h2 className="mt-3 text-[24px] leading-tight font-extrabold tracking-[-0.02em]">{t("routeTitle")}</h2>
+            <p className="mt-2 text-sm leading-relaxed text-ink-2">{t("routeText")}</p>
+          </div>
+        </article>
+      </div>
+
+      <ul className="relative z-10 mx-auto grid max-w-[1360px] gap-4 px-6 pb-10 sm:px-10 md:grid-cols-3 lg:px-20">
+        {features.map(({ key, color }) => (
+          <li key={key} className="glass flex items-start justify-between gap-4 rounded-[22px] px-5 py-4">
+            <div>
+              <h3 className="flex items-center gap-2.5 text-lg font-bold">
+                <span className={`size-2.5 rounded-full ${color}`} aria-hidden="true" />
+                {t(`${key}Title`)}
+              </h3>
+              <p className="mt-1 text-sm text-ink-2">{t(`${key}Text`)}</p>
+            </div>
+            <span className="rounded-full bg-sun/25 px-2.5 py-1.5 text-xs font-bold whitespace-nowrap text-ink">
+              {t("soon")}
+            </span>
+          </li>
+        ))}
+      </ul>
     </main>
   );
 }

@@ -1,14 +1,36 @@
 {
   "common": {
     "language": "Til",
-    "soon": "Bu bo'lim tez orada ishga tushadi."
+    "soon": "Bu bo'lim tez orada ishga tushadi.",
+    "themeDay": "Kunduzgi rejim",
+    "themeNight": "Tungi rejim"
   },
   "site": {
     "title": "Poytaxt savdo majmuasi",
     "tagline": "Do'konlar, aksiyalar va xarita — bir joyda",
     "stores": "Do'konlar",
     "map": "Xarita",
-    "promos": "Aksiyalar"
+    "promos": "Aksiyalar",
+    "home": {
+      "eyebrow": "Toshkent · savdo majmuasi",
+      "heroTitle": "Shaharning <accent>yuragidagi</accent> savdo.",
+      "heroLead": "Brendlar, restoranlar va tadbirlar — bir joyda. Kerakli do'konni toping va unga yo'lni telefoningizda kuzating.",
+      "searchPlaceholder": "Do'kon, brend yoki mahsulot…",
+      "searchButton": "Qidirish",
+      "searchSoon": "Qidiruv tez orada ishga tushadi.",
+      "routeEyebrow": "Kiosk → telefon",
+      "routeTitle": "Do'konni tanlang — yo'l telefoningizda",
+      "routeText": "Kioskdagi QR kodni skanerlang: marshrut ilova o'rnatmasdan ochiladi, Telegram botda ham.",
+      "routeEta": "≈ 3 daqiqa · eskalator orqali",
+      "escalator": "Eskalator",
+      "soon": "Tez orada",
+      "storesTitle": "Do'konlar",
+      "storesText": "Har do'kon: qavat, raqam, ish vaqti va aloqa.",
+      "mapTitle": "Xarita va yo'l",
+      "mapText": "Qavatma-qavat xarita va do'kongacha marshrut.",
+      "promosTitle": "Aksiyalar",
+      "promosText": "Do'konlarning amaldagi chegirmalari bir joyda."
+    }
   },
   "admin": {
     "title": "Superadmin paneli",
