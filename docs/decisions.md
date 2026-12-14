@@ -11,6 +11,16 @@ Rejected: <alternatives and why not>
 Revisit when: <the condition that would change it>
 -->
 
+## 2026-12-14 — CI on GitHub Actions with a real PostgreSQL service; production audit blocks only on critical
+Why: Stage 1 D. The DB tests (RLS, audit, auth) are the most important ones and need a real PostgreSQL, so CI starts postgres:16 as a service, creates db_migrator/db_app with the same init script as local Docker and random passwords per run, applies migrations as db_migrator and runs tests as db_app. Type check runs after build because Next generates route types during build. `npm audit --omit=dev` still reports 3 high findings, all in the Prisma CLI's `effect` dependency (a dev tool pulled in as a peer of @prisma/client); the fix would downgrade Prisma to 6.x, so the audit step blocks on critical only. First run green in 1m13s.
+Rejected: SQLite or mocks in CI (RLS and triggers would not be tested); blocking on high (CI red because of a dev-only tool with no safe fix).
+Revisit when: Prisma ships a version without the vulnerable `effect` (then switch to --audit-level=high), or Node 20 support ends for our stack (move CI and local to Node 22/24).
+
+## 2026-12-14 — GET /health checks the database and returns 503 when it is down
+Why: A deploy must be able to tell "app started" from "app works". The body has only status, version and db state, no error text, so it cannot leak connection details. It runs at request time (connection()), never as a build-time snapshot.
+Rejected: A static 200 (passes even when the database is down); returning the error message (leaks host and port).
+Revisit when: Health needs more checks (queue worker, disk space) in Phase 5.
+
 ## 2026-12-14 — Auth hardening after independent review: endpoint allowlist, per-area keys, real-IP header, sessions end on role change
 Why: An independent review (fresh agent, given the code only) found: (1) rate limits could be bypassed with a fake X-Forwarded-For, or collapse into one shared bucket behind an appending proxy; (2) the 2FA requirement was enforced only by pages, and Better Auth's other endpoints (two-factor/disable, change-password, revoke-sessions) were reachable; (3) one shared secret let a cabinet cookie be valid for admin endpoints, and a role change did not end sessions; (4) a correct password on the wrong host returned a different error than a wrong password; (6) "trust this device" could skip TOTP for 30 days. Fixes: only 6 endpoints are exposed (others 404); getStaffSession denies by default; signing/encryption key derived per area (HMAC of BETTER_AUTH_SECRET); client IP only from X-Real-IP (AUTH_IP_HEADER), which our reverse proxy must set; a DB trigger deletes a user's sessions when role or authz_version changes; wrong-area sign-in answers exactly like a wrong password; trustDevice is rejected. 28 DB tests cover each fix. This supersedes the earlier "Rate limit storage ... keyed by client IP from the reverse proxy header" entry for the header choice.
 Rejected: Trusting X-Forwarded-For with trustedProxies (we do not know the proxy chain yet); deleting sessions in application code on role change (a forgotten code path would keep old sessions).

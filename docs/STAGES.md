@@ -20,10 +20,10 @@ Talab qaysi F-raqamdan kelgani qavsda (`docs/PRD.md` v0.4).
 - **D.** `GET /health` (200 + versiya), CI (lint + test), `.env.example`.
 
 **Tayyor deb hisoblanadi (Definition of Done):**
-- [ ] lokalda ishlaydi, admin 2FA bilan kiradi
-- [ ] ARCHITECTURE 5.2 dagi S1, S3, S4, S19, S22, S23, S25, S26 bandlari bajarildi (testlar bilan)
-- [ ] migratsiya va kirish testlari bor
-- [ ] VERSION = 0.1.0, CHANGELOG yozildi, `git tag -a v0.1.0`
+- [x] lokalda ishlaydi, admin 2FA bilan kiradi
+- [x] ARCHITECTURE 5.2 dagi S1, S3, S4, S19, S22, S23, S25, S26 bandlari bajarildi (testlar bilan)
+- [x] migratsiya va kirish testlari bor
+- [x] VERSION = 0.1.0, CHANGELOG yozildi, `git tag -a v0.1.0` (tag PR #2 merge qilingach main da)
 
 ### Stage 2 — Do'konlar, katalog, ruxsatlar · 0.2.0 · 3 kun
 **Maqsad:** markaz va do'kon kontentni kiritadi, ommaviy sahifalar ko'rsatadi.
