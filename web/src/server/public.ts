@@ -33,6 +33,9 @@ export async function listDirectory(): Promise<{ stores: DirectoryStore[]; categ
   });
 }
 
+/** Most products one store page loads; the rest wait for pagination (TODOS). */
+export const MAX_PUBLIC_PRODUCTS = 240;
+
 export type PublicPhoto = { id: string; widths: number[]; width: number; height: number };
 export type PublicProduct = {
   id: string;
@@ -87,6 +90,8 @@ export const getPublicStore = cache(async (rawSlug: string): Promise<PublicStore
       where: { storeId: store.id, status: "published" },
       select: { id: true, name: true, description: true, priceUzs: true, salePriceUzs: true, inStock: true },
       orderBy: [{ position: "asc" }, { createdAt: "asc" }],
+      // Bounded work per anonymous request until the page gets pagination (TODOS).
+      take: MAX_PUBLIC_PRODUCTS,
     });
     const images = products.length
       ? await tx.productImage.findMany({

@@ -164,12 +164,17 @@ export async function writeLogoFiles(logoId: string, buffer: Buffer) {
   const dir = logoDir(logoId);
   await mkdir(dir, { recursive: true });
   await withSlot(async () => {
-    for (const width of LOGO_WIDTHS) {
-      await sharp(buffer, { limitInputPixels: MAX_PIXELS })
-        .rotate()
-        .resize({ width, height: width, fit: "contain", background: { r: 0, g: 0, b: 0, alpha: 0 } })
-        .webp({ quality: WEBP_QUALITY })
-        .toFile(path.join(dir, `${width}.webp`));
+    // Decode once into the largest square; the smaller copies come from its pixels.
+    const widths = [...LOGO_WIDTHS].sort((a, b) => b - a);
+    const { data, info } = await sharp(buffer, { limitInputPixels: MAX_PIXELS })
+      .rotate()
+      .resize({ width: widths[0], height: widths[0], fit: "contain", background: { r: 0, g: 0, b: 0, alpha: 0 } })
+      .ensureAlpha()
+      .raw()
+      .toBuffer({ resolveWithObject: true });
+    const raw = { raw: { width: info.width, height: info.height, channels: info.channels } };
+    for (const width of widths) {
+      await sharp(data, raw).resize({ width, height: width }).webp({ quality: WEBP_QUALITY }).toFile(path.join(dir, `${width}.webp`));
     }
   });
 }

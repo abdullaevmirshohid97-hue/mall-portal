@@ -76,6 +76,16 @@ function knownError(error: unknown): FieldErrors | null {
 
 // ---------------------------------------------------------------- stores
 
+/**
+ * Locks the store row for the rest of the transaction. Every write that reads
+ * the store first (update, delete, logo, permissions) takes it, so two staff
+ * members cannot interleave (e.g. delete vs logo upload, two permission saves).
+ */
+async function lockStore(tx: Tx, id: string): Promise<boolean> {
+  const rows = await tx.$queryRaw<{ id: string }[]>`SELECT id FROM stores WHERE id = ${id}::uuid FOR UPDATE`;
+  return rows.length > 0;
+}
+
 const storeSelect = {
   id: true,
   slug: true,
@@ -164,6 +174,7 @@ export async function updateStore(actor: Actor, id: string, raw: unknown): Promi
 
   try {
     return await withDbContext(contextFor(actor), async (tx) => {
+      if (!(await lockStore(tx, id))) return NOT_FOUND;
       const before = await tx.store.findUnique({ where: { id }, select: storeSelect });
       if (!before) return NOT_FOUND;
       const blocked = publishBlock(input, before.logoUrl);
@@ -191,6 +202,7 @@ export async function deleteStore(actor: Actor, id: string): Promise<ActionResul
   if (!allowed(actor, "delete")) return FORBIDDEN;
   if (!UUID.test(id)) return NOT_FOUND;
   const result = await withDbContext(contextFor(actor), async (tx) => {
+    if (!(await lockStore(tx, id))) return NOT_FOUND;
     const before = await tx.store.findUnique({ where: { id }, select: storeSelect });
     if (!before) return NOT_FOUND;
     await tx.store.delete({ where: { id } });
@@ -225,8 +237,7 @@ function cardOf(s: StoreRecord, logoUrl: string | null) {
 /** Swaps the logo URL in one audited transaction and returns the old logo id (its files go after commit). */
 async function swapLogo(actor: Actor, storeId: string, url: string | null, action: string) {
   return withDbContext(contextFor(actor), async (tx) => {
-    const locked = await tx.$queryRaw<{ id: string }[]>`SELECT id FROM stores WHERE id = ${storeId}::uuid FOR UPDATE`;
-    if (!locked.length) return null;
+    if (!(await lockStore(tx, storeId))) return null;
     const before = await tx.store.findUnique({ where: { id: storeId }, select: storeSelect });
     if (!before) return null;
     await tx.store.update({ where: { id: storeId }, data: { logoUrl: url, completeness: completeness(cardOf(before, url)) } });
@@ -314,12 +325,11 @@ export async function updateStorePerms(
   if (!Number.isInteger(expected)) return fail({ _form: "invalid" });
 
   return withDbContext(contextFor(actor), async (tx) => {
-    const store = await tx.store.findUnique({ where: { id: storeId }, select: { id: true } });
-    if (!store) return NOT_FOUND;
-    // Row lock: two superadmins saving at once cannot both pass the version check.
-    const locked = await tx.$queryRaw<{ version: number }[]>`
-      SELECT version FROM store_permissions WHERE store_id = ${storeId}::uuid FOR UPDATE`;
-    const current = locked[0]?.version ?? 0;
+    // Lock the store row, not the permissions row: before the first save there is
+    // no permissions row to lock, and two saves at version 0 must not both pass.
+    if (!(await lockStore(tx, storeId))) return NOT_FOUND;
+    const row = await tx.storePermission.findUnique({ where: { storeId }, select: { version: true } });
+    const current = row?.version ?? 0;
     if (current !== expected) return fail({ _form: "stale" });
 
     const before = current === 0 ? null : await tx.storePermission.findUnique({ where: { storeId }, select: storePermsSelect });
