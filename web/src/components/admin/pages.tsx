@@ -17,6 +17,7 @@ import { ContextCard, WorkShell } from "@/components/work/WorkShell";
 import { CategoryForm } from "./CategoryForm";
 import { DeleteForm } from "./DeleteForm";
 import { StoreForm, type StoreFormValues } from "./StoreForm";
+import { StorePermsForm } from "./StorePermsForm";
 
 type Section = "home" | "moderation" | "stores" | "categories" | "security";
 
@@ -158,8 +159,10 @@ export async function StoreNewBody({ locale }: { locale: Locale }) {
 export async function StoreEditBody({ locale, id, created }: { locale: Locale; id: string; created: boolean }) {
   const { actor, role } = await session(locale);
   const t = await getTranslations("catalog");
+  const p = await getTranslations("perms");
   const store = await catalog.getStore(actor, id);
   if (!store) notFound();
+  const perms = await catalog.getStorePerms(actor, store.id);
 
   const hours = (store.openingHours as StoreInput["openingHours"] | null) ?? undefined;
   const initial: StoreFormValues = {
@@ -186,14 +189,26 @@ export async function StoreEditBody({ locale, id, created }: { locale: Locale; i
       </div>
 
       <div className="mt-6 grid gap-6 lg:grid-cols-[1fr_300px] lg:items-start">
-        <StoreForm
-          id={store.id}
-          locale={locale}
-          initial={initial}
-          categories={await categoryOptions(actor, locale)}
-          canEdit={canCatalog(role, "edit")}
-          created={created}
-        />
+        <div className="grid gap-6">
+          <StoreForm
+            id={store.id}
+            locale={locale}
+            initial={initial}
+            categories={await categoryOptions(actor, locale)}
+            canEdit={canCatalog(role, "edit")}
+            created={created}
+          />
+          {perms && (
+            <section id="permissions" className="rounded-[10px] border border-line bg-surface p-5 sm:p-6">
+              <div className="flex flex-wrap items-baseline justify-between gap-2">
+                <h2 className="text-lg font-bold">{p("title")}</h2>
+                <span className="text-xs text-ink-3">{perms.version === 0 ? p("defaults") : p("version", { n: perms.version })}</span>
+              </div>
+              <p className="mt-1 mb-4 text-sm text-ink-3">{p("intro")}</p>
+              <StorePermsForm id={store.id} perms={perms.perms} version={perms.version} canEdit={canCatalog(role, "permissions")} />
+            </section>
+          )}
+        </div>
         <aside className="grid gap-5 lg:sticky lg:top-6">
           <div className="glass rounded-[10px] p-5">
             <h2 className="font-bold">{t("card.title")}</h2>

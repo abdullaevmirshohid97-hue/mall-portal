@@ -164,7 +164,8 @@
       "forbidden": "Bu amal uchun huquqingiz yo'q",
       "notFound": "Topilmadi yoki o'chirilgan",
       "unknown": "Saqlab bo'lmadi, qayta urinib ko'ring",
-      "unauthorized": "Sessiya tugagan, qayta kiring"
+      "unauthorized": "Sessiya tugagan, qayta kiring",
+      "stale": "Bu sahifani boshqa kishi o'zgartirdi. Sahifani yangilang va qayta saqlang"
     },
     "homeIntro": "Markaz kontentini boshqarish",
     "storesCount": "{count} ta do'kon",
@@ -358,5 +359,38 @@
       "notPending": "Bu tovar allaqachon ko'rib chiqilgan yoki do'kon qaytarib olgan.",
       "required": "Sababni yozing (kamida 3 harf)."
     }
+  },
+  "perms": {
+    "title": "Ruxsatlar",
+    "intro": "Do'kon kabinetida nima qila olishini belgilaydi. O'zgarish do'konning keyingi sahifa ochilishida kuchga kiradi.",
+    "contentMode": "Kontentni kim yuritadi",
+    "mode": {
+      "store": "Do'kon",
+      "mall": "Savdo markazi",
+      "both": "Ikkalasi"
+    },
+    "modeHint": {
+      "store": "Do'kon o'zi to'ldiradi",
+      "mall": "Faqat markaz; do'kon katalogni o'zgartira olmaydi",
+      "both": "Do'kon to'ldiradi, markaz ham tahrir qiladi"
+    },
+    "flag": {
+      "canEditInfo": "Do'kon ma'lumotlarini tahrirlash",
+      "canEditCatalog": "Tovarlarni qo'shish va tahrirlash",
+      "requiresReview": "Tovarlar markaz tekshiruvidan o'tadi",
+      "canPromote": "Aksiyalar",
+      "canPromoCode": "Promokodlar",
+      "canViewSales": "Savdo bo'limi",
+      "canViewAnalytics": "Analitika",
+      "canManagePayments": "To'lovlarni boshqarish",
+      "canExportCustomers": "Mijozlar ro'yxatini yuklab olish",
+      "pickupEnabled": "Olib ketish (pickup)",
+      "deliveryEnabled": "Yetkazib berish"
+    },
+    "reviewHint": "O'chirilsa, do'kon tovarlari darhol saytga chiqadi",
+    "save": "Ruxsatlarni saqlash",
+    "superadminOnly": "Ruxsatlarni faqat superadmin o'zgartiradi",
+    "version": "Versiya {n}",
+    "defaults": "Hali sozlanmagan — standart qiymatlar"
   }
 }

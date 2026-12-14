@@ -71,6 +71,8 @@ export async function WorkShell({
   active,
   context,
   quick,
+  nav,
+  hideWhileLoading,
   children,
 }: {
   area: StaffArea;
@@ -81,9 +83,13 @@ export async function WorkShell({
   context?: ReactNode;
   /** Quick actions on the right of the top bar; the main one uses .btn-primary. */
   quick?: ReactNode;
+  /** A menu that depends on the session (the cabinet hides sections the store
+   *  may not use). Rendered in Suspense; until then gated items are left out. */
+  nav?: ReactNode;
+  /** Items left out of the menu while `nav` is loading. */
+  hideWhileLoading?: readonly NavKey[];
   children: ReactNode;
 }) {
-  const t = await getTranslations("work");
   const c = await getTranslations("common");
   const groups = navFor(area, locale);
   // Only working sections get a live shortcut; "soon" items show none.
@@ -105,22 +111,11 @@ export async function WorkShell({
           </div>
         </div>
         {context && <Suspense fallback={null}>{context}</Suspense>}
-        <nav aria-label={t("menu")} className="max-lg:-mx-3 max-lg:overflow-x-auto max-lg:px-3">
-          <div className="flex gap-1 lg:flex-col">
-            {groups.map((group, gi) => (
-              <div key={gi} className="flex gap-1 lg:flex-col">
-                {group.title && (
-                  <div className="px-2.5 pt-3 pb-1.5 text-[11px] tracking-[0.08em] text-chrome-mute uppercase max-lg:hidden">
-                    {t(`group.${group.title}`)}
-                  </div>
-                )}
-                {group.items.map((item) => (
-                  <NavLink key={item.key} item={item} active={item.key === active} label={t(`nav.${item.key}`)} soon={t("soon")} />
-                ))}
-              </div>
-            ))}
-          </div>
-        </nav>
+        {nav ? (
+          <Suspense fallback={<WorkNav area={area} locale={locale} active={active} hide={hideWhileLoading} />}>{nav}</Suspense>
+        ) : (
+          <WorkNav area={area} locale={locale} active={active} />
+        )}
         <div className="mt-auto hidden flex-col gap-3 border-t border-chrome-line px-2.5 pt-3 lg:flex">
           <div className="flex items-center justify-between">
             <ChromeLocales locale={locale} label={c("language")} />
@@ -153,6 +148,42 @@ export async function WorkShell({
         <main className="flex-1">{children}</main>
       </div>
     </div>
+  );
+}
+
+/** The sidebar menu. `hide` leaves items out entirely (not "soon": the store may not use them). */
+export async function WorkNav({
+  area,
+  locale,
+  active,
+  hide,
+}: {
+  area: StaffArea;
+  locale: Locale;
+  active?: NavKey;
+  hide?: readonly NavKey[];
+}) {
+  const t = await getTranslations("work");
+  const groups = navFor(area, locale)
+    .map((g) => ({ ...g, items: g.items.filter((i) => !hide?.includes(i.key)) }))
+    .filter((g) => g.items.length > 0);
+  return (
+    <nav aria-label={t("menu")} className="max-lg:-mx-3 max-lg:overflow-x-auto max-lg:px-3">
+      <div className="flex gap-1 lg:flex-col">
+        {groups.map((group, gi) => (
+          <div key={gi} className="flex gap-1 lg:flex-col">
+            {group.title && (
+              <div className="px-2.5 pt-3 pb-1.5 text-[11px] tracking-[0.08em] text-chrome-mute uppercase max-lg:hidden">
+                {t(`group.${group.title}`)}
+              </div>
+            )}
+            {group.items.map((item) => (
+              <NavLink key={item.key} item={item} active={item.key === active} label={t(`nav.${item.key}`)} soon={t("soon")} />
+            ))}
+          </div>
+        ))}
+      </div>
+    </nav>
   );
 }
 

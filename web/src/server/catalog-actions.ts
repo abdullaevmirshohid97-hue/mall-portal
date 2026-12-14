@@ -5,6 +5,7 @@ import { refresh } from "next/cache";
 import { redirect } from "next/navigation";
 import type { CardItem, FieldErrors } from "@/lib/catalog";
 import { isLocale, type Locale } from "@/lib/routing";
+import { PERM_FLAGS } from "@/lib/store-perms";
 import { getStaffSession } from "./auth";
 import * as catalog from "./catalog";
 
@@ -90,6 +91,17 @@ export async function deleteStoreAction(prev: FormState, fd: FormData): Promise<
   const result = await catalog.deleteStore(who, str(fd, "id") ?? "");
   if (!result.ok) return failed(prev, result);
   redirect(`/${localeOf(fd)}/stores`);
+}
+
+/** Superadmin only (checked again in the service). Checkboxes: present = on. */
+export async function updateStorePermsAction(prev: FormState, fd: FormData): Promise<FormState> {
+  const who = await actor();
+  if (!who) return UNAUTHORIZED(prev);
+  const flags = Object.fromEntries(PERM_FLAGS.map((f) => [f, str(fd, `perm.${f}`)]));
+  const result = await catalog.updateStorePerms(who, str(fd, "id") ?? "", { contentMode: str(fd, "contentMode"), flags }, str(fd, "version"));
+  if (!result.ok) return failed(prev, result);
+  refresh();
+  return { saved: true, attempt: prev.attempt + 1 };
 }
 
 export async function createCategoryAction(prev: FormState, fd: FormData): Promise<FormState> {

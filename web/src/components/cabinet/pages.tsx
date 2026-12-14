@@ -11,7 +11,8 @@ import type { Locale } from "@/lib/routing";
 import * as products from "@/server/products";
 import { getTenant, tenantActor, type TenantContext } from "@/server/tenant";
 import { requireStaff } from "@/components/staff/require-staff";
-import { ContextCard, WorkShell, type NavKey } from "@/components/work/WorkShell";
+import { ContextCard, WorkNav, WorkShell, type NavKey } from "@/components/work/WorkShell";
+import { visibleSections, type GatedSection } from "@/lib/store-perms";
 import { ProductDrawer } from "./ProductDrawer";
 import { ProductGrid, type GridItem } from "./ProductGrid";
 
@@ -49,10 +50,28 @@ async function QuickActions({ locale }: { locale: Locale }) {
   );
 }
 
+/** Menu sections a store permission can switch off (F29). */
+const GATED: readonly GatedSection[] = ["sales", "stock", "promotions", "orders"];
+
+/** The cabinet menu without the sections this store may not use. */
+async function CabinetNav({ locale, active }: { locale: Locale; active: NavKey }) {
+  const t = await requireTenant(locale);
+  const allowed = t.store ? visibleSections(t.perms) : new Set<GatedSection>();
+  return <WorkNav area="cabinet" locale={locale} active={active} hide={GATED.filter((s) => !allowed.has(s))} />;
+}
+
 export async function CabinetFrame({ locale, active, children }: { locale: Locale; active: NavKey; children: ReactNode }) {
   const a = await getTranslations("auth");
   return (
-    <WorkShell area="cabinet" locale={locale} active={active} context={<CabinetContext locale={locale} />} quick={<QuickActions locale={locale} />}>
+    <WorkShell
+      area="cabinet"
+      locale={locale}
+      active={active}
+      context={<CabinetContext locale={locale} />}
+      quick={<QuickActions locale={locale} />}
+      nav={<CabinetNav locale={locale} active={active} />}
+      hideWhileLoading={GATED}
+    >
       <Suspense fallback={<p className="mx-auto max-w-6xl px-6 py-16 text-ink-3">{a("loading")}</p>}>{children}</Suspense>
     </WorkShell>
   );
