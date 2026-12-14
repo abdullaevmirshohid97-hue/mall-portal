@@ -7,11 +7,14 @@ export function StaffShell({
   locale,
   label,
   actions,
+  nav,
   children,
 }: {
   locale: Locale;
   label: string;
   actions?: ReactNode;
+  /** Section links under the header (admin). */
+  nav?: ReactNode;
   children: ReactNode;
 }) {
   return (
@@ -26,6 +29,7 @@ export function StaffShell({
           {actions}
         </div>
       </header>
+      {nav}
       {children}
     </main>
   );

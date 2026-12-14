@@ -4,6 +4,7 @@ import { Suspense } from "react";
 import { getTranslations } from "next-intl/server";
 import type { StaffArea } from "@/lib/areas";
 import type { Locale } from "@/lib/routing";
+import { AdminFrame, AdminHomeCards } from "@/components/admin/pages";
 import { LoginForm } from "./LoginForm";
 import { requireStaff } from "./require-staff";
 import { SignOutButton } from "./SignOutButton";
@@ -26,6 +27,13 @@ export async function StaffLoginPage({ area, locale }: { area: StaffArea; locale
 }
 
 export async function StaffHomePage({ area, locale }: { area: StaffArea; locale: Locale }) {
+  if (area === "admin") {
+    return (
+      <AdminFrame locale={locale} active="home">
+        <StaffHomeBody area={area} locale={locale} />
+      </AdminFrame>
+    );
+  }
   const t = await getTranslations(area);
   const a = await getTranslations("auth");
   return (
@@ -55,12 +63,23 @@ async function StaffHomeBody({ area, locale }: { area: StaffArea; locale: Locale
         <dt className="text-ink/60">2FA</dt>
         <dd className="font-medium">{session.twoFactorEnabled ? "✓" : "—"}</dd>
       </dl>
-      <p className="mt-6 rounded-lg border border-ink/10 bg-surface p-6 text-sm">{c("soon")}</p>
+      {area === "admin" ? (
+        <AdminHomeCards locale={locale} />
+      ) : (
+        <p className="mt-6 rounded-lg border border-ink/10 bg-surface p-6 text-sm">{c("soon")}</p>
+      )}
     </section>
   );
 }
 
 export async function StaffSecurityPage({ area, locale }: { area: StaffArea; locale: Locale }) {
+  if (area === "admin") {
+    return (
+      <AdminFrame locale={locale} active="security">
+        <StaffSecurityBody area={area} locale={locale} />
+      </AdminFrame>
+    );
+  }
   const t = await getTranslations(area);
   const a = await getTranslations("auth");
   return (
@@ -79,7 +98,7 @@ async function StaffSecurityBody({ area, locale }: { area: StaffArea; locale: Lo
     <section className="mx-auto max-w-4xl px-6 py-16">
       <h1 className="text-4xl font-extrabold tracking-tight">{a("securityTitle")}</h1>
       {session.twoFactorEnabled ? (
-        <p className="mt-6 rounded border border-green-700/30 bg-green-50 p-4 text-green-900">{a("securityOn")}</p>
+        <p className="mt-6 rounded border border-mint/40 bg-mint/15 p-4">{a("securityOn")}</p>
       ) : (
         <>
           {session.mustSetUpTwoFactor && (

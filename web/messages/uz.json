@@ -74,5 +74,99 @@
     "done": "Tayyor! 2FA yoqildi.",
     "toHome": "Bosh sahifaga",
     "loading": "Yuklanmoqda…"
+  },
+  "catalog": {
+    "nav": {
+      "home": "Bosh sahifa",
+      "stores": "Do'konlar",
+      "categories": "Kategoriyalar",
+      "security": "Xavfsizlik"
+    },
+    "storesTitle": "Do'konlar",
+    "storesEmpty": "Hali do'kon yo'q. Birinchisini qo'shing.",
+    "newStore": "Yangi do'kon",
+    "newCategory": "Yangi kategoriya",
+    "categoriesTitle": "Kategoriyalar",
+    "categoriesEmpty": "Hali kategoriya yo'q.",
+    "back": "← Ro'yxatga",
+    "save": "Saqlash",
+    "saving": "Saqlanmoqda…",
+    "saved": "Saqlandi",
+    "create": "Qo'shish",
+    "delete": "O'chirish",
+    "deleteStoreConfirm": "Do'kon butunlay o'chiriladi (tovarlari, xarita bog'lanishi va aksiyalari bilan). Bu amalni qaytarib bo'lmaydi. Davom etasizmi?",
+    "deleteCategoryConfirm": "Kategoriya o'chiriladi va barcha do'konlardan olib tashlanadi. Davom etasizmi?",
+    "readOnly": "Sizning rolingiz faqat ko'rish uchun.",
+    "col": {
+      "name": "Nomi",
+      "unit": "Raqami",
+      "status": "Holati",
+      "completeness": "To'liqlik",
+      "updated": "O'zgargan",
+      "stores": "Do'konlar",
+      "sortOrder": "Tartib"
+    },
+    "status": {
+      "draft": "Qoralama",
+      "published": "Nashr qilingan",
+      "hidden": "Yashirilgan"
+    },
+    "section": {
+      "names": "Nomi",
+      "descriptions": "Tavsif",
+      "location": "Joylashuv",
+      "contacts": "Aloqa va ish vaqti",
+      "publishing": "Nashr",
+      "categories": "Kategoriyalar"
+    },
+    "field": {
+      "nameUz": "Lotin",
+      "nameCy": "Kirill",
+      "nameRu": "Rus",
+      "slug": "Sayt manzili (slug)",
+      "slugHint": "Bo'sh qoldirsangiz, lotincha nomdan yasaladi.",
+      "unit": "Do'kon raqami",
+      "unitHint": "Masalan: 214. Qavat xaritada (Stage 3) bog'lanadi.",
+      "phone": "Telefon",
+      "phoneHint": "+998 90 123 45 67",
+      "telegram": "Telegram",
+      "telegramHint": "@username yoki t.me havola",
+      "open": "Ochiladi",
+      "close": "Yopiladi",
+      "status": "Holati",
+      "sortOrder": "Tartib raqami",
+      "logo": "Logotip",
+      "logoLater": "Rasm yuklash keyingi qadamda (2B) qo'shiladi."
+    },
+    "card": {
+      "title": "Kartochka standarti",
+      "hint": "Nashr uchun majburiy: nomi 3 tilda, do'kon raqami, kategoriya. Qolganlari to'liqlik foizini oshiradi.",
+      "allDone": "Hammasi to'ldirilgan",
+      "names": "Nomi 3 tilda",
+      "descriptions": "Tavsif 3 tilda",
+      "logo": "Logotip",
+      "unit": "Do'kon raqami",
+      "contact": "Telefon yoki Telegram",
+      "hours": "Ish vaqti",
+      "category": "Kategoriya"
+    },
+    "errors": {
+      "required": "To'ldirish shart",
+      "tooLong": "Juda uzun",
+      "invalid": "Noto'g'ri qiymat",
+      "slugInvalid": "Faqat kichik lotin harflari, raqam va chiziqcha",
+      "slugTaken": "Bu manzil band, boshqasini yozing",
+      "phoneInvalid": "O'zbekiston raqami: +998 90 123 45 67",
+      "telegramInvalid": "Format: @username (5–32 belgi)",
+      "timeInvalid": "Vaqt formati: 10:00",
+      "publishMissing": "Nashr qilish uchun to'ldiring: {fields}",
+      "forbidden": "Bu amal uchun huquqingiz yo'q",
+      "notFound": "Topilmadi yoki o'chirilgan",
+      "unknown": "Saqlab bo'lmadi, qayta urinib ko'ring",
+      "unauthorized": "Sessiya tugagan, qayta kiring"
+    },
+    "homeIntro": "Markaz kontentini boshqarish",
+    "storesCount": "{count} ta do'kon",
+    "categoriesCount": "{count} ta kategoriya"
   }
 }
