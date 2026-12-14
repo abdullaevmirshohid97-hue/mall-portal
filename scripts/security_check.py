@@ -54,9 +54,10 @@ def main() -> int:
         return 0  # real .env: secrets belong here (it is gitignored)
     text = new_text(tool_input)
     label = find_secret(text, path)
+    target = f"this edit to {path}" if path else ("this command" if tool_input.get("command") else "this edit")
     if label:
         print(
-            f"Blocked: this edit to {path or 'a file'} contains what looks like a real {label}.\n"
+            f"Blocked: {target} contains what looks like a real {label}.\n"
             "Secrets must never be in code or committed to git:\n"
             "  - put the value in .env (gitignored) and read it at runtime on the backend;\n"
             "  - in .env.example leave the value empty or use a placeholder like <YOUR_KEY>;\n"
