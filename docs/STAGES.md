@@ -30,7 +30,7 @@ Talab qaysi F-raqamdan kelgani qavsda (`docs/PRD.md` v0.4).
 - **0.** Dizayn tizimi (#40): kunduzgi va tungi mavzu tokenlari, avtomatik tungi rejim, shrift, glass komponentlar (tugma, panel, chip, teg); bosh sahifa konsept v2 bo'yicha; xodimlar sahifalari yangi tokenlarda (F37).
 - **A.** Admin: do'kon va kategoriya CRUD, kartochka standarti va to'liqlik foizi (F5, F10, F20).
 - **B.** Do'kon katalogi yangi v3 dizaynda (#52): ish rejimi tokenlari va sidebar (admin, kabinet); tovar, **katta rasmlar** (2K/4K asl nusxa + avtomatik o'lchamlar, sifat belgisi, F38), **rasm tasmasida sudrab saralash** (F39), narx, chegirma narxi, MXIK kod, mavjudlik; moderatsiya navbati (F8, F9, F21). Variantlar (o'lcham/rang) va qoldiq soni — Stage 12 ombor jurnali bilan.
-- **C.** Superadmin ruxsatlar matritsasi: har do'kon nimani tahrirlaydi/ko'radi; kontentni kim yuritadi (F29).
+- **C.** Superadmin ruxsatlar matritsasi: har do'kon nimani tahrirlaydi/ko'radi; kontentni kim yuritadi (F29). Bo'limlar va rollar konstruktori: superadmin kod yozmasdan bo'lim/rol ochadi va ruxsat belgilaydi (F48).
 - **D.** Ommaviy sahifalar: bosh sahifa, do'konlar ro'yxati, do'kon sahifasi; lotin/kirill/rus qidiruv (F1–F3).
 
 **Tayyor deb hisoblanadi:**
@@ -64,12 +64,15 @@ Talab qaysi F-raqamdan kelgani qavsda (`docs/PRD.md` v0.4).
 **Maqsad:** marketing bo'limi barcha ekranlarga reklama chiqaradi; kioskdan do'kon tanlanadi va yo'l QR orqali telefonda davom etadi (#42).
 - **A.** `ekran.[domen]`: qurilmani juftlash kodi bilan ro'yxatdan o'tkazish, bekor qilinadigan qurilma tokeni; ekran turi kiosk/display (F34; ARCHITECTURE 1.1 taklifi).
 - **B.** Reklama va pleylistlar: video/rasm yuklash, do'kon + qavat + do'kon raqami bog'lanishi, muddat, ekranlar guruhi; Service Worker keshi — internet uzilsa ham aylanadi (F34, F36).
+- **B2.** Pleylist shablonlari: ketma-ketlik, davomiylik, fon, aksiya vaqti, kun jadvali; keyingi element oldindan yuklanadi (F49).
+- **B3.** Kiosk ilova qobig'i: to'liq ekran va qulf, katalog/rasm/video lokal keshda, rasm ustiga bosilsa to'liq ekranda (F47; texnologiya #59, OS #61).
 - **C.** Kiosk: reklama → "Qayerga borasiz?" → do'kon tanlash → xaritada marshrut → QR (sayt yoki bot); tegilmasa reklamaga qaytadi (F35, F15).
 - **D.** Ko'rsatish va QR skanerlash statistikasi; kunduzgi/tungi mavzu vaqt bo'yicha (F34, F37).
 
 **Tayyor deb hisoblanadi:**
 - [ ] bekor qilingan qurilma tokeni bilan pleylist ochilmaydi (test bilan)
 - [ ] internet o'chirilganda ekran keshdagi pleylistni davom ettiradi
+- [ ] kioskda rasm almashishi ≤ 20 ms, video almashishida qora kadr yo'q (o'lchov bilan)
 - [ ] VERSION = 0.5.0, CHANGELOG, `git tag -a v0.5.0`
 
 ### Stage 6 — Telegram bot · 0.6.0 · 2 kun
@@ -140,3 +143,17 @@ Talab qaysi F-raqamdan kelgani qavsda (`docs/PRD.md` v0.4).
 
 **Har R2 stage uchun Definition of Done:** sandbox da tekshirildi; to'lov va ruxsat testlari bor; ARCHITECTURE 5.2 dagi shu stage bandlari belgilandi;
 VERSION, CHANGELOG, `git tag`.
+
+## R3 — Desktop ilova va offline (taklif, dasturchi 2026-12-14) · 1.1.0
+
+### Stage 14 — Xodimlar uchun desktop ilova · 1.1.0 · 4–5 kun
+**Maqsad:** kabinet va admin panel kompyuterga o'rnatiladi, ma'lumot va rasmlar lokal turadi, internet uzilsa ham ishlaydi (F46).
+- **A.** Ilova qobig'i (taklif: Tauri 2, #59), o'rnatuvchi, avtomatik yangilanish; kirish o'sha login-parol va 2FA bilan.
+- **B.** Lokal kesh: tovarlar va rasmlar nusxalari diskda; birinchi sinxron to'liq, keyin faqat o'zgarganlar (o'zgarish versiyasi bo'yicha).
+- **C.** Offline navbat: internet yo'qligida qilingan amallar navbatga yoziladi, ulanganda yuboriladi; ziddiyat qoidasi #62.
+- **D.** Kassa (F41) offline rejimi — #62 javobidan keyin.
+
+**Tayyor deb hisoblanadi:**
+- [ ] internet o'chirilganda tovarlar va rasmlar ochiladi; ulanganda navbat yuboriladi (test bilan)
+- [ ] ikkinchi ochilishda rasm tarmoqdan qayta yuklanmaydi (o'lchov bilan)
+- [ ] VERSION = 1.1.0, CHANGELOG, `git tag -a v1.1.0`
