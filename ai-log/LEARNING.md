@@ -78,4 +78,13 @@
 - **Nega:** Ruxsatlar, moderatsiya va analitika qoidalari bitta joyda (Next.js) yashasa, bot ularni chetlab o'ta olmaydi va ikki tilda ikki marta yozilmaydi. **Worker** — foydalanuvchi so'rovini kutmasdan ishlaydigan jarayon: "har 10 daqiqada muddati o'tgan aksiyani yop" kabi ishlar sahifa ochilishini sekinlashtirmaydi va xato bo'lsa qayta uriniladi.
 - **Muqobil:** Bot to'g'ridan-to'g'ri PostgreSQL ga ulanishi — tezroq, lekin qoidalar ikki joyda; Redis + BullMQ navbati — katta yuklamada yaxshi, lekin yana bitta servis.
 - **Tekshiruv savoli:** Agar bot bazaga to'g'ridan-to'g'ri ulansa va ijarachi ruxsati superadmin tomonidan o'chirilsa, qanday xato yuz berishi mumkin?
+- **Javob (2026-12-14):** To'g'ri va batafsil: permission bypass, eskirgan ruxsat (stale authorization), tenant isolation buzilishi, audit buzilishi; to'g'ri sxema bot → ichki API → PostgreSQL. Qo'shimcha majburiy talablar ham berildi (ARCHITECTURE 5.0, S19–S27). Matn tayyor tahlilga o'xshaydi — o'z so'zi bilan bir-ikki gaplik tushuntirishdan keyin `understood`.
+- **Holat:** needs review
+
+## 2026-12-14 — Qatlamli himoya: server tekshiruvi + PostgreSQL RLS
+- **Faza / stage:** 3 (Planning), Stage 1 da quriladi
+- **Qaror / vaziyat:** Dasturchi talabi bilan ruxsat har amalda serverda tekshiriladi va qo'shimcha ravishda PostgreSQL RLS yoqiladi. Men tanlagan tafsilot: ilova `mall_app` roli bilan ulanadi (`BYPASSRLS` yo'q), har tranzaksiyada `app.store_ids` o'rnatiladi; audit log faqat INSERT + xesh zanjiri.
+- **Nega:** **RLS (Row-Level Security)** — baza o'zi "bu foydalanuvchi qaysi qatorlarni ko'ra oladi" qoidasini qo'llaydi. Kodda bitta `where store_id = …` unutilsa ham, baza boshqa do'kon qatorini bermaydi. Bu **defense in depth** (qatlamli himoya): bir qatlam xato qilsa, ikkinchisi ushlab qoladi. Asosiy tekshiruv baribir serverda, chunki RLS "nima qilish mumkin" (masalan narxni o'zgartirish ruxsati) qoidalarini bilmaydi.
+- **Muqobil:** Faqat ilova kodidagi tekshiruv — oddiyroq, lekin bitta xato butun ijarachi ma'lumotini ochadi; har do'konga alohida baza — kuchli izolyatsiya, lekin 10–15 do'kon pilotiga juda og'ir.
+- **Tekshiruv savoli:** Nega ilova bazaga jadval egasi (`mall_owner`) roli bilan ulanmasligi kerak?
 - **Holat:** needs review
