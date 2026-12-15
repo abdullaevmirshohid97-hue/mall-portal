@@ -11,6 +11,12 @@ Rejected: <alternatives and why not>
 Revisit when: <the condition that would change it>
 -->
 
+## 2026-12-16 — Developer override: build the remaining stages without a stop per stage, commit and push each stage
+Why: the developer asked (2026-12-16) to answer all open questions once and then have every stage built in a row, with a commit and push per stage, instead of confirming each stage first (AGENTS.md section 5, Phase 4).
+Rejected: confirming each stage before starting (the default rule; slower, the developer chose speed).
+Kept: tests must pass before a commit; an independent review before auth/payment code ships; PRs are merged by the developer; no deploy without a separate request; stakeholder questions without an answer keep their ASSUMPTION.
+Revisit when: the developer asks to go back to stage-by-stage confirmation, or a stage needs an outside key (bot token, payment or fiscal account) that only the customer can give.
+
 ## 2026-12-15 — Invitations: hashed one-time token, no RLS on the table, account made by a button
 Why: the token is 32 random bytes; only its SHA-256 is stored, so a leaked row or backup cannot be used as a link, and the superadmin sees the link once. The invited person has no session, so the table follows the Better Auth tables (no RLS, only `src/server/invitations.ts` touches it). Opening the link only shows a page; the button creates the account under a row lock (a link works once, even with two clicks). The person then signs in and must turn on 2FA, as all admin staff do. Accept is limited to 10 tries per IP and 5 per link in 10 minutes.
 Rejected: storing the token itself (anyone who reads the database could join the staff); creating the account on GET (link previews in chat apps open links and would use them up); a temporary password from `staff:create` (it travels in chat and nobody is forced to change it).

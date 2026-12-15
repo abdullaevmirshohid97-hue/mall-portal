@@ -324,3 +324,11 @@
 - **Muqobil:** Haqiqiy DELETE. Sodda, lekin tarix va 2FA ma'lumotlari yo'qoladi, adashib o'chirilgan hisobni qaytarib bo'lmaydi.
 - **Tekshiruv savoli:** Nega o'chirilgan hisob kirmoqchi bo'lganda "hisobingiz bloklangan" demaymiz, "noto'g'ri parol" bilan bir xil javob beramiz?
 - **Holat:** needs review
+
+## 2026-12-15 — Taklif havolasi: tokenning faqat xeshi saqlanadi
+- **Faza / stage:** 4 (Build, stage-4 E3)
+- **Qaror / vaziyat:** Taklif havolasidagi token 32 baytli tasodifiy qiymat. Bazada uning o'zi emas, faqat SHA-256 xeshi saqlanadi. Havolani ochish hech narsani o'zgartirmaydi: hisobni tugma yaratadi, taklif qatori `FOR UPDATE` bilan bloklanadi, shuning uchun havola faqat bir marta ishlaydi.
+- **Nega:** Baza yoki zaxira nusxasi sizib chiqsa ham, xeshdan havolani tiklab bo'lmaydi. Parolni sekin xeshlaymiz (scrypt), chunki odam o'ylagan parolni taxmin qilish mumkin; 32 baytli tasodifiy tokenni taxmin qilib bo'lmaydi, shuning uchun tez SHA-256 yetarli. GET so'rovda hisob yaratilmaydi: Telegram kabi ilovalar havolani oldindan ochib ko'radi va uni ishlatib yuborardi.
+- **Muqobil:** Tokenni ochiq saqlash yoki vaqtinchalik parol berish: soddaroq, lekin bazani o'qigan har kim xodim bo'la oladi, parol esa chatda qoladi.
+- **Tekshiruv savoli:** Nega parolni sekin (scrypt), taklif tokenini esa tez (SHA-256) xeshlash yetarli?
+- **Holat:** needs review
