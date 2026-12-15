@@ -9,8 +9,8 @@ export const MAX_UPLOAD_BYTES = 30 * 1024 * 1024; // ASSUMPTION #51
 export const MAX_IMAGES_PER_PRODUCT = 8; // ASSUMPTION #51
 /** Interior photos per store (F51). ASSUMPTION #82. The store_photos_guard trigger repeats this number. */
 export const MAX_STORE_PHOTOS = 6;
-/** Below this (long side, px) we refuse the photo: it would look blurry even on a phone. */
-export const MIN_LONG_SIDE = 600;
+/** Below this (long side, px) we refuse the photo. Developer 2026-12-16 (#58): only good camera-quality photos; 1600 px is where the "low quality" badge used to start. */
+export const MIN_LONG_SIDE = 1600;
 /** Longest side at most 4 × the shortest (1:4 covers tall banners; strips are refused). */
 export const MAX_ASPECT_RATIO = 4;
 /** Formats sharp can read in the prebuilt binaries. HEIC (iPhone default) is not one of them. */

@@ -35,7 +35,7 @@ let x: PhotoActor;
 const editor = { userId: `editor-${run}`, access: accessFor("staff", BUILTIN_ROLES.content_manager) };
 const analyst = { userId: `analyst-${run}`, access: accessFor("staff", BUILTIN_ROLES.analyst) };
 
-async function jpeg(width = 1200, height = 800) {
+async function jpeg(width = 1800, height = 1200) {
   return sharp({ create: { width, height, channels: 3, background: "#8A6A3A" } }).jpeg().toBuffer();
 }
 
@@ -83,7 +83,7 @@ describe("store photos: cabinet", () => {
 
   it("refuses without the permission, a small photo or a foreign delete, and leaves no files", async () => {
     expect(await addStorePhoto({ ...t, canEditInfo: false }, await jpeg())).toEqual({ ok: false, errors: { _form: "forbidden" } });
-    expect(await addStorePhoto(t, await jpeg(300, 200))).toEqual({ ok: false, errors: { image: "imageTooSmall" } });
+    expect(await addStorePhoto(t, await jpeg(1200, 800))).toEqual({ ok: false, errors: { image: "imageTooSmall" } });
     const [mine] = await listStorePhotos(t);
     expect(await deleteStorePhoto(x, mine.id)).toEqual({ ok: false, errors: { _form: "notFound" } });
     expect(await listStorePhotos(x)).toEqual([]);

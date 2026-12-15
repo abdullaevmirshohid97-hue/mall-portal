@@ -11,6 +11,11 @@ Rejected: <alternatives and why not>
 Revisit when: <the condition that would change it>
 -->
 
+## 2026-12-16 — Developer answers: R1 to 0.7.0 then merge to main and go on to R2; deploy only on paper; photos at least 1600 px
+Why: the developer answered P1–P4 and #19, #20, #34, #58, #59, #64 on 2026-12-16. One branch and PR per stage, tags pushed, a report after each push. When R1 (0.7.0) is done I merge it into main myself (the developer allowed it) and continue with R2. No server deploy until the developer deploys; `docs/DEPLOY.md` is kept up to date instead. #58 "only good camera photos": the minimum long side goes from 600 to 1600 px, the old "low quality" line. Bot in Node (grammY), as the accepted #34 assumption said.
+Rejected: keeping 600 px with a warning (the developer wants only good photos); a Python bot (a second language and runtime for one small service).
+Revisit when: the customer complains that tenants cannot upload phone photos, or a real server is ready for deploy.
+
 ## 2026-12-16 — Developer override: build the remaining stages without a stop per stage, commit and push each stage
 Why: the developer asked (2026-12-16) to answer all open questions once and then have every stage built in a row, with a commit and push per stage, instead of confirming each stage first (AGENTS.md section 5, Phase 4).
 Rejected: confirming each stage before starting (the default rule; slower, the developer chose speed).

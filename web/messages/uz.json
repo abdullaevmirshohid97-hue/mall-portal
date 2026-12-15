@@ -370,7 +370,7 @@
     "deleteConfirm": "Tovar va uning barcha rasmlari o'chiriladi. Davom etasizmi?",
     "photos": {
       "title": "Rasmlar",
-      "hint": "JPG, PNG yoki WebP · 30 MB gacha · kamida 600 px. Eng yaxshisi: 2K–4K (uzun tomoni 2048–3840 px).",
+      "hint": "JPG, PNG yoki WebP · 30 MB gacha · kamida 1600 px. Eng yaxshisi: 2K–4K (uzun tomoni 2048–3840 px).",
       "add": "Rasm qo'shish",
       "drop": "yoki shu yerga tashlang",
       "uploading": "{done}/{total} yuklandi",
@@ -389,7 +389,7 @@
       "publishBlocked": "Nashr qilish uchun yetishmaydi: {fields}",
       "imageTooBig": "Fayl 30 MB dan katta",
       "imageFormat": "Faqat JPG, PNG yoki WebP (iPhone HEIC rasmini avval JPG ga o'tkazing)",
-      "imageTooSmall": "Rasm juda kichik: uzun tomoni kamida 600 px bo'lsin",
+      "imageTooSmall": "Rasm juda kichik: uzun tomoni kamida 1600 px bo'lsin",
       "imageBroken": "Faylni rasm sifatida o'qib bo'lmadi",
       "imageMissing": "Fayl tanlanmagan",
       "imageLimit": "Bitta tovarga 8 tagacha rasm",

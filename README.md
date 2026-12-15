@@ -193,7 +193,7 @@ Tezlik (sensorli 1366×768 qurilma, dev rejim, Playwright + CDP touch): tegish �
 
 Yana: qoralama filtri (`stage2b-products-filter-draft-uz.png`), barmoq bilan ochilgan rasm (`stage2b-lightbox-touch-uz.png`), sudrab joylangandan keyin (`stage2b-products-dragged-uz.png`), xato bilan yangi tovar (`stage2b-product-new-errors-uz.png`), bo'sh ro'yxat (`stage2b-products-empty-uz.png`), kabinet bosh sahifasi (`stage2b-cabinet-home-uz.png`), tungi rejim (`stage2b-products-night-uz.png`), kirill va rus (`stage2b-product-edit-cy.png`, `stage2b-products-ru.png`), admin panel v3 da (`stage2b-admin-stores-v3-uz.png`, `stage2b-admin-store-edit-v3-uz.png`).
 
-Rasmlar: asl nusxa yopiq papkada saqlanadi (EXIF/GPS tashqariga chiqmaydi), mijozga faqat 480–3840 px WebP nusxalar `/media/p/<id>/<kenglik>.webp` orqali beriladi. JPG, PNG, WebP; 30 MB gacha; kamida 600 px; tovarga 8 tagacha. iPhone HEIC hozircha qabul qilinmaydi (OPEN_QUESTIONS #58).
+Rasmlar: asl nusxa yopiq papkada saqlanadi (EXIF/GPS tashqariga chiqmaydi), mijozga faqat 480–3840 px WebP nusxalar `/media/p/<id>/<kenglik>.webp` orqali beriladi. JPG, PNG, WebP; 30 MB gacha; uzun tomoni kamida 1600 px (faqat sifatli rasm, #58); tovarga 8 tagacha. iPhone HEIC hozircha qabul qilinmaydi (OPEN_QUESTIONS #58).
 
 ## Uchta kirish nuqtasi, uchta til
 

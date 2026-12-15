@@ -147,16 +147,16 @@ describe("product photos", () => {
   it("rejects small, broken and foreign uploads without leaving files", async () => {
     const created = await createProduct(a, form());
     if (!created.ok) throw new Error("create failed");
-    expect(await addProductImage(a, created.id, await jpeg(400, 300))).toEqual({ ok: false, errors: { image: "imageTooSmall" } });
+    expect(await addProductImage(a, created.id, await jpeg(1200, 900))).toEqual({ ok: false, errors: { image: "imageTooSmall" } });
     expect(await addProductImage(a, created.id, new Blob(["not an image"]))).toEqual({ ok: false, errors: { image: "imageBroken" } });
-    expect(await addProductImage(b, created.id, await jpeg(800, 800))).toEqual({ ok: false, errors: { _form: "notFound" } });
+    expect(await addProductImage(b, created.id, await jpeg(1600, 1600))).toEqual({ ok: false, errors: { _form: "notFound" } });
     expect(existsSync(path.join(media, "originals", storeB))).toBe(false);
   });
 
   it("caps photos per product and moves the chosen cover first", async () => {
     const created = await createProduct(a, form());
     if (!created.ok) throw new Error("create failed");
-    const photo = await jpeg(800, 1000);
+    const photo = await jpeg(1280, 1600);
     const ids: string[] = [];
     for (let i = 0; i < MAX_IMAGES_PER_PRODUCT; i++) {
       const r = await addProductImage(a, created.id, photo);
@@ -209,7 +209,7 @@ describe("mall review (F9)", () => {
   async function withPhoto(name = `Palto ${run}`) {
     const created = await createProduct(r, form({ name: { uz: name } }));
     if (!created.ok) throw new Error("create failed");
-    const photo = await addProductImage(r, created.id, await jpeg(800, 1000));
+    const photo = await addProductImage(r, created.id, await jpeg(1280, 1600));
     if (!photo.ok) throw new Error("photo failed");
     return { id: created.id, photoId: photo.id };
   }
@@ -238,7 +238,7 @@ describe("mall review (F9)", () => {
     expect(await publicIds()).not.toContain(id);
 
     await approveProduct(editor, id, await seen(id));
-    const second = await addProductImage(r, id, await jpeg(800, 1000));
+    const second = await addProductImage(r, id, await jpeg(1280, 1600));
     expect(second.ok).toBe(true);
     expect((await getProduct(r, id))?.status).toBe("pending");
     await approveProduct(editor, id, await seen(id));
@@ -258,7 +258,7 @@ describe("mall review (F9)", () => {
     await updateProduct(r, id, form({ name: { uz: `Kamar boshqa ${run}` }, status: "published" }));
     expect(await approveProduct(editor, id, opened)).toEqual({ ok: false, errors: { _form: "changed" } });
     const afterText = await seen(id);
-    expect((await addProductImage(r, id, await jpeg(800, 1000))).ok).toBe(true);
+    expect((await addProductImage(r, id, await jpeg(1280, 1600))).ok).toBe(true);
     expect(await approveProduct(editor, id, afterText)).toEqual({ ok: false, errors: { _form: "changed" } });
     expect(await rejectProduct(editor, id, afterText, "Rasmni tekshirish kerak")).toEqual({ ok: false, errors: { _form: "changed" } });
     expect(await approveProduct(editor, id, undefined)).toEqual({ ok: false, errors: { _form: "changed" } });
@@ -271,7 +271,7 @@ describe("mall review (F9)", () => {
     await updateProduct(r, id, form({ name: { uz: `Kepka ${run}` }, status: "published" }));
     await approveProduct(editor, id, await seen(id));
     const stale = { ...r, requiresReview: false }; // permissions read before the mall switched review on
-    expect(await addProductImage(stale, id, await jpeg(800, 1000))).toEqual({ ok: false, errors: { _form: "reviewChanged" } });
+    expect(await addProductImage(stale, id, await jpeg(1280, 1600))).toEqual({ ok: false, errors: { _form: "reviewChanged" } });
     expect(await updateProduct(stale, id, form({ name: { uz: `Kepka yangi ${run}` }, status: "published" }))).toMatchObject({ ok: false, errors: { _form: "reviewChanged" } });
     expect(await deleteProductImage(stale, photoId)).toEqual({ ok: false, errors: { image: "lastPhoto" } });
     expect((await getProduct(r, id))?.status).toBe("published");
