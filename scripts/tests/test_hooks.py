@@ -310,6 +310,10 @@ class DocsCheckHookTest(unittest.TestCase):
             "GIT_EDITOR=true git commit --amend": "commit",
             "git commit -m \"$(cat <<'EOF'\nmsg; git push\nEOF\n)\" && git push": "commit",
             "/usr/bin/git.exe push": "push",
+            # heredoc bodies with Uzbek apostrophes must not hide the command after them
+            "cat >> f <<'EOF'\nTo'g'ri va o'qish\nEOF\ngit add x && git commit -q -F - <<'EOF'\nmsg\nEOF": "commit",
+            "git commit -q -F - <<'EOF'\nfix: it's done\nEOF": "commit",
+            "git commit -m @'\nfix: o'qish\n'@; git push": "commit",
         }
         for cmd, want in cases.items():
             with self.subTest(cmd=cmd):
@@ -324,6 +328,8 @@ class DocsCheckHookTest(unittest.TestCase):
             "cat notes.txt  # git push later",
             "python scripts/docs_check.py",
             "mygit commit",
+            "cat > notes.md <<'EOF'\ngit commit -m o'zgardi\nEOF",
+            "$m = @'\ngit push it's\n'@",
         ):
             with self.subTest(cmd=cmd):
                 self.assertIsNone(self.git_action(cmd))

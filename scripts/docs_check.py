@@ -97,6 +97,11 @@ def check():
     return problems
 
 
+# Bodies of bash heredocs (<<'EOF' ... EOF) and PowerShell here-strings (@' ... '@)
+# are data, not commands; they often hold apostrophes (Uzbek o'z, to'g'ri) that
+# would otherwise pair up as quotes and hide the real command that follows.
+HEREDOC = re.compile(r"<<-?[ \t]*(['\"]?)(\w+)\1([^\n]*)\n.*?^[ \t]*\2[ \t]*$", re.M | re.S)
+HERESTRING = re.compile(r"@(['\"])[ \t]*\n.*?^\1@", re.M | re.S)
 QUOTED = re.compile(r"'[^']*'|\"(?:\\.|[^\"\\])*\"")
 SEGMENT_SPLIT = re.compile(r"&&|\|\||[;|\n]")
 # A segment that *runs* git: optional env assignments, then git, its global
@@ -109,11 +114,12 @@ GIT_RUN = re.compile(
 def git_action(cmd):
     """Return 'commit' or 'push' if the shell command runs one, else None.
 
-    Text inside quotes is ignored, and git must start a command segment
+    Text inside quotes, heredocs and here-strings is ignored, and git must start a command segment
     (after &&, ||, ;, | or a newline), so `grep "git commit"` or
     `echo 'git push'` do not count.
     """
     found = None
+    cmd = HERESTRING.sub("''", HEREDOC.sub(r"<<H\3", cmd))
     for seg in SEGMENT_SPLIT.split(QUOTED.sub("''", cmd)):
         m = GIT_RUN.match(seg)
         if m:
