@@ -300,3 +300,11 @@
 - **Muqobil:** `NEXT_PUBLIC_TELEGRAM_BOT` — oddiyroq (klient komponent o'zi o'qiydi), lekin har o'zgarishda rebuild. Bot nomini bazada (admin sozlamalari) saqlash — markaz o'zi o'zgartira oladi, lekin hozir sozlamalar sahifasi yo'q.
 - **Tekshiruv savoli:** Nega `/start` payload'iga do'kon `id` (UUID) emas, `slug` qo'ydik va u qaysi cheklovga (64 belgi) sig'ishi kerak?
 - **Holat:** needs review
+
+## 2026-12-15 — Advisory lock, trigger va "ikki qavatli" himoya
+- **Faza / stage:** 4 (Build, stage-3, F51 ichki rasmlar)
+- **Qaror / vaziyat:** Do'konga 6 tagacha rasm. Ilova yuklashdan oldin sanaydi, keyin tranzaksiya ichida `pg_advisory_xact_lock` bilan shu do'kon yuklashlarini navbatga qo'yib, yana sanaydi. Bazadagi `store_photos_guard` trigger ham 6 dan oshishga, do'konning o'zini o'zi tasdiqlashiga va rasmni boshqa do'konga ko'chirishga yo'l qo'ymaydi.
+- **Nega:** Ikki so'rov bir vaqtda "5 ta bor, yana 1 ta mumkin" deb o'ylasa, 7 ta bo'lib qoladi (race condition). Qulf ularni ketma-ket qiladi. Odatda `SELECT ... FOR UPDATE` bilan qator qulflanadi, lekin do'konchi `stores` qatorini qulflay olmaydi: RLS bo'yicha uni faqat markaz o'zgartira oladi. Advisory lock — jadvalga bog'liq bo'lmagan "kalit" (do'kon id'sidan hisoblangan son), tranzaksiya tugaganda o'zi bo'shaydi. Trigger esa ilovadagi xato yoki to'g'ridan-to'g'ri SQL so'rov qoidani buzmasligi uchun ikkinchi qavat.
+- **Muqobil:** Faqat ilovada tekshirish — parallel yuklashda limit buziladi (testda 8 ta parallel yuklash bilan tekshirildi). `SERIALIZABLE` izolyatsiya — ishlaydi, lekin xato bo'lsa qayta urinishni yozish kerak.
+- **Tekshiruv savoli:** Agar trigger bo'lmasa-yu, faqat advisory lock bo'lsa, qaysi holatda 6 dan ortiq rasm paydo bo'lishi mumkin?
+- **Holat:** needs review
