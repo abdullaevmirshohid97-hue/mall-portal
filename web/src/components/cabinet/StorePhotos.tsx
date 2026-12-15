@@ -132,7 +132,7 @@ export function StorePhotos({ photos, max, canEdit, underReview }: { photos: Cab
                 </span>
                 {canEdit && (
                   <span className="ml-auto flex gap-1">
-                    {i > 0 && (
+                    {i > 0 && ph.status !== "rejected" && (
                       <button type="button" disabled={busy} onClick={() => act(() => moveStorePhotoFirstAction(ph.id))} className="rounded px-1.5 py-1 font-semibold text-lapis hover:bg-lapis-soft">
                         {t("makeFirst")}
                       </button>

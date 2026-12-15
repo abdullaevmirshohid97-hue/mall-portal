@@ -6,6 +6,7 @@ import type { FieldErrors } from "@/lib/catalog";
 import type { PublishGap } from "@/lib/products";
 import { getStaffSession } from "./auth";
 import * as moderation from "./moderation";
+import { approveStorePhoto, rejectStorePhoto } from "./store-photos";
 
 export type ReviewFormState = {
   errors?: FieldErrors;
@@ -30,6 +31,18 @@ export async function reviewAction(prev: ReviewFormState, fd: FormData): Promise
   if (!who) return { errors: { _form: "unauthorized" }, attempt };
   const id = str(fd, "id");
   const decision = str(fd, "decision");
+  // Store interior photos (F51): same form, no "seen" (a photo's file never changes).
+  if (str(fd, "kind") === "photo") {
+    const r =
+      decision === "approve"
+        ? await approveStorePhoto(who, id)
+        : decision === "reject"
+          ? await rejectStorePhoto(who, id, str(fd, "note"))
+          : ({ ok: false, errors: { _form: "invalid" } } as const);
+    if (!r.ok) return { errors: r.errors, attempt };
+    refresh();
+    return { done: decision === "approve" ? "approved" : "rejected", attempt };
+  }
   const result =
     decision === "approve"
       ? await moderation.approveProduct(who, id, str(fd, "seen"))

@@ -448,6 +448,17 @@
       "notPending": "Bu tovar allaqachon ko'rib chiqilgan yoki do'kon qaytarib olgan.",
       "required": "Sababni yozing (kamida 3 harf).",
       "changed": "Do'kon bu tovarni siz ko'rgandan keyin o'zgartirdi. Sahifani yangilang va yangi versiyani ko'ring"
+    },
+    "photos": {
+      "title": "Do'kon rasmlari",
+      "count": "{count, plural, =0 {Tekshiruvda rasm yo'q} other {# ta rasm tekshiruvda}}",
+      "intro": "Do'konlar ichidan rasmlar: xaritada do'kon panelida chiqadi. Har rasm alohida tasdiqlanadi; qaytarilganini do'kon sababi bilan kabinetida ko'radi.",
+      "empty": "Tekshiruvda rasm yo'q",
+      "reasonHint": "Masalan: rasm qorong'i yoki do'kon ichi ko'rinmayapti",
+      "errors": {
+        "notPending": "Bu rasm allaqachon ko'rib chiqilgan yoki do'kon uni o'chirgan.",
+        "notFound": "Bu rasm allaqachon ko'rib chiqilgan yoki do'kon uni o'chirgan."
+      }
     }
   },
   "perms": {

@@ -4,8 +4,11 @@ import { useActionState, useState } from "react";
 import { useTranslations } from "next-intl";
 import { reviewAction, type ReviewFormState } from "@/server/review-actions";
 
-/** `seen`: the product's updatedAt as shown on this page (ISO); the server refuses if it changed since. */
-export function ReviewDecision({ id, seen }: { id: string; seen: string }) {
+/**
+ * `seen`: the product's updatedAt as shown on this page (ISO); the server refuses if it changed since.
+ * `kind="photo"`: a store interior photo (F51) instead of a product.
+ */
+export function ReviewDecision({ id, seen, kind = "product" }: { id: string; seen?: string; kind?: "product" | "photo" }) {
   const t = useTranslations("review");
   const p = useTranslations("products");
   const c = useTranslations("catalog");
@@ -17,6 +20,8 @@ export function ReviewDecision({ id, seen }: { id: string; seen: string }) {
     ? undefined
     : code === "publishBlocked"
       ? p("errors.publishBlocked", { fields: (state.gaps ?? []).map((g) => p(`gap.${g}`)).join(", ") })
+      : kind === "photo" && t.has(`photos.errors.${code}`)
+        ? t(`photos.errors.${code}`)
       : t.has(`errors.${code}`)
         ? t(`errors.${code}`)
         : c.has(`errors.${code}`)
@@ -26,7 +31,8 @@ export function ReviewDecision({ id, seen }: { id: string; seen: string }) {
   return (
     <form action={action} className="grid gap-3">
       <input type="hidden" name="id" value={id} />
-      <input type="hidden" name="seen" value={seen} />
+      {seen && <input type="hidden" name="seen" value={seen} />}
+      {kind === "photo" && <input type="hidden" name="kind" value="photo" />}
       {error && (
         <p role="alert" className="rounded-lg bg-danger-soft px-3 py-2 text-sm font-semibold text-danger">
           {error}
@@ -35,7 +41,7 @@ export function ReviewDecision({ id, seen }: { id: string; seen: string }) {
       {rejecting && (
         <label className="grid gap-1.5 text-sm font-semibold">
           {t("reason")}
-          <textarea name="note" required minLength={3} maxLength={500} rows={3} autoFocus placeholder={t("reasonHint")} className="rounded-lg border border-line-strong bg-surface px-3 py-2 font-normal" />
+          <textarea name="note" required minLength={3} maxLength={500} rows={3} autoFocus placeholder={kind === "photo" ? t("photos.reasonHint") : t("reasonHint")} className="rounded-lg border border-line-strong bg-surface px-3 py-2 font-normal" />
         </label>
       )}
       <div className="flex flex-wrap gap-2">

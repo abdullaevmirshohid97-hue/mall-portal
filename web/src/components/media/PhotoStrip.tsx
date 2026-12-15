@@ -10,18 +10,21 @@ export function PhotoStrip({
   photos,
   title,
   size = 96,
+  ratio = 4 / 5,
   className = "",
 }: {
   photos: LightboxPhoto[];
   title: string;
-  /** Thumbnail height in CSS px (width follows 4:5). */
+  /** Thumbnail height in CSS px (width follows `ratio`). */
   size?: number;
+  /** Width / height of a thumbnail: 4:5 for products, 4:3 for store interiors. */
+  ratio?: number;
   className?: string;
 }) {
   const t = useTranslations("products");
   const [start, setStart] = useState<number | null>(null);
   if (photos.length === 0) return null;
-  const w = Math.round((size * 4) / 5);
+  const w = Math.round(size * ratio);
   return (
     <>
       <ul className={`flex gap-2 overflow-x-auto ${className}`}>

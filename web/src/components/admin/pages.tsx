@@ -10,6 +10,7 @@ import { canCatalog } from "@/lib/permissions";
 import { HTML_LANG, type Locale } from "@/lib/routing";
 import * as catalog from "@/server/catalog";
 import * as moderation from "@/server/moderation";
+import { countPhotoQueue, listPhotoQueue } from "@/server/store-photos";
 import { PhotoStrip } from "@/components/media/PhotoStrip";
 import { ReviewDecision } from "./ReviewDecision";
 import { requireStaff } from "@/components/staff/require-staff";
@@ -338,9 +339,15 @@ export async function AdminHomeCards({ locale }: { locale: Locale }) {
   const { actor } = await session(locale);
   const t = await getTranslations("catalog");
   const r = await getTranslations("review");
-  const [stores, categories, pending] = await Promise.all([catalog.listStores(actor), catalog.listCategories(actor), moderation.countReviewQueue(actor)]);
+  const [stores, categories, pending, pendingPhotos] = await Promise.all([
+    catalog.listStores(actor),
+    catalog.listCategories(actor),
+    moderation.countReviewQueue(actor),
+    countPhotoQueue(actor),
+  ]);
+  const reviewText = pendingPhotos ? `${r("count", { count: pending })} · ${r("photos.count", { count: pendingPhotos })}` : r("count", { count: pending });
   const cards = [
-    { href: `/${locale}/moderation`, title: r("title"), text: r("count", { count: pending }), dot: pending ? "bg-saffron" : "bg-mint" },
+    { href: `/${locale}/moderation`, title: r("title"), text: reviewText, dot: pending || pendingPhotos ? "bg-saffron" : "bg-mint" },
     { href: `/${locale}/stores`, title: t("nav.stores"), text: t("storesCount", { count: stores?.length ?? 0 }), dot: "bg-coral" },
     { href: `/${locale}/categories`, title: t("nav.categories"), text: t("categoriesCount", { count: categories?.length ?? 0 }), dot: "bg-violet" },
   ];
@@ -373,8 +380,8 @@ export async function ReviewQueueBody({ locale }: { locale: Locale }) {
   const { actor } = await session(locale);
   const t = await getTranslations("review");
   const c = await getTranslations("catalog");
-  const queue = await moderation.listReviewQueue(actor);
-  if (queue === null) return <section className="mx-auto max-w-6xl px-6 py-10"><p className="rounded-[10px] bg-warning-soft p-5">{c("errors.forbidden")}</p></section>;
+  const [queue, photos] = await Promise.all([moderation.listReviewQueue(actor), listPhotoQueue(actor)]);
+  if (queue === null || photos === null) return <section className="mx-auto max-w-6xl px-6 py-10"><p className="rounded-[10px] bg-warning-soft p-5">{c("errors.forbidden")}</p></section>;
   const date = new Intl.DateTimeFormat(HTML_LANG[locale], { dateStyle: "medium", timeStyle: "short", timeZone: "Asia/Tashkent" });
   const LANGS = [["uz", "UZ"], ["cy", "ЎЗ"], ["ru", "RU"]] as const;
 
@@ -423,6 +430,35 @@ export async function ReviewQueueBody({ locale }: { locale: Locale }) {
                 <p className="text-xs text-ink-3">{t("sentAt", { date: date.format(p.updatedAt) })}</p>
                 <ReviewDecision id={p.id} seen={p.updatedAt.toISOString()} />
               </div>
+            </li>
+          ))}
+        </ul>
+      )}
+
+      {/* Store interior photos (F51): each photo is decided on its own. */}
+      <div className="mt-12 flex flex-wrap items-baseline justify-between gap-2">
+        <h2 className="text-xl font-bold">{t("photos.title")}</h2>
+        <span className="text-sm text-ink-2">{t("photos.count", { count: photos.length })}</span>
+      </div>
+      <p className="mt-2 max-w-3xl text-sm text-ink-2">{t("photos.intro")}</p>
+      {photos.length === 0 ? (
+        <p className="mt-5 rounded-[10px] border border-line bg-surface p-6 text-ink-2">✓ {t("photos.empty")}</p>
+      ) : (
+        <ul className="mt-5 grid gap-5 md:grid-cols-2">
+          {photos.map((ph) => (
+            <li key={ph.id} className="grid content-start gap-4 rounded-[12px] border border-line bg-surface p-5 shadow-sm">
+              <div className="flex flex-wrap items-baseline justify-between gap-2">
+                <p className="font-bold">
+                  {pickText(ph.store.name, locale)}
+                  {ph.store.unit ? <span className="font-normal text-ink-3"> · {ph.store.unit}</span> : null}
+                </p>
+                <span className="text-xs text-ink-3 tabular-nums">
+                  {ph.width}×{ph.height}
+                </span>
+              </div>
+              <PhotoStrip photos={[{ id: ph.id, widths: ph.widths, width: ph.width, height: ph.height }]} title={pickText(ph.store.name, locale)} size={240} ratio={4 / 3} />
+              <p className="text-xs text-ink-3">{t("sentAt", { date: date.format(ph.updatedAt) })}</p>
+              <ReviewDecision id={ph.id} kind="photo" />
             </li>
           ))}
         </ul>
