@@ -1,5 +1,5 @@
 ## Now
-Phase 4 (Build), Stage 3 released as 0.3.0 on branch stage-3 (commit and tag v0.3.0 waiting for the developer's OK).
+Phase 4 (Build): Stage 3 released as 0.3.0 (tag v0.3.0, pushed on branch stage-3).
 Next: merge stage-3 into main, then Stage 3E (roles builder + invitations) or Stage 4 (promotions, promo codes, QR).
 
 ## Open
