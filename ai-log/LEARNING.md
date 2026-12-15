@@ -268,3 +268,11 @@
 - **Muqobil:** A* — katta xaritada tezroq (yo'nalish taxmini bilan), bizda graf kichik; serverda hisoblash — kioskda internet bo'lmasa ishlamaydi.
 - **Tekshiruv savoli:** Nega narxni metrda emas, soniyada hisobladik?
 - **Holat:** needs review
+
+## 2026-12-15 — Hook buyruqni qanday "o'qiydi" (false positive)
+- **Faza / stage:** 4 (Build, stage-3, tooling)
+- **Qaror / vaziyat:** docs_check hook'i `git commit` so'zini buyruqning istalgan joyida qidirardi, shuning uchun `grep "git commit"` ham commit deb hisoblandi. Endi buyruq `&&`, `||`, `;`, `|` bo'yicha bo'laklarga ajratiladi, qo'shtirnoq ichidagi matn olib tashlanadi va faqat `git` bilan *boshlangan* bo'lak hisobga olinadi. PowerShell buyruqlari ham tekshiriladigan bo'ldi.
+- **Nega:** "So'z bor" degani "buyruq bajarildi" degani emas. Yolg'on signal (false positive) zararsiz ko'rinadi, lekin ko'payib ketsa, odam va AI ogohlantirishlarga e'tibor bermay qo'yadi, keyin haqiqiy muammo ham o'tib ketadi.
+- **Muqobil:** To'liq shell parser (masalan, `shlex` yoki bashlex) — aniqroq, lekin Bash va PowerShell sintaksisi farq qiladi va bu kichik hook uchun ortiqcha murakkablik. Hook hech narsani to'xtatmaydi, shuning uchun oddiy qoida yetarli.
+- **Tekshiruv savoli:** Nega testda nafaqat "haqiqiy commit topildi", balki "faqat eslatilgan commit topilmadi" holatini ham tekshirdik?
+- **Holat:** needs review
