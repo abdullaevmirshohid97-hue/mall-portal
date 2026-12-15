@@ -1,5 +1,5 @@
 ## Now
-Phase 4 (Build), Stage 3 on branch stage-3: map editor, versions/publish, public map with store panel, category by floor and multi-floor routes are done; independent review findings fixed.
+Phase 4 (Build), Stage 3 on branch stage-3 (pushed): map, routes and review fixes are done; hooks and /health version fixed today.
 Next: store interior photos (F51, #82), then release 0.3.0; roles builder + invitations (E) move to the next release.
 
 ## Open
@@ -7,7 +7,6 @@ Next: store interior photos (F51, #82), then release 0.3.0; roles builder + invi
 - [ ] Stage 3E (next release): roles builder + staff invitations (F48)
 - [ ] Tune route timings after the pilot (#81: lift wait, escalator/stairs per floor, one-way escalators)
 - [ ] Map editor: refactor its pan/zoom onto the shared useViewport hook
-- [ ] Restart the broken local dev server on :3000 ("static paths worker exited", every page 500)
 - [ ] Measure touch timings on a production build (dev numbers: tap→photo 22 ms, swipe 17 ms)
 - [ ] Write docs/DEPLOY.md load-protection part: nginx limit_req, static /media, CDN
 - [ ] Developer: choose desktop/kiosk technology (#59) and clarify "only desktop" (#60)
@@ -37,6 +36,9 @@ Next: store interior photos (F51, #82), then release 0.3.0; roles builder + invi
 - [ ] 6. Reflect: PORTFOLIO.md, ai-log/PROGRESS.md
 
 ## Done
+- [x] /health reads the version from the root VERSION file (was web/package.json, showed 0.1.0 after 0.2.0) (stage-3)
+- [x] docs_check hook: reacts only to real git commit/push (no false alarms on grep/echo, heredoc-safe), covers PowerShell (stage-3)
+- [x] Local dev server on :3000 restarted; site, admin, cabinet and map pages return 200 (stage-3)
 - [x] Stage 3 independent review: no critical/high; 1 medium (store page loaded the whole map) and 4 low findings fixed, 1 nit noted (stage-3)
 - [x] Stage 2 released: search (Latin/Cyrillic/Russian), public stores pages, mall review queue, permission matrix, store logo (0.2.0)
 - [x] Stage 2 independent review: 1 medium and 6 low findings fixed or capped (0.2.0)
