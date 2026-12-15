@@ -284,3 +284,11 @@
 - **Muqobil:** Har relizda `package.json` ni ham ko'tarish — oddiy, lekin bir marta unutildi. Har so'rovda faylni diskdan o'qish — server faylni topa olmasa, `/health` buziladi.
 - **Tekshiruv savoli:** `VERSION` ni o'zgartirgandan keyin dev serverda yangi versiya ko'rinishi uchun nima qilish kerak va nega?
 - **Holat:** needs review
+
+## 2026-12-15 — Holat URL'da: QR havolasi va hydration
+- **Faza / stage:** 4 (Build, stage-3, "Telefonga olish" QR)
+- **Qaror / vaziyat:** Kiosk QR'i hech qanday server yozuvisiz ishlaydi: marshrut holati to'liq havolaning o'zida (`/uz/map?store=…&from=…&lift=1`). Sahifa shu parametrlarni ko'rsa, marshrutni o'zi ochadi. QR brauzerda chiziladi; saytning manzili (`origin`) `useSyncExternalStore` bilan olinadi — serverda bo'sh, brauzerda `window.location.origin`.
+- **Nega:** Holat URL'da bo'lsa, havolani istalgan telefonga, chatga yoki stikerga berish mumkin, bazada "sessiya" saqlash va uni tozalash kerak emas. `window` serverda yo'q: uni render paytida to'g'ridan-to'g'ri o'qisak, server HTML'i va brauzer HTML'i farq qiladi (hydration xatosi). `useSyncExternalStore` serverga bitta qiymat, brauzerga boshqasini to'g'ri beradi.
+- **Muqobil:** Serverda qisqa kod (`/r/AB12`) saqlash — QR kichikroq va analitika osonroq, lekin jadval, muddat va tozalash kerak bo'ladi; QR analitikasi Stage 4 da `src=` parametri bilan keladi.
+- **Tekshiruv savoli:** Nega QR'ni server render paytida emas, brauzerda yasaymiz va `window.location.origin` ni nega oddiy o'zgaruvchiga o'qimadik?
+- **Holat:** needs review
