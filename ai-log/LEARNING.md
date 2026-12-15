@@ -308,3 +308,11 @@
 - **Muqobil:** Faqat ilovada tekshirish — parallel yuklashda limit buziladi (testda 8 ta parallel yuklash bilan tekshirildi). `SERIALIZABLE` izolyatsiya — ishlaydi, lekin xato bo'lsa qayta urinishni yozish kerak.
 - **Tekshiruv savoli:** Agar trigger bo'lmasa-yu, faqat advisory lock bo'lsa, qaysi holatda 6 dan ortiq rasm paydo bo'lishi mumkin?
 - **Holat:** needs review
+
+## 2026-12-15 — RBAC: "tur" enum'da, ruxsatlar jadvalda (rollar konstruktori)
+- **Faza / stage:** 4 (Build, stage-4 E1, F48)
+- **Qaror / vaziyat:** `users.role` endi faqat tur: superadmin, staff yoki tenant. Staff nima qila olishini `roles` jadvalidagi qator belgilaydi: har bo'lim uchun none, view yoki edit. Eski content_manager va analyst ikkita ichki rol bo'lib qoldi, ruxsatlari avvalgidek. Rol qatori har so'rovda o'qiladi.
+- **Nega:** Har yangi rol uchun enum'ga qiymat qo'shish migratsiya talab qiladi, ya'ni dasturchi kerak bo'ladi — F48 aynan shuni taqiqlaydi. RLS faqat "markaz xodimimi yoki yo'q" degan savolni beradi, shuning uchun baza siyosatlari o'zgarmadi. Ruxsat tekshiruvi bitta toza funksiyada (`src/lib/permissions.ts`); u noma'lum qiymatni "none" deb oladi: xato yozilgan ruxsat hech narsani ochmaydi (deny by default).
+- **Muqobil:** Erkin matnli ruxsatlar ro'yxati (`"stores.edit"`). Moslashuvchan, lekin xato yozilgan nom jim turib hech narsa bermaydi va UI'da ro'yxat qilib ko'rsatib bo'lmaydi.
+- **Tekshiruv savoli:** Superadmin "Marketing" rolida xaritani "view" dan "edit" ga o'zgartirdi. Shu roldagi xodim yangi huquqni qachon oladi, qayta kirishi kerakmi? Xodimning rolini boshqa rolga almashtirsak-chi?
+- **Holat:** needs review
