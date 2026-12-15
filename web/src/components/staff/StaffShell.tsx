@@ -7,18 +7,21 @@ export function StaffShell({
   locale,
   label,
   actions,
+  nav,
   children,
 }: {
   locale: Locale;
   label: string;
   actions?: ReactNode;
+  /** Section links under the header (admin). */
+  nav?: ReactNode;
   children: ReactNode;
 }) {
   return (
-    <main className="flex-1 bg-sand">
-      <header className="flex flex-wrap items-center justify-between gap-3 border-b border-ink/10 bg-paper px-6 py-4">
+    <main className="flex-1 bg-canvas">
+      <header className="flex flex-wrap items-center justify-between gap-3 border-b border-ink/10 bg-surface px-6 py-4">
         <div className="flex items-baseline gap-3">
-          <span className="font-serif text-xl tracking-[0.2em] text-gold-text">POYTAXT</span>
+          <span className="font-extrabold text-xl tracking-[0.3em]">POYTAXT<span className="text-coral">.</span></span>
           <span className="text-xs uppercase tracking-widest text-ink/50">{label}</span>
         </div>
         <div className="flex items-center gap-5">
@@ -26,6 +29,7 @@ export function StaffShell({
           {actions}
         </div>
       </header>
+      {nav}
       {children}
     </main>
   );

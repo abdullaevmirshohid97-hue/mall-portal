@@ -5,25 +5,25 @@
         "hooks": [
           {
             "type": "command",
-            "command": "python3 \"$CLAUDE_PROJECT_DIR/scripts/log_prompt.py\" claude-code || python \"$CLAUDE_PROJECT_DIR/scripts/log_prompt.py\" claude-code"
+            "command": "py=$(command -v python3 || command -v python); if [ -n \"$py\" ]; then \"$py\" \"$CLAUDE_PROJECT_DIR/scripts/log_prompt.py\" claude-code 2>>\"$CLAUDE_PROJECT_DIR/.claude/hook-errors.log\"; else echo \"$(date -Iseconds) log_prompt: Python not found\" >>\"$CLAUDE_PROJECT_DIR/.claude/hook-errors.log\"; fi; exit 0"
           }
         ]
       }
     ],
     "PreToolUse": [
       {
-        "matcher": "Edit|Write|MultiEdit",
+        "matcher": "Edit|Write|MultiEdit|NotebookEdit|Bash|PowerShell",
         "hooks": [
           {
             "type": "command",
-            "command": "python3 \"$CLAUDE_PROJECT_DIR/scripts/security_check.py\""
+            "command": "py=$(command -v python3 || command -v python); if [ -z \"$py\" ]; then echo \"security_check: Python not found, blocking (fail-closed)\" >&2; exit 2; fi; \"$py\" \"$CLAUDE_PROJECT_DIR/scripts/security_check.py\"; rc=$?; if [ \"$rc\" -ne 0 ] && [ \"$rc\" -ne 2 ]; then echo \"security_check could not run (exit $rc), blocking (fail-closed)\" >&2; exit 2; fi; exit $rc"
           }
         ]
       }
     ],
     "PostToolUse": [
       {
-        "matcher": "Bash",
+        "matcher": "Bash|PowerShell",
         "hooks": [
           {
             "type": "command",

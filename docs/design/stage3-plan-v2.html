@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="utf-8">
+<title>Stage 3 reja v2 — premium xarita</title>
+<style>
+  :root{--ink:#1b2433;--ink-2:#4a5568;--ink-3:#667085;--line:#e3e6eb;--line-strong:#cdd3dc;--gold:#c8901c;--gold-2:#f5a524;--gold-soft:#fff4de;--nav:#131b2b;--nav-2:#1c2638;--red:#d64545}
+  *{box-sizing:border-box}body{margin:0;background:#dfe3ea;font:14px/1.45 "Manrope","Segoe UI",system-ui,sans-serif;color:var(--ink)}
+  .cap{max-width:1440px;margin:30px auto 10px;font:700 18px/1.3 "Segoe UI",sans-serif}
+  .shot{margin:0 auto;overflow:hidden;position:relative;background:#f4f2ee}
+  .desk{width:1440px;height:900px;display:flex}
+  .side{width:232px;background:linear-gradient(180deg,#131b2b,#0e1522);color:#dbe2ec;padding:18px 12px;display:flex;flex-direction:column;gap:4px;flex:none}
+  .logo{font-weight:800;letter-spacing:.3em;color:#fff;padding:6px 8px 14px}.logo b{color:var(--gold-2)}
+  .who{background:var(--nav-2);border-radius:10px;padding:10px 12px;margin-bottom:10px;font-size:12px;color:#9fb0c6}.who b{display:block;color:#fff;font-size:14px}
+  .nav{padding:9px 12px;border-radius:8px;font-weight:600}.nav.on{background:linear-gradient(90deg,#c8901c,#e0a93a);color:#1b1200}
+  .navh{font-size:11px;letter-spacing:.12em;color:#7d8ca3;padding:12px 12px 4px}
+  .main{flex:1;padding:18px 22px;display:flex;flex-direction:column;gap:12px;min-width:0}
+  h1{font-size:24px;margin:0}.sub{color:var(--ink-2);margin:2px 0 0;font-size:13px}
+  .row{display:flex;gap:8px;align-items:center}.grow{flex:1}
+  .btn{border:1px solid var(--line-strong);background:#fff;border-radius:10px;padding:8px 13px;font-weight:700;white-space:nowrap}
+  .btn.pri{background:linear-gradient(180deg,#e0a93a,#c8901c);border-color:#b98418;color:#1b1200}.btn.sm{padding:5px 10px;font-size:12px}
+  .tab{padding:7px 14px;border-radius:999px;border:1px solid var(--line-strong);background:#fff;font-weight:700;white-space:nowrap}.tab.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+  .badge{white-space:nowrap;font-size:12px;font-weight:700;border-radius:999px;padding:3px 10px;background:var(--gold-soft);color:#8a5a00}
+  .card{background:#fff;border:1px solid var(--line);border-radius:16px}
+  .tool{width:42px;height:42px;border-radius:11px;border:1px solid var(--line);display:grid;place-items:center;font-size:17px;background:#fff}.tool.on{background:linear-gradient(180deg,#e0a93a,#c8901c);color:#1b1200;border-color:#b98418}
+  .zt{display:flex;gap:6px;flex-wrap:wrap}.z{border:1px solid var(--line-strong);background:#fff;border-radius:10px;padding:6px 10px;font-size:12px;font-weight:700;white-space:nowrap}.z.on{background:linear-gradient(180deg,#e0a93a,#c8901c);color:#1b1200;border-color:#b98418}
+  .lbl{font-size:11px;color:var(--ink-3);font-weight:800;letter-spacing:.06em;text-transform:uppercase}
+  .kv{display:grid;grid-template-columns:96px 1fr;gap:6px 10px;font-size:13px;align-items:center}.kv span:nth-child(odd){color:var(--ink-3)}
+  .fld{border:1px solid var(--line-strong);border-radius:9px;padding:6px 10px;background:#fff}
+  .photo{border-radius:12px;background-size:cover;background-position:center}
+  .note{position:absolute;background:#1b2433;color:#fff;font-size:12px;padding:6px 10px;border-radius:8px;max-width:230px;box-shadow:0 6px 18px rgb(0 0 0/.2);z-index:3}
+  .note:before{content:attr(data-n);background:var(--gold-2);color:#2b1c00;font-weight:800;border-radius:50%;width:18px;height:18px;display:inline-grid;place-items:center;margin-right:6px;font-size:11px}
+  .site{background:radial-gradient(900px 400px at 70% -10%,#fde3a8 0,transparent 60%),radial-gradient(700px 500px at 100% 70%,#fbd3c6 0,transparent 60%),#f6f3ee}
+  .glass{background:rgb(255 255 255/.86);border:1px solid #fff;border-radius:22px;box-shadow:0 10px 40px rgb(0 0 0/.07)}
+  .top{margin:16px 30px 0;height:58px;border-radius:999px;background:rgb(255 255 255/.85);display:flex;align-items:center;padding:0 22px;gap:12px;box-shadow:0 10px 30px rgb(0 0 0/.06)}
+  .pill{background:#eceae6;border-radius:999px;padding:5px 12px;font-weight:600;font-size:13px}.pill.on{background:var(--ink);color:#fff}
+  .step{display:flex;gap:10px;font-size:13px;padding:5px 0}.step i{font-style:normal;width:22px;height:22px;border-radius:50%;background:var(--ink);color:#fff;display:grid;place-items:center;font-size:11px;flex:none}
+  .step.up i{background:var(--gold)}
+  .opt{border:1px solid var(--line-strong);border-radius:12px;padding:8px 10px;font-size:12px}.opt.on{border:2px solid var(--gold);background:var(--gold-soft)}
+  .mob{width:390px;height:844px}
+</style>
+</head>
+<body>
+
+<div class="cap">1 · Admin: xarita muharriri — erkin chizish, surish, o'lcham va shakl</div>
+<div class="shot desk" id="v1">
+  <aside class="side">
+    <div class="logo">■ POYTAXT</div><div class="who">Markaz paneli<b>Superadmin</b></div>
+    <div class="nav">Bosh sahifa</div><div class="navh">KATALOG</div><div class="nav">Moderatsiya</div><div class="nav">Do'konlar</div><div class="nav">Kategoriyalar</div>
+    <div class="nav on">Xarita muharriri</div><div class="nav" style="opacity:.55">Aksiyalar</div><div class="navh">MARKAZ</div><div class="nav">Rollar va xodimlar</div><div class="nav">Xavfsizlik</div>
+  </aside>
+  <div class="main">
+    <div class="row">
+      <div class="grow"><h1>Xarita muharriri</h1><p class="sub">Qavatni noldan chizing: bino konturi, do'konlar, yo'laklar, lift, zina, eskalator va belgilar.</p></div>
+      <span class="badge">Qoralama · v4</span><button class="btn">Versiyalar</button><button class="btn">Tekshirish</button><button class="btn pri">Nashrga yuborish</button>
+    </div>
+    <div class="row">
+      <span class="tab">B1 · Avtoturargoh</span><span class="tab on">1-qavat</span><span class="tab">2-qavat</span><span class="tab">3-qavat</span><span class="tab">4-qavat</span><span class="tab" style="border-style:dashed">＋ Qavat</span>
+      <span class="grow"></span><button class="btn sm">↶</button><button class="btn sm">↷</button><button class="btn sm">📏 1 m = 9.6 px</button><button class="btn sm">🧭 Shimol ↑</button><button class="btn sm">100% ▾</button>
+    </div>
+    <div style="flex:1;display:flex;gap:12px;min-height:0">
+      <div style="display:flex;flex-direction:column;gap:6px">
+        <div class="tool on">↖</div><div class="tool">▭</div><div class="tool">⬠</div><div class="tool">✎</div><div class="tool">T</div><div class="tool">★</div><div class="tool">≣</div>
+        <div class="grow"></div><div class="tool">＋</div><div class="tool">－</div>
+      </div>
+      <div class="card" style="flex:1;position:relative;overflow:hidden;background:#f1eee8">
+        <svg class="map" data-mode="editor" viewBox="0 0 1200 760" style="width:100%;height:100%"></svg>
+        <div class="note" data-n="1" style="left:560px;top:12px">Burchaklardan cho'zib o'lcham, nuqtalardan shakl, ↻ dan burish</div>
+        <div class="note" data-n="2" style="left:14px;top:12px">Eskalatorni sichqoncha bilan istalgan joyga suring — markazda bo'lishi shart emas</div>
+        <div class="note" data-n="3" style="left:14px;bottom:110px">★ Belgilar: WC, info, namozxona, bankomat, bolalar xonasi, emblema/logo</div>
+        <div style="position:absolute;left:10px;right:10px;bottom:10px" class="zt">
+          <span class="z on">🏬 Do'kon</span><span class="z">🛎 Xizmat</span><span class="z">🚪 Kirish</span><span class="z">🛗 Lift</span><span class="z">🪜 Zina</span><span class="z">↗ Eskalator</span><span class="z">🚻 WC</span><span class="z">ⓘ Info</span><span class="z">▦ QR</span><span class="z">⋯ Yo'lak</span><span class="z">▢ Bo'sh joy</span><span class="z">A Matn</span>
+        </div>
+      </div>
+      <div class="card" style="width:330px;padding:14px;display:flex;flex-direction:column;gap:10px">
+        <div class="row"><div style="width:44px;height:44px;border-radius:12px;background:#1b1200;color:#e0a93a;display:grid;place-items:center;font-weight:800">SL</div>
+          <div class="grow"><b style="font-size:17px">Sharq Libos</b><div class="sub">A-106 · 1-qavat</div></div><span class="badge" style="background:#e3f6ee;color:#137a50">Bog'langan</span></div>
+        <div class="photo" style="height:150px;background-image:url(v4-img/kostyum.webp),linear-gradient(135deg,#3a2a16,#8b6a3a);background-size:contain,cover;background-repeat:no-repeat;background-position:center"></div>
+        <div class="row"><div class="photo grow" style="height:52px;background-image:url(v4-img/koylak.webp);background-color:#eee;background-size:contain;background-repeat:no-repeat"></div><div class="photo grow" style="height:52px;background-image:url(v4-img/palto.webp);background-color:#eee;background-size:contain;background-repeat:no-repeat"></div><div class="photo grow" style="height:52px;background-image:url(v4-img/sharf.webp);background-color:#eee;background-size:contain;background-repeat:no-repeat"></div><div class="tool" style="height:52px">＋</div></div>
+        <div class="kv">
+          <span>Do'kon</span><div class="fld">Sharq Libos ▾</div>
+          <span>Kategoriya</span><div class="fld">Ayollar kiyimi</div>
+          <span>Maydon</span><div class="fld">64 m² (avto)</div>
+          <span>Kirish eshigi</span><div class="fld">Pastki devor ⌖</div>
+          <span>Ko'rinish</span><div class="fld">Logo + nom + raqam</div>
+        </div>
+        <div class="lbl">Tekshiruv · 1-qavat</div>
+        <div style="font-size:12px;background:#fdecec;border-radius:8px;padding:6px 8px">⚠ A-104 — do'konga bog'lanmagan</div>
+        <div style="font-size:12px;background:#e9f7f0;border-radius:8px;padding:6px 8px">✓ Lift, zina, eskalator 2-qavat bilan ulangan</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="cap">2 · Sayt: do'konni bosish → ichki rasmlar va tovarlar; boshqa qavatga eng qisqa yo'l</div>
+<div class="shot desk site" id="v2" style="flex-direction:column">
+  <div class="top"><b style="letter-spacing:.3em">POYTAXT</b><span class="pill">Do'konlar</span><span class="pill on">Xarita</span><span class="pill">Aksiyalar</span><span class="grow"></span><b>O'zbek</b><span style="color:var(--ink-3)">Ўзбек · Русский</span></div>
+  <div style="display:flex;gap:16px;padding:16px 30px;flex:1;min-height:0">
+    <div class="glass" style="width:330px;padding:16px;display:flex;flex-direction:column;gap:8px">
+      <div class="lbl">Yo'l</div>
+      <div class="fld">📍 <b>Siz shu yerdasiz:</b> Janubiy kirish, 1-qavat</div>
+      <div class="fld">🏁 <b>Velour</b> · C-301, 3-qavat, g'arbiy qanot</div>
+      <div class="row"><span class="z on">Hammasi</span><span class="z">♿ Faqat lift</span><span class="z">Zinasiz</span></div>
+      <div class="opt on"><b>A · 3 daqiqa · 190 m</b><br>Sharqiy eskalator bilan 3-qavatga, keyin g'arbga</div>
+      <div class="opt"><b>B · 4 daqiqa · 230 m</b><br>Avval g'arbga, keyin g'arbiy lift bilan 3-qavatga</div>
+      <div class="step"><i>1</i>Janubiy kirishdan to'g'riga 25 m, atrium oldida o'ngga</div>
+      <div class="step up"><i>2</i>Sharqiy eskalator bilan <b>3-qavatga</b> chiqing</div>
+      <div class="step"><i>3</i>3-qavatda g'arbga, asosiy yo'lak bo'ylab 110 m</div>
+      <div class="step"><i>4</i>Chapda — <b>Velour, C-301</b></div>
+    </div>
+    <div class="glass" style="flex:1;position:relative;overflow:hidden">
+      <div style="position:absolute;left:14px;top:14px;z-index:2" class="row"><span class="tab">B1</span><span class="tab on">1</span><span class="tab">2</span><span class="tab" style="outline:2px solid var(--gold)">3</span><span class="tab">4</span></div>
+      <svg class="map" data-mode="route1" viewBox="0 0 1200 760" style="width:100%;height:100%"></svg>
+      <div class="glass" style="position:absolute;right:14px;bottom:14px;width:300px;padding:8px;border-radius:16px">
+        <div class="lbl" style="padding:2px 4px 4px">Keyin · 3-qavat</div>
+        <svg class="map" data-mode="route3" viewBox="0 0 1200 760" style="width:284px;height:180px"></svg>
+      </div>
+    </div>
+    <div class="glass" style="width:330px;padding:14px;display:flex;flex-direction:column;gap:10px">
+      <div class="row"><div style="width:44px;height:44px;border-radius:12px;background:#1b1200;color:#e0a93a;display:grid;place-items:center;font-weight:800">SL</div>
+        <div class="grow"><b style="font-size:17px">Sharq Libos</b><div class="sub">A-106 · 1-qavat · Ochiq, 21:00 gacha</div></div></div>
+      <div class="photo" style="height:170px;position:relative;background:linear-gradient(135deg,#2f2213,#7a5a2e)">
+        <div style="position:absolute;inset:0;background:url(v4-img/koylak.webp) 20% 60%/auto 80% no-repeat,url(v4-img/kostyum.webp) 55% 60%/auto 85% no-repeat,url(v4-img/palto.webp) 88% 60%/auto 80% no-repeat"></div>
+        <span class="badge" style="position:absolute;right:8px;bottom:8px;background:rgb(0 0 0/.6);color:#fff">Do'kon ichi · 1/5</span></div>
+      <div class="lbl">Tovarlar</div>
+      <div class="row">
+        <div class="grow"><div class="photo" style="height:84px;background:#efece6 url(v4-img/koylak-2.webp) center/contain no-repeat"></div><div style="font-size:12px;margin-top:4px">Ipak ko'ylak<br><b style="color:#b3261e">590 000</b></div></div>
+        <div class="grow"><div class="photo" style="height:84px;background:#efece6 url(v4-img/palto-2.webp) center/contain no-repeat"></div><div style="font-size:12px;margin-top:4px">Jun palto<br><b>1 290 000</b></div></div>
+        <div class="grow"><div class="photo" style="height:84px;background:#efece6 url(v4-img/sumka.webp) center/contain no-repeat"></div><div style="font-size:12px;margin-top:4px">Teri sumka<br><b>1 150 000</b></div></div>
+      </div>
+      <div class="row" style="margin-top:auto"><button class="btn pri grow">Yo'lni ko'rsatish</button><button class="btn">Do'kon sahifasi</button></div>
+    </div>
+  </div>
+</div>
+
+<div class="cap" style="max-width:860px">3 · Telefon: kategoriya qaysi qavatlarda — "Ayollar ichki kiyimi"</div>
+<div style="display:flex;gap:40px;justify-content:center" id="v3">
+  <div class="shot mob site" style="margin:0">
+    <div class="top" style="margin:12px;height:48px;padding:0 16px"><b style="letter-spacing:.3em;font-size:13px">POYTAXT</b><span class="grow"></span><span class="pill">UZ</span></div>
+    <div style="margin:0 12px" class="fld">🔍 <b>Ayollar ichki kiyimi</b></div>
+    <div style="margin:10px 12px" class="glass">
+      <div style="padding:12px 14px"><div class="lbl">5 do'kon · 2 qavatda</div></div>
+      <div style="padding:0 14px 12px;display:flex;flex-direction:column;gap:10px">
+        <div class="opt on"><div class="row"><b class="grow">1-qavat</b><span class="badge">2 do'kon</span></div><div style="margin-top:6px">Velvet · A-103 &nbsp;·&nbsp; Bella Intimo · A-110</div></div>
+        <div class="opt"><div class="row"><b class="grow">5-qavat</b><span class="badge">3 do'kon</span></div><div style="margin-top:6px">Silk Room · E-502 · Mira · E-507 · Lace · E-514</div></div>
+      </div>
+    </div>
+    <div class="glass" style="margin:0 12px;padding:6px;border-radius:18px">
+      <svg class="map" data-mode="cat" viewBox="0 0 1200 760" style="width:354px;height:224px"></svg>
+    </div>
+    <p class="sub" style="margin:10px 16px">Qavatni bossangiz, xaritada shu qavatdagi do'konlar oltin rangda yonadi. Do'konni bossangiz — ichki rasmlar, tovarlar va yo'l.</p>
+  </div>
+  <div class="shot mob site" style="margin:0;position:relative">
+    <div class="top" style="margin:12px;height:48px;padding:0 16px"><span>←</span><b>Yo'l</b><span class="grow"></span><span class="badge">≈ 3 daq</span></div>
+    <div style="margin:0 12px" class="fld">📍 Siz shu yerdasiz: <b>Janubiy kirish</b> (QR)</div>
+    <svg class="map" data-mode="route1m" viewBox="400 300 420 440" style="width:390px;height:400px;margin-top:8px"></svg>
+    <div class="glass" style="position:absolute;left:0;right:0;bottom:0;border-radius:22px 22px 0 0;padding:14px 16px 20px">
+      <div class="lbl">190 m · 4 qadam · 1 → 3-qavat</div>
+      <div class="step"><i>1</i>To'g'riga 25 m, atrium oldida o'ngga</div>
+      <div class="step up"><i>2</i>Sharqiy eskalator bilan 3-qavatga</div>
+      <div class="step"><i>3</i>G'arbga 110 m</div>
+      <div class="step"><i>4</i>Chapda — Velour, C-301</div>
+      <div class="row" style="margin-top:6px"><button class="btn grow">Ortga</button><button class="btn pri grow">Keyingi qadam</button></div>
+    </div>
+  </div>
+</div>
+<div style="height:40px"></div>
+
+<script>
+// [id, x, y, w, h, name, logo-style]
+const STORES=[
+ ['A-101',70,70,130,160,'Bella','serif'],['A-102',210,70,120,160,'Mira','sans'],['A-103',340,70,110,160,'Velvet','script'],['A-104',460,70,110,160,'','empty'],
+ ['A-105',620,70,120,160,'Oq Saroy','serif'],['A-106',750,70,130,160,'Sharq Libos','sel'],['A-107',890,70,120,160,'Atlas','sans'],['A-108',1020,70,120,160,'NOVA','wide'],
+ ['A-109',120,340,140,130,'Step','sans'],['A-110',270,340,140,130,'Bella Intimo','script'],
+ ['A-111',800,340,130,130,'Velo','wide'],['A-112',940,340,130,130,'Glam','serif'],
+ ['A-113',70,540,130,150,'TechUz','wide'],['A-114',210,540,120,150,'Pixel','sans'],['A-115',340,540,110,150,'Smart','sans'],
+ ['A-116',650,540,120,150,'Ruby','script'],['A-117',780,540,110,150,'Tilla','serif'],['A-118',900,540,110,150,'Amir','sans'],['A-119',1020,540,120,150,'Moda','serif'],
+];
+const FONT={serif:'Georgia,serif',sans:'Segoe UI,sans-serif',script:'"Brush Script MT",cursive',wide:'Segoe UI,sans-serif',sel:'Georgia,serif',empty:''};
+function draw(svg){
+  const m=svg.dataset.mode, ed=m==='editor', cat=m==='cat', r3=m==='route3';
+  let o=`<defs>
+  <linearGradient id="fl${m}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fbf8f2"/><stop offset="1" stop-color="#efe7da"/></linearGradient>
+  <linearGradient id="gd${m}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e0a93a"/><stop offset="1" stop-color="#a87414"/></linearGradient>
+  <filter id="sh${m}" x="-10%" y="-10%" width="130%" height="140%"><feDropShadow dx="0" dy="5" stdDeviation="5" flood-color="#6b5320" flood-opacity=".18"/></filter>
+  <filter id="gl${m}"><feGaussianBlur stdDeviation="5"/></filter>
+  <pattern id="gr${m}" width="40" height="40" patternUnits="userSpaceOnUse"><path d="M40 0H0V40" fill="none" stroke="#e5ddcf" stroke-width="1"/></pattern>
+  </defs>`;
+  o+=`<polygon points="70,40 1130,40 1170,80 1170,680 1130,720 70,720 30,680 30,80" fill="url(#fl${m})" stroke="#b8a888" stroke-width="6" filter="url(#sh${m})"/>`;
+  if(ed)o+=`<polygon points="70,40 1130,40 1170,80 1170,680 1130,720 70,720 30,680 30,80" fill="url(#gr${m})"/>`;
+  // atrium
+  o+=`<ellipse cx="560" cy="405" rx="125" ry="88" fill="#efe6d4" stroke="#d9c7a3" stroke-width="4"/><ellipse cx="545" cy="405" rx="58" ry="40" fill="#e3d6b8"/><text x="545" y="411" text-anchor="middle" font-size="15" fill="#8a7a58">Atrium</text>`;
+  // plants
+  for(const [x,y] of [[95,290],[300,290],[440,290],[700,290],[880,290],[1110,290],[95,505],[470,505],[640,505],[1110,505]])o+=`<circle cx="${x}" cy="${y}" r="11" fill="#5f8f4a" opacity=".85"/><circle cx="${x+5}" cy="${y-4}" r="6" fill="#86b56a"/>`;
+  for(const [id,x,y,w,h,n,st] of STORES){
+    const sel=st==='sel', emp=st==='empty';
+    const hl = (cat && (id==='A-103'||id==='A-110')) || (m.startsWith('route1') && id==='A-106' && false);
+    let fill='#fffdf9', stroke='#d6ccb8', sw=2;
+    if(sel){fill=`url(#gd${m})`;stroke='#8a5a00';sw=3}
+    if(hl){fill='#fff1cf';stroke='#c8901c';sw=5}
+    if(emp){o+=`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="12" fill="#fff" stroke="${ed?'#d64545':'#d6ccb8'}" stroke-width="3" stroke-dasharray="${ed?'10 6':''}"/>`;
+      if(ed)o+=`<text x="${x+w/2}" y="${y+h/2}" text-anchor="middle" font-size="15" fill="#d64545">＋ Yangi zona</text>`;continue;}
+    o+=`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="12" fill="${fill}" stroke="${stroke}" stroke-width="${sw}" filter="url(#sh${m})"/>`;
+    if(!r3){
+      const fs=n.length>9?17:(st==='script'?28:22);
+      o+=`<text x="${x+w/2}" y="${y+h/2+2}" text-anchor="middle" font-family='${FONT[st]}' font-weight="${st==='serif'||st==='sel'?400:800}" letter-spacing="${st==='wide'?3:0}" font-size="${fs}" fill="${sel?'#fff':'#1b2433'}">${n}</text>`;
+      o+=`<text x="${x+w/2}" y="${y+h/2+26}" text-anchor="middle" font-size="13" fill="${sel?'#fff3d6':'#7b7466'}">${id}</text>`;
+      if(sel)o+=`<g transform="translate(${x+w/2},${y+32})"><circle r="15" fill="#fff" opacity=".25"/><text y="6" text-anchor="middle" font-size="17" fill="#fff">👗</text></g>`;
+    }
+  }
+  // escalators off-center (east edge of atrium), lift + WC on walls, stairs west
+  const esc=(x,y)=>{let s=`<rect x="${x}" y="${y}" width="34" height="110" rx="6" fill="#3a3f48"/>`;for(let i=1;i<10;i++)s+=`<line x1="${x+4}" x2="${x+30}" y1="${y+i*11}" y2="${y+i*11}" stroke="#8d939d" stroke-width="2"/>`;return s;};
+  o+=esc(655,350)+esc(695,350);
+  o+=`<g><rect x="1110" y="335" width="50" height="62" rx="8" fill="#e3ecfb" stroke="#9bb3dd" stroke-width="2"/><text x="1135" y="373" text-anchor="middle" font-size="22">🛗</text></g>`;
+  o+=`<g><rect x="1110" y="405" width="50" height="62" rx="8" fill="#eef0f4" stroke="#c9ced8" stroke-width="2"/><text x="1135" y="443" text-anchor="middle" font-size="22">🚻</text></g>`;
+  o+=`<g><rect x="40" y="335" width="50" height="62" rx="8" fill="#e3ecfb" stroke="#9bb3dd" stroke-width="2"/><text x="65" y="373" text-anchor="middle" font-size="22">🛗</text></g>`;
+  o+=`<g><rect x="40" y="405" width="50" height="62" rx="8" fill="#f1ece2" stroke="#cbbd9f" stroke-width="2"/><text x="65" y="443" text-anchor="middle" font-size="22">🪜</text></g>`;
+  o+=`<g><circle cx="545" cy="610" r="26" fill="#fff" stroke="#c8901c" stroke-width="4" filter="url(#sh${m})"/><text x="545" y="618" text-anchor="middle" font-size="22" font-weight="800" fill="#8a5a00">i</text></g>`;
+  // entrance
+  o+=`<rect x="500" y="712" width="90" height="16" rx="6" fill="#1f9d6a"/>`;
+  if(!r3&&!m.endsWith('m'))o+=`<g transform="translate(545,748)"><rect x="-60" y="-14" width="120" height="26" rx="8" fill="#1b2433"/><text y="4" text-anchor="middle" font-size="13" fill="#fff" font-weight="700">Janubiy kirish</text></g>`;
+  if(ed){
+    // selection handles on A-106
+    const [x,y,w,h]=[750,70,130,160];
+    o+=`<rect x="${x-5}" y="${y-5}" width="${w+10}" height="${h+10}" rx="14" fill="none" stroke="#1b2433" stroke-width="2" stroke-dasharray="6 5"/>`;
+    for(const [hx,hy] of [[x,y],[x+w/2,y],[x+w,y],[x+w,y+h/2],[x+w,y+h],[x+w/2,y+h],[x,y+h],[x,y+h/2]])o+=`<rect x="${hx-7}" y="${hy-7}" width="14" height="14" rx="3" fill="#fff" stroke="#1b2433" stroke-width="3"/>`;
+    o+=`<line x1="${x+w/2}" y1="${y+h+5}" x2="${x+w/2}" y2="${y+h+30}" stroke="#1b2433" stroke-width="2"/><circle cx="${x+w/2}" cy="${y+h+38}" r="10" fill="#fff" stroke="#1b2433" stroke-width="3"/><text x="${x+w/2}" y="${y+h+43}" text-anchor="middle" font-size="13">↻</text>`;
+    // escalator drag ghost
+    o+=`<rect x="560" y="245" width="74" height="110" rx="8" fill="none" stroke="#c8901c" stroke-width="3" stroke-dasharray="8 6"/><path d="M630 300 L655 350" stroke="#c8901c" stroke-width="3" marker-end=""/><text x="560" y="240" font-size="13" fill="#8a5a00" font-weight="700">eski joyi</text>`;
+    // corridor graph
+    const N=[[100,285],[300,285],[545,285],[760,285],[1000,285],[100,505],[400,505],[545,505],[760,505],[1000,505],[545,690],[675,465]];
+    o+=`<polyline points="100,285 1000,285" fill="none" stroke="#8d8676" stroke-width="3" stroke-dasharray="2 9"/><polyline points="100,505 1000,505" fill="none" stroke="#8d8676" stroke-width="3" stroke-dasharray="2 9"/><polyline points="545,285 545,320" fill="none" stroke="#8d8676" stroke-width="3" stroke-dasharray="2 9"/><polyline points="545,505 545,690" fill="none" stroke="#8d8676" stroke-width="3" stroke-dasharray="2 9"/><polyline points="675,505 675,465" fill="none" stroke="#8d8676" stroke-width="3" stroke-dasharray="2 9"/>`;
+    for(const [x,y] of N)o+=`<circle cx="${x}" cy="${y}" r="7" fill="#fff" stroke="#6f6857" stroke-width="3"/>`;
+    o+=`<text x="1080" y="60" font-size="15" font-weight="800" fill="#6f6857">N ↑</text>`;
+  }
+  const route=(pts)=>`<polyline points="${pts}" fill="none" stroke="#f5a524" stroke-width="16" stroke-linecap="round" stroke-linejoin="round" opacity=".35" filter="url(#gl${m})"/><polyline points="${pts}" fill="none" stroke="#c8901c" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="1 14"/>`;
+  if(m==='route1'||m==='route1m'){
+    o+=route('545,705 545,505 675,505 675,470');
+    o+=`<g transform="translate(545,700)"><circle r="18" fill="#2f6fde" opacity=".25"/><circle r="10" fill="#2f6fde" stroke="#fff" stroke-width="4"/></g>`;
+    o+=`<g transform="translate(675,330)"><rect x="-70" y="-22" width="140" height="34" rx="10" fill="#c8901c"/><text y="1" text-anchor="middle" font-size="15" font-weight="800" fill="#1b1200">⬆ 3-qavatga</text></g>`;
+    if(m==='route1')o+=`<g transform="translate(420,705)"><rect x="-80" y="-13" width="160" height="26" rx="8" fill="#2f6fde"/><text y="5" text-anchor="middle" font-size="14" fill="#fff" font-weight="700">Siz shu yerdasiz</text></g>`;
+  }
+  if(r3){
+    o+=route('675,470 675,285 270,285 270,235');
+    o+=`<rect x="210" y="70" width="120" height="160" rx="12" fill="url(#gd${m})" stroke="#8a5a00" stroke-width="4"/><text x="270" y="160" text-anchor="middle" font-size="30" font-family="Georgia" fill="#fff">Velour</text>`;
+  }
+  svg.innerHTML=o;
+}
+document.querySelectorAll('svg.map').forEach(draw);
+</script>
+</body>
+</html>

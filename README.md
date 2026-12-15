@@ -2,7 +2,7 @@
 
 <p align="center">
   «Poytaxt» savdo majmuasi (Toshkent) uchun raqamli portal: xaridorlarga sayt, markaz xodimlariga superadmin paneli, do'konlarga kabinet.<br>
-  <sub>Versiya 0.1.0 · web · Next.js 16, PostgreSQL 16, Prisma 7, Better Auth</sub>
+  <sub>Versiya 0.3.0 · web · Next.js 16, PostgreSQL 16, Prisma 7, Better Auth</sub>
 </p>
 
 <p align="center"><a href="#2-qism-dasturchilar-uchun">Dasturchilar uchun</a> · Live demo: hali yo'q (Faza 5)</p>
@@ -17,9 +17,191 @@ Savdo majmuasiga kelgan odam kerakli do'kon qaysi qavatda ekanini bilmaydi va qi
 
 Portal buni uch qismda hal qiladi: xaridor uchun sayt (do'konlar, xarita, aksiyalar), markaz uchun superadmin paneli va har do'kon uchun kabinet. Hozir (0.1.0) poydevor tayyor: uchta kirish nuqtasi, uch til, himoyalangan baza va xodimlar kirishi. Katalog, xarita va bot keyingi bosqichlarda (`docs/STAGES.md`).
 
+## Dizayn konsepti (kunduzgi)
+
+> Bu hali konsept: rasmlar dizayn yo'nalishini ko'rsatadi, ilovada keyingi bosqichda (Stage 2) quriladi. Do'kon nomlari to'qima, demo ma'lumot.
+
+<img src="docs/screenshots/design-v2-day-site.png" alt="Kunduzgi dizayn: saytning bosh sahifasi, ochiq fon, qidiruv va aksiya kartasi" width="100%">
+
+Ochiq fon, qora matn va yorqin urg'u ranglar; tugma va kartalar shaffof oyna (glass) uslubida. Har aksiyada do'kon, qavat va do'kon raqami yozilgan, "Yo'lni ko'rsatish" tugmasi xaritaga olib boradi.
+
+<table>
+<tr>
+<td width="58%"><img src="docs/screenshots/design-v2-day-kiosk.png" alt="Kiosk ekrani: yuqorida reklama, pastda do'kon tanlash, xaritada yo'l va QR kod" width="100%"></td>
+<td width="42%"><img src="docs/screenshots/design-v2-day-phone.png" alt="QR skanerlangandan keyin telefonda yo'l: xarita, qavatlar va bosqichma-bosqich ko'rsatma" width="100%"></td>
+</tr>
+<tr>
+<td>Kiosk: reklama aylanadi, xaridor do'konni tanlaydi, xaritada yo'l chiziladi va QR chiqadi.</td>
+<td>Telefon: QR skanerlangach yo'l ilova o'rnatmasdan ochiladi, Telegram botda ham.</td>
+</tr>
+</table>
+
+Konsept fayli: `docs/design/concept-v2-day.html` (`?view=site`, `?view=kiosk`, `?view=phone`).
+
+## Do'kon kabineti va admin paneli: dizayn v3 (ish rejimi)
+
+> Konsept: do'konchi va markaz xodimi kun bo'yi ishlaydigan ekranlar. Stage 2B dan boshlab ilovada quriladi; kassa, ombor jurnali va KPI — R2 (Stage 12). Do'kon va xodim nomlari to'qima.
+
+To'q ramka, och neytral ish maydoni va har ekranda bitta yorqin tugma. Sof oq va sof qora o'rniga yumshoqroq ranglar, shunda ko'z charchamaydi; har bir rang juftining kontrasti WCAG AA dan yuqori.
+
+| Rol | Rang |
+|---|---|
+| Ramka (sidebar) | `#131C2B` |
+| Ish maydoni | `#F4F5F7` |
+| Matn | `#1B2433` |
+| Asosiy amal (bitta) | za'faron `#F5A524` |
+| Havola, tanlangan | lojuvard `#1F5FBF` |
+
+<img src="docs/screenshots/design-v3-cabinet.png" alt="Do'kon kabineti: chapda sidebar, yuqorida Tovar, Aksiya va Sotuv tezkor tugmalari, bugungi sotuv va kam qolgan tovarlar" width="100%">
+
+Har ish 3 bosishgacha: **+ Tovar**, **Aksiya**, **Sotuv** har sahifada turadi (klaviaturada N, A, S).
+
+<table>
+<tr>
+<td width="50%"><img src="docs/screenshots/design-v3-products.png" alt="Tovarlar katta rasmlar bilan, kartani sudrab tartiblash va rasm sifati belgisi" width="100%"></td>
+<td width="50%"><img src="docs/screenshots/design-v3-customer.png" alt="Mijoz ko'radigan tovar sahifasi: katta rasm, kattalashtirish, narx va yo'lni ko'rsatish tugmasi" width="100%"></td>
+</tr>
+<tr>
+<td>Tovarlar katta rasmlar bilan; kartani sudrab saralash; 4K/2K yoki "past sifat" belgisi.</td>
+<td>Mijoz sahifasida rasm asosiy o'rinda, to'liq ekran va zoom; har ekranga mos o'lcham avtomatik.</td>
+</tr>
+<tr>
+<td><img src="docs/screenshots/design-v3-pos.png" alt="Kassa: sotuvchi tanlanadi, tovar skanerlanadi, To'landi bosilganda sotildi deb yoziladi" width="100%"></td>
+<td><img src="docs/screenshots/design-v3-ledger.png" alt="Ombor jurnali: ko'k jinsi 34, seriya 1132AB, kirimdan sotuvgacha yo'li" width="100%"></td>
+</tr>
+<tr>
+<td>Kassa: sotuvchi nomi bilan; "To'landi" = sotildi + ombordan ayrildi + KPI, bitta tranzaksiyada.</td>
+<td>Ombor jurnali: har dona tovarning yo'li (kirim, partiya/seriya, sotuv, qaytarish muddati).</td>
+</tr>
+<tr>
+<td><img src="docs/screenshots/design-v3-staff.png" alt="Xodimlar va oylik: faqat oylik, faqat KPI yoki oylik va KPI, plan bonusi" width="100%"></td>
+<td><img src="docs/screenshots/design-v3-bot.png" alt="Mijozning Telegram botida xaridlar tarixi rasmlar va qaytarish muddati bilan" width="100%"></td>
+</tr>
+<tr>
+<td>Oylik: faqat oylik, faqat KPI yoki oylik + KPI; plan bajarilsa bonus. Do'kon egasi sozlaydi.</td>
+<td>Mijoz botida xaridlari rasm bilan: chek yo'qolsa ham qaytarish muddati ko'rinadi.</td>
+</tr>
+</table>
+
+Yana: ombor reviziyasi (`design-v3-stockcount.png`), rollar va ruxsatlar (`design-v3-roles.png`), superadmin (`design-v3-admin.png`), tungi rejim (`design-v3-night.png`), rang palitrasi (`design-v3-palette.png`). Konsept fayli: `docs/design/concept-v3-work.html`.
+
+## Do'kon: kassa va kirim — dizayn v4 (konsept, tasdiq kutilmoqda)
+
+Dasturchi bergan namunalar asosida: sensorli kassa (chapda menyu, o'rtada rasmli tovarlar va qoldiq belgisi, o'ngda doimiy chek, sotuvchi, mijoz va to'lov usuli), barmoq uchun katta variant oynasi (o'lcham, rang, partiya) va telefondan kirim (skaner → tasdiqlash → ro'yxat). Ranglar v3 "Lapis & Saffron"; hamma tugma kamida 48 px. Hali kod emas — kassa va kirim Stage 12 da quriladi.
+
+<table>
+<tr>
+<td width="50%"><img src="docs/screenshots/design-v4-pos.png" alt="Sensorli kassa: rasmli tovarlar, qoldiq belgilari, o'ngda chek, mijoz telefoni, Naqd/Karta/QR va To'landi tugmasi" width="100%"></td>
+<td width="50%"><img src="docs/screenshots/design-v4-intake.png" alt="Telefondan kirim: shtrix-kod skaneri, tovarni tasdiqlash (partiya, tannarx, soni), skanerlangan ro'yxat" width="100%"></td>
+</tr>
+</table>
+
+Yana: variant oynasi (`design-v4-variant.png`), tovar kartasining 4 holati (`design-v4-card.png`). Konsept fayli: `docs/design/concept-v4-store.html`.
+
+## Xarita: muharrir, sayt xaritasi va marshrut (Stage 3)
+
+Superadmin admin panelidagi **Xarita** muharririda qavatlarni chizadi: zonalar (to'rtburchak, ko'pburchak), lift, zina, eskalator, belgilar va yo'laklar tarmog'i; zonani do'konga bog'laydi. Nashrdan oldin tekshiruv bog'lanmagan, ustma-ust va yo'lakka ulanmagan zonalarni ko'rsatadi. Qoralama saytda ko'rinmaydi, nashrni faqat superadmin qiladi, eski versiyadan qoralama ochish mumkin. Hozirgi pilot xarita (3 qavat, har birida 18 ta to'qima do'kon) `npm run demo:map` bilan yaratilgan va muharrirda tekshirilib nashr qilingan.
+
+<table>
+<tr>
+<td width="50%"><img src="docs/screenshots/stage3a-editor-floor1-uz.png" alt="Admin: xarita muharriri, 1-qavat zonalari, asboblar paneli" width="100%"></td>
+<td width="50%"><img src="docs/screenshots/stage3b-publish-dialog-uz.png" alt="Nashr oynasi: tekshiruv natijalari va izoh maydoni" width="100%"></td>
+</tr>
+</table>
+
+Xaridor saytdagi xaritada qavat tanlaydi, do'konni bosadi: panelda logo, raqam, tovarlar va do'kon ichidan rasmlar. Kategoriya tanlansa, qaysi qavatda nechta do'kon borligi chiqadi. "Yo'l" bosilsa — lift, zina yoki eskalator orqali eng qisqa yo'l, qadamlar tomon, metr va daqiqa bilan; "faqat lift" varianti bor.
+
+<table>
+<tr>
+<td width="50%"><img src="docs/screenshots/stage3c-map-store-panel-uz.png" alt="Sayt xaritasi: tanlangan do'kon paneli, logo va tovarlar" width="100%"></td>
+<td width="50%"><img src="docs/screenshots/stage3d-route-floor1-uz.png" alt="Marshrut: 1-qavatdan eskalatorga, qadamlar ro'yxati" width="100%"></td>
+</tr>
+<tr>
+<td><img src="docs/screenshots/stage3c-map-category-uz.png" alt="Kategoriya bo'yicha qavatlar: har qavatda nechta do'kon" width="100%"></td>
+<td><img src="docs/screenshots/stage3d-route-floor3-uz.png" alt="Marshrut: 3-qavatda do'kongacha" width="100%"></td>
+</tr>
+</table>
+
+Kiosk yoki kompyuterda marshrut panelida **"Telefonga olish"** QR kodi chiqadi: telefonda skanerlansa, o'sha yo'l o'zi ochiladi. Do'kon sahifasi va xarita panelida **"Telegramda ochish"** tugmasi (bot nomi `TELEGRAM_BOT_USERNAME` da; bo'sh bo'lsa tugma ko'rinmaydi). Do'kon kabinetida **"Do'kon rasmlari"** bo'limi: 6 tagacha ichki rasm, markaz tasdiqlagandan keyin saytda chiqadi.
+
+<table>
+<tr>
+<td width="40%"><img src="docs/screenshots/stage3-phone-qr-kiosk-uz.png" alt="Kiosk: marshrut paneli va Telefonga olish QR kodi" width="100%"></td>
+<td width="25%"><img src="docs/screenshots/stage3-phone-qr-route-mobile-uz.png" alt="QR skanerlangandan keyin telefonda ochilgan marshrut" width="100%"></td>
+<td width="35%"><img src="docs/screenshots/stage3-cabinet-store-photos-reviewed-uz.png" alt="Kabinet: do'kon rasmlari, Saytda va Qaytarildi holatlari sababi bilan" width="100%"></td>
+</tr>
+</table>
+
+## Sayt: do'konlar va qidiruv (Stage 2D)
+
+Xaridor `localhost:3000` da do'kon nomini, raqamini yoki turini yozadi — lotin, kirill yoki rus harfida: «Шарқ», "Sharq" va "ШАРК" bir xil natija beradi. Do'konlar ro'yxatida kategoriya bo'yicha filtr, do'kon sahifasida logo, ish vaqti, telefon, Telegram va saytga chiqarilgan tovarlar (chegirma, "Tugagan" belgisi). Tovar rasmiga bosilsa to'liq ekranda ochiladi. Saytda faqat markaz tasdiqlagan tovarlar va nashr qilingan do'konlar ko'rinadi — buni baza (Row Level Security) ham tekshiradi.
+
+<table>
+<tr>
+<td width="50%"><img src="docs/screenshots/stage2d-site-search-cyrillic-uz.png" alt="Do'konlar sahifasi: kirillda «Шарқ» deb qidirilganda Sharq Libos topildi" width="100%"></td>
+<td width="50%"><img src="docs/screenshots/stage2d-site-store-uz.png" alt="Do'kon sahifasi: logo, ish vaqti, aloqa va tovarlar to'ri" width="100%"></td>
+</tr>
+<tr>
+<td><img src="docs/screenshots/stage2d-site-lightbox-uz.png" alt="Saytda tovar rasmi to'liq ekranda" width="100%"></td>
+<td><img src="docs/screenshots/stage2d-site-stores-mobile-ru.png" alt="Telefonda do'konlar ro'yxati rus tilida" width="60%"></td>
+</tr>
+</table>
+
+## Markaz tekshiruvi va ruxsatlar (Stage 2C)
+
+Tekshiruv yoqilgan do'kon yangi tovar qo'shsa yoki saytdagi tovarning nomi, tavsifi yoki rasmini o'zgartirsa, tovar "Tekshiruvda" holatiga o'tadi. Markaz xodimi admin panelidagi **Moderatsiya** navbatida rasmlar va uch tildagi matnni ko'rib, tasdiqlaydi yoki sabab yozib qaytaradi; do'kon sababni tovar panelida ko'radi. Narx, chegirma va mavjudlik tekshiruvsiz darhol o'zgaradi (ASSUMPTION, OPEN_QUESTIONS #65).
+
+<table>
+<tr>
+<td width="50%"><img src="docs/screenshots/stage2c-admin-moderation-uz.png" alt="Admin: moderatsiya navbati, tovar rasmlari, uch tildagi nom va tavsif, Tasdiqlash va Qaytarish tugmalari" width="100%"></td>
+<td width="50%"><img src="docs/screenshots/stage2c-cabinet-returned-uz.png" alt="Kabinet: markaz qaytargan tovar va qaytarish sababi" width="100%"></td>
+</tr>
+</table>
+
+Superadmin har do'kon uchun ruxsatlarni belgilaydi: kontentni kim yuritadi (do'kon, markaz yoki ikkalasi), tovar tahrirlash, markaz tekshiruvi, aksiyalar, savdo bo'limi, olib ketish/yetkazish va boshqalar. Kabinet menyusi shunga qarab o'zgaradi: ruxsat berilmagan bo'lim ko'rinmaydi. Do'kon logosini admin yuklaydi (kvadratga sig'diriladi, kesilmaydi).
+
+<table>
+<tr>
+<td width="62%"><img src="docs/screenshots/stage2c-admin-permissions-uz.png" alt="Admin: do'kon ruxsatlari matritsasi, kontent rejimi va bayroqlar" width="100%"></td>
+<td width="19%"><img src="docs/screenshots/stage2c-cabinet-nav-before-uz.png" alt="Kabinet menyusi oldin: Buyurtmalar bor, Sotuv yo'q" width="100%"></td>
+<td width="19%"><img src="docs/screenshots/stage2c-cabinet-nav-after-uz.png" alt="Kabinet menyusi keyin: Sotuv paydo bo'ldi, Buyurtmalar yo'qoldi" width="100%"></td>
+</tr>
+</table>
+
+Yana: tekshiruvga yuborilgan tovar (`stage2c-cabinet-sent-review-uz.png`), "Tekshiruvda" filtri (`stage2c-cabinet-pending-filter-uz.png`), admin bosh sahifasidagi moderatsiya kartasi (`stage2c-admin-home-uz.png`), logo yuklash (`stage2c-admin-logo-uz.png`), noma'lum do'kon sahifasi (`stage2d-site-notfound-uz.png`).
+
+## Do'kon kabineti ilovada: tovarlar va katta rasmlar (Stage 2B)
+
+Do'kon egasi `kabinet.localhost:3000` da tovar qo'shadi, 2K–4K rasmlarini yuklaydi va tovarlarni ⠿ tutqichdan ushlab sudrab tartiblaydi — barmoq (sensorli monoblok), sichqoncha yoki qalam bilan; saytda ham shu tartibda chiqadi. Rasm ustiga bossangiz to'liq ekranda ochiladi: barmoq bilan surib keyingi rasm, ikki barmoq bilan kattalashtirish, ikki marta tegish — 2.5×. Har rasmda sifat belgisi (4K / 2K / Past sifat); tepada holat bo'yicha filtr (Saytda, Qoralama, Yashirin, Past sifat). T tugmasi — Tovarlar.
+
+<table>
+<tr>
+<td width="50%"><img src="docs/screenshots/stage2b-products-grid-uz.png" alt="Kabinetdagi tovarlar: katta rasmli kartalar, tutqich va tartib raqami, sifat belgisi, chegirma, holat filtri" width="100%"></td>
+<td width="50%"><img src="docs/screenshots/stage2b-lightbox-uz.png" alt="Rasm ustiga bosilganda to'liq ekranli ko'rish oynasi: rasm, hisoblagich, kichik rasmlar qatori" width="100%"></td>
+</tr>
+<tr>
+<td><img src="docs/screenshots/stage2b-touch-monoblock-uz.png" alt="Sensorli monoblok 1366×768: jinsi barmoq bilan birinchi o'ringa sudralgan, Tartib saqlandi" width="100%"></td>
+<td><img src="docs/screenshots/stage2b-lightbox-pinch-uz.png" alt="Ikki barmoq bilan kattalashtirilgan rasm (pinch zoom)" width="100%"></td>
+</tr>
+<tr>
+<td><img src="docs/screenshots/stage2b-product-photos-uz.png" alt="Tovar paneli: yuklangan 4K rasmlar, asosiy rasm belgisi, yangi rasm qo'shish maydoni" width="100%"></td>
+<td><img src="docs/screenshots/stage2b-products-mobile-uz.png" alt="Telefonda tovarlar: ikki ustun" width="100%"></td>
+</tr>
+</table>
+
+Tezlik (sensorli 1366×768 qurilma, dev rejim, Playwright + CDP touch): tegish → rasm ko'rindi **22 ms**, tiniq 1600 px nusxa **94 ms**, surish → keyingi rasm **16–17 ms**. Yuklama testi (production build, bitta Node jarayon, 100 parallel): `/media` ~365 so'rov/s, p95 ~350 ms, xatosiz; bitta foydalanuvchi uchun `/media` p50 3 ms.
+
+Yana: qoralama filtri (`stage2b-products-filter-draft-uz.png`), barmoq bilan ochilgan rasm (`stage2b-lightbox-touch-uz.png`), sudrab joylangandan keyin (`stage2b-products-dragged-uz.png`), xato bilan yangi tovar (`stage2b-product-new-errors-uz.png`), bo'sh ro'yxat (`stage2b-products-empty-uz.png`), kabinet bosh sahifasi (`stage2b-cabinet-home-uz.png`), tungi rejim (`stage2b-products-night-uz.png`), kirill va rus (`stage2b-product-edit-cy.png`, `stage2b-products-ru.png`), admin panel v3 da (`stage2b-admin-stores-v3-uz.png`, `stage2b-admin-store-edit-v3-uz.png`).
+
+Rasmlar: asl nusxa yopiq papkada saqlanadi (EXIF/GPS tashqariga chiqmaydi), mijozga faqat 480–3840 px WebP nusxalar `/media/p/<id>/<kenglik>.webp` orqali beriladi. JPG, PNG, WebP; 30 MB gacha; kamida 600 px; tovarga 8 tagacha. iPhone HEIC hozircha qabul qilinmaydi (OPEN_QUESTIONS #58).
+
 ## Uchta kirish nuqtasi, uchta til
 
-<img src="docs/screenshots/stage1-site-uz.png" alt="Saytning bosh sahifasi, o'zbek lotin tilida" width="100%">
+<img src="docs/screenshots/stage2-home-day-uz.png" alt="Saytning bosh sahifasi kunduzgi dizaynda, o'zbek lotin tilida" width="100%">
+
+Kechqurun (18:00 dan) yoki telefonda qorong'i rejim yoqilganda sayt o'zi tungi rangga o'tadi; yuqoridagi tugma bilan qo'lda ham almashtiriladi.
+
+<img src="docs/screenshots/stage2-home-night-uz.png" alt="Saytning bosh sahifasi tungi rejimda" width="100%">
 
 Bitta ilova uchta manzilda ishlaydi: `[domen]` (sayt), `admin.[domen]` (superadmin paneli), `kabinet.[domen]` (do'kon kabineti). Har manzil faqat o'z bo'limini ochadi va o'z cookie sini saqlaydi. Interfeys o'zbek lotin (`/uz`), o'zbek kirill (`/cy`) va rus (`/ru`) tillarida.
 
@@ -44,20 +226,25 @@ Ma'lumotlar bazasi darajasida ham himoya bor (PostgreSQL Row Level Security): il
 - **Kirish** (`web/src/server/auth*.ts`): Better Auth, admin va kabinet uchun alohida nusxa, TOTP 2FA, rate limit.
 - **Infra** (`infra/`): lokal PostgreSQL uchun Docker Compose.
 - **CI** (`.github/workflows/ci.yml`): lint, unit va DB testlari, migratsiya, build, type check.
-- `GET /health` — `{"status":"ok","version":"0.1.0","db":"ok"}`.
+- `GET /health` — `{"status":"ok","version":"0.3.0","db":"ok"}` (versiya ildizdagi `VERSION` faylidan).
 
 ## Lokal ishga tushirish
 
 ```bash
 git clone https://github.com/abdullaevmirshohid97-hue/mall-portal.git && cd mall-portal
+git config core.hooksPath scripts/git-hooks   # sir, .env yoki kalit fayli commitga kirmasin
 cp infra/.env.example infra/.env          # uzun tasodifiy parollar yozing
 docker compose -f infra/docker-compose.dev.yml --env-file infra/.env up -d
 cd web && cp .env.example .env            # ulanishlar, BETTER_AUTH_SECRET, ADMIN_ORIGIN, CABINET_ORIGIN
 npm install && npm run db:deploy
 npm run staff:create -- --email boss@example.uz --name "Ism" --role superadmin
-npm run dev                               # http://localhost:3000, http://admin.localhost:3000
+npm run demo:map                          # ixtiyoriy: 3 qavatli demo xarita qoralamasi (to'qima do'konlar)
+npm run dev                               # http://localhost:3000, http://admin.localhost:3000, http://kabinet.localhost:3000
 npm test && npm run test:db               # unit va DB testlari
+cd .. && python -m unittest discover -s scripts/tests   # hook testlari
 ```
+
+Claude Code ni repo ildizida (`mall-portal/`) oching: `.claude/settings.json` dagi hooklar (prompt logi, sir tekshiruvi) faqat shunda ishlaydi.
 
 Batafsil: [web/README.md](web/README.md).
 

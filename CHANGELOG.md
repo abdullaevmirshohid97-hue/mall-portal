@@ -17,6 +17,57 @@ Source: <who asked>, <date> (<their words or the reason>)
 Then: git tag -a vX.Y.Z -m "Short description" && git push --tags
 -->
 
+## 2026-12-15 — Stage 3: map editor, public map, routes, phone QR, interior photos (0.3.0)
+Source: developer, 2026-12-15 ("Demo xarita yetarli, decisions.md ga yoz va 0.3.0 relizini boshla")
+
+### Added
+- Map document schema with plane geometry and pre-publish checks: unlinked, overlapping and corridor-detached zones.
+- Map versions in the database: draft, save with a revision check, publish by the superadmin only, open a draft from an old version, audit.
+- Admin map editor: floors, building outline, zones (rectangle, polygon), lifts, stairs, escalators, markers, corridor network, undo/redo, scale in metres, north.
+- Demo pilot map seed (`npm run demo:map`): 3 floors with invented stores, created as a draft for the superadmin to check and publish.
+- Public interactive map: floor switcher, store panel with logo, number, products and interior photos, pinch zoom on the phone, category by floor (F50).
+- Multi-floor route (Dijkstra) through lifts, stairs and escalators: up to 2 variants, plain-language steps with side, metres and minutes, "only lift" option.
+- "Telefonga olish" QR in the route panel: `/map?store=…&from=…[&lift=1]` opens the same route on the phone by itself.
+- "Telegramda ochish" button on the store page and the map panel (`t.me/<bot>?start=store-<slug>`), hidden while `TELEGRAM_BOT_USERNAME` is empty.
+- Store interior photos (F51): up to 6 per store in the cabinet, mall review in the admin queue, a gallery in the map panel; RLS and a guard trigger in the database.
+
+### Changed
+- Roles builder and staff invitations (Stage 3E, F48) move to the next release.
+- Admin photo strip takes an aspect ratio, so interior photos are shown 4:3 instead of cropped to 4:5.
+
+### Fixed
+- `/health` reported 0.1.0 after the 0.2.0 release: the version now comes from the root `VERSION` file.
+- docs_check hook warned on "git commit" inside grep or echo text and missed commits whose heredoc held an apostrophe; it now reacts only to real git commit/push, in Bash and PowerShell.
+- Independent review of the map: the store page no longer loads the whole map; four low findings fixed.
+
+## 2026-12-14 — Stage 2: stores, catalog, mall review, permissions, public pages (0.2.0)
+Source: developer, 2026-12-14 ("Stage 2 ni tugat, 0.2.0 relizini chiqar")
+
+### Added
+- Design system: day and night tokens with automatic night mode, glass components, design v3 work shell for admin and cabinet.
+- Admin: store and category CRUD with roles, card standard with a completeness percent, publish rule and audit log.
+- Store cabinet: products with price, sale price, MXIK and stock flag; drag (finger, mouse, pen) and keyboard ordering.
+- Product photos up to 4K: private originals, WebP copies 480–3840 px, quality badge, full-screen viewer with swipe and pinch zoom.
+- Mall review (F9): new and changed products of a reviewed store wait as "pending"; the admin approves or sends them back with a reason.
+- Database triggers that refuse a non-staff publish or a content/photo change on a live product of a reviewed store.
+- Superadmin permission matrix per store (F29) with a version check against lost updates; the cabinet menu hides sections the store may not use.
+- Store logo upload in the admin: square WebP copies 128/256/512 px, old files removed after the change is committed.
+- Public site: stores page with category filter, store page with products and photos, working search on the home page.
+- One search key for Uzbek Latin, Uzbek Cyrillic and Russian: «Шарқ», "Sharq" and "ШАРК" find the same store or product.
+- Security headers, an upload route with origin, session, rate limit and capped body read, and a bounded image queue.
+
+### Changed
+- Roles and sections builder (F48) moved from Stage 2C to Stage 3, together with staff invitations.
+- Every database transaction first awaits io(), so Next.js 16 Cache Components never prerenders a database call.
+- Cabinet product search filters in memory with the shared search key instead of a SQL "contains" match.
+
+### Fixed
+- A reviewer could approve a product the store had changed after the review page was opened; the decision is now refused as "changed".
+- Clicking the photo that is already the cover no longer sends a live product back to review.
+- Two first-time saves of a store's permissions could both succeed; every store write now locks the store row first.
+- A store delete racing a logo upload could leave logo files behind; logos are decoded once instead of three times.
+- A trigger refusal after the mall switched review on mid-request now shows a message instead of a server error.
+
 ## 2026-12-14 — Stage 1: skeleton, database, staff sign-in (0.1.0)
 Source: developer, 2026-12-14 ("PR ni merge qil va Stage 1 ni boshla", "Stage 1 D ni boshla")
 

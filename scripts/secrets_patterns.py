@@ -22,15 +22,46 @@ PUBLIC_SECRET_VAR = re.compile(
 )
 
 
-def find_secret(text: str):
+# A secret-named variable assigned a quoted literal of 8+ characters
+# (password = <quoted literal>).
+# Only quoted values, so `password: string` (a type) and short UI labels do
+# not match; `:` must be followed by a space or a double quote, so psql
+# variables like PASSWORD :'name' are not taken for literals.
+HARDCODED_ASSIGN = re.compile(
+    r"""(?ix)
+    (?P<name>\w*(?:password|passwd|pwd|parol|пароль|secret|api_?key|access_?token|auth_?token|private_?key|client_?secret)\w*)
+    ["']?\s*(?:=|:(?=[\s"]))\s*
+    (?P<q>["'])(?P<value>[^"'\s]{8,})(?P=q)
+    """
+)
+PLACEHOLDER_HINTS = (
+    "<", "${", "{{", "example", "placeholder", "changeme", "change_me", "your", "xxx",
+    "***", "dummy", "sample", "redacted", "process.env", "env(",
+)
+# Test fixtures need literal passwords; real secrets never live in tests.
+TEST_PATH = re.compile(r"(?i)(?:^|[\\/])(?:tests?|__tests__|fixtures?)[\\/]|\.(?:test|spec)\.[a-z]+$")
+
+
+def find_hardcoded(text: str, path: str = ""):
+    """Label if text assigns a literal to a secret-named variable (not in tests)."""
+    if path and TEST_PATH.search(path):
+        return None
+    for m in HARDCODED_ASSIGN.finditer(text):
+        value = m.group("value").lower()
+        if not any(hint in value for hint in PLACEHOLDER_HINTS):
+            return "hardcoded password or secret"
+    return None
+
+
+def find_secret(text: str, path: str = ""):
     """Return the label of the first secret-looking string in text, or None."""
     for label, rx in PATTERNS:
         if rx.search(text):
             return label
-    return None
+    return find_hardcoded(text, path)
 
 
 def redact(text: str) -> str:
     for label, rx in PATTERNS:
         text = rx.sub(f"[REDACTED {label}]", text)
-    return text
+    return HARDCODED_ASSIGN.sub(lambda m: m.group(0).replace(m.group("value"), "[REDACTED]"), text)

@@ -13,7 +13,8 @@
     "db:deploy": "prisma migrate deploy",
     "db:generate": "prisma generate",
     "postinstall": "prisma generate",
-    "staff:create": "tsx scripts/create-staff.mts"
+    "staff:create": "tsx scripts/create-staff.mts",
+    "demo:map": "tsx scripts/seed-demo-map.mts"
   },
   "dependencies": {
     "@prisma/adapter-pg": "^7.10.1",
@@ -25,7 +26,9 @@
     "qrcode": "^1.5.4",
     "react": "19.3.1",
     "react-dom": "19.3.1",
-    "server-only": "^0.0.1"
+    "server-only": "^0.0.1",
+    "sharp": "^0.35.6",
+    "zod": "^4.6.7"
   },
   "devDependencies": {
     "@tailwindcss/turbopack": "4.3.3",
