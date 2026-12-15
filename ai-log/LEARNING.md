@@ -276,3 +276,11 @@
 - **Muqobil:** To'liq shell parser (masalan, `shlex` yoki bashlex) — aniqroq, lekin Bash va PowerShell sintaksisi farq qiladi va bu kichik hook uchun ortiqcha murakkablik. Hook hech narsani to'xtatmaydi, shuning uchun oddiy qoida yetarli.
 - **Tekshiruv savoli:** Nega testda nafaqat "haqiqiy commit topildi", balki "faqat eslatilgan commit topilmadi" holatini ham tekshirdik?
 - **Holat:** needs review
+
+## 2026-12-15 — Yagona manba (single source of truth) va build-time env
+- **Faza / stage:** 4 (Build, stage-3)
+- **Qaror / vaziyat:** `/health` versiyani `web/package.json` dan o'qirdi; 0.2.0 relizida u yangilanmagani uchun 0.1.0 ko'rsatdi. Endi `next.config.ts` ildizdagi `VERSION` faylini bir marta o'qiydi va `env.APP_VERSION` orqali kodga joylaydi (inline). Fayl yo'q yoki `X.Y.Z` emas bo'lsa, build to'xtaydi.
+- **Nega:** Bir qiymat ikki joyda saqlansa, ertami-kechmi ular farq qiladi. Qiymatni build paytida joylash ishlab turgan serverga `VERSION` faylining o'zi kerak emasligini bildiradi (deploy konteynerida repo ildizi bo'lmasligi mumkin). "Fail loudly" — noto'g'ri versiya bilan jim ishlagandan ko'ra build'ning to'xtashi yaxshiroq.
+- **Muqobil:** Har relizda `package.json` ni ham ko'tarish — oddiy, lekin bir marta unutildi. Har so'rovda faylni diskdan o'qish — server faylni topa olmasa, `/health` buziladi.
+- **Tekshiruv savoli:** `VERSION` ni o'zgartirgandan keyin dev serverda yangi versiya ko'rinishi uchun nima qilish kerak va nega?
+- **Holat:** needs review
