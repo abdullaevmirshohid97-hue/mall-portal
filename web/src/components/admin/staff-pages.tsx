@@ -10,6 +10,8 @@ import * as staff from "@/server/staff";
 import { requireStaff } from "@/components/staff/require-staff";
 import { RoleDeleteForm, RoleForm } from "./RoleForm";
 import { StaffAccessButton, StaffRoleSelect } from "./StaffRowActions";
+import { InviteForm, RevokeInviteButton } from "./InviteForm";
+import * as invitations from "@/server/invitations";
 
 async function superadmin(locale: Locale): Promise<staff.Actor> {
   const s = await requireStaff("admin", locale);
@@ -36,9 +38,10 @@ async function SectionSummary({ sections }: { sections: SectionLevels }) {
 export async function StaffBody({ locale }: { locale: Locale }) {
   const who = await superadmin(locale);
   const t = await getTranslations("staff");
-  const [people, roles] = await Promise.all([staff.listStaff(who), staff.listRoles(who)]);
-  if (!people || !roles) notFound();
+  const [people, roles, invites] = await Promise.all([staff.listStaff(who), staff.listRoles(who), invitations.listInvitations(who)]);
+  if (!people || !roles || !invites) notFound();
   const date = new Intl.DateTimeFormat(HTML_LANG[locale], { dateStyle: "medium", timeZone: "Asia/Tashkent" });
+  const dateTime = new Intl.DateTimeFormat(HTML_LANG[locale], { dateStyle: "medium", timeStyle: "short", timeZone: "Asia/Tashkent" });
   const roleOptions = roles.map((r) => ({ id: r.id, name: pickText(r.name, locale) }));
 
   return (
@@ -92,6 +95,36 @@ export async function StaffBody({ locale }: { locale: Locale }) {
         </table>
       </div>
       <p className="mt-2 text-xs text-ink-3">{t("peopleNote")}</p>
+
+      <div className="mt-10 grid gap-6 lg:grid-cols-[1fr_460px] lg:items-start">
+        <div>
+          <h2 className="text-lg font-bold">{t("invite.pending")}</h2>
+          {invites.length === 0 ? (
+            <p className="mt-3 rounded-[10px] border border-line bg-surface p-5 text-sm text-ink-2">{t("invite.none")}</p>
+          ) : (
+            <ul className="mt-3 grid gap-2">
+              {invites.map((i) => (
+                <li key={i.id} data-invite={i.email} className="flex flex-wrap items-center gap-3 rounded-[10px] border border-line bg-surface p-4 text-sm">
+                  <span className="min-w-0 flex-1">
+                    <b className="block">{i.name}</b>
+                    <span className="block text-xs text-ink-3">
+                      {i.email} · {pickText(i.roleName, locale)}
+                    </span>
+                  </span>
+                  <span className={`text-xs font-bold ${i.state === "expired" ? "text-coral-ink" : "text-ink-2"}`}>
+                    {i.state === "expired" ? t("invite.expired") : t("invite.until", { date: dateTime.format(i.expiresAt) })}
+                  </span>
+                  <RevokeInviteButton id={i.id} />
+                </li>
+              ))}
+            </ul>
+          )}
+        </div>
+        <div className="rounded-[10px] border border-line bg-surface p-5 sm:p-6">
+          <h2 className="mb-4 text-lg font-bold">{t("invite.title")}</h2>
+          <InviteForm locale={locale} roles={roleOptions} />
+        </div>
+      </div>
 
       <div className="mt-10 grid gap-6 lg:grid-cols-[1fr_460px] lg:items-start">
         <div>

@@ -134,6 +134,7 @@ erDiagram
 | `product_images` | product_id, fayl yo'li, tartib, alt | F21 |
 | `store_photos` | store_id, holat (pending / published / rejected), rad etish sababi, tartib, o'lcham va WebP kengliklari; do'konga 6 tagacha (trigger), RLS: mehmon faqat nashr qilingan do'konning tasdiqlangan rasmini ko'radi | F51 |
 | `roles` | Rollar konstruktori: nom (uz/cy/ru), `sections` (catalog / moderation / map → none / view / edit), `system_key` — ichki rollar content_manager va analyst (o'chirib bo'lmaydi, trigger); ishlatilayotgan rol o'chmaydi (FK RESTRICT). RLS: o'qish hammaga (kirish tekshiruvi kontekstdan oldin o'qiydi), yozish faqat markaz xodimi; ilova faqat superadminga ruxsat beradi | F48 |
+| `invitations` | Xodim taklifi: `token_hash` (SHA-256, havolaning o'zi saqlanmaydi), email, ism, rol, kim taklif qildi, `expires_at` (72 soat), `accepted_at` / `revoked_at`; bitta email'ga bitta ochiq taklif. RLS yo'q (auth jadvallari kabi), faqat `server/invitations.ts` | F48 |
 | `promotions` | store_id, sarlavha, shart, banner, `starts_at`, `ends_at`, `status` | F6; muddat o'tsa worker nofaol qiladi |
 | `promo_codes` | store_id (yoki null = markaz), kod, chegirma, limit, ishlatilgan, muddat | F27 |
 | `floors` | nomi (jsonb), `sort_order`, fon rejasi rasmi, o'lcham | F4, F18; soni cheklanmagan |

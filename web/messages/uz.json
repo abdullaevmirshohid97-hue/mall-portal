@@ -240,7 +240,16 @@
       "unauthorized": "Sessiya tugagan, qayta kiring",
       "stale": "Bu sahifani boshqa kishi o'zgartirdi. Sahifani yangilang va qayta saqlang",
       "roleInUse": "Bu rolda xodimlar bor: avval ularni boshqa rolga o'tkazing",
-      "roleBuiltIn": "Ichki rolni o'chirib bo'lmaydi"
+      "roleBuiltIn": "Ichki rolni o'chirib bo'lmaydi",
+      "emailInvalid": "Email noto'g'ri",
+      "emailTaken": "Bu email bilan hisob allaqachon bor",
+      "inviteOpen": "Bu emailga ochiq taklif bor: avval uni bekor qiling",
+      "inviteInvalid": "Taklif topilmadi",
+      "inviteExpired": "Taklif muddati o'tgan",
+      "inviteUsed": "Taklif allaqachon ishlatilgan yoki bekor qilingan",
+      "short": "Kamida 12 ta belgi",
+      "mismatch": "Parollar bir xil emas",
+      "tooMany": "Juda ko'p urinish. Bir necha daqiqadan keyin qayta urinib ko'ring"
     },
     "homeIntro": "Markaz kontentini boshqarish",
     "storesCount": "{count} ta do'kon",
@@ -700,7 +709,7 @@
     "disable": "Kirishni o'chirish",
     "enable": "Kirishni qaytarish",
     "disableConfirm": "Bu xodim darhol tizimdan chiqariladi va kira olmaydi. Davom etasizmi?",
-    "peopleNote": "Superadminlar buyruq qatoridan boshqariladi; o'zingizning rolingiz va kirishingizni bu yerda o'zgartira olmaysiz. Yangi xodimni taklif qilish keyingi qadamda qo'shiladi.",
+    "peopleNote": "Superadminlar buyruq qatoridan boshqariladi; o'zingizning rolingiz va kirishingizni bu yerda o'zgartira olmaysiz.",
     "builtIn": "ichki",
     "usersCount": "{count, plural, =0 {xodim yo'q} other {# ta xodim}}",
     "newRole": "Yangi rol",
@@ -726,6 +735,43 @@
     "superOnly": "Har doim faqat superadminda: o'chirish, do'kon ruxsatlari, xaritani nashr qilish, xodimlar va rollar.",
     "deleteRole": "Rolni o'chirish",
     "deleteRoleConfirm": "Rol o'chiriladi. Davom etasizmi?",
-    "inUseHint": "Bu rolda {count} ta xodim bor: o'chirishdan oldin ularni boshqa rolga o'tkazing."
+    "inUseHint": "Bu rolda {count} ta xodim bor: o'chirishdan oldin ularni boshqa rolga o'tkazing.",
+    "invite": {
+      "title": "Xodimni taklif qilish",
+      "name": "Ism familiya",
+      "email": "Email",
+      "role": "Rol",
+      "hint": "Bir martalik havola 72 soat ishlaydi. Uni Telegram yoki boshqa yo'l bilan yuborasiz; xodim havolani ochib, parol o'rnatadi, keyin kirib 2FA yoqadi.",
+      "create": "Havola yaratish",
+      "created": "{email} uchun havola tayyor",
+      "link": "Taklif havolasi",
+      "copy": "Nusxalash",
+      "copied": "Nusxalandi",
+      "once": "Havola faqat hozir ko'rsatiladi: bazada uning o'zi emas, faqat xeshi saqlanadi. Yo'qotsangiz, bekor qilib yangisini yarating.",
+      "pending": "Kutilayotgan takliflar",
+      "none": "Ochiq taklif yo'q.",
+      "until": "{date} gacha",
+      "expired": "Muddati o'tgan",
+      "revoke": "Bekor qilish"
+    },
+    "accept": {
+      "title": "Xush kelibsiz, {name}!",
+      "intro": "Sizni «Poytaxt» markaz paneliga «{role}» roli bilan taklif qilishdi. Parol o'ylab toping va hisobni yarating.",
+      "account": "Hisob",
+      "password": "Yangi parol",
+      "passwordHint": "Kamida {min} ta belgi. Uzun ibora yaxshi: masalan, to'rt-besh so'z.",
+      "confirm": "Parolni takrorlang",
+      "submit": "Hisobni yaratish",
+      "submitting": "Yaratilmoqda…",
+      "next": "Keyingi qadam: kirish sahifasida email va parol bilan kirasiz, so'ng telefon ilovasida 2FA ni yoqasiz.",
+      "done": "Hisob yaratildi. Endi email va yangi parol bilan kiring, keyin 2FA ni yoqing.",
+      "unusableTitle": "Havola ishlamaydi",
+      "unusable": {
+        "invalid": "Bunday taklif topilmadi. Havolani to'liq nusxalaganingizni tekshiring.",
+        "expired": "Taklif muddati o'tgan. Superadmindan yangi havola so'rang.",
+        "accepted": "Bu havola allaqachon ishlatilgan. Kirish sahifasidan kiring.",
+        "revoked": "Bu taklif bekor qilingan. Superadminga murojaat qiling."
+      }
+    }
   }
 }

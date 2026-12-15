@@ -1,10 +1,11 @@
 ## Now
 Phase 4 (Build), Stage 4 on branch stage-4 (0.4.0 = roles builder 3E + promotions, promo codes, QR); PR #3 (stage-3 → main) waits for the developer's merge.
-E1 committed; E2 ("Xodimlar va rollar" page, menu per role, disable access) done and tested, waiting for commit. Next: E3 invite links, then Stage 4 A–D.
+E1, E2 committed; E3 (one-time invite links) done and tested, waiting for commit. Next: Stage 4 A (promotions), then B–D; independent review of E1–E3 before release.
 
 ## Open
 - [ ] Set TELEGRAM_BOT_USERNAME when the mall creates the bot (#80); the bot must answer /start store-<slug> (Stage 6 B)
-- [ ] Stage 4 E3: one-time invite links (72 h), replaces staff:create except for the first superadmin
+- [ ] Fix scripts/secrets_patterns.py public-prefix pattern: add a word boundary so names with the prefix inside a word are not flagged; add a hook test
+- [ ] Independent review of Stage 4 E1–E3 (roles, staff page, invitations) before the 0.4.0 release
 - [ ] Stage 4 A–D: promotions, promo codes, QR points, QR analytics
 - [ ] Tune route timings after the pilot (#81: lift wait, escalator/stairs per floor, one-way escalators)
 - [ ] Map editor: refactor its pan/zoom onto the shared useViewport hook
@@ -32,6 +33,7 @@ E1 committed; E2 ("Xodimlar va rollar" page, menu per role, disable access) done
 - [ ] 6. Reflect: PORTFOLIO.md, ai-log/PROGRESS.md
 
 ## Done
+- [x] Stage 4 E3: one-time invite links (72 h, hashed token, copy button, revoke); the invited person sets a password with a button, then signs in and turns on 2FA (stage-4)
 - [x] Stage 4 E2: admin "Xodimlar va rollar" — role builder (3 languages, section levels), move staff between roles, switch access off/on; menu and home cards follow the role (stage-4)
 - [x] Stage 4 E1: roles table, users.role = superadmin/staff/tenant, built-in content_manager and analyst roles, permission checks read from the role on every request (stage-4)
 - [x] Stage 3 released: map editor, map versions, public map, multi-floor routes, phone QR, Telegram button, interior photos (0.3.0)

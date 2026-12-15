@@ -17,11 +17,17 @@ function Loading({ text }: { text: string }) {
   return <p className="mx-auto max-w-4xl px-6 py-16 text-ink/50">{text}</p>;
 }
 
-export async function StaffLoginPage({ area, locale }: { area: StaffArea; locale: Locale }) {
+export async function StaffLoginPage({ area, locale, invited = false }: { area: StaffArea; locale: Locale; invited?: boolean }) {
   const t = await getTranslations(area);
+  const s = await getTranslations("staff.accept");
   return (
     <StaffShell locale={locale} label={t("title")}>
-      <section className="flex flex-1 items-center px-6 py-16 md:py-24">
+      <section className="flex flex-1 flex-col items-center justify-center gap-6 px-6 py-16 md:py-24">
+        {invited && (
+          <p role="status" className="w-full max-w-sm rounded-xl bg-mint/15 px-4 py-3 text-sm font-semibold">
+            ✓ {s("done")}
+          </p>
+        )}
         <LoginForm locale={locale} />
       </section>
     </StaffShell>

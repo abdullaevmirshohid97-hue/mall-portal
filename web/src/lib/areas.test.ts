@@ -33,6 +33,12 @@ describe("needsLogin", () => {
     expect(needsLogin("cabinet", "/ru/products", false)).toBe(true);
   });
 
+  it("lets an invited person open the invitation page without a session (E3)", () => {
+    expect(needsLogin("admin", "/uz/invite/abc", false)).toBe(false);
+    // Only the first path segment counts: /staff/invite is not public.
+    expect(needsLogin("admin", "/uz/staff/invite", false)).toBe(true);
+  });
+
   it("keeps the login page reachable", () => {
     expect(needsLogin("admin", "/uz/login", false)).toBe(false);
   });

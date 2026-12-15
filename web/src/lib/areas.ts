@@ -42,7 +42,8 @@ export function sessionCookieName(area: StaffArea): string {
 }
 
 /** Pages that work without a session on a staff host (after the locale segment). */
-const PUBLIC_STAFF_PATHS = new Set(["login"]);
+// "invite": the page an invitation link opens (E3); it changes nothing by itself.
+const PUBLIC_STAFF_PATHS = new Set(["login", "invite"]);
 
 /**
  * Optimistic check for the proxy: a staff page without a session cookie goes to login.

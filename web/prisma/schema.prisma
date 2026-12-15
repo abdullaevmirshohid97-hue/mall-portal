@@ -93,10 +93,12 @@ model User {
 
   accessRole   Role?         @relation("UserRole", fields: [roleId], references: [id], onDelete: Restrict)
   rolesCreated Role[]        @relation("RoleCreator")
+  invitesSent  Invitation[]  @relation("InviteSender")
+  inviteUsed   Invitation[]  @relation("InviteAccepted")
   memberships  StoreMember[]
   sessions     Session[]
-  accounts    Account[]
-  twoFactors  TwoFactor[]
+  accounts     Account[]
+  twoFactors   TwoFactor[]
 
   @@index([roleId])
   @@map("users")
@@ -114,10 +116,35 @@ model Role {
   createdAt   DateTime @default(now()) @map("created_at")
   updatedAt   DateTime @default(now()) @updatedAt @map("updated_at")
 
-  createdBy User?  @relation("RoleCreator", fields: [createdById], references: [id], onDelete: SetNull)
-  users     User[] @relation("UserRole")
+  createdBy   User?        @relation("RoleCreator", fields: [createdById], references: [id], onDelete: SetNull)
+  users       User[]       @relation("UserRole")
+  invitations Invitation[]
 
   @@map("roles")
+}
+
+/// One-time staff invitation (E3): only the SHA-256 of the link token is stored.
+/// Open = not accepted and not revoked; one open invitation per email (partial unique index).
+/// No RLS (like the auth tables): only src/server/invitations.ts uses it.
+model Invitation {
+  id             String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  tokenHash      String    @unique @map("token_hash")
+  email          String
+  name           String
+  roleId         String    @map("role_id") @db.Uuid
+  invitedById    String?   @map("invited_by_id")
+  expiresAt      DateTime  @map("expires_at")
+  acceptedAt     DateTime? @map("accepted_at")
+  acceptedUserId String?   @map("accepted_user_id")
+  revokedAt      DateTime? @map("revoked_at")
+  createdAt      DateTime  @default(now()) @map("created_at")
+
+  role         Role  @relation(fields: [roleId], references: [id], onDelete: Cascade)
+  invitedBy    User? @relation("InviteSender", fields: [invitedById], references: [id], onDelete: SetNull)
+  acceptedUser User? @relation("InviteAccepted", fields: [acceptedUserId], references: [id], onDelete: SetNull)
+
+  @@index([createdAt])
+  @@map("invitations")
 }
 
 // ---------------------------------------------------------------------------

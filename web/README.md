@@ -41,7 +41,7 @@ npm run test:db     # RLS va audit log integratsiya testlari
 `web/.env` ga qo'shing: `BETTER_AUTH_SECRET` (`openssl rand -base64 32`), `ADMIN_ORIGIN=http://admin.localhost:3000`, `CABINET_ORIGIN=http://kabinet.localhost:3000`.
 
 ```bash
-# xodim yaratish (ro'yxatdan o'tish yo'q; taklif havolasi Stage 4 E3 da)
+# birinchi superadmin (qolgan xodimlar: admin → Xodimlar → "Xodimni taklif qilish" havolasi)
 npm run staff:create -- --email boss@example.uz --name "Ism Familiya" --role superadmin
 # rollar: superadmin; content_manager yoki analyst (staff turi, ichki rol) -> admin.*; tenant -> kabinet.*
 ```

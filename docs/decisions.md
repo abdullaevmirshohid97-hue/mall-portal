@@ -10,6 +10,12 @@ Why: <the reason, with the number or evidence that settled it>
 Rejected: <alternatives and why not>
 Revisit when: <the condition that would change it>
 -->
+
+## 2026-12-15 — Invitations: hashed one-time token, no RLS on the table, account made by a button
+Why: the token is 32 random bytes; only its SHA-256 is stored, so a leaked row or backup cannot be used as a link, and the superadmin sees the link once. The invited person has no session, so the table follows the Better Auth tables (no RLS, only `src/server/invitations.ts` touches it). Opening the link only shows a page; the button creates the account under a row lock (a link works once, even with two clicks). The person then signs in and must turn on 2FA, as all admin staff do. Accept is limited to 10 tries per IP and 5 per link in 10 minutes.
+Rejected: storing the token itself (anyone who reads the database could join the staff); creating the account on GET (link previews in chat apps open links and would use them up); a temporary password from `staff:create` (it travels in chat and nobody is forced to change it).
+Revisit when: an email/SMS provider is chosen, or store owners get invitations too (F44).
+
 ## 2026-12-15 — Staff page manages only "staff" accounts; access is switched off, not deleted
 Why: superadmins hold every power, so creating, demoting or disabling one stays a deliberate command-line step (`npm run staff:create`) until the mall says otherwise; nobody can change or disable their own account (no lock-out by mistake). Disabling sets `users.disabled_at`: sign-in answers like a wrong password, sessions end at once (trigger), and the audit log keeps pointing at a real account. ASSUMPTION (developer to confirm).
 Rejected: deleting the user (loses who did what in the audit trail and the 2FA history); letting the superadmin demote another superadmin from the page (one click away from losing the last superadmin).
