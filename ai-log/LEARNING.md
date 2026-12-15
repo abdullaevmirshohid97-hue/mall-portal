@@ -316,3 +316,11 @@
 - **Muqobil:** Erkin matnli ruxsatlar ro'yxati (`"stores.edit"`). Moslashuvchan, lekin xato yozilgan nom jim turib hech narsa bermaydi va UI'da ro'yxat qilib ko'rsatib bo'lmaydi.
 - **Tekshiruv savoli:** Superadmin "Marketing" rolida xaritani "view" dan "edit" ga o'zgartirdi. Shu roldagi xodim yangi huquqni qachon oladi, qayta kirishi kerakmi? Xodimning rolini boshqa rolga almashtirsak-chi?
 - **Holat:** needs review
+
+## 2026-12-15 — Hisobni o'chirmaslik, kirishni o'chirish (soft disable)
+- **Faza / stage:** 4 (Build, stage-4 E2, F48)
+- **Qaror / vaziyat:** Superadmin xodimni o'chirmaydi, "Kirishni o'chirish" tugmasini bosadi. Bazada `users.disabled_at` yoziladi: kirish "noto'g'ri parol" javobini oladi, ochiq sessiyalar trigger orqali shu zahoti o'chadi. "Kirishni qaytarish" esa hisobni avvalgidek tiklaydi.
+- **Nega:** Audit log "kim nima qildi" deb `actor_id` ga ishora qiladi. Hisob o'chirilsa, bu iz uziladi. O'chirilgan hisobning javobi noto'g'ri parol bilan bir xil, shuning uchun begona odam bu email bazada borligini bilib ololmaydi (account enumeration).
+- **Muqobil:** Haqiqiy DELETE. Sodda, lekin tarix va 2FA ma'lumotlari yo'qoladi, adashib o'chirilgan hisobni qaytarib bo'lmaydi.
+- **Tekshiruv savoli:** Nega o'chirilgan hisob kirmoqchi bo'lganda "hisobingiz bloklangan" demaymiz, "noto'g'ri parol" bilan bir xil javob beramiz?
+- **Holat:** needs review
