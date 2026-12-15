@@ -4,6 +4,7 @@ import { Suspense } from "react";
 import { getTranslations } from "next-intl/server";
 import type { StaffArea } from "@/lib/areas";
 import type { Locale } from "@/lib/routing";
+import { pickText } from "@/lib/catalog";
 import { AdminFrame, AdminHomeCards } from "@/components/admin/pages";
 import { CabinetFrame, CabinetHomeBody } from "@/components/cabinet/pages";
 import { LoginForm } from "./LoginForm";
@@ -46,6 +47,7 @@ async function StaffHomeBody({ locale }: { locale: Locale }) {
   const session = await requireStaff("admin", locale);
   const t = await getTranslations("admin");
   const a = await getTranslations("auth");
+  const w = await getTranslations("work");
   return (
     <section className="mx-auto max-w-4xl px-6 py-16">
       <h1 className="text-2xl font-bold tracking-tight">{t("title")}</h1>
@@ -54,7 +56,7 @@ async function StaffHomeBody({ locale }: { locale: Locale }) {
         <dt className="text-ink/60">{a("signedInAs")}</dt>
         <dd className="font-medium">{session.name} · {session.email}</dd>
         <dt className="text-ink/60">{a("role")}</dt>
-        <dd className="font-medium">{session.role}</dd>
+        <dd className="font-medium">{session.role === "superadmin" ? w("role.superadmin") : session.roleName ? pickText(session.roleName, locale) : "—"}</dd>
         <dt className="text-ink/60">2FA</dt>
         <dd className="font-medium">{session.twoFactorEnabled ? "✓" : "—"}</dd>
       </dl>

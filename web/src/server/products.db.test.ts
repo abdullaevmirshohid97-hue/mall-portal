@@ -1,7 +1,7 @@
 // Integration tests for store products (Stage 2B) against the local Postgres.
 // Run with: npm run test:db
-import { BUILTIN_ROLES, accessFor } from "@/lib/permissions";
 import "dotenv/config";
+import { BUILTIN_ROLES, accessFor } from "@/lib/permissions";
 import { randomUUID } from "node:crypto";
 import { existsSync } from "node:fs";
 import { mkdtemp, rm } from "node:fs/promises";

@@ -61,7 +61,13 @@ function navFor(area: StaffArea, locale: Locale): NavGroup[] {
         { key: "promotions", icon: "tag" },
       ],
     },
-    { title: "center", items: [{ key: "security", href: `${p}/security`, icon: "shield" }] },
+    {
+      title: "center",
+      items: [
+        { key: "staff", href: `${p}/staff`, icon: "people" },
+        { key: "security", href: `${p}/security`, icon: "shield" },
+      ],
+    },
   ];
 }
 

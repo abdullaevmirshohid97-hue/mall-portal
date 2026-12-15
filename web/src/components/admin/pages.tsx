@@ -6,7 +6,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 import { missingCardItems, pickText, storeStatus, type LocalizedText, type StoreInput, type StoreStatus } from "@/lib/catalog";
-import { canCatalog } from "@/lib/permissions";
+import { canCatalog, canManageStaff, canMap, canReview, type Access } from "@/lib/permissions";
 import { HTML_LANG, type Locale } from "@/lib/routing";
 import * as catalog from "@/server/catalog";
 import * as moderation from "@/server/moderation";
@@ -14,13 +14,32 @@ import { countPhotoQueue, listPhotoQueue } from "@/server/store-photos";
 import { PhotoStrip } from "@/components/media/PhotoStrip";
 import { ReviewDecision } from "./ReviewDecision";
 import { requireStaff } from "@/components/staff/require-staff";
-import { ContextCard, WorkShell } from "@/components/work/WorkShell";
+import { ContextCard, WorkNav, WorkShell, type NavKey } from "@/components/work/WorkShell";
 import { CategoryForm } from "./CategoryForm";
 import { DeleteForm } from "./DeleteForm";
 import { StoreForm, type StoreFormValues } from "./StoreForm";
 import { StorePermsForm } from "./StorePermsForm";
 
-type Section = "home" | "moderation" | "stores" | "categories" | "map" | "security";
+type Section = "home" | "moderation" | "stores" | "categories" | "map" | "staff" | "security";
+
+/** Menu items a role may not open are left out (F48); the server refuses them anyway. */
+const GATED = ["moderation", "stores", "categories", "map", "staff"] as const satisfies readonly NavKey[];
+
+function hiddenFor(a: Access): NavKey[] {
+  const open: Record<(typeof GATED)[number], boolean> = {
+    moderation: canReview(a),
+    stores: canCatalog(a, "view"),
+    categories: canCatalog(a, "view"),
+    map: canMap(a, "view"),
+    staff: canManageStaff(a),
+  };
+  return GATED.filter((k) => !open[k]);
+}
+
+async function AdminNav({ locale, active }: { locale: Locale; active: Section }) {
+  const s = await requireStaff("admin", locale, { allowWithoutTwoFactor: true });
+  return <WorkNav area="admin" locale={locale} active={active} hide={hiddenFor(s.access)} />;
+}
 
 /** Panel and role under the logo: the role name, never "superadmin" for everyone. */
 async function AdminContext({ locale }: { locale: Locale }) {
@@ -33,7 +52,14 @@ async function AdminContext({ locale }: { locale: Locale }) {
 export async function AdminFrame({ locale, active, children }: { locale: Locale; active: Section; children: ReactNode }) {
   const a = await getTranslations("auth");
   return (
-    <WorkShell area="admin" locale={locale} active={active} context={<AdminContext locale={locale} />}>
+    <WorkShell
+      area="admin"
+      locale={locale}
+      active={active}
+      context={<AdminContext locale={locale} />}
+      nav={<AdminNav locale={locale} active={active} />}
+      hideWhileLoading={GATED}
+    >
       <Suspense fallback={<p className="mx-auto max-w-6xl px-6 py-16 text-ink-3">{a("loading")}</p>}>{children}</Suspense>
     </WorkShell>
   );
@@ -336,7 +362,7 @@ export async function CategoryEditBody({ locale, id }: { locale: Locale; id: str
 // -------------------------------------------------------------------- home
 
 export async function AdminHomeCards({ locale }: { locale: Locale }) {
-  const { actor } = await session(locale);
+  const { actor, access } = await session(locale);
   const t = await getTranslations("catalog");
   const r = await getTranslations("review");
   const [stores, categories, pending, pendingPhotos] = await Promise.all([
@@ -346,11 +372,13 @@ export async function AdminHomeCards({ locale }: { locale: Locale }) {
     countPhotoQueue(actor),
   ]);
   const reviewText = pendingPhotos ? `${r("count", { count: pending })} · ${r("photos.count", { count: pendingPhotos })}` : r("count", { count: pending });
+  const hidden = new Set(hiddenFor(access));
   const cards = [
-    { href: `/${locale}/moderation`, title: r("title"), text: reviewText, dot: pending || pendingPhotos ? "bg-saffron" : "bg-mint" },
-    { href: `/${locale}/stores`, title: t("nav.stores"), text: t("storesCount", { count: stores?.length ?? 0 }), dot: "bg-coral" },
-    { href: `/${locale}/categories`, title: t("nav.categories"), text: t("categoriesCount", { count: categories?.length ?? 0 }), dot: "bg-violet" },
-  ];
+    { key: "moderation", href: `/${locale}/moderation`, title: r("title"), text: reviewText, dot: pending || pendingPhotos ? "bg-saffron" : "bg-mint" },
+    { key: "stores", href: `/${locale}/stores`, title: t("nav.stores"), text: t("storesCount", { count: stores?.length ?? 0 }), dot: "bg-coral" },
+    { key: "categories", href: `/${locale}/categories`, title: t("nav.categories"), text: t("categoriesCount", { count: categories?.length ?? 0 }), dot: "bg-violet" },
+  ].filter((c) => !hidden.has(c.key as NavKey));
+  if (cards.length === 0) return <p className="mt-8 rounded-[10px] bg-warning-soft p-5 text-sm">{t("noSections")}</p>;
   return (
     <div className="mt-8">
       <p className="eyebrow">{t("homeIntro")}</p>

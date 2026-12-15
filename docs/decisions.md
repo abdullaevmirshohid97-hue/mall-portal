@@ -10,6 +10,11 @@ Why: <the reason, with the number or evidence that settled it>
 Rejected: <alternatives and why not>
 Revisit when: <the condition that would change it>
 -->
+## 2026-12-15 — Staff page manages only "staff" accounts; access is switched off, not deleted
+Why: superadmins hold every power, so creating, demoting or disabling one stays a deliberate command-line step (`npm run staff:create`) until the mall says otherwise; nobody can change or disable their own account (no lock-out by mistake). Disabling sets `users.disabled_at`: sign-in answers like a wrong password, sessions end at once (trigger), and the audit log keeps pointing at a real account. ASSUMPTION (developer to confirm).
+Rejected: deleting the user (loses who did what in the audit trail and the 2FA history); letting the superadmin demote another superadmin from the page (one click away from losing the last superadmin).
+Revisit when: the mall has more than one superadmin who must manage each other, or asks for a "last superadmin" safeguard instead.
+
 ## 2026-12-15 — Roles builder: staff kind in the enum, permissions in a roles table; some powers stay superadmin-only
 Why: RLS only needs "mall staff or not" (`app.is_mall_staff`), so the database enum becomes a kind (`superadmin`, `staff`, `tenant`) and what a staff member may do lives in `roles.sections` (section → none/view/edit), read on every request (no cookie cache), so an edited role applies at once. The old `content_manager` and `analyst` become two built-in roles with the same rights as before. ASSUMPTION (developer to confirm): map publish, delete, the store permission matrix and staff/roles management stay superadmin-only, as decided for #66 ("putting anything live is the superadmin's call").
 Rejected: one enum value per role (needs a migration for every new role, which is what F48 forbids); free-form permission strings (typos grant nothing silently and cannot be listed in the UI).

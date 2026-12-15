@@ -2,8 +2,8 @@
 // The map has one draft and one published version at most, so the test moves
 // the existing map rows aside (temp tables on the owner connection) and puts
 // them back afterwards.
-import { BUILTIN_ROLES, NO_ACCESS, SUPERADMIN_ACCESS, accessFor } from "@/lib/permissions";
 import "dotenv/config";
+import { BUILTIN_ROLES, NO_ACCESS, SUPERADMIN_ACCESS, accessFor } from "@/lib/permissions";
 import { randomUUID } from "node:crypto";
 import { Client } from "pg";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";

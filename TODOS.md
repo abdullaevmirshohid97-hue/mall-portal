@@ -1,10 +1,9 @@
 ## Now
 Phase 4 (Build), Stage 4 on branch stage-4 (0.4.0 = roles builder 3E + promotions, promo codes, QR); PR #3 (stage-3 → main) waits for the developer's merge.
-E1 (roles table, staff kind, checks from the role) done and tested, waiting for commit. Next: E2 admin UI, E3 invite links, then Stage 4 A–D.
+E1 committed; E2 ("Xodimlar va rollar" page, menu per role, disable access) done and tested, waiting for commit. Next: E3 invite links, then Stage 4 A–D.
 
 ## Open
 - [ ] Set TELEGRAM_BOT_USERNAME when the mall creates the bot (#80); the bot must answer /start store-<slug> (Stage 6 B)
-- [ ] Stage 4 E2: admin "Xodimlar va rollar" (roles and staff); menu and home cards hide sections the role cannot open; home title says "Superadmin paneli" to every role
 - [ ] Stage 4 E3: one-time invite links (72 h), replaces staff:create except for the first superadmin
 - [ ] Stage 4 A–D: promotions, promo codes, QR points, QR analytics
 - [ ] Tune route timings after the pilot (#81: lift wait, escalator/stairs per floor, one-way escalators)
@@ -33,6 +32,7 @@ E1 (roles table, staff kind, checks from the role) done and tested, waiting for 
 - [ ] 6. Reflect: PORTFOLIO.md, ai-log/PROGRESS.md
 
 ## Done
+- [x] Stage 4 E2: admin "Xodimlar va rollar" — role builder (3 languages, section levels), move staff between roles, switch access off/on; menu and home cards follow the role (stage-4)
 - [x] Stage 4 E1: roles table, users.role = superadmin/staff/tenant, built-in content_manager and analyst roles, permission checks read from the role on every request (stage-4)
 - [x] Stage 3 released: map editor, map versions, public map, multi-floor routes, phone QR, Telegram button, interior photos (0.3.0)
 - [x] Phase 3. Planning: detailed PRD, ARCHITECTURE, STAGES, decisions, project README (0.0.0)

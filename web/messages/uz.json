@@ -107,7 +107,7 @@
     }
   },
   "admin": {
-    "title": "Superadmin paneli",
+    "title": "Markaz paneli",
     "subtitle": "Markaz xodimlari uchun"
   },
   "cabinet": {
@@ -238,7 +238,9 @@
       "notFound": "Topilmadi yoki o'chirilgan",
       "unknown": "Saqlab bo'lmadi, qayta urinib ko'ring",
       "unauthorized": "Sessiya tugagan, qayta kiring",
-      "stale": "Bu sahifani boshqa kishi o'zgartirdi. Sahifani yangilang va qayta saqlang"
+      "stale": "Bu sahifani boshqa kishi o'zgartirdi. Sahifani yangilang va qayta saqlang",
+      "roleInUse": "Bu rolda xodimlar bor: avval ularni boshqa rolga o'tkazing",
+      "roleBuiltIn": "Ichki rolni o'chirib bo'lmaydi"
     },
     "homeIntro": "Markaz kontentini boshqarish",
     "storesCount": "{count} ta do'kon",
@@ -257,7 +259,8 @@
         "imageTooBig": "Fayl 5 MB dan katta",
         "imageTooSmall": "Logotip juda kichik: uzun tomoni kamida 200 px bo'lsin"
       }
-    }
+    },
+    "noSections": "Rolingizga hali birorta bo'lim ochilmagan. Superadminga murojaat qiling."
   },
   "work": {
     "menu": "Menyu",
@@ -677,5 +680,52 @@
     "errors": {
       "photoLimit": "Rasmlar soni chegarasiga yetdi: avval birini o'chiring."
     }
+  },
+  "staff": {
+    "title": "Xodimlar va rollar",
+    "intro": "Rol — admin bo'limlari ro'yxati: har biriga \"Ko'rish\" yoki \"Tahrir\". Rol tahrirlansa, shu roldagi xodimlar yangi huquqni keyingi sahifadayoq oladi. Xodimni boshqa rolga o'tkazsangiz, u qayta kiradi.",
+    "people": "Xodimlar",
+    "roles": "Rollar",
+    "col": {
+      "name": "Ism",
+      "role": "Rol",
+      "status": "Holat"
+    },
+    "superadmin": "Superadmin",
+    "you": "siz",
+    "active": "Faol",
+    "disabled": "Kirish o'chirilgan",
+    "changeRole": "Saqlash",
+    "roleChangeNote": "Rol o'zgarsa, xodim tizimdan chiqadi va qayta kiradi",
+    "disable": "Kirishni o'chirish",
+    "enable": "Kirishni qaytarish",
+    "disableConfirm": "Bu xodim darhol tizimdan chiqariladi va kira olmaydi. Davom etasizmi?",
+    "peopleNote": "Superadminlar buyruq qatoridan boshqariladi; o'zingizning rolingiz va kirishingizni bu yerda o'zgartira olmaysiz. Yangi xodimni taklif qilish keyingi qadamda qo'shiladi.",
+    "builtIn": "ichki",
+    "usersCount": "{count, plural, =0 {xodim yo'q} other {# ta xodim}}",
+    "newRole": "Yangi rol",
+    "createRole": "Rol yaratish",
+    "created": "Rol yaratildi. Endi xodimlarni shu rolga o'tkazishingiz mumkin.",
+    "back": "← Xodimlar va rollar",
+    "sectionsTitle": "Bo'limlar va huquqlar",
+    "section": {
+      "catalog": "Do'konlar va kategoriyalar",
+      "moderation": "Moderatsiya (tovar va rasmlarni tekshirish)",
+      "map": "Xarita muharriri"
+    },
+    "sectionShort": {
+      "catalog": "Katalog",
+      "moderation": "Moderatsiya",
+      "map": "Xarita"
+    },
+    "level": {
+      "none": "Yo'q",
+      "view": "Ko'rish",
+      "edit": "Tahrir"
+    },
+    "superOnly": "Har doim faqat superadminda: o'chirish, do'kon ruxsatlari, xaritani nashr qilish, xodimlar va rollar.",
+    "deleteRole": "Rolni o'chirish",
+    "deleteRoleConfirm": "Rol o'chiriladi. Davom etasizmi?",
+    "inUseHint": "Bu rolda {count} ta xodim bor: o'chirishdan oldin ularni boshqa rolga o'tkazing."
   }
 }

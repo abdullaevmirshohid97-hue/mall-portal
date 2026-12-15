@@ -149,6 +149,18 @@ describe("staff sign-in", () => {
     }
   });
 
+  it("a disabled account cannot sign in, and gets the wrong-password answer (E2)", async () => {
+    await prisma.user.update({ where: { id: users.boss.id }, data: { disabledAt: new Date() } });
+    try {
+      const disabled = await post(admin, ADMIN, "/sign-in/email", { email: users.boss.email, password: PASSWORD });
+      const wrongPw = await post(admin, ADMIN, "/sign-in/email", { email: users.boss.email, password: "wrong-password-123" });
+      expect(disabled.status).toBe(401);
+      expect(await disabled.json()).toEqual(await wrongPw.json());
+    } finally {
+      await prisma.user.update({ where: { id: users.boss.id }, data: { disabledAt: null } });
+    }
+  });
+
   it("rejects a wrong password", async () => {
     const res = await post(admin, ADMIN, "/sign-in/email", { email: users.boss.email, password: "wrong-password-123" });
     expect(res.status).toBe(401);

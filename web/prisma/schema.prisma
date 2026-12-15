@@ -84,6 +84,8 @@ model User {
   /// Bumped when role or permissions change; future caches compare it (S21).
   authzVersion     Int       @default(1) @map("authz_version")
   invitedById      String?   @map("invited_by_id")
+  /// Set when the superadmin takes the account's access away (E2); it cannot sign in.
+  disabledAt       DateTime? @map("disabled_at")
   /// Set by Better Auth's two-factor plugin. Mandatory for mall staff (F14, S3).
   twoFactorEnabled Boolean   @default(false) @map("two_factor_enabled")
   createdAt        DateTime  @default(now()) @map("created_at")
