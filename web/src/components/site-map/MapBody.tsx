@@ -5,7 +5,7 @@ import type { Locale } from "@/lib/routing";
 import { getPublicMap } from "@/server/public-map";
 import { PublicMap } from "./PublicMap";
 
-export async function MapBody({ locale, initial }: { locale: Locale; initial: { store?: string; floor?: string; category?: string; from?: string } }) {
+export async function MapBody({ locale, initial }: { locale: Locale; initial: { store?: string; floor?: string; category?: string; from?: string; lift?: string } }) {
   const t = await getTranslations("site.mapPage");
   const map = await getPublicMap();
   return (

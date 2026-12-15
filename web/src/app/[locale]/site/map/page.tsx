@@ -22,7 +22,7 @@ export default async function MapPage({ params, searchParams }: PageProps<"/[loc
   return (
     <main className="relative isolate flex-1">
       <SiteHeader locale={locale} path="/map" active="map" />
-      {/* ?store, ?floor, ?c and ?from are request-time data: read them inside Suspense. */}
+      {/* ?store, ?floor, ?c, ?from and ?lift are request-time data: read them inside Suspense. */}
       <Suspense fallback={null}>
         <Body locale={locale} searchParams={searchParams} />
       </Suspense>
@@ -32,5 +32,5 @@ export default async function MapPage({ params, searchParams }: PageProps<"/[loc
 
 async function Body({ locale, searchParams }: { locale: Locale; searchParams: Promise<Record<string, string | string[] | undefined>> }) {
   const sp = await searchParams;
-  return <MapBody locale={locale} initial={{ store: one(sp.store), floor: one(sp.floor), category: one(sp.c), from: one(sp.from) }} />;
+  return <MapBody locale={locale} initial={{ store: one(sp.store), floor: one(sp.floor), category: one(sp.c), from: one(sp.from), lift: one(sp.lift) }} />;
 }

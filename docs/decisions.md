@@ -11,6 +11,11 @@ Rejected: <alternatives and why not>
 Revisit when: <the condition that would change it>
 -->
 
+## 2026-12-15 — Pull two small pieces into Stage 3: map-to-phone QR and a Telegram bot button
+Why: developer request (2026-12-15). The phone side already works (/map?store=…&from=<zone> opens the route), so a QR on the store panel is small; the QR opens the website map (no app or bot needed). The bot button is only a t.me deep link with the bot name from .env, hidden while there is no bot.
+Rejected: building the Telegram bot now (Stage 6; bot name and token come from the mall, #80); the full kiosk app now (Stage 5; kiosk technology #59 and OS #61 are open); a "site or bot" choice page before the route (one extra step).
+Revisit when: Stage 5 builds the kiosk shell and Stage 6 the bot; then the QR may offer "continue in Telegram".
+
 ## 2026-12-15 — The app version shown by /health comes only from the repo-root VERSION file
 Why: /health read web/package.json, which the 0.2.0 release did not bump, so it reported 0.1.0 after the release. next.config.ts now reads VERSION once (dev start / build) and inlines it as APP_VERSION; a missing or non-X.Y.Z VERSION fails the build. web/package.json "version" is no longer used by the app.
 Rejected: bumping web/package.json in every release (two files to keep in sync; already forgotten once); reading VERSION from disk at request time (the deployed container may not have the repo root).

@@ -3,7 +3,7 @@
 // panel, category-by-floor. Drawing is FloorArt (shared with the editor);
 // this file only handles the view, the selection and the overlays.
 import Link from "next/link";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { useTranslations } from "next-intl";
 import { pickText, type TextLocale } from "@/lib/catalog";
 import type { DirectoryCategory } from "@/lib/directory";
@@ -18,9 +18,11 @@ import {
 import { bbox, centroid, insideOrOn, type Point } from "@/lib/map/geometry";
 import { formatUzs } from "@/lib/products";
 import { findRoute, startZones, type Route, type Step } from "@/lib/map/route";
+import { phoneRouteUrl } from "@/lib/map/share";
 import { matchesWords, queryWords, searchKeyOf } from "@/lib/search";
 import { FloorArt, type StoreInfo } from "@/components/map/FloorArt";
 import { GlyphIcon } from "@/components/map/icons";
+import { PhoneQr } from "./PhoneQr";
 import { fitView, focusView, useViewport } from "@/components/map/useViewport";
 import type { PublicMapStore } from "@/server/public-map";
 
@@ -29,12 +31,14 @@ export type PublicMapProps = {
   doc: MapDoc;
   stores: PublicMapStore[];
   categories: DirectoryCategory[];
-  initial: { store?: string; floor?: string; category?: string; from?: string };
+  initial: { store?: string; floor?: string; category?: string; from?: string; lift?: string };
 };
 
 type Placed = { store: PublicMapStore; floor: Floor; zone: Zone };
 
 /** Every store zone on the map with its store, in floor order. */
+const noSubscribe = () => () => {};
+
 function placeStores(
   floors: Floor[],
   stores: Map<string, PublicMapStore>,
@@ -109,8 +113,19 @@ export function PublicMap({
   );
 
   const opened = placed.find((p) => p.store.slug === initial.store);
+  // Route (F5): from an entrance or QR sticker to the selected store.
+  const starts = useMemo(() => startZones(doc), [doc]);
+  // ?store + ?from (the kiosk "take it to your phone" QR): the route opens by itself.
+  const [auto] = useState(() => {
+    const from = opened ? starts.find((x) => x.zone.id === initial.from) : undefined;
+    if (!opened || !from) return null;
+    const lift = initial.lift === "1";
+    const r = findRoute(doc, from.zone.id, opened.zone.id, { onlyLift: lift });
+    return { lift, floorId: r?.legs[0]?.floorId ?? from.floor.id };
+  });
   const [floorId, setFloorId] = useState(
-    opened?.floor.id ??
+    auto?.floorId ??
+      opened?.floor.id ??
       floors.find((f) => f.id === initial.floor)?.id ??
       floors[0]?.id,
   );
@@ -122,14 +137,14 @@ export function PublicMap({
   );
   const [q, setQ] = useState("");
   const [searchOpen, setSearchOpen] = useState(false);
-  // Route (F5): from an entrance or QR sticker to the selected store.
-  const starts = useMemo(() => startZones(doc), [doc]);
-  const [routing, setRouting] = useState(false);
+  const [routing, setRouting] = useState(auto !== null);
   const [fromId, setFromId] = useState(
     starts.find((x) => x.zone.id === initial.from)?.zone.id ?? starts[0]?.zone.id ?? "",
   );
-  const [onlyLift, setOnlyLift] = useState(false);
+  const [onlyLift, setOnlyLift] = useState(auto?.lift ?? false);
   const floor = floors.find((f) => f.id === floorId) ?? floors[0];
+  // This site's own origin for the phone QR; empty while rendering on the server.
+  const origin = useSyncExternalStore(noSubscribe, () => window.location.origin, () => "");
 
   // "You are here": a QR or entrance zone named in ?from= (kiosk stickers).
   const youAt = useMemo(() => {
@@ -171,11 +186,6 @@ export function PublicMap({
       : undefined;
     return hit ? centroid(hit.zone.points) : [f.width / 2, f.height / 2];
   };
-  useEffect(() => {
-    if (floor) vp.setView(screenFit(floor));
-    // Once, after the first layout; later fits come from user actions.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
 
   const selectStore = (id: string | null, focus = false) => {
     if (id !== selected) setRouting(false);
@@ -309,6 +319,12 @@ export function PublicMap({
       vp.setView(legView(first, r));
     }
   };
+  // First view: the first leg of a route opened from a phone QR, else the floor.
+  useEffect(() => {
+    if (floor) vp.setView(routing ? legView(floor, route) : screenFit(floor));
+    // Once, after the first layout; later fits come from user actions.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
   const zoneName = (z: Zone, f: Floor) =>
     (z.label ? pickText(z.label, locale) : t(`startType.${z.type === "qr" ? "qr" : "entrance"}`)) + ` · ${floorName(f)}`;
   const stepText = (st: Step): string => {
@@ -689,6 +705,16 @@ export function PublicMap({
                         );
                       })}
                     </ol>
+                    {/* Kiosk, tablet, desktop: continue on the phone. A phone already is one. */}
+                    {sel && start && origin && (
+                      <div className="max-sm:hidden">
+                        <PhoneQr
+                          url={phoneRouteUrl({ origin, locale, storeSlug: sel.store.slug, fromZoneId: start.zone.id, onlyLift })}
+                          title={t("phoneQr.title")}
+                          hint={t("phoneQr.hint")}
+                        />
+                      </div>
+                    )}
                   </>
                 ) : (
                   <p className="mt-3 rounded-[12px] bg-warning-soft p-3 text-sm">{t("noRoute")}</p>

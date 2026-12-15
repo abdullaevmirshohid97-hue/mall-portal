@@ -89,6 +89,7 @@
       "onlyLift": "Faqat lift (aravacha bilan)",
       "summary": "≈ {min} daqiqa · {m} m",
       "noRoute": "Bu do'konga yo'l topilmadi: xaritada yo'lak ulanmagan.",
+      "phoneQr": { "title": "Telefonga olish", "hint": "Telefon kamerasi bilan skanerlang: shu yo'l telefoningizda ochiladi, ilova kerak emas." },
       "startType": {
         "entrance": "Kirish",
         "qr": "QR nuqta"
