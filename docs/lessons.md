@@ -7,6 +7,7 @@ that prevents it next time. Newest first.
 - YYYY-MM-DD — <what happened> → Rule: <what we do from now on>
   e.g. 2026-12-20 — Deploy failed because .env was missing on the server → Rule: every new env var goes into .env.example in the same commit.
 -->
+- 2026-12-15 — docs_check --hook warned "This commit changed no docs file" after `grep "git commit"` and `echo '...git commit...'`, because its regex matched the words anywhere in the command; PowerShell commits were never checked at all → Rule: a hook that reacts to a command must parse where commands start (after &&, ;, |), ignore quoted text, cover every shell tool, and have a test for both a real match and a mere mention.
 - 2026-12-15 — vitest failed in every file with "Cannot read properties of undefined (reading 'config')" when started from Git Bash (cwd `d:/dev/...`, lowercase drive), two copies of vitest get loaded → Rule: run tests from PowerShell or a path with an uppercase drive letter (`D:\dev\...`).
 - 2026-12-14 — Moderation tests passed, but an independent review found that Approve took only the product id, so a reviewer could publish a version the store changed after the page was opened → Rule: any approve/decide action carries the version (updatedAt) the decider saw, and every change to what is reviewed (including photos) bumps it.
 - 2026-12-14 — NFKD before the Cyrillic→Latin mapping split й, ў, ё into a letter plus a combining mark, and the accent strip then removed the mark (й became и) → Rule: map script-specific letters on NFC text first; strip accents only after that.

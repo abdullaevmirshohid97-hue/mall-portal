@@ -1,5 +1,5 @@
 """Real tests for the repo hooks: security_check, the settings.json wrappers,
-log_prompt and the git pre-commit check.
+log_prompt, the git pre-commit check and docs_check --hook.
 
 Run:  python -m unittest discover -s scripts/tests -v
 
@@ -287,3 +287,55 @@ class PreCommitTest(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class DocsCheckHookTest(unittest.TestCase):
+    """docs_check --hook must react only to a real `git commit` / `git push`,
+    not to commands that merely mention those words."""
+
+    @classmethod
+    def setUpClass(cls):
+        sys.path.insert(0, SCRIPTS)
+        import docs_check
+        cls.git_action = staticmethod(docs_check.git_action)
+
+    def test_detects_real_git_commands(self):
+        cases = {
+            "git commit -m 'fix: x'": "commit",
+            "git add -A && git commit -m \"feat: y\"": "commit",
+            "cd /d/dev/x; git -C repo commit -m z": "commit",
+            "git --no-pager -c user.name=a commit": "commit",
+            "git push origin stage-3": "push",
+            "git push --tags": "push",
+            "GIT_EDITOR=true git commit --amend": "commit",
+            "git commit -m \"$(cat <<'EOF'\nmsg; git push\nEOF\n)\" && git push": "commit",
+            "/usr/bin/git.exe push": "push",
+        }
+        for cmd, want in cases.items():
+            with self.subTest(cmd=cmd):
+                self.assertEqual(self.git_action(cmd), want)
+
+    def test_ignores_mentions(self):
+        for cmd in (
+            'grep -n "git commit" scripts/docs_check.py',
+            "echo '{\"command\":\"git commit -m x\"}' | python docs_check.py --hook",
+            "git log --grep commit",
+            "git status -sb",
+            "cat notes.txt  # git push later",
+            "python scripts/docs_check.py",
+            "mygit commit",
+        ):
+            with self.subTest(cmd=cmd):
+                self.assertIsNone(self.git_action(cmd))
+
+    def test_hook_is_silent_for_mentions(self):
+        out = run([PY, os.path.join(SCRIPTS, "docs_check.py"), "--hook"],
+                  {"tool_name": "Bash", "tool_input": {"command": 'grep "git commit" x'}})
+        self.assertEqual(out.returncode, 0)
+        self.assertEqual(out.stdout.decode().strip(), "{}")
+
+    def test_posttool_matcher_covers_shell_tools(self):
+        with open(os.path.join(ROOT, ".claude", "settings.json"), encoding="utf-8") as f:
+            matcher = json.load(f)["hooks"]["PostToolUse"][0]["matcher"]
+        for tool in ("Bash", "PowerShell"):
+            self.assertIn(tool, matcher.split("|"))
