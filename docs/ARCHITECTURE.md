@@ -124,7 +124,7 @@ erDiagram
 
 | Jadval | Asosiy maydonlar | Izoh |
 |---|---|---|
-| `users` | **Faqat xodimlar** (markaz va do'konlar): email, parol xeshi, `role` (superadmin · content_manager · tenant · analyst), 2FA holati, `telegram_id`, `authz_version`, `invited_by` | Rol — global; do'kon bog'lanishi `store_members` da. O'zi ro'yxatdan o'tolmaydi — faqat superadmin taklifi (F32). Mijozlar alohida `customers` jadvalida |
+| `users` | **Faqat xodimlar** (markaz va do'konlar): email, parol xeshi, `role` — tur (superadmin · staff · tenant), `role_id` (faqat staff uchun, CHECK), 2FA holati, `telegram_id`, `authz_version`, `invited_by` | Tur — global; staff nima qila olishini `roles` belgilaydi (F48); `role` yoki `role_id` o'zgarsa sessiyalar o'chadi (trigger); do'kon bog'lanishi `store_members` da. O'zi ro'yxatdan o'tolmaydi — faqat superadmin taklifi (F32). Mijozlar alohida `customers` jadvalida |
 | `store_members` | user_id, store_id, `is_content_owner` | Bir odam bir nechta do'konda bo'lishi mumkin |
 | `store_permissions` | store_id, `content_mode` (store · mall · both), bayroqlar: `can_edit_info`, `can_edit_catalog`, `can_promote`, `can_promo_code`, `can_view_analytics`, `can_view_sales`, `can_manage_payments`, `pickup_enabled`, `delivery_enabled` | F29; superadmin boshqaradi; har ijarachi amalida serverda tekshiriladi |
 | `stores` | slug, nomi (jsonb), tavsif (jsonb), logo, telefon, Telegram, ish vaqti (jsonb), `status` (draft · published · hidden), `completeness` (%), `search_text` | F5, F20; `search_text` — lotin+kirill+rus normallashtirilgan, `pg_trgm` indeks |
@@ -133,6 +133,7 @@ erDiagram
 | `product_variants` | product_id, o'lcham/rang, qoldiq, SKU | F21 |
 | `product_images` | product_id, fayl yo'li, tartib, alt | F21 |
 | `store_photos` | store_id, holat (pending / published / rejected), rad etish sababi, tartib, o'lcham va WebP kengliklari; do'konga 6 tagacha (trigger), RLS: mehmon faqat nashr qilingan do'konning tasdiqlangan rasmini ko'radi | F51 |
+| `roles` | Rollar konstruktori: nom (uz/cy/ru), `sections` (catalog / moderation / map → none / view / edit), `system_key` — ichki rollar content_manager va analyst (o'chirib bo'lmaydi, trigger); ishlatilayotgan rol o'chmaydi (FK RESTRICT). RLS: o'qish hammaga (kirish tekshiruvi kontekstdan oldin o'qiydi), yozish faqat markaz xodimi; ilova faqat superadminga ruxsat beradi | F48 |
 | `promotions` | store_id, sarlavha, shart, banner, `starts_at`, `ends_at`, `status` | F6; muddat o'tsa worker nofaol qiladi |
 | `promo_codes` | store_id (yoki null = markaz), kod, chegirma, limit, ishlatilgan, muddat | F27 |
 | `floors` | nomi (jsonb), `sort_order`, fon rejasi rasmi, o'lcham | F4, F18; soni cheklanmagan |

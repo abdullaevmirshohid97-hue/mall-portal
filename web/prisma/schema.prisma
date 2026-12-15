@@ -11,11 +11,12 @@ datasource db {
   provider = "postgresql"
 }
 
+/// The kind of staff account (decisions 2026-12-15). What a "staff" member may do
+/// comes from their role row (Role.sections), see src/lib/permissions.ts.
 enum StaffRole {
   superadmin
-  content_manager
+  staff
   tenant
-  analyst
 
   @@map("staff_role")
 }
@@ -78,6 +79,8 @@ model User {
   emailVerified    Boolean   @default(false) @map("email_verified")
   image            String?
   role             StaffRole @default(tenant)
+  /// Set for kind "staff" only (CHECK users_staff_has_role); a role in use cannot be deleted.
+  roleId           String?   @map("role_id") @db.Uuid
   /// Bumped when role or permissions change; future caches compare it (S21).
   authzVersion     Int       @default(1) @map("authz_version")
   invitedById      String?   @map("invited_by_id")
@@ -86,12 +89,33 @@ model User {
   createdAt        DateTime  @default(now()) @map("created_at")
   updatedAt        DateTime  @updatedAt @map("updated_at")
 
-  memberships StoreMember[]
-  sessions    Session[]
+  accessRole   Role?         @relation("UserRole", fields: [roleId], references: [id], onDelete: Restrict)
+  rolesCreated Role[]        @relation("RoleCreator")
+  memberships  StoreMember[]
+  sessions     Session[]
   accounts    Account[]
   twoFactors  TwoFactor[]
 
+  @@index([roleId])
   @@map("users")
+}
+
+/// Admin roles built without code (F48). sections: { catalog|moderation|map: "none"|"view"|"edit" }.
+/// systemKey marks the two built-in roles (content_manager, analyst): editable, never deleted.
+model Role {
+  id          String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  systemKey   String?  @unique @map("system_key")
+  /// { uz, cy, ru }
+  name        Json
+  sections    Json     @default("{}")
+  createdById String?  @map("created_by_id")
+  createdAt   DateTime @default(now()) @map("created_at")
+  updatedAt   DateTime @default(now()) @updatedAt @map("updated_at")
+
+  createdBy User?  @relation("RoleCreator", fields: [createdById], references: [id], onDelete: SetNull)
+  users     User[] @relation("UserRole")
+
+  @@map("roles")
 }
 
 // ---------------------------------------------------------------------------

@@ -4,8 +4,10 @@ import { isRoleAllowed, needsLogin, sessionCookieName } from "./areas";
 describe("isRoleAllowed", () => {
   it("lets mall staff into admin only", () => {
     expect(isRoleAllowed("admin", "superadmin")).toBe(true);
-    expect(isRoleAllowed("admin", "content_manager")).toBe(true);
-    expect(isRoleAllowed("admin", "analyst")).toBe(true);
+    expect(isRoleAllowed("admin", "staff")).toBe(true);
+    // The old role names are now built-in roles of kind "staff", not kinds (F48).
+    expect(isRoleAllowed("admin", "content_manager")).toBe(false);
+    expect(isRoleAllowed("cabinet", "staff")).toBe(false);
     expect(isRoleAllowed("cabinet", "superadmin")).toBe(false);
   });
 

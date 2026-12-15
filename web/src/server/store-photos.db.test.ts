@@ -1,5 +1,6 @@
 // Integration tests for store interior photos (Stage 3; PRD F51) against the
 // local Postgres. Run with: npm run test:db
+import { BUILTIN_ROLES, accessFor } from "@/lib/permissions";
 import "dotenv/config";
 import { randomUUID } from "node:crypto";
 import { existsSync } from "node:fs";
@@ -31,8 +32,8 @@ let storeX = ""; // another store
 let t: PhotoActor;
 let r: PhotoActor;
 let x: PhotoActor;
-const editor = { userId: `editor-${run}`, role: "content_manager" };
-const analyst = { userId: `analyst-${run}`, role: "analyst" };
+const editor = { userId: `editor-${run}`, access: accessFor("staff", BUILTIN_ROLES.content_manager) };
+const analyst = { userId: `analyst-${run}`, access: accessFor("staff", BUILTIN_ROLES.analyst) };
 
 async function jpeg(width = 1200, height = 800) {
   return sharp({ create: { width, height, channels: 3, background: "#8A6A3A" } }).jpeg().toBuffer();

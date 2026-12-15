@@ -3,12 +3,13 @@
 import type { Area } from "./routing";
 
 export type StaffArea = Exclude<Area, "site">;
-export type StaffRole = "superadmin" | "content_manager" | "analyst" | "tenant";
+/** The account kind in users.role; a "staff" member's rights come from their role row (F48). */
+export type StaffRole = "superadmin" | "staff" | "tenant";
 
 export const STAFF_AREAS: readonly StaffArea[] = ["admin", "cabinet"];
 
 export const AREA_ROLES: Record<StaffArea, readonly StaffRole[]> = {
-  admin: ["superadmin", "content_manager", "analyst"],
+  admin: ["superadmin", "staff"],
   cabinet: ["tenant"],
 };
 

@@ -1,5 +1,6 @@
 // Integration tests for store products (Stage 2B) against the local Postgres.
 // Run with: npm run test:db
+import { BUILTIN_ROLES, accessFor } from "@/lib/permissions";
 import "dotenv/config";
 import { randomUUID } from "node:crypto";
 import { existsSync } from "node:fs";
@@ -36,8 +37,8 @@ let a: TenantActor;
 let b: TenantActor;
 /** Tenant of a store under mall review (F9). Stores A and B are trusted (review off). */
 let r: TenantActor;
-const editor = { userId: `editor-${run}`, role: "content_manager" };
-const analyst = { userId: `analyst-${run}`, role: "analyst" };
+const editor = { userId: `editor-${run}`, access: accessFor("staff", BUILTIN_ROLES.content_manager) };
+const analyst = { userId: `analyst-${run}`, access: accessFor("staff", BUILTIN_ROLES.analyst) };
 
 const form = (extra: Record<string, unknown> = {}) => ({ name: { uz: `Jinsi ${run}` }, description: {}, price: "349 000", ...extra });
 

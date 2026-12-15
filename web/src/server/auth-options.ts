@@ -75,6 +75,7 @@ export function createAuth(area: StaffArea, prisma: PrismaClient, env: AuthEnv) 
       additionalFields: {
         // input: false -> a client can never send its own role.
         role: { type: "string", input: false, required: false },
+        roleId: { type: "string", input: false, required: false },
         authzVersion: { type: "number", input: false, required: false },
       },
     },

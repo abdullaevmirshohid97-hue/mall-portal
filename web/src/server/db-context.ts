@@ -4,7 +4,7 @@ export type DbContext = {
   userId: string | null;
   /** Stores the user is a member of (from store_members, never from request input). */
   storeIds: string[];
-  /** Mall staff (superadmin, content manager, analyst) see all stores. */
+  /** Mall staff (superadmin and staff of any role) see all stores. */
   isMallStaff: boolean;
 };
 

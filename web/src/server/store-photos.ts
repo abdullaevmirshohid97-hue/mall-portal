@@ -9,7 +9,7 @@ import { Prisma } from "@/generated/prisma/client";
 import type { FieldErrors, LocalizedText } from "@/lib/catalog";
 import { MAX_STORE_PHOTOS } from "@/lib/images";
 import { parseReviewNote } from "@/lib/moderation";
-import { canCatalog } from "@/lib/permissions";
+import { canReview } from "@/lib/permissions";
 import { infoEditable } from "@/lib/store-perms";
 import type { Actor } from "./catalog";
 import { withDbContext } from "./db";
@@ -203,7 +203,7 @@ export async function moveStorePhotoFirst(a: PhotoActor, photoId: unknown): Prom
 // ------------------------------------------------------------ mall review
 
 /** Reviewing changes what customers see: the same right as reviewing products. */
-const mayReview = (a: Actor) => canCatalog(a.role, "edit");
+const mayReview = (a: Actor) => canReview(a.access);
 
 export type PhotoQueueItem = StorePhotoRecord & { store: { id: string; name: LocalizedText; unit: string | null } };
 

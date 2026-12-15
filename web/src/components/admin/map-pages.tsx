@@ -9,7 +9,7 @@ import { MapEditor, OpenDraftButton } from "@/components/map-editor/MapEditor";
 
 async function actor(locale: Locale): Promise<map.Actor> {
   const s = await requireStaff("admin", locale);
-  return { userId: s.userId, role: s.role };
+  return { userId: s.userId, access: s.access };
 }
 
 function Forbidden({ text }: { text: string }) {

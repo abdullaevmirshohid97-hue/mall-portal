@@ -1,10 +1,12 @@
 ## Now
-Phase 4 (Build): Stage 3 released as 0.3.0 (tag v0.3.0, pushed on branch stage-3).
-Next: merge stage-3 into main, then Stage 3E (roles builder + invitations) or Stage 4 (promotions, promo codes, QR).
+Phase 4 (Build), Stage 4 on branch stage-4 (0.4.0 = roles builder 3E + promotions, promo codes, QR); PR #3 (stage-3 → main) waits for the developer's merge.
+E1 (roles table, staff kind, checks from the role) done and tested, waiting for commit. Next: E2 admin UI, E3 invite links, then Stage 4 A–D.
 
 ## Open
 - [ ] Set TELEGRAM_BOT_USERNAME when the mall creates the bot (#80); the bot must answer /start store-<slug> (Stage 6 B)
-- [ ] Stage 3E (next release): roles builder + staff invitations (F48)
+- [ ] Stage 4 E2: admin "Xodimlar va rollar" (roles and staff); menu and home cards hide sections the role cannot open; home title says "Superadmin paneli" to every role
+- [ ] Stage 4 E3: one-time invite links (72 h), replaces staff:create except for the first superadmin
+- [ ] Stage 4 A–D: promotions, promo codes, QR points, QR analytics
 - [ ] Tune route timings after the pilot (#81: lift wait, escalator/stairs per floor, one-way escalators)
 - [ ] Map editor: refactor its pan/zoom onto the shared useViewport hook
 - [ ] Measure touch timings on a production build (dev numbers: tap→photo 22 ms, swipe 17 ms)
@@ -20,7 +22,6 @@ Next: merge stage-3 into main, then Stage 3E (roles builder + invitations) or St
 - [ ] Decide remaining stack proposals: Tailwind UI, aiogram, media on volume, monitoring (OPEN_QUESTIONS #34)
 - [ ] RESEARCH part 2: map editor approach, bot library, similar products
 - [ ] Configure the reverse proxy to set X-Real-IP to the real client IP (rate limit and session IP depend on it)
-- [ ] Stage 3 invitations: replace the staff:create bootstrap password with an invite link and a forced password set
 - [ ] Public store page: pagination or "load more" (now capped at 240 products per page)
 - [ ] Ask the customer #65 (what mall review covers; price edits live; keep the old version visible while pending?)
 - [ ] Retake the cabinet product screenshots with the review states for the README
@@ -32,6 +33,7 @@ Next: merge stage-3 into main, then Stage 3E (roles builder + invitations) or St
 - [ ] 6. Reflect: PORTFOLIO.md, ai-log/PROGRESS.md
 
 ## Done
+- [x] Stage 4 E1: roles table, users.role = superadmin/staff/tenant, built-in content_manager and analyst roles, permission checks read from the role on every request (stage-4)
 - [x] Stage 3 released: map editor, map versions, public map, multi-floor routes, phone QR, Telegram button, interior photos (0.3.0)
 - [x] Phase 3. Planning: detailed PRD, ARCHITECTURE, STAGES, decisions, project README (0.0.0)
 - [x] Phase 2. Research: docs/RESEARCH.md (0.0.0)

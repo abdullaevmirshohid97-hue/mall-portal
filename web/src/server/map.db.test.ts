@@ -2,6 +2,7 @@
 // The map has one draft and one published version at most, so the test moves
 // the existing map rows aside (temp tables on the owner connection) and puts
 // them back afterwards.
+import { BUILTIN_ROLES, NO_ACCESS, SUPERADMIN_ACCESS, accessFor } from "@/lib/permissions";
 import "dotenv/config";
 import { randomUUID } from "node:crypto";
 import { Client } from "pg";
@@ -14,10 +15,10 @@ import { checkDraft, getEditorState, listVersions, openDraft, publishDraft, save
 
 const owner = new Client({ connectionString: process.env.MIGRATION_DATABASE_URL });
 const run = randomUUID().slice(0, 8);
-const boss: Actor = { userId: `boss-${run}`, role: "superadmin" };
-const editor: Actor = { userId: `editor-${run}`, role: "content_manager" };
-const analyst: Actor = { userId: `analyst-${run}`, role: "analyst" };
-const tenant: Actor = { userId: `tenant-${run}`, role: "tenant" };
+const boss: Actor = { userId: `boss-${run}`, access: SUPERADMIN_ACCESS };
+const editor: Actor = { userId: `editor-${run}`, access: accessFor("staff", BUILTIN_ROLES.content_manager) };
+const analyst: Actor = { userId: `analyst-${run}`, access: accessFor("staff", BUILTIN_ROLES.analyst) };
+const tenant: Actor = { userId: `tenant-${run}`, access: NO_ACCESS };
 let storeId = "";
 
 function docWith(storeLinked: boolean): MapDoc {

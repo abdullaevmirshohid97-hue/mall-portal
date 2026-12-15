@@ -5,7 +5,7 @@ import "server-only";
 import { Prisma } from "@/generated/prisma/client";
 import type { FieldErrors, LocalizedText } from "@/lib/catalog";
 import { parseReviewNote } from "@/lib/moderation";
-import { canCatalog } from "@/lib/permissions";
+import { canReview } from "@/lib/permissions";
 import { productPublishGaps, type PublishGap } from "@/lib/products";
 import type { Actor } from "./catalog";
 import { withDbContext } from "./db";
@@ -22,7 +22,7 @@ const NOT_PENDING: ReviewResult = { ok: false, errors: { _form: "notPending" } }
 const ctx = (a: Actor) => ({ userId: a.userId, storeIds: [], isMallStaff: true });
 const json = (value: unknown) => JSON.parse(JSON.stringify(value)) as Prisma.InputJsonValue;
 /** Reviewing changes what customers see: the same right as editing the catalog. */
-const mayReview = (a: Actor) => canCatalog(a.role, "edit");
+const mayReview = (a: Actor) => canReview(a.access);
 
 const queueSelect = {
   id: true,

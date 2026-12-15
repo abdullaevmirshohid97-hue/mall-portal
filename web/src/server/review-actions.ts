@@ -17,7 +17,7 @@ export type ReviewFormState = {
 
 async function actor() {
   const s = await getStaffSession("admin");
-  return s ? { userId: s.userId, role: s.role } : null;
+  return s ? { userId: s.userId, access: s.access } : null;
 }
 
 const str = (fd: FormData, key: string) => {

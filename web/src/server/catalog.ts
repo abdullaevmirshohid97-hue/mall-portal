@@ -15,14 +15,15 @@ import {
   type LocalizedText,
   type StoreInput,
 } from "@/lib/catalog";
-import { canCatalog, type CatalogAction } from "@/lib/permissions";
+import { canCatalog, type Access, type CatalogAction } from "@/lib/permissions";
 import { logoUrl } from "@/lib/images";
 import { LOGO_LIMITS, inspectImage, mediaQueueLength, removeLogoFiles, writeLogoFiles } from "./media";
 import { randomUUID } from "node:crypto";
 import { DEFAULT_STORE_PERMS, parseStorePerms, storePermsSelect, type StorePerms } from "@/lib/store-perms";
 import { withDbContext, type DbContext } from "./db";
 
-export type Actor = { userId: string; role: string };
+/** A signed-in admin user; access comes from the session (their role row), never from a form. */
+export type Actor = { userId: string; access: Access };
 export type ActionResult = { ok: true; id: string } | { ok: false; errors: FieldErrors; missing?: CardItem[] };
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -36,7 +37,7 @@ function contextFor(actor: Actor): DbContext {
 }
 
 function allowed(actor: Actor, action: CatalogAction) {
-  return canCatalog(actor.role, action);
+  return canCatalog(actor.access, action);
 }
 
 type Tx = Parameters<Parameters<typeof withDbContext>[1]>[0];

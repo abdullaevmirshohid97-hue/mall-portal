@@ -18,7 +18,7 @@ async function guard(request: Request) {
   if (!takeToken(`logo:${session.userId}`, LOGO_CHANGES_PER_10_MIN, 10 * 60_000)) {
     return { error: json(429, { ok: false, error: "tooMany" }, { "Retry-After": "60" }) };
   }
-  return { actor: { userId: session.userId, role: session.role } };
+  return { actor: { userId: session.userId, access: session.access } };
 }
 
 function answer(result: ActionResult) {

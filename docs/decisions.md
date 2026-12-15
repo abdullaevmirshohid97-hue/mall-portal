@@ -10,6 +10,16 @@ Why: <the reason, with the number or evidence that settled it>
 Rejected: <alternatives and why not>
 Revisit when: <the condition that would change it>
 -->
+## 2026-12-15 — Roles builder: staff kind in the enum, permissions in a roles table; some powers stay superadmin-only
+Why: RLS only needs "mall staff or not" (`app.is_mall_staff`), so the database enum becomes a kind (`superadmin`, `staff`, `tenant`) and what a staff member may do lives in `roles.sections` (section → none/view/edit), read on every request (no cookie cache), so an edited role applies at once. The old `content_manager` and `analyst` become two built-in roles with the same rights as before. ASSUMPTION (developer to confirm): map publish, delete, the store permission matrix and staff/roles management stay superadmin-only, as decided for #66 ("putting anything live is the superadmin's call").
+Rejected: one enum value per role (needs a migration for every new role, which is what F48 forbids); free-form permission strings (typos grant nothing silently and cannot be listed in the UI).
+Revisit when: the mall wants to hand publishing or staff management to a non-superadmin role, or store-side roles (F44, Stage 12) need actions that do not fit view/edit.
+
+## 2026-12-15 — 3E and Stage 4 ship together as 0.4.0; invitations are copy-a-link; mall side first
+Why: the developer chose all three (2026-12-15). One release keeps the planned version numbers (Stage 5 = 0.5.0). No email or SMS provider is chosen yet (#37), so the superadmin copies a one-time link (72 hours) and sends it by any channel; opening the link only shows a page, a button sets the password (AGENTS.md: a link must not act just by being opened). Store-side roles (F44) use the same tables but get their UI with the till in Stage 12.
+Rejected: two releases (shifts every later stage number); email invitations (needs provider research and secrets first); store-side roles now (about one more day, most permissions would have nothing to control yet).
+Revisit when: an email/SMS provider is chosen, or the mall asks for store staff accounts before Stage 12.
+
 ## 2026-12-15 — Stage 3 "pilot floor created in the editor" is accepted with the seeded demo map
 Why: the developer decided (override of the STAGES.md wording). The published map v1 has 3 floors with 18 store zones each, all linked; the drawing came from `scripts/seed-demo-map.mts` as a draft, the superadmin checked and published it in the admin editor. The map document, geometry and pre-publish checks have unit tests (`web/src/lib/map/map.test.ts`); the editor's drawing UI itself has no automated test, only manual checks and screenshots (stage3a-*).
 Rejected: drawing floor 1 again by hand before the release (about 20–30 minutes; proves the "no developer needed" goal end to end, the only gap it closes is a manual walk through the drawing UI, which was already done while building Stage 3A).
