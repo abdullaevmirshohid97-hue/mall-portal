@@ -102,7 +102,8 @@
         "walk": "Идите {m} м на {side, select, north {север} east {восток} south {юг} other {запад}}",
         "ride": "{up, select, yes {Поднимитесь} other {Спуститесь}} на {to} этаж: {via, select, lift {лифт} escalator {эскалатор} other {лестница}}, {side, select, north {северная сторона} east {восточная сторона} south {южная сторона} center {в центре} other {западная сторона}}",
         "arrive": "Вы на месте: {name} · {unit}"
-      }
+      },
+      "interior": "Внутри магазина"
     }
   },
   "admin": {

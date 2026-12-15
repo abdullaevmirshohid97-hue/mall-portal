@@ -1,9 +1,8 @@
 ## Now
 Phase 4 (Build), Stage 3 on branch stage-3 (pushed): map, routes and review fixes are done; hooks and /health version fixed today.
-Next: store interior photos (F51, #82), then release 0.3.0; roles builder + invitations (E) move to the next release.
+Next: check Stage 3 "done" criteria, then release 0.3.0; roles builder + invitations (E) move to the next release.
 
 ## Open
-- [ ] Stage 3 F51: interior photo gallery in the map store panel (tap = full screen)
 - [ ] Set TELEGRAM_BOT_USERNAME when the mall creates the bot (#80); the bot must answer /start store-<slug> (Stage 6 B)
 - [ ] Stage 3E (next release): roles builder + staff invitations (F48)
 - [ ] Tune route timings after the pilot (#81: lift wait, escalator/stairs per floor, one-way escalators)
@@ -37,6 +36,7 @@ Next: store interior photos (F51, #82), then release 0.3.0; roles builder + invi
 - [ ] 6. Reflect: PORTFOLIO.md, ai-log/PROGRESS.md
 
 ## Done
+- [x] F51 map: interior photo strip in the store panel, tap = full screen with swipe and zoom (stage-3)
 - [x] F51 admin: interior photos in the moderation queue (approve / send back with a reason), count on the admin home card (stage-3)
 - [x] F51 cabinet: "Do'kon rasmlari" section — upload with progress, review state and reason, make first, delete (stage-3)
 - [x] F51 database: store_photos with per-photo review, RLS, guard trigger, max 6 (stage-3)
