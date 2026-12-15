@@ -90,7 +90,10 @@
       "onlyLift": "Faqat lift (aravacha bilan)",
       "summary": "≈ {min} daqiqa · {m} m",
       "noRoute": "Bu do'konga yo'l topilmadi: xaritada yo'lak ulanmagan.",
-      "phoneQr": { "title": "Telefonga olish", "hint": "Telefon kamerasi bilan skanerlang: shu yo'l telefoningizda ochiladi, ilova kerak emas." },
+      "phoneQr": {
+        "title": "Telefonga olish",
+        "hint": "Telefon kamerasi bilan skanerlang: shu yo'l telefoningizda ochiladi, ilova kerak emas."
+      },
       "startType": {
         "entrance": "Kirish",
         "qr": "QR nuqta"
@@ -276,7 +279,8 @@
       "categories": "Kategoriyalar",
       "map": "Xarita",
       "security": "Xavfsizlik",
-      "moderation": "Moderatsiya"
+      "moderation": "Moderatsiya",
+      "photos": "Do'kon rasmlari"
     },
     "quick": {
       "product": "Tovar",
@@ -643,5 +647,23 @@
     "openEditor": "Ochish",
     "fromThis": "Shundan qoralama",
     "back": "← Muharrir"
+  },
+  "storePhotos": {
+    "title": "Do'kon rasmlari",
+    "intro": "Do'koningiz ichidan rasmlar: xaridor xaritada do'konni bosganda ko'radi. Birinchi rasm birinchi chiqadi.",
+    "reviewNotice": "Yangi rasm markaz tekshiruvidan keyin saytda chiqadi.",
+    "readOnly": "Do'kon ma'lumotini o'zgartirish markaz tomonidan o'chirilgan.",
+    "empty": "Hali rasm yo'q.",
+    "first": "Birinchi",
+    "makeFirst": "Birinchi qilish",
+    "reason": "Sabab",
+    "status": {
+      "pending": "Tekshiruvda",
+      "published": "Saytda",
+      "rejected": "Qaytarildi"
+    },
+    "errors": {
+      "photoLimit": "Rasmlar soni chegarasiga yetdi: avval birini o'chiring."
+    }
   }
 }

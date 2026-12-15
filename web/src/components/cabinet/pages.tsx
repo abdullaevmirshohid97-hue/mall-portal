@@ -6,15 +6,17 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 import { pickText } from "@/lib/catalog";
-import { qualityOf } from "@/lib/images";
+import { MAX_STORE_PHOTOS, qualityOf } from "@/lib/images";
 import type { Locale } from "@/lib/routing";
 import * as products from "@/server/products";
+import { listStorePhotos, photoActor } from "@/server/store-photos";
 import { getTenant, tenantActor, type TenantContext } from "@/server/tenant";
 import { requireStaff } from "@/components/staff/require-staff";
 import { ContextCard, WorkNav, WorkShell, type NavKey } from "@/components/work/WorkShell";
 import { visibleSections, type GatedSection } from "@/lib/store-perms";
 import { ProductDrawer } from "./ProductDrawer";
 import { ProductGrid, type GridItem } from "./ProductGrid";
+import { StorePhotos } from "./StorePhotos";
 
 /** Session + store, or a redirect to the login page. */
 async function requireTenant(locale: Locale): Promise<TenantContext> {
@@ -125,6 +127,25 @@ export async function CabinetHomeBody({ locale }: { locale: Locale }) {
       </div>
       <p className="mt-6 text-sm text-ink-3">{t("home.soonSales")}</p>
     </section>
+  );
+}
+
+// ------------------------------------------------------------ store photos
+
+/** Interior photos of the store (F51): upload, order, review state. */
+export async function StorePhotosBody({ locale }: { locale: Locale }) {
+  const tenant = await requireTenant(locale);
+  const w = await getTranslations("work");
+  const actor = photoActor(tenant);
+  if (!actor) return <NoStore text={w("noStore")} />;
+  const photos = await listStorePhotos(actor);
+  return (
+    <StorePhotos
+      photos={photos.map((ph) => ({ id: ph.id, status: ph.status, reviewNote: ph.reviewNote, widths: ph.widths, width: ph.width, height: ph.height }))}
+      max={MAX_STORE_PHOTOS}
+      canEdit={actor.canEditInfo}
+      underReview={actor.requiresReview}
+    />
   );
 }
 

@@ -3,7 +3,8 @@ Phase 4 (Build), Stage 3 on branch stage-3 (pushed): map, routes and review fixe
 Next: store interior photos (F51, #82), then release 0.3.0; roles builder + invitations (E) move to the next release.
 
 ## Open
-- [ ] Stage 3: store interior photos (F51) — store_photos table, cabinet upload, gallery in the map panel (#82)
+- [ ] Stage 3 F51: interior photos in the admin moderation queue (approve / send back with a reason)
+- [ ] Stage 3 F51: interior photo gallery in the map store panel (tap = full screen)
 - [ ] Set TELEGRAM_BOT_USERNAME when the mall creates the bot (#80); the bot must answer /start store-<slug> (Stage 6 B)
 - [ ] Stage 3E (next release): roles builder + staff invitations (F48)
 - [ ] Tune route timings after the pilot (#81: lift wait, escalator/stairs per floor, one-way escalators)
@@ -37,6 +38,8 @@ Next: store interior photos (F51, #82), then release 0.3.0; roles builder + invi
 - [ ] 6. Reflect: PORTFOLIO.md, ai-log/PROGRESS.md
 
 ## Done
+- [x] F51 cabinet: "Do'kon rasmlari" section — upload with progress, review state and reason, make first, delete (stage-3)
+- [x] F51 database: store_photos with per-photo review, RLS, guard trigger, max 6 (stage-3)
 - [x] "Telegramda ochish" button on the store page and the map panel (t.me/<bot>?start=store-<slug>), hidden while TELEGRAM_BOT_USERNAME is empty (stage-3)
 - [x] "Telefonga olish" QR in the map route panel (kiosk, tablet, desktop); /map?store=…&from=…[&lift=1] opens the route by itself on the phone (stage-3)
 - [x] /health reads the version from the root VERSION file (was web/package.json, showed 0.1.0 after 0.2.0) (stage-3)

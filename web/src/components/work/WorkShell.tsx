@@ -15,6 +15,7 @@ export type NavKey =
   | "home"
   | "sales"
   | "products"
+  | "photos"
   | "stock"
   | "promotions"
   | "orders"
@@ -39,6 +40,7 @@ function navFor(area: StaffArea, locale: Locale): NavGroup[] {
         items: [
           { key: "sales", icon: "till", shortcut: "S" },
           { key: "products", href: `${p}/products`, icon: "box", shortcut: "T" },
+          { key: "photos", href: `${p}/photos`, icon: "photo" },
           { key: "stock", icon: "warehouse" },
           { key: "promotions", icon: "tag", shortcut: "A" },
           { key: "orders", icon: "cart" },
