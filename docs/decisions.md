@@ -10,6 +10,10 @@ Why: <the reason, with the number or evidence that settled it>
 Rejected: <alternatives and why not>
 Revisit when: <the condition that would change it>
 -->
+## 2026-12-15 — Stage 3 "pilot floor created in the editor" is accepted with the seeded demo map
+Why: the developer decided (override of the STAGES.md wording). The published map v1 has 3 floors with 18 store zones each, all linked; the drawing came from `scripts/seed-demo-map.mts` as a draft, the superadmin checked and published it in the admin editor. The map document, geometry and pre-publish checks have unit tests (`web/src/lib/map/map.test.ts`); the editor's drawing UI itself has no automated test, only manual checks and screenshots (stage3a-*).
+Rejected: drawing floor 1 again by hand before the release (about 20–30 minutes; proves the "no developer needed" goal end to end, the only gap it closes is a manual walk through the drawing UI, which was already done while building Stage 3A).
+Revisit when: the mall's real floor plans arrive — then the mall's staff draw the real floors in the editor, and that is the real acceptance test.
 
 ## 2026-12-15 — Store interior photos: own table with a per-photo review status, gated by "edit info"
 Why: F51 with the ASSUMPTION from #82 (up to 6 photos, uploaded from the cabinet, mall review). Photos belong to the store card, so the "canEditInfo" switch (and content mode not "mall") decides, not "canEditCatalog". Each photo is reviewed on its own (pending / published / rejected + reason), so one bad photo does not take the others off the site. The store_photos_guard trigger repeats the rules (no self-approval, no review note by the store, file facts immutable, max 6), and uploads of one store are serialized with a transaction advisory lock: a tenant may not lock the stores row (its RLS UPDATE policy is staff only).

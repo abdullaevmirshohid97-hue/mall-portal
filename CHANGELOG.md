@@ -17,6 +17,29 @@ Source: <who asked>, <date> (<their words or the reason>)
 Then: git tag -a vX.Y.Z -m "Short description" && git push --tags
 -->
 
+## 2026-12-15 — Stage 3: map editor, public map, routes, phone QR, interior photos (0.3.0)
+Source: developer, 2026-12-15 ("Demo xarita yetarli, decisions.md ga yoz va 0.3.0 relizini boshla")
+
+### Added
+- Map document schema with plane geometry and pre-publish checks: unlinked, overlapping and corridor-detached zones.
+- Map versions in the database: draft, save with a revision check, publish by the superadmin only, open a draft from an old version, audit.
+- Admin map editor: floors, building outline, zones (rectangle, polygon), lifts, stairs, escalators, markers, corridor network, undo/redo, scale in metres, north.
+- Demo pilot map seed (`npm run demo:map`): 3 floors with invented stores, created as a draft for the superadmin to check and publish.
+- Public interactive map: floor switcher, store panel with logo, number, products and interior photos, pinch zoom on the phone, category by floor (F50).
+- Multi-floor route (Dijkstra) through lifts, stairs and escalators: up to 2 variants, plain-language steps with side, metres and minutes, "only lift" option.
+- "Telefonga olish" QR in the route panel: `/map?store=…&from=…[&lift=1]` opens the same route on the phone by itself.
+- "Telegramda ochish" button on the store page and the map panel (`t.me/<bot>?start=store-<slug>`), hidden while `TELEGRAM_BOT_USERNAME` is empty.
+- Store interior photos (F51): up to 6 per store in the cabinet, mall review in the admin queue, a gallery in the map panel; RLS and a guard trigger in the database.
+
+### Changed
+- Roles builder and staff invitations (Stage 3E, F48) move to the next release.
+- Admin photo strip takes an aspect ratio, so interior photos are shown 4:3 instead of cropped to 4:5.
+
+### Fixed
+- `/health` reported 0.1.0 after the 0.2.0 release: the version now comes from the root `VERSION` file.
+- docs_check hook warned on "git commit" inside grep or echo text and missed commits whose heredoc held an apostrophe; it now reacts only to real git commit/push, in Bash and PowerShell.
+- Independent review of the map: the store page no longer loads the whole map; four low findings fixed.
+
 ## 2026-12-14 — Stage 2: stores, catalog, mall review, permissions, public pages (0.2.0)
 Source: developer, 2026-12-14 ("Stage 2 ni tugat, 0.2.0 relizini chiqar")
 

@@ -2,7 +2,7 @@
 
 <p align="center">
   «Poytaxt» savdo majmuasi (Toshkent) uchun raqamli portal: xaridorlarga sayt, markaz xodimlariga superadmin paneli, do'konlarga kabinet.<br>
-  <sub>Versiya 0.2.0 · web · Next.js 16, PostgreSQL 16, Prisma 7, Better Auth</sub>
+  <sub>Versiya 0.3.0 · web · Next.js 16, PostgreSQL 16, Prisma 7, Better Auth</sub>
 </p>
 
 <p align="center"><a href="#2-qism-dasturchilar-uchun">Dasturchilar uchun</a> · Live demo: hali yo'q (Faza 5)</p>
@@ -98,6 +98,40 @@ Dasturchi bergan namunalar asosida: sensorli kassa (chapda menyu, o'rtada rasmli
 
 Yana: variant oynasi (`design-v4-variant.png`), tovar kartasining 4 holati (`design-v4-card.png`). Konsept fayli: `docs/design/concept-v4-store.html`.
 
+## Xarita: muharrir, sayt xaritasi va marshrut (Stage 3)
+
+Superadmin admin panelidagi **Xarita** muharririda qavatlarni chizadi: zonalar (to'rtburchak, ko'pburchak), lift, zina, eskalator, belgilar va yo'laklar tarmog'i; zonani do'konga bog'laydi. Nashrdan oldin tekshiruv bog'lanmagan, ustma-ust va yo'lakka ulanmagan zonalarni ko'rsatadi. Qoralama saytda ko'rinmaydi, nashrni faqat superadmin qiladi, eski versiyadan qoralama ochish mumkin. Hozirgi pilot xarita (3 qavat, har birida 18 ta to'qima do'kon) `npm run demo:map` bilan yaratilgan va muharrirda tekshirilib nashr qilingan.
+
+<table>
+<tr>
+<td width="50%"><img src="docs/screenshots/stage3a-editor-floor1-uz.png" alt="Admin: xarita muharriri, 1-qavat zonalari, asboblar paneli" width="100%"></td>
+<td width="50%"><img src="docs/screenshots/stage3b-publish-dialog-uz.png" alt="Nashr oynasi: tekshiruv natijalari va izoh maydoni" width="100%"></td>
+</tr>
+</table>
+
+Xaridor saytdagi xaritada qavat tanlaydi, do'konni bosadi: panelda logo, raqam, tovarlar va do'kon ichidan rasmlar. Kategoriya tanlansa, qaysi qavatda nechta do'kon borligi chiqadi. "Yo'l" bosilsa — lift, zina yoki eskalator orqali eng qisqa yo'l, qadamlar tomon, metr va daqiqa bilan; "faqat lift" varianti bor.
+
+<table>
+<tr>
+<td width="50%"><img src="docs/screenshots/stage3c-map-store-panel-uz.png" alt="Sayt xaritasi: tanlangan do'kon paneli, logo va tovarlar" width="100%"></td>
+<td width="50%"><img src="docs/screenshots/stage3d-route-floor1-uz.png" alt="Marshrut: 1-qavatdan eskalatorga, qadamlar ro'yxati" width="100%"></td>
+</tr>
+<tr>
+<td><img src="docs/screenshots/stage3c-map-category-uz.png" alt="Kategoriya bo'yicha qavatlar: har qavatda nechta do'kon" width="100%"></td>
+<td><img src="docs/screenshots/stage3d-route-floor3-uz.png" alt="Marshrut: 3-qavatda do'kongacha" width="100%"></td>
+</tr>
+</table>
+
+Kiosk yoki kompyuterda marshrut panelida **"Telefonga olish"** QR kodi chiqadi: telefonda skanerlansa, o'sha yo'l o'zi ochiladi. Do'kon sahifasi va xarita panelida **"Telegramda ochish"** tugmasi (bot nomi `TELEGRAM_BOT_USERNAME` da; bo'sh bo'lsa tugma ko'rinmaydi). Do'kon kabinetida **"Do'kon rasmlari"** bo'limi: 6 tagacha ichki rasm, markaz tasdiqlagandan keyin saytda chiqadi.
+
+<table>
+<tr>
+<td width="40%"><img src="docs/screenshots/stage3-phone-qr-kiosk-uz.png" alt="Kiosk: marshrut paneli va Telefonga olish QR kodi" width="100%"></td>
+<td width="25%"><img src="docs/screenshots/stage3-phone-qr-route-mobile-uz.png" alt="QR skanerlangandan keyin telefonda ochilgan marshrut" width="100%"></td>
+<td width="35%"><img src="docs/screenshots/stage3-cabinet-store-photos-reviewed-uz.png" alt="Kabinet: do'kon rasmlari, Saytda va Qaytarildi holatlari sababi bilan" width="100%"></td>
+</tr>
+</table>
+
 ## Sayt: do'konlar va qidiruv (Stage 2D)
 
 Xaridor `localhost:3000` da do'kon nomini, raqamini yoki turini yozadi — lotin, kirill yoki rus harfida: «Шарқ», "Sharq" va "ШАРК" bir xil natija beradi. Do'konlar ro'yxatida kategoriya bo'yicha filtr, do'kon sahifasida logo, ish vaqti, telefon, Telegram va saytga chiqarilgan tovarlar (chegirma, "Tugagan" belgisi). Tovar rasmiga bosilsa to'liq ekranda ochiladi. Saytda faqat markaz tasdiqlagan tovarlar va nashr qilingan do'konlar ko'rinadi — buni baza (Row Level Security) ham tekshiradi.
@@ -192,7 +226,7 @@ Ma'lumotlar bazasi darajasida ham himoya bor (PostgreSQL Row Level Security): il
 - **Kirish** (`web/src/server/auth*.ts`): Better Auth, admin va kabinet uchun alohida nusxa, TOTP 2FA, rate limit.
 - **Infra** (`infra/`): lokal PostgreSQL uchun Docker Compose.
 - **CI** (`.github/workflows/ci.yml`): lint, unit va DB testlari, migratsiya, build, type check.
-- `GET /health` — `{"status":"ok","version":"0.1.0","db":"ok"}`.
+- `GET /health` — `{"status":"ok","version":"0.3.0","db":"ok"}` (versiya ildizdagi `VERSION` faylidan).
 
 ## Lokal ishga tushirish
 
@@ -204,6 +238,7 @@ docker compose -f infra/docker-compose.dev.yml --env-file infra/.env up -d
 cd web && cp .env.example .env            # ulanishlar, BETTER_AUTH_SECRET, ADMIN_ORIGIN, CABINET_ORIGIN
 npm install && npm run db:deploy
 npm run staff:create -- --email boss@example.uz --name "Ism" --role superadmin
+npm run demo:map                          # ixtiyoriy: 3 qavatli demo xarita qoralamasi (to'qima do'konlar)
 npm run dev                               # http://localhost:3000, http://admin.localhost:3000, http://kabinet.localhost:3000
 npm test && npm run test:db               # unit va DB testlari
 cd .. && python -m unittest discover -s scripts/tests   # hook testlari

@@ -48,9 +48,9 @@ Talab qaysi F-raqamdan kelgani qavsda (`docs/PRD.md` v0.4).
 - **E.** Rollar konstruktori va xodim taklifi (1 kun; kechiksa keyingi relizga, #70) (F48).
 
 **Tayyor deb hisoblanadi:**
-- [ ] pilot 1-qavat 10–15 do'kon bilan muharrirda yaratildi va nashr qilindi
-- [ ] 1-qavatdan 3-qavatdagi do'kongacha marshrut to'g'ri (test bilan); qoralama saytda ko'rinmaydi (test bilan)
-- [ ] VERSION = 0.3.0, CHANGELOG, `git tag -a v0.3.0`
+- [x] pilot 1-qavat 10–15 do'kon bilan muharrirda yaratildi va nashr qilindi (demo seed qoralamasi, superadmin nashr qildi; decisions.md 2026-12-15)
+- [x] 1-qavatdan 3-qavatdagi do'kongacha marshrut to'g'ri (test bilan); qoralama saytda ko'rinmaydi (test bilan)
+- [x] VERSION = 0.3.0, CHANGELOG, `git tag -a v0.3.0`
 
 ### Stage 4 — Aksiyalar, promokod, QR · 0.4.0 · 2 kun
 **Maqsad:** do'kon tovarini aksiyaga qo'yadi; QR nuqtalar ishlaydi va hisoblanadi.
