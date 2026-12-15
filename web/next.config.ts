@@ -1,9 +1,12 @@
 import type { NextConfig } from "next";
 import createNextIntlPlugin from "next-intl/plugin";
+import { readAppVersion } from "./src/server/version";
 
 const withNextIntl = createNextIntlPlugin("./src/i18n/request.ts");
 
 const nextConfig: NextConfig = {
+  // One version source: the repo-root VERSION file, inlined at dev start / build.
+  env: { APP_VERSION: readAppVersion() },
   cacheComponents: true,
   partialPrefetching: true,
   // Product photos go through app/api/cabinet/products/[id]/images (auth first,

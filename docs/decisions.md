@@ -11,6 +11,11 @@ Rejected: <alternatives and why not>
 Revisit when: <the condition that would change it>
 -->
 
+## 2026-12-15 — The app version shown by /health comes only from the repo-root VERSION file
+Why: /health read web/package.json, which the 0.2.0 release did not bump, so it reported 0.1.0 after the release. next.config.ts now reads VERSION once (dev start / build) and inlines it as APP_VERSION; a missing or non-X.Y.Z VERSION fails the build. web/package.json "version" is no longer used by the app.
+Rejected: bumping web/package.json in every release (two files to keep in sync; already forgotten once); reading VERSION from disk at request time (the deployed container may not have the repo root).
+Revisit when: the deploy builds web/ without the repo root in the build context (then pass APP_VERSION as a build arg).
+
 ## 2026-12-15 — Routes: Dijkstra over hand-drawn corridors with costs in seconds; lifts link every floor, escalators and stairs the next floor
 Why: the customer draws corridors by hand (#68), so the graph is small (≈100 nodes per floor) and a plain O(n²) Dijkstra answers in well under 1 ms in the browser — no server call, works on a kiosk offline. Seconds, not metres, let a lift's wait compete fairly with walking: lift 30 s wait + 6 s per floor, escalator 20 s and stairs 28 s per floor (ASSUMPTION, tune after the pilot). On the demo map the south entrance → C-302 route is "north 32 m → central escalator to floor 3 → west 65 m", the customer's own example. Shops are never walked through; a connector near the middle of a floor is called "central".
 Rejected: A* (no gain on a graph this small); routes on the server (a public endpoint to rate-limit, and kiosks need offline); automatic corridors from free space (the customer chose hand-drawn, #68).
