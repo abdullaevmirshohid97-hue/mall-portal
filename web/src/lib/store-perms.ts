@@ -49,6 +49,11 @@ export function catalogEditable(p: StorePerms): boolean {
   return p.canEditCatalog && p.contentMode !== "mall";
 }
 
+/** The store may change its own card (info, interior photos) only if the switch is on and the mall does not run its content alone. */
+export function infoEditable(p: StorePerms): boolean {
+  return p.canEditInfo && p.contentMode !== "mall";
+}
+
 /** Cabinet menu sections a permission can hide. Sections not listed are always shown. */
 export type GatedSection = "sales" | "stock" | "promotions" | "orders";
 

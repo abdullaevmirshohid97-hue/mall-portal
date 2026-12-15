@@ -132,6 +132,7 @@ erDiagram
 | `products` | store_id, nomi, tavsif, narx, chegirma narxi, `mxik_code`, `vat_rate`, `status`, `search_text` | F21; MXIK R2 fiskal chek uchun (F30) |
 | `product_variants` | product_id, o'lcham/rang, qoldiq, SKU | F21 |
 | `product_images` | product_id, fayl yo'li, tartib, alt | F21 |
+| `store_photos` | store_id, holat (pending / published / rejected), rad etish sababi, tartib, o'lcham va WebP kengliklari; do'konga 6 tagacha (trigger), RLS: mehmon faqat nashr qilingan do'konning tasdiqlangan rasmini ko'radi | F51 |
 | `promotions` | store_id, sarlavha, shart, banner, `starts_at`, `ends_at`, `status` | F6; muddat o'tsa worker nofaol qiladi |
 | `promo_codes` | store_id (yoki null = markaz), kod, chegirma, limit, ishlatilgan, muddat | F27 |
 | `floors` | nomi (jsonb), `sort_order`, fon rejasi rasmi, o'lcham | F4, F18; soni cheklanmagan |

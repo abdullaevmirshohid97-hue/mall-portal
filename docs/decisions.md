@@ -11,6 +11,11 @@ Rejected: <alternatives and why not>
 Revisit when: <the condition that would change it>
 -->
 
+## 2026-12-15 — Store interior photos: own table with a per-photo review status, gated by "edit info"
+Why: F51 with the ASSUMPTION from #82 (up to 6 photos, uploaded from the cabinet, mall review). Photos belong to the store card, so the "canEditInfo" switch (and content mode not "mall") decides, not "canEditCatalog". Each photo is reviewed on its own (pending / published / rejected + reason), so one bad photo does not take the others off the site. The store_photos_guard trigger repeats the rules (no self-approval, no review note by the store, file facts immutable, max 6), and uploads of one store are serialized with a transaction advisory lock: a tenant may not lock the stores row (its RLS UPDATE policy is staff only).
+Rejected: reusing product_images with a nullable product_id (mixes two RLS rules in one table); reviewing the whole set at once like product photos (one rejected photo would hide all); counting the limit only in the app (parallel uploads could pass it).
+Revisit when: the customer answers #82 (count, who uploads, review) or stores need more than 6 photos.
+
 ## 2026-12-15 — Pull two small pieces into Stage 3: map-to-phone QR and a Telegram bot button
 Why: developer request (2026-12-15). The phone side already works (/map?store=…&from=<zone> opens the route), so a QR on the store panel is small; the QR opens the website map (no app or bot needed). The bot button is only a t.me deep link with the bot name from .env, hidden while there is no bot.
 Rejected: building the Telegram bot now (Stage 6; bot name and token come from the mall, #80); the full kiosk app now (Stage 5; kiosk technology #59 and OS #61 are open); a "site or bot" choice page before the route (one extra step).

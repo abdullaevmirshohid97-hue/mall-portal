@@ -26,6 +26,8 @@ export type PublicMapStore = {
   categoryIds: string[];
   productCount: number;
   products: PanelProduct[];
+  /** Published interior photos (F51), in the store's order. */
+  photos: PublicPhoto[];
 };
 export type PublicMap = { number: number; doc: MapDoc; stores: PublicMapStore[]; categories: DirectoryCategory[] };
 
@@ -98,6 +100,17 @@ export const getPublicMap = cache(async (): Promise<PublicMap | null> => {
           orderBy: [{ position: "asc" }, { createdAt: "asc" }],
         })
       : [];
+    // Interior photos (F51): RLS shows only published photos of published stores;
+    // the status filter says so here too.
+    const interior = storeIds.length
+      ? await tx.storePhoto.findMany({
+          where: { storeId: { in: storeIds }, status: "published" },
+          select: { id: true, storeId: true, widths: true, width: true, height: true },
+          orderBy: [{ position: "asc" }, { createdAt: "asc" }],
+        })
+      : [];
+    const photosOf = new Map<string, PublicPhoto[]>();
+    for (const { storeId, ...photo } of interior) photosOf.set(storeId, [...(photosOf.get(storeId) ?? []), photo]);
     // First photo of each product is its cover.
     const cover = new Map<string, PublicPhoto>();
     for (const { productId, ...photo } of covers) if (!cover.has(productId)) cover.set(productId, photo);
@@ -124,6 +137,7 @@ export const getPublicMap = cache(async (): Promise<PublicMap | null> => {
           salePriceUzs: p.sale_price_uzs,
           photo: cover.get(p.id) ?? null,
         })),
+        photos: photosOf.get(s.id) ?? [],
       };
     });
 

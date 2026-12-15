@@ -46,6 +46,15 @@ enum MapVersionStatus {
   @@map("map_version_status")
 }
 
+/// Store interior photos (F51): a photo waits for mall review unless review is off.
+enum PhotoStatus {
+  pending
+  published
+  rejected
+
+  @@map("photo_status")
+}
+
 enum ZoneType {
   store
   empty
@@ -186,6 +195,7 @@ model Store {
   zones       Zone[]
   promotions  Promotion[]
   products    Product[]
+  photos      StorePhoto[]
 
   @@map("stores")
 }
@@ -412,4 +422,30 @@ model ProductImage {
 
   @@index([productId, position])
   @@map("product_images")
+}
+
+/// Interior photo of a store (F51; ASSUMPTION #82: up to 6, from the cabinet,
+/// reviewed like product photos). Files: same layout as product photos
+/// (originals/<storeId>/, public/p/<id>/), so /media/p/<id>/<width>.webp serves them.
+model StorePhoto {
+  id         String      @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  storeId    String      @map("store_id") @db.Uuid
+  status     PhotoStatus @default(pending)
+  /// Why the mall refused it (shown in the cabinet); set only by mall staff.
+  reviewNote String?     @map("review_note")
+  position   Int         @default(0)
+  width      Int
+  height     Int
+  bytes      Int
+  /// Format of the uploaded original: jpeg, png or webp.
+  format     String
+  widths     Int[]
+  createdAt  DateTime    @default(now()) @map("created_at")
+  updatedAt  DateTime    @default(now()) @updatedAt @map("updated_at")
+
+  store Store @relation(fields: [storeId], references: [id], onDelete: Cascade)
+
+  @@index([storeId, position])
+  @@index([status, updatedAt])
+  @@map("store_photos")
 }

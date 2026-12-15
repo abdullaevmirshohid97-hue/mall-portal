@@ -7,6 +7,8 @@ export const VARIANT_WIDTHS = [480, 960, 1600, 2560, 3840] as const;
 
 export const MAX_UPLOAD_BYTES = 30 * 1024 * 1024; // ASSUMPTION #51
 export const MAX_IMAGES_PER_PRODUCT = 8; // ASSUMPTION #51
+/** Interior photos per store (F51). ASSUMPTION #82. The store_photos_guard trigger repeats this number. */
+export const MAX_STORE_PHOTOS = 6;
 /** Below this (long side, px) we refuse the photo: it would look blurry even on a phone. */
 export const MIN_LONG_SIDE = 600;
 /** Longest side at most 4 × the shortest (1:4 covers tall banners; strips are refused). */
