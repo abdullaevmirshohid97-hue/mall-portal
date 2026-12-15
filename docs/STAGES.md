@@ -81,7 +81,7 @@ Talab qaysi F-raqamdan kelgani qavsda (`docs/PRD.md` v0.4).
 ### Stage 6 — Telegram bot · 0.6.0 · 2 kun
 **Maqsad:** bot sayt bilan bitta bazadan ishlaydi.
 - **A.** Python bot skeleti, webhook, til tanlash (F7).
-- **B.** Do'kon qidirish, aksiyalar, manzil/ish vaqti, aloqa, "Saytni ochish" (F7).
+- **B.** Do'kon qidirish, aksiyalar, manzil/ish vaqti, aloqa, "Saytni ochish" (F7); `/start store-<slug>` — saytdagi "Telegramda ochish" tugmasidan kelgan foydalanuvchiga shu do'kon kartasi (Stage 3 da qo'shilgan tugma).
 - **C.** `/start qr-…` orqali kirish va QR analitikasi (F19).
 - **D.** Ijarachi rejimi: o'z do'koni ma'lumoti va aksiyasi (ruxsatlar bo'yicha) (F8, F29).
 

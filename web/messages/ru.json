@@ -77,6 +77,7 @@
       "openStoreCount": "Страница магазина · {n} товаров",
       "empty": "Карта ещё не опубликована. Скоро появится здесь.",
       "showOnMap": "Показать на карте",
+      "openInTelegram": "Открыть в Telegram",
       "legend": {
         "lift": "Лифт",
         "escalator": "Эскалатор",

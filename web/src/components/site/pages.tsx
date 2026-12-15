@@ -11,6 +11,8 @@ import { matchesWords, MAX_QUERY, queryWords, searchKeyOf } from "@/lib/search";
 import * as publicData from "@/server/public";
 import { storeOnMap } from "@/server/public-map";
 import { ProductTile } from "./ProductTile";
+import { botUsername } from "@/lib/telegram";
+import { TelegramLink } from "./TelegramLink";
 
 function Initials({ name }: { name: string }) {
   const letters = name
@@ -191,6 +193,7 @@ export async function StoreBody({ locale, slug, q }: { locale: Locale; slug: str
   // F4: the button shows only when the store is on the published map (#72).
   const onMap = await storeOnMap(store.id);
   const m = await getTranslations("site.mapPage");
+  const bot = botUsername(process.env.TELEGRAM_BOT_USERNAME);
 
   return (
     <div className="relative z-10 mx-auto max-w-[1360px] px-6 pt-10 pb-16 sm:px-10 lg:px-20">
@@ -212,8 +215,9 @@ export async function StoreBody({ locale, slug, q }: { locale: Locale; slug: str
               ))}
             </p>
             {description && <p className="mt-4 max-w-[640px] leading-relaxed text-ink-2">{description}</p>}
+            <div className="mt-5 flex flex-wrap gap-2">
             {onMap && (
-              <Link href={`/${locale}/map?store=${store.slug}`} className="btn btn-primary mt-5 inline-flex gap-2">
+              <Link href={`/${locale}/map?store=${store.slug}`} className="btn btn-primary inline-flex gap-2">
                 <svg viewBox="0 0 24 24" className="size-4" fill="none" stroke="currentColor" strokeWidth={2} aria-hidden="true">
                   <path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21Z" />
                   <circle cx={12} cy={9.5} r={2.5} />
@@ -221,6 +225,8 @@ export async function StoreBody({ locale, slug, q }: { locale: Locale; slug: str
                 {m("showOnMap")}
               </Link>
             )}
+            {bot && <TelegramLink bot={bot} storeSlug={store.slug} label={m("openInTelegram")} />}
+            </div>
           </div>
         </div>
         <dl className="grid content-start gap-3 text-sm">

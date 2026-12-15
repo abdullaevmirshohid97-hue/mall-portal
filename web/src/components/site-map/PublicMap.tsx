@@ -23,6 +23,7 @@ import { matchesWords, queryWords, searchKeyOf } from "@/lib/search";
 import { FloorArt, type StoreInfo } from "@/components/map/FloorArt";
 import { GlyphIcon } from "@/components/map/icons";
 import { PhoneQr } from "./PhoneQr";
+import { TelegramLink } from "@/components/site/TelegramLink";
 import { fitView, focusView, useViewport } from "@/components/map/useViewport";
 import type { PublicMapStore } from "@/server/public-map";
 
@@ -32,6 +33,8 @@ export type PublicMapProps = {
   stores: PublicMapStore[];
   categories: DirectoryCategory[];
   initial: { store?: string; floor?: string; category?: string; from?: string; lift?: string };
+  /** Mall bot username; null hides "Open in Telegram" (until Stage 6). */
+  bot: string | null;
 };
 
 type Placed = { store: PublicMapStore; floor: Floor; zone: Zone };
@@ -91,6 +94,7 @@ export function PublicMap({
   stores,
   categories,
   initial,
+  bot,
 }: PublicMapProps) {
   const t = useTranslations("site.mapPage");
   const d = useTranslations("site.directory");
@@ -634,6 +638,10 @@ export function PublicMap({
               <p className="mt-3 line-clamp-3 text-sm leading-relaxed text-ink-2">
                 {pickText(sel.store.description, locale)}
               </p>
+            )}
+
+            {!routing && bot && (
+              <TelegramLink bot={bot} storeSlug={sel.store.slug} label={t("openInTelegram")} className="mt-3 min-h-0 px-3.5 py-2 text-sm" />
             )}
 
             {routing && (

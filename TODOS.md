@@ -1,10 +1,10 @@
 ## Now
 Phase 4 (Build), Stage 3 on branch stage-3 (pushed): map, routes and review fixes are done; hooks and /health version fixed today.
-Next: "Telegramda ochish" button, store interior photos (F51, #82), then release 0.3.0; roles builder + invitations (E) move to the next release.
+Next: store interior photos (F51, #82), then release 0.3.0; roles builder + invitations (E) move to the next release.
 
 ## Open
 - [ ] Stage 3: store interior photos (F51) — store_photos table, cabinet upload, gallery in the map panel (#82)
-- [ ] Stage 3 (pulled from Stage 6): "Telegramda ochish" button (t.me/<bot>?start=store-<slug>), bot name from .env, hidden until the bot exists
+- [ ] Set TELEGRAM_BOT_USERNAME when the mall creates the bot (#80); the bot must answer /start store-<slug> (Stage 6 B)
 - [ ] Stage 3E (next release): roles builder + staff invitations (F48)
 - [ ] Tune route timings after the pilot (#81: lift wait, escalator/stairs per floor, one-way escalators)
 - [ ] Map editor: refactor its pan/zoom onto the shared useViewport hook
@@ -37,6 +37,7 @@ Next: "Telegramda ochish" button, store interior photos (F51, #82), then release
 - [ ] 6. Reflect: PORTFOLIO.md, ai-log/PROGRESS.md
 
 ## Done
+- [x] "Telegramda ochish" button on the store page and the map panel (t.me/<bot>?start=store-<slug>), hidden while TELEGRAM_BOT_USERNAME is empty (stage-3)
 - [x] "Telefonga olish" QR in the map route panel (kiosk, tablet, desktop); /map?store=…&from=…[&lift=1] opens the route by itself on the phone (stage-3)
 - [x] /health reads the version from the root VERSION file (was web/package.json, showed 0.1.0 after 0.2.0) (stage-3)
 - [x] docs_check hook: reacts only to real git commit/push (no false alarms on grep/echo, heredoc-safe), covers PowerShell (stage-3)
