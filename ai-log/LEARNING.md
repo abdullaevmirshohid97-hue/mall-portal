@@ -283,7 +283,7 @@
 - **Nega:** Bir qiymat ikki joyda saqlansa, ertami-kechmi ular farq qiladi. Qiymatni build paytida joylash ishlab turgan serverga `VERSION` faylining o'zi kerak emasligini bildiradi (deploy konteynerida repo ildizi bo'lmasligi mumkin). "Fail loudly" — noto'g'ri versiya bilan jim ishlagandan ko'ra build'ning to'xtashi yaxshiroq.
 - **Muqobil:** Har relizda `package.json` ni ham ko'tarish — oddiy, lekin bir marta unutildi. Har so'rovda faylni diskdan o'qish — server faylni topa olmasa, `/health` buziladi.
 - **Tekshiruv savoli:** `VERSION` ni o'zgartirgandan keyin dev serverda yangi versiya ko'rinishi uchun nima qilish kerak va nega?
-- **Holat:** needs review
+- **Holat:** understood (2026-12-15: afzalliklar to'g'ri — har so'rovda disk o'qilmaydi, barcha instansiyalar bir xil versiya, eski build eski qiymatni saqlaydi. Tuzatish: manba endi `package.json` emas, ildizdagi `VERSION`; dev serverda rebuild emas, qayta ishga tushirish yetarli)
 
 ## 2026-12-15 — Holat URL'da: QR havolasi va hydration
 - **Faza / stage:** 4 (Build, stage-3, "Telefonga olish" QR)
