@@ -292,3 +292,11 @@
 - **Muqobil:** Serverda qisqa kod (`/r/AB12`) saqlash — QR kichikroq va analitika osonroq, lekin jadval, muddat va tozalash kerak bo'ladi; QR analitikasi Stage 4 da `src=` parametri bilan keladi.
 - **Tekshiruv savoli:** Nega QR'ni server render paytida emas, brauzerda yasaymiz va `window.location.origin` ni nega oddiy o'zgaruvchiga o'qimadik?
 - **Holat:** needs review
+
+## 2026-12-15 — Server env yoki NEXT_PUBLIC_ env, deep link
+- **Faza / stage:** 4 (Build, stage-3, "Telegramda ochish")
+- **Qaror / vaziyat:** Bot nomi `TELEGRAM_BOT_USERNAME` (server env) da; server komponent uni o'qib, tekshirib (`botUsername()`), tugmaga beradi. Havola — Telegram "deep link": `https://t.me/<bot>?start=store-<slug>`; bot ochilganda `/start store-<slug>` oladi va (Stage 6 da) shu do'konni ko'rsatadi. Nom bo'sh yoki noto'g'ri bo'lsa tugma ko'rinmaydi.
+- **Nega:** `NEXT_PUBLIC_*` qiymatlari **build paytida** brauzer kodiga yozib qo'yiladi — bot nomini o'zgartirish uchun qayta build kerak bo'lardi. Server env esa ishga tushganda o'qiladi. Bot nomi sir emas, lekin bu qoida sirlar uchun ham bir xil: sir hech qachon `NEXT_PUBLIC_` ga qo'yilmaydi. Nom tekshiruvi (`...bot` bilan tugaydi, 5–32 belgi) xato yozilgan sozlama sababli buzuq havola chiqishining oldini oladi.
+- **Muqobil:** `NEXT_PUBLIC_TELEGRAM_BOT` — oddiyroq (klient komponent o'zi o'qiydi), lekin har o'zgarishda rebuild. Bot nomini bazada (admin sozlamalari) saqlash — markaz o'zi o'zgartira oladi, lekin hozir sozlamalar sahifasi yo'q.
+- **Tekshiruv savoli:** Nega `/start` payload'iga do'kon `id` (UUID) emas, `slug` qo'ydik va u qaysi cheklovga (64 belgi) sig'ishi kerak?
+- **Holat:** needs review
