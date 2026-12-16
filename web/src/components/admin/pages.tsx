@@ -20,10 +20,10 @@ import { DeleteForm } from "./DeleteForm";
 import { StoreForm, type StoreFormValues } from "./StoreForm";
 import { StorePermsForm } from "./StorePermsForm";
 
-type Section = "home" | "moderation" | "stores" | "categories" | "map" | "staff" | "security";
+type Section = "home" | "moderation" | "stores" | "categories" | "map" | "promotions" | "staff" | "security";
 
 /** Menu items a role may not open are left out (F48); the server refuses them anyway. */
-const GATED = ["moderation", "stores", "categories", "map", "staff"] as const satisfies readonly NavKey[];
+const GATED = ["moderation", "stores", "categories", "map", "promotions", "staff"] as const satisfies readonly NavKey[];
 
 function hiddenFor(a: Access): NavKey[] {
   const open: Record<(typeof GATED)[number], boolean> = {
@@ -31,6 +31,7 @@ function hiddenFor(a: Access): NavKey[] {
     stores: canCatalog(a, "view"),
     categories: canCatalog(a, "view"),
     map: canMap(a, "view"),
+    promotions: canCatalog(a, "view"),
     staff: canManageStaff(a),
   };
   return GATED.filter((k) => !open[k]);
@@ -65,7 +66,7 @@ export async function AdminFrame({ locale, active, children }: { locale: Locale;
   );
 }
 
-async function session(locale: Locale) {
+export async function session(locale: Locale) {
   const s = await requireStaff("admin", locale);
   return { actor: { userId: s.userId, access: s.access } satisfies catalog.Actor, access: s.access };
 }
@@ -87,7 +88,7 @@ function Meter({ value }: { value: number }) {
   );
 }
 
-function PageHead({ title, action }: { title: string; action?: ReactNode }) {
+export function PageHead({ title, action }: { title: string; action?: ReactNode }) {
   return (
     <div className="flex flex-wrap items-center justify-between gap-4">
       <h1 className="text-2xl font-bold tracking-tight">{title}</h1>

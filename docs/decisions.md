@@ -11,6 +11,16 @@ Rejected: <alternatives and why not>
 Revisit when: <the condition that would change it>
 -->
 
+## 2026-12-16 — Promotions: whole Tashkent days, hidden by RLS after the end, store review via the product switch
+Why: F6 says "muddat o'tsa avtomatik nofaol". Instead of a worker that flips a status, the read policy shows a promotion only while `now()` is inside its dates, so an ended one can never leak even if a job fails; the store and the mall still see it (archive, #74). Days are whole Tashkent days (UTC+5, no DST): a shop owner thinks "until the 31st", not in hours. A store under review (F9) sends new or changed text/dates/banner to the mall; only changing the product list keeps it live (#83 ASSUMPTION). Mall campaigns have no store and need no review (#73 answer). Banners reuse the product photo pipeline (WebP copies, 1600 px minimum).
+Rejected: a pg-boss job that sets `hidden` at the end (one more moving part; a stopped worker would leave old promotions on the site); time of day in the form (more fields, rarely needed).
+Revisit when: the customer wants promotions that start at a given hour, or a separate approval rule for promotions.
+
+## 2026-12-16 — The proxy reads X-Forwarded-Host before Host
+Why: Next renders a server action's redirect target with an internal request (Host = the Node server); with Host only, every action redirect on admin./kabinet. whose path also exists on the site (stores, promotions) rendered the public page. Proved by logging both headers in the proxy.
+Rejected: absolute redirect URLs (Next still renders them in-process, tried); client-side navigation after every action (each form would need its own effect).
+Revisit when: Next forwards the original Host on internal renders, or the app sits behind a proxy that cannot set X-Forwarded-Host.
+
 ## 2026-12-16 — Developer answers: R1 to 0.7.0 then merge to main and go on to R2; deploy only on paper; photos at least 1600 px
 Why: the developer answered P1–P4 and #19, #20, #34, #58, #59, #64 on 2026-12-16. One branch and PR per stage, tags pushed, a report after each push. When R1 (0.7.0) is done I merge it into main myself (the developer allowed it) and continue with R2. No server deploy until the developer deploys; `docs/DEPLOY.md` is kept up to date instead. #58 "only good camera photos": the minimum long side goes from 600 to 1600 px, the old "low quality" line. Bot in Node (grammY), as the accepted #34 assumption said.
 Rejected: keeping 600 px with a warning (the developer wants only good photos); a Python bot (a second language and runtime for one small service).

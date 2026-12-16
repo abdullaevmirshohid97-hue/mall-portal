@@ -8,7 +8,7 @@ import { isLocale } from "@/lib/routing";
 import { MAX_QUERY } from "@/lib/search";
 
 // Home page, design concept v2. Search and the store directory work (Stage 2D);
-// the map and promos come in Stages 3 and 4 and are marked "soon" until then.
+// the map (Stage 3) and promotions (Stage 4) link to their pages.
 export default async function SiteHome({ params }: PageProps<"/[locale]/site">) {
   const { locale } = await params;
   if (!isLocale(locale)) notFound();
@@ -68,7 +68,8 @@ export default async function SiteHome({ params }: PageProps<"/[locale]/site">) 
 
       <ul className="relative z-10 mx-auto grid max-w-[1360px] gap-4 px-6 pb-10 sm:px-10 md:grid-cols-3 lg:px-20">
         {features.map(({ key, color }) => {
-          const ready = key === "stores";
+          const href = { stores: "/stores", map: "/map", promos: "/promotions" }[key];
+          const ready = Boolean(href);
           const body = (
             <>
               <div>
@@ -88,7 +89,7 @@ export default async function SiteHome({ params }: PageProps<"/[locale]/site">) 
           return (
             <li key={key}>
               {ready ? (
-                <Link href={`/${locale}/stores`} className="glass flex h-full items-start justify-between gap-4 rounded-[22px] px-5 py-4 transition hover:-translate-y-0.5">
+                <Link href={`/${locale}${href}`} className="glass flex h-full items-start justify-between gap-4 rounded-[22px] px-5 py-4 transition hover:-translate-y-0.5">
                   {body}
                 </Link>
               ) : (

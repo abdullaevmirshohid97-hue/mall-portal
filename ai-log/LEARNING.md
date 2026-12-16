@@ -332,3 +332,19 @@
 - **Muqobil:** Tokenni ochiq saqlash yoki vaqtinchalik parol berish: soddaroq, lekin bazani o'qigan har kim xodim bo'la oladi, parol esa chatda qoladi.
 - **Tekshiruv savoli:** Nega parolni sekin (scrypt), taklif tokenini esa tez (SHA-256) xeshlash yetarli?
 - **Holat:** needs review
+
+## 2026-12-16 — Muddat tugashini "jadval" emas, RLS hal qiladi
+- **Faza / stage:** 4 (Build, stage-4 A)
+- **Qaror / vaziyat:** Aksiya oxirgi kuni tugagach saytdan o'zi yo'qoladi. Buni har kecha statusni o'zgartiradigan job emas, bazaning o'qish qoidasi (RLS) qiladi: tashrif buyuruvchi faqat `now()` aksiya sanalari ichida bo'lgan qatorni ko'radi.
+- **Nega:** Job to'xtab qolsa, eski aksiya saytda qolib ketardi. Qoida bazada bo'lsa, ilovadagi xato yoki to'xtagan worker ham uni chetlab o'tolmaydi. Kunlar Toshkent vaqtida butun kun: do'konchi "31-gacha" deb o'ylaydi, soat bilan emas.
+- **Muqobil:** pg-boss job bilan `hidden` qilish — qo'shimcha harakatlanuvchi qism.
+- **Tekshiruv savoli:** Nega muddati o'tgan aksiyani yashirishni job emas, RLS siyosatiga topshirdik? Job to'xtasa nima bo'lardi?
+- **Holat:** needs review
+
+## 2026-12-16 — Host sarlavhasi va server action redirect
+- **Faza / stage:** 4 (Build, stage-4 A)
+- **Qaror / vaziyat:** Admin'da yangi do'kon yaratilgach sayt sahifasi ("do'kon topilmadi") ochilardi. Sabab: Next redirect sahifasini ichki so'rov bilan chizadi, unda `Host` = Node serverning o'zi, haqiqiy host faqat `X-Forwarded-Host` da. Proxy endi avval shuni o'qiydi.
+- **Nega:** Taxmin qilmasdan, proxy'ga vaqtincha log qo'yib, ikkala sarlavhani ko'rib isbotladik. URL to'g'ri bo'lsa ham sahifa matnini tekshirish kerak ekan.
+- **Muqobil:** absolyut URL bilan redirect (sinab ko'rildi, ishlamadi) yoki har formada mijoz tomonda navigatsiya.
+- **Tekshiruv savoli:** Production'da nega nginx `X-Forwarded-Host` ni o'zi yozishi shart?
+- **Holat:** needs review

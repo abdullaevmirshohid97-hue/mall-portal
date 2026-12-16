@@ -249,7 +249,13 @@
       "inviteUsed": "Taklif allaqachon ishlatilgan yoki bekor qilingan",
       "short": "Kamida 12 ta belgi",
       "mismatch": "Parollar bir xil emas",
-      "tooMany": "Juda ko'p urinish. Bir necha daqiqadan keyin qayta urinib ko'ring"
+      "tooMany": "Juda ko'p urinish. Bir necha daqiqadan keyin qayta urinib ko'ring",
+      "dateInvalid": "Sana noto'g'ri",
+      "dateOrder": "Oxirgi kun boshlanishdan oldin bo'lmasin",
+      "datePast": "Bu sana o'tib ketgan",
+      "promoTooLong": "Aksiya bir yildan uzun bo'lmasin",
+      "reviewChanged": "Do'kon tekshiruv holati o'zgardi, sahifani yangilang",
+      "notPending": "Bu allaqachon hal qilingan"
     },
     "homeIntro": "Markaz kontentini boshqarish",
     "storesCount": "{count} ta do'kon",
@@ -472,6 +478,14 @@
         "notPending": "Bu rasm allaqachon ko'rib chiqilgan yoki do'kon uni o'chirgan.",
         "notFound": "Bu rasm allaqachon ko'rib chiqilgan yoki do'kon uni o'chirgan."
       }
+    },
+    "promotions": {
+      "title": "Aksiyalar",
+      "count": "{count, plural, one {# ta aksiya kutmoqda} other {# ta aksiya kutmoqda}}",
+      "intro": "Tekshiruvdagi do'konlarning aksiyalari. Sarlavha, shartlar, sanalar va bannerni tekshiring: tasdiqlangan aksiya o'z sanalarida saytda chiqadi.",
+      "empty": "Kutayotgan aksiya yo'q",
+      "open": "Batafsil ko'rish",
+      "reasonHint": "Masalan: shartlarda chegirma foizi aniq yozilmagan"
     }
   },
   "perms": {
@@ -772,6 +786,75 @@
         "accepted": "Bu havola allaqachon ishlatilgan. Kirish sahifasidan kiring.",
         "revoked": "Bu taklif bekor qilingan. Superadminga murojaat qiling."
       }
+    }
+  },
+  "promotions": {
+    "title": "Aksiyalar",
+    "new": "Yangi aksiya",
+    "intro": "Tovarlaringizni muddatli chegirmaga qo'ying. Aksiya boshlanish kuni saytda chiqadi va oxirgi kuni tugagach o'zi yo'qoladi.",
+    "empty": "Hozircha aksiya yo'q. Birinchisini yarating.",
+    "archive": "Tugagan aksiyalar",
+    "switchedOff": "Markaz bu do'kon uchun aksiyalar bo'limini o'chirgan.",
+    "createdHint": "Aksiya yaratildi. Endi banner qo'shing — saytda aksiya kartasining rasmi shu bo'ladi.",
+    "sentBack": "Markaz qaytardi: {note}",
+    "reviewNotice": "Do'koningiz markaz tekshiruvida: aksiya markaz tasdiqlagandan keyin saytda chiqadi.",
+    "saveDraft": "Qoralama saqlash",
+    "publish": "Saytga chiqarish",
+    "sendToReview": "Tekshiruvga yuborish",
+    "savedLive": "Saqlandi. Aksiya o'z sanalarida saytda ko'rinadi.",
+    "savedPending": "Saqlandi va markaz tekshiruviga yuborildi.",
+    "field": {
+      "title": "Sarlavha",
+      "terms": "Shartlar",
+      "termsHint": "Masalan: \"Barcha kurtkalarga 20% chegirma, kassada ko'rsating\"",
+      "from": "Boshlanish kuni",
+      "to": "Oxirgi kun",
+      "toHint": "Shu kun 24:00 gacha amal qiladi (Toshkent vaqti)",
+      "products": "Aksiyadagi tovarlar",
+      "productsHint": "Tovar narxi va chegirma narxi tovar kartasida o'zgartiriladi."
+    },
+    "pickedCount": "{n} ta tanlandi",
+    "noProducts": "Avval tovar qo'shing.",
+    "filterProducts": "Tovarni qidirish",
+    "banner": "Banner",
+    "noBanner": "Banner yo'q. 1600×900 (16:9) rasm tavsiya qilinadi.",
+    "bannerHint": "JPG, PNG yoki WebP · 30 MB gacha · uzun tomoni kamida 1600 px. Eng yaxshisi 16:9.",
+    "addBanner": "Banner yuklash",
+    "replaceBanner": "Bannerni almashtirish",
+    "uploading": "Yuklanmoqda…",
+    "bannerPending": "Yangi banner markaz tekshiruviga yuborildi.",
+    "hide": "Saytdan olish",
+    "delete": "O'chirish",
+    "deleteConfirm": "Ha, o'chirish",
+    "cancel": "Bekor qilish",
+    "daysLeft": "{n, plural, one {# kun qoldi} other {# kun qoldi}}",
+    "productsCount": "{n} ta tovar",
+    "phase": {
+      "scheduled": "Hali boshlanmagan",
+      "active": "Davom etmoqda",
+      "ended": "Tugagan"
+    },
+    "adminTitle": "Aksiyalar",
+    "adminIntro": "Do'konlarning aksiyalari va markazning umumiy aksiyalari (Black Friday, 11.11 va h.k.). Do'kon aksiyasini markaz tekshiradi yoki saytdan oladi; umumiy aksiyani shu yerda yaratasiz.",
+    "newCampaign": "Markaz aksiyasi",
+    "mallCampaign": "Markaz aksiyasi",
+    "emptyTab": "Bu bo'limda aksiya yo'q.",
+    "storeOwned": "Bu do'kon aksiyasi: matnini do'kon o'zgartiradi. Markaz tekshiradi yoki saytdan oladi.",
+    "tab": {
+      "live": "Amalda",
+      "pending": "Tekshiruvda",
+      "mall": "Markaz aksiyalari",
+      "ended": "Tugagan",
+      "all": "Hammasi"
+    },
+    "siteTitle": "Aksiyalar",
+    "siteIntro": "Savdo markazidagi amaldagi chegirmalar. Har bir aksiya oxirgi kunidan keyin o'zi yo'qoladi.",
+    "siteEmpty": "Hozir amaldagi aksiya yo'q. Keyinroq qarab ko'ring.",
+    "siteGone": "Bu aksiya tugagan yoki hali boshlanmagan.",
+    "siteProducts": "Aksiyadagi tovarlar",
+    "storeStrip": "Do'kon aksiyalari",
+    "errors": {
+      "network": "Internet aloqasi uzildi. Qayta urinib ko'ring."
     }
   }
 }

@@ -42,7 +42,7 @@ function navFor(area: StaffArea, locale: Locale): NavGroup[] {
           { key: "products", href: `${p}/products`, icon: "box", shortcut: "T" },
           { key: "photos", href: `${p}/photos`, icon: "photo" },
           { key: "stock", icon: "warehouse" },
-          { key: "promotions", icon: "tag", shortcut: "A" },
+          { key: "promotions", href: `${p}/promotions`, icon: "tag", shortcut: "A" },
           { key: "orders", icon: "cart" },
         ],
       },
@@ -58,7 +58,7 @@ function navFor(area: StaffArea, locale: Locale): NavGroup[] {
         { key: "stores", href: `${p}/stores`, icon: "store" },
         { key: "categories", href: `${p}/categories`, icon: "grid" },
         { key: "map", href: `${p}/map`, icon: "map", shortcut: "X" },
-        { key: "promotions", icon: "tag" },
+        { key: "promotions", href: `${p}/promotions`, icon: "tag" },
       ],
     },
     {
