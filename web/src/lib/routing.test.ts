@@ -3,6 +3,7 @@ import {
   internalPath,
   localeFromPath,
   pickLocale,
+  requestHost,
   resolveArea,
 } from "./routing";
 
@@ -63,5 +64,17 @@ describe("internalPath", () => {
     // A visitor on the public site typing /uz/admin stays inside "site".
     expect(internalPath("site", "/uz/admin")).toBe("/uz/site/admin");
     expect(internalPath("cabinet", "/uz/admin")).toBe("/uz/cabinet/admin");
+  });
+});
+
+describe("requestHost", () => {
+  const h = (o: Record<string, string>) => ({ get: (n: string) => o[n] ?? null });
+  it("prefers X-Forwarded-Host (Next's own redirect render keeps the real host only there)", () => {
+    expect(requestHost(h({ host: "localhost:3000", "x-forwarded-host": "admin.localhost:3000" }))).toBe("admin.localhost:3000");
+  });
+  it("takes the first value of a list and falls back to Host", () => {
+    expect(requestHost(h({ host: "x", "x-forwarded-host": "kabinet.example.uz, proxy" }))).toBe("kabinet.example.uz");
+    expect(requestHost(h({ host: "example.uz" }))).toBe("example.uz");
+    expect(requestHost(h({}))).toBeNull();
   });
 });

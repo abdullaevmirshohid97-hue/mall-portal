@@ -4,6 +4,7 @@ import {
   internalPath,
   localeFromPath,
   pickLocale,
+  requestHost,
   resolveArea,
 } from "@/lib/routing";
 import { isStaffArea, needsLogin, sessionCookieName } from "@/lib/areas";
@@ -25,7 +26,7 @@ export function proxy(request: NextRequest) {
     return NextResponse.redirect(url);
   }
 
-  const area = resolveArea(request.headers.get("host"));
+  const area = resolveArea(requestHost(request.headers));
   const hasSession = isStaffArea(area) && request.cookies.has(sessionCookieName(area));
   if (needsLogin(area, pathname, hasSession)) {
     const login = request.nextUrl.clone();
