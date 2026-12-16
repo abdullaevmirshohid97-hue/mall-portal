@@ -10,6 +10,8 @@ import { canCatalog, canReview } from "@/lib/permissions";
 import { BANNER_SIZES, daysLeft, lastDay, promotionPhase, tashkentDay, type PromotionPhase } from "@/lib/promotions";
 import { HTML_LANG, type Locale } from "@/lib/routing";
 import * as promos from "@/server/promotions";
+import { codesForPromotion } from "@/server/promo-codes";
+import { formatDiscount } from "@/lib/promo-codes";
 import { deleteMallPromotionAction, deleteStorePromotionAction, hidePromotionAction, hideStorePromotionAction } from "@/server/promotion-actions";
 import { NoStore, requireTenant } from "@/components/cabinet/pages";
 import { PageHead, session } from "@/components/admin/pages";
@@ -462,6 +464,7 @@ export async function SitePromotionBody({ locale, id }: { locale: Locale; id: st
   }
   const title = pickText(p.title, locale);
   const terms = pickText(p.terms, locale);
+  const codeList = await codesForPromotion(p.id);
   return (
     <div className="relative z-10 mx-auto max-w-[1360px] px-6 pt-10 pb-16 sm:px-10 lg:px-20">
       <Link href={`/${locale}/promotions`} className="text-sm font-semibold text-ink-3 hover:text-ink">
@@ -485,6 +488,13 @@ export async function SitePromotionBody({ locale, id }: { locale: Locale; id: st
             {dayRange(locale, p.startsAt, p.endsAt)} · <b className="text-ink">{t("daysLeft", { n: daysLeft(p.endsAt, new Date()) })}</b>
           </p>
           {terms && <p className="leading-relaxed whitespace-pre-line text-ink-2">{terms}</p>}
+          {codeList.map((c) => (
+            <p key={c.code} className="flex flex-wrap items-center gap-2 text-sm">
+              {t("codeLabel")}
+              <span className="rounded-lg border border-dashed border-saffron bg-saffron/10 px-3 py-1.5 font-mono text-base font-extrabold tracking-wider">{c.code}</span>
+              <b>−{formatDiscount(c.kind, c.value)}</b>
+            </p>
+          ))}
         </div>
       </section>
       {p.products.length > 0 && (

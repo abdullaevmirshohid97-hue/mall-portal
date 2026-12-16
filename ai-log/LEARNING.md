@@ -348,3 +348,20 @@
 - **Muqobil:** absolyut URL bilan redirect (sinab ko'rildi, ishlamadi) yoki har formada mijoz tomonda navigatsiya.
 - **Tekshiruv savoli:** Production'da nega nginx `X-Forwarded-Host` ni o'zi yozishi shart?
 - **Holat:** needs review
+
+## 2026-12-16 — Limitni kod emas, baza ushlab turadi (race condition)
+- **Faza / stage:** 4 (Stage 4 B, promokodlar)
+- **Qaror / vaziyat:** Promokod limiti (masalan 3 marta) TypeScript'da "uses < max_uses" deb tekshirilmaydi; ishlatish qatori qo'shilganda trigger kod qatorini qulflaydi (`FOR UPDATE`), tekshiradi va `uses` ni oshiradi; CHECK `uses <= max_uses` oxirgi himoya.
+- **Nega:** Ikki kassir bir soniyada bir kodni yozsa, ikkala so'rov ham "2 ta ishlatilgan, 3 limit" ni ko'radi va ikkalasi o'tadi — limit 4 bo'lib qoladi. Bu "race condition". Qulf so'rovlarni navbatga qo'yadi: ikkinchisi birinchisi tugashini kutadi va yangilangan sonni ko'radi. Test: 10 ta parallel so'rov, limit 3 → aynan 3 tasi o'tdi.
+- **Muqobil:** Ilovada tekshirish (oddiy, lekin parallelda buziladi) yoki `UPDATE ... SET uses = uses + 1 WHERE uses < max_uses` bitta so'rov (bu ham to'g'ri, lekin ishlatish qatori bilan birga atomik bo'lishi uchun trigger qulayroq).
+- **Tekshiruv savoli:** Nega "avval sanab ko'r, keyin yoz" usuli ikki kassirda limitni buzadi?
+- **Holat:** needs review
+
+## 2026-12-16 — SECURITY DEFINER trigger: boshqa do'konning qatorini o'zgartirish
+- **Faza / stage:** 4 (Stage 4 B)
+- **Qaror / vaziyat:** Markaz promokodini do'kon kassiri ishlatganda `uses` oshmadi: RLS do'konga markaz qatorini yangilashga ruxsat bermaydi va UPDATE jimgina 0 qatorga tegdi. Trigger funksiyasi `SECURITY DEFINER` (egasi huquqi bilan) va `SET search_path` bilan qilindi.
+- **Nega:** Do'kon markaz kodini o'zgartira olmasligi kerak (foizni 90 ga ko'tarib qo'ymasin), lekin hisoblagich oshishi kerak. Trigger faqat bitta aniq ishni qiladi, shuning uchun unga keng huquq berish xavfsiz; `search_path` qotirilmasa, kimdir o'z sxemasida bir xil nomli funksiya qo'yib uni aldashi mumkin.
+- **Muqobil:** Do'konga markaz kodlarini yangilash huquqini berish (keyin do'kon chegirmani o'zgartirib qo'yishi mumkin) yoki ishlatishni faqat markaz serveri orqali qilish.
+- **Tekshiruv savoli:** RLS UPDATE ni rad etganda nega xato chiqmaydi va buni qanday test bilan ushlaymiz?
+- **Holat:** needs review
+

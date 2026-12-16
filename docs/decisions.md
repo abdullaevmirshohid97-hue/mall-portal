@@ -11,6 +11,11 @@ Rejected: <alternatives and why not>
 Revisit when: <the condition that would change it>
 -->
 
+## 2026-12-16 — Promo codes: the database holds the use limit; codes are unique in the mall and not public
+Why: two cashiers can type the same code at the same second; the redemption trigger locks the code row, checks it and bumps `uses`, and a CHECK keeps `uses <= max_uses` (test: 10 parallel redemptions, limit 3 → exactly 3). A mall-wide unique code means a cashier never has to ask "which store's QISH20?" (ASSUMPTION #84). Codes are not readable by the public; only an active code linked to a visible promotion shows on its page.
+Rejected: checking the limit in TypeScript before the insert (race: both requests see 2 of 3); per-store code namespaces (same text, two discounts); a public "check code" endpoint before online sales exist (lets anyone enumerate codes).
+Revisit when: online checkout arrives (R2) and codes must be applied to an order, or the customer answers #84.
+
 ## 2026-12-16 — Promotions: whole Tashkent days, hidden by RLS after the end, store review via the product switch
 Why: F6 says "muddat o'tsa avtomatik nofaol". Instead of a worker that flips a status, the read policy shows a promotion only while `now()` is inside its dates, so an ended one can never leak even if a job fails; the store and the mall still see it (archive, #74). Days are whole Tashkent days (UTC+5, no DST): a shop owner thinks "until the 31st", not in hours. A store under review (F9) sends new or changed text/dates/banner to the mall; only changing the product list keeps it live (#83 ASSUMPTION). Mall campaigns have no store and need no review (#73 answer). Banners reuse the product photo pipeline (WebP copies, 1600 px minimum).
 Rejected: a pg-boss job that sets `hidden` at the end (one more moving part; a stopped worker would leave old promotions on the site); time of day in the form (more fields, rarely needed).

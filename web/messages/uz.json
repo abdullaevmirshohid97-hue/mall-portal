@@ -255,7 +255,11 @@
       "datePast": "Bu sana o'tib ketgan",
       "promoTooLong": "Aksiya bir yildan uzun bo'lmasin",
       "reviewChanged": "Do'kon tekshiruv holati o'zgardi, sahifani yangilang",
-      "notPending": "Bu allaqachon hal qilingan"
+      "notPending": "Bu allaqachon hal qilingan",
+      "codeFormat": "Kod: lotin harflari, raqam va \"-\", 4–20 belgi",
+      "codeTaken": "Bunday kod savdo markazida allaqachon bor",
+      "percentRange": "Foiz 1 dan 90 gacha",
+      "amountRange": "Summa 1 000 dan 100 000 000 so'mgacha"
     },
     "homeIntro": "Markaz kontentini boshqarish",
     "storesCount": "{count} ta do'kon",
@@ -299,7 +303,8 @@
       "map": "Xarita",
       "security": "Xavfsizlik",
       "moderation": "Moderatsiya",
-      "photos": "Do'kon rasmlari"
+      "photos": "Do'kon rasmlari",
+      "promoCodes": "Promokodlar"
     },
     "quick": {
       "product": "Tovar",
@@ -855,6 +860,89 @@
     "storeStrip": "Do'kon aksiyalari",
     "errors": {
       "network": "Internet aloqasi uzildi. Qayta urinib ko'ring."
+    },
+    "codeLabel": "Promokod:"
+  },
+  "promoCodes": {
+    "title": "Promokodlar",
+    "intro": "Kassada mijoz aytgan promokodni tekshiring va ishlating: chegirma hisoblanadi va qayd qilinadi. O'z promokodingizni yarating; markaz promokodlari ham sizda ishlaydi.",
+    "switchedOff": "Markaz bu do'kon uchun promokodlar bo'limini yoqmagan (ruxsatlar matritsasi).",
+    "new": "Yangi promokod",
+    "newMall": "Markaz promokodi (barcha do'konlarda)",
+    "list": "Promokodlaringiz",
+    "uses": "So'nggi ishlatishlar",
+    "noUses": "Hali ishlatilmagan.",
+    "empty": "Promokod yo'q.",
+    "created": "Promokod yaratildi.",
+    "create": "Yaratish",
+    "mall": "Markaz",
+    "adminTitle": "Promokodlar",
+    "adminIntro": "Do'konlarning va markazning promokodlari: necha marta ishlatilgani va berilgan chegirma. Sizib chiqqan kodni shu yerda o'chirasiz.",
+    "summary": "{used} marta ishlatilgan · {sum} so'm chegirma",
+    "turnOff": "O'chirish",
+    "turnOn": "Yoqish",
+    "field": {
+      "code": "Kod",
+      "codeHint": "Lotin harflari, raqam va \"-\", 4–20 belgi. Masalan QISH20",
+      "kind": "Chegirma turi",
+      "percent": "Foiz (1–90)",
+      "amount": "Summa, so'm",
+      "from": "Boshlanish kuni",
+      "to": "Oxirgi kun",
+      "maxUses": "Limit",
+      "maxUsesHint": "Bo'sh = cheklovsiz",
+      "promotion": "Aksiyaga bog'lash",
+      "promotionHint": "Bog'langan kod aksiya sahifasida ko'rsatiladi va savdo aksiyaga yoziladi",
+      "noPromotion": "Bog'lanmagan (faqat kassada)"
+    },
+    "kind": {
+      "percent": "Foiz",
+      "amount": "Summa"
+    },
+    "col": {
+      "code": "Kod",
+      "store": "Do'kon",
+      "discount": "Chegirma",
+      "days": "Sanalar",
+      "uses": "Ishlatilgan",
+      "given": "Berilgan chegirma",
+      "state": "Holat"
+    },
+    "state": {
+      "active": "Amalda",
+      "scheduled": "Hali boshlanmagan",
+      "ended": "Tugagan",
+      "used": "Limit tugagan",
+      "off": "O'chirilgan"
+    },
+    "till": {
+      "title": "Kassada promokod",
+      "intro": "Mijoz aytgan kodni yozing. Xarid summasini kiritsangiz, chegirma so'mda hisoblanadi.",
+      "code": "Promokod",
+      "order": "Xarid summasi (ixtiyoriy)",
+      "check": "Tekshirish",
+      "use": "Ishlatish",
+      "valid": "{code} amalda: −{discount}.",
+      "discount": "Chegirma: {sum} so'm.",
+      "left": "{n} marta qoldi",
+      "mall": "markaz promokodi",
+      "used": "Promokod ishlatildi va qayd qilindi.",
+      "errors": {
+        "required": "Kodni yozing",
+        "codeUnknown": "Bunday promokod yo'q",
+        "codeNotHere": "Bu promokod boshqa do'konniki",
+        "code_scheduled": "Promokod hali boshlanmagan",
+        "code_ended": "Promokod muddati tugagan",
+        "code_used": "Promokod limiti tugagan",
+        "code_off": "Promokod o'chirilgan",
+        "codeUsedUp": "Promokod limiti tugagan",
+        "codeNotValid": "Promokod hozir amal qilmaydi",
+        "orderInvalid": "Summani raqam bilan yozing",
+        "tooMany": "Juda ko'p urinish. Bir necha daqiqadan keyin qayta urining",
+        "forbidden": "Promokodlar bo'limi yopiq",
+        "unauthorized": "Qayta kiring",
+        "unknown": "Xatolik. Qayta urinib ko'ring"
+      }
     }
   }
 }

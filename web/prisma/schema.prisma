@@ -91,11 +91,13 @@ model User {
   createdAt        DateTime  @default(now()) @map("created_at")
   updatedAt        DateTime  @updatedAt @map("updated_at")
 
-  accessRole        Role?         @relation("UserRole", fields: [roleId], references: [id], onDelete: Restrict)
-  rolesCreated      Role[]        @relation("RoleCreator")
-  invitesSent       Invitation[]  @relation("InviteSender")
-  inviteUsed        Invitation[]  @relation("InviteAccepted")
-  promotionsCreated Promotion[]   @relation("PromotionsCreated")
+  accessRole        Role?             @relation("UserRole", fields: [roleId], references: [id], onDelete: Restrict)
+  rolesCreated      Role[]            @relation("RoleCreator")
+  invitesSent       Invitation[]      @relation("InviteSender")
+  inviteUsed        Invitation[]      @relation("InviteAccepted")
+  promotionsCreated Promotion[]       @relation("PromotionsCreated")
+  promoCodesCreated PromoCode[]       @relation("PromoCodesCreated")
+  promoRedeemed     PromoRedemption[] @relation("PromoRedeemedBy")
   memberships       StoreMember[]
   sessions          Session[]
   accounts          Account[]
@@ -243,13 +245,15 @@ model Store {
   createdAt    DateTime      @default(now()) @map("created_at")
   updatedAt    DateTime      @updatedAt @map("updated_at")
 
-  members     StoreMember[]
-  permissions StorePermission?
-  categories  StoreCategory[]
-  zones       Zone[]
-  promotions  Promotion[]
-  products    Product[]
-  photos      StorePhoto[]
+  members          StoreMember[]
+  permissions      StorePermission?
+  categories       StoreCategory[]
+  zones            Zone[]
+  promotions       Promotion[]
+  products         Product[]
+  photos           StorePhoto[]
+  promoCodes       PromoCode[]
+  promoRedemptions PromoRedemption[]
 
   @@map("stores")
 }
@@ -404,9 +408,10 @@ model Promotion {
   createdAt    DateTime      @default(now()) @map("created_at")
   updatedAt    DateTime      @updatedAt @map("updated_at")
 
-  store     Store?             @relation(fields: [storeId], references: [id], onDelete: Cascade)
-  createdBy User?              @relation("PromotionsCreated", fields: [createdById], references: [id], onDelete: SetNull)
-  products  PromotionProduct[]
+  store      Store?             @relation(fields: [storeId], references: [id], onDelete: Cascade)
+  createdBy  User?              @relation("PromotionsCreated", fields: [createdById], references: [id], onDelete: SetNull)
+  products   PromotionProduct[]
+  promoCodes PromoCode[]
 
   @@index([storeId])
   @@index([status, endsAt])
@@ -528,4 +533,62 @@ model StorePhoto {
   @@index([storeId, position])
   @@index([status, updatedAt])
   @@map("store_photos")
+}
+
+enum PromoKind {
+  percent
+  amount
+
+  @@map("promo_kind")
+}
+
+/// Promo code (F27). store_id null = a mall code, valid in every store.
+model PromoCode {
+  id          String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  storeId     String?   @map("store_id") @db.Uuid
+  promotionId String?   @map("promotion_id") @db.Uuid
+  /// Upper case A-Z, 0-9 and "-", 4-20 characters; unique in the mall.
+  code        String    @unique
+  kind        PromoKind
+  /// Percent (1-90) or whole so'm off (1 000 - 100 000 000).
+  value       Int
+  startsAt    DateTime  @map("starts_at")
+  endsAt      DateTime  @map("ends_at")
+  /// null = no limit.
+  maxUses     Int?      @map("max_uses")
+  /// Moved only by a redemption (trigger).
+  uses        Int       @default(0)
+  active      Boolean   @default(true)
+  createdById String?   @map("created_by_id")
+  createdAt   DateTime  @default(now()) @map("created_at")
+  updatedAt   DateTime  @default(now()) @updatedAt @map("updated_at")
+
+  store       Store?            @relation(fields: [storeId], references: [id], onDelete: Cascade)
+  promotion   Promotion?        @relation(fields: [promotionId], references: [id], onDelete: SetNull)
+  createdBy   User?             @relation("PromoCodesCreated", fields: [createdById], references: [id], onDelete: SetNull)
+  redemptions PromoRedemption[]
+
+  @@index([storeId])
+  @@index([promotionId])
+  @@map("promo_codes")
+}
+
+/// One use of a promo code (at the till now; online orders in R2).
+model PromoRedemption {
+  id           String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  codeId       String   @map("code_id") @db.Uuid
+  storeId      String   @map("store_id") @db.Uuid
+  channel      String   @default("till")
+  orderUzs     Int?     @map("order_uzs")
+  discountUzs  Int?     @map("discount_uzs")
+  redeemedById String?  @map("redeemed_by_id")
+  createdAt    DateTime @default(now()) @map("created_at")
+
+  code       PromoCode @relation(fields: [codeId], references: [id], onDelete: Cascade)
+  store      Store     @relation(fields: [storeId], references: [id], onDelete: Cascade)
+  redeemedBy User?     @relation("PromoRedeemedBy", fields: [redeemedById], references: [id], onDelete: SetNull)
+
+  @@index([codeId])
+  @@index([storeId, createdAt])
+  @@map("promo_redemptions")
 }

@@ -1,13 +1,13 @@
 ## Now
 Phase 4 (Build), Stage 4 on branch stage-4 (0.4.0 = roles builder 3E + promotions, promo codes, QR); PR #3 (stage-3 → main) waits for the developer's merge.
-Stage 4 E1–E3 and A (promotions) done and pushed. Next: B (promo codes), C (QR points), D (QR analytics), independent review, release 0.4.0; then Stage 5–7 and merge R1 into main (developer 2026-12-16).
+Stage 4 E1–E3, A (promotions) and B (promo codes) done and pushed. Next: C (QR points), D (QR analytics), independent review, release 0.4.0; then Stage 5–7 and merge R1 into main (developer 2026-12-16).
 
 ## Open
 - [ ] Set TELEGRAM_BOT_USERNAME when the mall creates the bot (#80); the bot must answer /start store-<slug> (Stage 6 B)
 - [ ] Fix scripts/secrets_patterns.py public-prefix pattern: add a word boundary so names with the prefix inside a word are not flagged; add a hook test
 - [ ] Independent review of Stage 4 E1–E3 (roles, staff page, invitations) before the 0.4.0 release
-- [ ] Stage 4 B–D: promo codes, QR points, QR analytics
-- [ ] Ask the customer #83 (do store promotions go through mall review?)
+- [ ] Stage 4 C–D: QR points, QR analytics
+- [ ] Ask the customer #83 (do store promotions go through mall review?) and #84 (promo code uniqueness, public or not, per-customer limit)
 - [ ] Tune route timings after the pilot (#81: lift wait, escalator/stairs per floor, one-way escalators)
 - [ ] Map editor: refactor its pan/zoom onto the shared useViewport hook
 - [ ] Measure touch timings on a production build (dev numbers: tap→photo 22 ms, swipe 17 ms)
@@ -34,6 +34,7 @@ Stage 4 E1–E3 and A (promotions) done and pushed. Next: B (promo codes), C (QR
 - [ ] 6. Reflect: PORTFOLIO.md, ai-log/PROGRESS.md
 
 ## Done
+- [x] Stage 4 B: promo codes — store and mall codes (percent/amount, dates, limit, link to a promotion), till check and use in the cabinet, admin list with totals and switch-off, active linked code on the promotion page; limit held by the database (stage-4)
 - [x] Stage 4 A: promotions — store promotions on own products, mall campaigns, review, banner, site list/detail/store strip, ended ones hidden by RLS (stage-4)
 - [x] Fix: action redirects on admin./kabinet. rendered the public site page (proxy now reads X-Forwarded-Host) (stage-4)
 - [x] Stage 4 E3: one-time invite links (72 h, hashed token, copy button, revoke); the invited person sets a password with a button, then signs in and turns on 2FA (stage-4)
