@@ -31,7 +31,7 @@ enum ContentMode {
 
 enum PublishStatus {
   draft
-  /// Waiting for mall review (F9); only products use it.
+  /// Waiting for mall review (F9): products and promotions use it.
   pending
   published
   hidden
@@ -91,14 +91,15 @@ model User {
   createdAt        DateTime  @default(now()) @map("created_at")
   updatedAt        DateTime  @updatedAt @map("updated_at")
 
-  accessRole   Role?         @relation("UserRole", fields: [roleId], references: [id], onDelete: Restrict)
-  rolesCreated Role[]        @relation("RoleCreator")
-  invitesSent  Invitation[]  @relation("InviteSender")
-  inviteUsed   Invitation[]  @relation("InviteAccepted")
-  memberships  StoreMember[]
-  sessions     Session[]
-  accounts     Account[]
-  twoFactors   TwoFactor[]
+  accessRole        Role?         @relation("UserRole", fields: [roleId], references: [id], onDelete: Restrict)
+  rolesCreated      Role[]        @relation("RoleCreator")
+  invitesSent       Invitation[]  @relation("InviteSender")
+  inviteUsed        Invitation[]  @relation("InviteAccepted")
+  promotionsCreated Promotion[]   @relation("PromotionsCreated")
+  memberships       StoreMember[]
+  sessions          Session[]
+  accounts          Account[]
+  twoFactors        TwoFactor[]
 
   @@index([roleId])
   @@map("users")
@@ -382,21 +383,46 @@ model Zone {
 }
 
 model Promotion {
-  id        String        @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  storeId   String        @map("store_id") @db.Uuid
-  title     Json
-  terms     Json?
-  bannerUrl String?       @map("banner_url")
-  startsAt  DateTime      @map("starts_at")
-  endsAt    DateTime      @map("ends_at")
-  status    PublishStatus @default(draft)
-  createdAt DateTime      @default(now()) @map("created_at")
-  updatedAt DateTime      @updatedAt @map("updated_at")
+  id           String        @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  /// null = a mall campaign (Black Friday ...); only mall staff write those.
+  storeId      String?       @map("store_id") @db.Uuid
+  /// {"uz": "...", "cy": "...", "ru": "..."}
+  title        Json
+  terms        Json?
+  startsAt     DateTime      @map("starts_at")
+  endsAt       DateTime      @map("ends_at")
+  /// pending = waiting for mall review (F9, ASSUMPTION #83).
+  status       PublishStatus @default(draft)
+  reviewNote   String?       @map("review_note")
+  createdById  String?       @map("created_by_id")
+  /// Banner photo: WebP copies under /media/p/<bannerId>/<width>.webp, like product photos.
+  bannerId     String?       @map("banner_id") @db.Uuid
+  bannerFormat String?       @map("banner_format")
+  bannerWidth  Int?          @map("banner_width")
+  bannerHeight Int?          @map("banner_height")
+  bannerWidths Int[]         @default([]) @map("banner_widths")
+  createdAt    DateTime      @default(now()) @map("created_at")
+  updatedAt    DateTime      @updatedAt @map("updated_at")
 
-  store Store @relation(fields: [storeId], references: [id], onDelete: Cascade)
+  store     Store?             @relation(fields: [storeId], references: [id], onDelete: Cascade)
+  createdBy User?              @relation("PromotionsCreated", fields: [createdById], references: [id], onDelete: SetNull)
+  products  PromotionProduct[]
 
   @@index([storeId])
+  @@index([status, endsAt])
   @@map("promotions")
+}
+
+model PromotionProduct {
+  promotionId String @map("promotion_id") @db.Uuid
+  productId   String @map("product_id") @db.Uuid
+
+  promotion Promotion @relation(fields: [promotionId], references: [id], onDelete: Cascade)
+  product   Product   @relation(fields: [productId], references: [id], onDelete: Cascade)
+
+  @@id([promotionId, productId])
+  @@index([productId])
+  @@map("promotion_products")
 }
 
 /// Append-only (S25): INSERT/SELECT only for db_app, triggers block UPDATE/DELETE/TRUNCATE,
@@ -446,9 +472,10 @@ model Product {
   createdAt    DateTime      @default(now()) @map("created_at")
   updatedAt    DateTime      @updatedAt @map("updated_at")
 
-  store    Store          @relation(fields: [storeId], references: [id], onDelete: Cascade)
-  category Category?      @relation(fields: [categoryId], references: [id], onDelete: SetNull)
-  images   ProductImage[]
+  store      Store              @relation(fields: [storeId], references: [id], onDelete: Cascade)
+  category   Category?          @relation(fields: [categoryId], references: [id], onDelete: SetNull)
+  images     ProductImage[]
+  promotions PromotionProduct[]
 
   @@index([storeId, position])
   @@index([status, updatedAt], map: "products_status_updated_idx")
