@@ -24,6 +24,7 @@ export type NavKey =
   | "stores"
   | "categories"
   | "map"
+  | "qr"
   | "moderation"
   | "security";
 
@@ -60,6 +61,7 @@ function navFor(area: StaffArea, locale: Locale): NavGroup[] {
         { key: "stores", href: `${p}/stores`, icon: "store" },
         { key: "categories", href: `${p}/categories`, icon: "grid" },
         { key: "map", href: `${p}/map`, icon: "map", shortcut: "X" },
+        { key: "qr", href: `${p}/qr`, icon: "qr" },
         { key: "promotions", href: `${p}/promotions`, icon: "tag" },
         { key: "promoCodes", href: `${p}/promo-codes`, icon: "ticket" },
       ],

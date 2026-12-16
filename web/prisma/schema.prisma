@@ -97,6 +97,7 @@ model User {
   inviteUsed        Invitation[]      @relation("InviteAccepted")
   promotionsCreated Promotion[]       @relation("PromotionsCreated")
   promoCodesCreated PromoCode[]       @relation("PromoCodesCreated")
+  qrPointsCreated   QrPoint[]         @relation("QrPointCreatedBy")
   promoRedeemed     PromoRedemption[] @relation("PromoRedeemedBy")
   memberships       StoreMember[]
   sessions          Session[]
@@ -591,4 +592,40 @@ model PromoRedemption {
   @@index([codeId])
   @@index([storeId, createdAt])
   @@map("promo_redemptions")
+}
+
+/// A QR sticker in the mall (F15a, F19): /q/<code> records a scan and opens the
+/// map at the point's zone ("You are here"), the bot, or a page with both.
+model QrPoint {
+  id          String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  /// Printed on the sticker; never changes (trigger).
+  code        String   @unique
+  /// The zone's key in the map document (type qr or entrance).
+  zoneKey     String?  @map("zone_key")
+  label       Json
+  /// site | bot | choice
+  target      String   @default("site")
+  active      Boolean  @default(true)
+  createdById String?  @map("created_by_id")
+  createdAt   DateTime @default(now()) @map("created_at")
+  updatedAt   DateTime @default(now()) @updatedAt @map("updated_at")
+
+  createdBy User?    @relation("QrPointCreatedBy", fields: [createdById], references: [id], onDelete: SetNull)
+  scans     QrScan[]
+
+  @@map("qr_points")
+}
+
+/// One scan of a QR point; no personal data.
+model QrScan {
+  id        String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  pointId   String   @map("point_id") @db.Uuid
+  /// site | bot
+  channel   String
+  createdAt DateTime @default(now()) @map("created_at")
+
+  point QrPoint @relation(fields: [pointId], references: [id], onDelete: Restrict)
+
+  @@index([pointId, createdAt])
+  @@map("qr_scans")
 }

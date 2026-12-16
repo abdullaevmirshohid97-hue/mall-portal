@@ -142,7 +142,8 @@ erDiagram
 | `floors` | nomi (jsonb), `sort_order`, fon rejasi rasmi, o'lcham | F4, F18; soni cheklanmagan |
 | `map_versions` | `status` (draft · published · archived), muallif, nashr vaqti | F18; ommaviy xarita faqat `published` ni ko'radi |
 | `zones` | map_version_id, floor_id, `type` (store · empty · service · entrance · lift · escalator · qr · parking), `polygon` (jsonb nuqtalar), store_id (null bo'lishi mumkin), yorliq | F4, F18 |
-| `qr_points` | zone_id, `code` (`qr-03`), joy nomi, `target` (ask · site · bot) | F19; "Siz shu yerdasiz" nuqtasi |
+| `qr_points` | `code` (stikerda, a–z 0–9 -, 3–32, yagona, o'zgarmaydi — trigger), `zone_key` (e'lon qilingan xarita hujjatidagi qr/entrance zona kaliti; yangi xaritada yo'qolsa admin ogohlantiradi), `label` (3 tilda), `target` site · bot · choice, `active`. Bosilgan havola `[sayt]/q/<code>` (til telefondan). RLS: ommaga faqat faol nuqta, yozish faqat markaz xodimi; ilovada "Xarita" bo'limi huquqi | F15a, F19 |
+| `qr_scans` | point_id, `channel` site · bot, vaqt. Shaxsiy ma'lumot yo'q. Har tashrif buyuruvchi + stiker uchun 10 daqiqada 1 ta hisob (rate limit). Ommaga faqat INSERT (faol nuqtaga), o'qish faqat xodim; qator o'zgarmaydi; skaneri bor nuqta o'chirilmaydi (FK RESTRICT), faqat o'chiriladi (`active=false`) | F19 |
 | `external_profiles` | store_id (null = markaz), `kind` (instagram · telegram · google · yandex), URL | F28 |
 | `change_requests` | store_id, muallif, `entity` + `entity_id`, `payload` (jsonb farq), `status` (pending · approved · rejected), ko'rib chiquvchi, izoh | F9 moderatsiya; tasdiqlangach haqiqiy jadvalga yoziladi |
 | `audit_log` | actor, amal, ob'ekt, oldingi/yangi qiymat (sirlarsiz), IP, vaqt | F11; faqat qo'shiladi |

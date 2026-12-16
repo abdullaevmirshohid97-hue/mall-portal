@@ -365,3 +365,11 @@
 - **Tekshiruv savoli:** RLS UPDATE ni rad etganda nega xato chiqmaydi va buni qanday test bilan ushlaymiz?
 - **Holat:** needs review
 
+## 2026-12-16 — QR: bosilgan havola o'zgarmasligi kerak (redirect qatlami)
+- **Faza / stage:** 4 (Stage 4 C–D, QR nuqtalar)
+- **Qaror / vaziyat:** Stikerga xarita manzili emas, qisqa `/q/<code>` havolasi bosiladi. Server skanerni yozadi va keyin xaritaga ("Siz shu yerdasiz" bilan) yoki botga yo'naltiradi (302 redirect).
+- **Nega:** Stiker devorga yopishtirilgandan keyin uni o'zgartirib bo'lmaydi, lekin xarita, zona, til va maqsad (sayt/bot) o'zgaradi. O'rtadagi redirect qatlami "qayerga" degan savolni serverda qoldiradi. Bonus: har skaner shu yerda hisoblanadi. Hisob 10 daqiqada bir marta (bir odam qayta-qayta yangilasa son shishmasin), IP saqlanmaydi.
+- **Muqobil:** To'g'ridan-to'g'ri `/uz/map?from=...` bosish — oddiy, lekin zona ko'chsa stikerni qayta chop etish kerak, tilni stiker tanlaydi va hisob yo'q.
+- **Tekshiruv savoli:** Nega skanerni xarita sahifasi ochilganda emas, `/q/` redirectda hisoblaymiz?
+- **Holat:** needs review
+

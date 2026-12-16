@@ -11,6 +11,11 @@ Rejected: <alternatives and why not>
 Revisit when: <the condition that would change it>
 -->
 
+## 2026-12-16 — QR stickers print a short /q/<code> link that counts the scan, then redirects
+Why: one printed link must keep working when the map, the zone or the target (site / bot / choice) changes, and every sticker needs its own counter (F19). A redirect route records the scan once (rate limit: 1 per visitor and sticker per 10 min) and sends the visitor to `/<locale>/map?from=<zone>&src=qr-<code>` or to the bot. The language comes from the phone (Accept-Language), not from the sticker. Scans store no IP or user id. The bot (Stage 6) must not count `/start qr-…` again: every count happens at /q/.
+Rejected: printing `/uz/map?from=<zone>` (dead after the zone moves, no counter, fixed language); counting on the map page render (prefetch and reloads inflate it); Google Analytics UTM (needs consent, hard to tie to a sticker; #34 chose our own events).
+Revisit when: several app servers run (move the in-memory scan limiter to Postgres/Redis), or the generic `events` table (F12) is built — then scans can move there.
+
 ## 2026-12-16 — Promo codes: the database holds the use limit; codes are unique in the mall and not public
 Why: two cashiers can type the same code at the same second; the redemption trigger locks the code row, checks it and bumps `uses`, and a CHECK keeps `uses <= max_uses` (test: 10 parallel redemptions, limit 3 → exactly 3). A mall-wide unique code means a cashier never has to ask "which store's QISH20?" (ASSUMPTION #84). Codes are not readable by the public; only an active code linked to a visible promotion shows on its page.
 Rejected: checking the limit in TypeScript before the insert (race: both requests see 2 of 3); per-store code namespaces (same text, two discounts); a public "check code" endpoint before online sales exist (lets anyone enumerate codes).

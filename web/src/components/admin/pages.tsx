@@ -20,10 +20,10 @@ import { DeleteForm } from "./DeleteForm";
 import { StoreForm, type StoreFormValues } from "./StoreForm";
 import { StorePermsForm } from "./StorePermsForm";
 
-type Section = "home" | "moderation" | "stores" | "categories" | "map" | "promotions" | "promoCodes" | "staff" | "security";
+type Section = "home" | "moderation" | "stores" | "categories" | "map" | "qr" | "promotions" | "promoCodes" | "staff" | "security";
 
 /** Menu items a role may not open are left out (F48); the server refuses them anyway. */
-const GATED = ["moderation", "stores", "categories", "map", "promotions", "promoCodes", "staff"] as const satisfies readonly NavKey[];
+const GATED = ["moderation", "stores", "categories", "map", "qr", "promotions", "promoCodes", "staff"] as const satisfies readonly NavKey[];
 
 function hiddenFor(a: Access): NavKey[] {
   const open: Record<(typeof GATED)[number], boolean> = {
@@ -31,6 +31,7 @@ function hiddenFor(a: Access): NavKey[] {
     stores: canCatalog(a, "view"),
     categories: canCatalog(a, "view"),
     map: canMap(a, "view"),
+    qr: canMap(a, "view"),
     promotions: canCatalog(a, "view"),
     promoCodes: canCatalog(a, "view"),
     staff: canManageStaff(a),

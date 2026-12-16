@@ -21,3 +21,11 @@ export function telegramStoreLink(bot: string, storeSlug: string): string {
   if (START_PAYLOAD.test(payload)) u.searchParams.set("start", payload);
   return u.toString();
 }
+
+/** https://t.me/<bot>?start=qr-<code>: the bot learns which sticker was scanned (Stage 6). */
+export function telegramQrLink(bot: string, code: string): string {
+  const u = new URL(`https://t.me/${bot}`);
+  const payload = `qr-${code}`;
+  if (START_PAYLOAD.test(payload)) u.searchParams.set("start", payload);
+  return u.toString();
+}

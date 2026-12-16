@@ -259,7 +259,9 @@
       "codeFormat": "Kod: lotin harflari, raqam va \"-\", 4–20 belgi",
       "codeTaken": "Bunday kod savdo markazida allaqachon bor",
       "percentRange": "Foiz 1 dan 90 gacha",
-      "amountRange": "Summa 1 000 dan 100 000 000 so'mgacha"
+      "amountRange": "Summa 1 000 dan 100 000 000 so'mgacha",
+      "qrCodeFormat": "Kod: lotin kichik harf, raqam va \"-\", 3–32 belgi",
+      "qrCodeTaken": "Bunday QR kod allaqachon bor"
     },
     "homeIntro": "Markaz kontentini boshqarish",
     "storesCount": "{count} ta do'kon",
@@ -304,7 +306,8 @@
       "security": "Xavfsizlik",
       "moderation": "Moderatsiya",
       "photos": "Do'kon rasmlari",
-      "promoCodes": "Promokodlar"
+      "promoCodes": "Promokodlar",
+      "qr": "QR nuqtalar"
     },
     "quick": {
       "product": "Tovar",
@@ -943,6 +946,85 @@
         "unauthorized": "Qayta kiring",
         "unknown": "Xatolik. Qayta urinib ko'ring"
       }
+    }
+  },
+  "qr": {
+    "title": "QR nuqtalar",
+    "intro": "Kirish, lift va eskalator yonidagi QR stikerlar. Skanerlansa xarita \"Siz shu yerdasiz\" nuqtasidan ochiladi (yoki bot). Har stiker alohida hisoblanadi: qaysi joyda odamlar ko'proq skanerlashini ko'rasiz.",
+    "summary": "Bugun {today} · 7 kunda {week} skaner",
+    "new": "Yangi QR nuqta",
+    "empty": "Hali QR nuqta yo'q.",
+    "noZones": "E'lon qilingan xaritada QR yoki kirish zonasi yo'q. Avval xarita muharririda QR zonasini chizing — yoki zonasiz nuqta yarating (oddiy xarita ochiladi).",
+    "created": "QR nuqta yaratildi.",
+    "saved": "Saqlandi.",
+    "create": "Yaratish",
+    "save": "Saqlash",
+    "edit": "Tahrirlash",
+    "off": "o'chiq",
+    "notFound": "QR nuqta topilmadi.",
+    "offHint": "Bu stiker o'chirilgan: skanerlar hisoblanmaydi va oddiy xarita ochiladi.",
+    "zoneGone": "Zona xaritada yo'q",
+    "zoneGoneHint": "Yangi xaritada bu zona yo'q: havola oddiy xaritani ochadi. Boshqa zonani tanlang.",
+    "splitValue": "sayt {site} · bot {bot}",
+    "field": {
+      "code": "Kod (stikerda)",
+      "codeHint": "Bo'sh qoldirsangiz tasodifiy kod. Lotin kichik harf, raqam, \"-\"; 3–32 belgi. Keyin o'zgarmaydi",
+      "zone": "Xaritadagi joyi",
+      "zoneHint": "\"Siz shu yerdasiz\" shu zonadan ko'rsatiladi",
+      "noZone": "Zonasiz",
+      "label": {
+        "uz": "Nomi (o'zbekcha)",
+        "cy": "Nomi (кирилл)",
+        "ru": "Nomi (ruscha)"
+      },
+      "target": "Skanerlanganda"
+    },
+    "target": {
+      "site": "Sayt xaritasi",
+      "bot": "Telegram bot",
+      "choice": "Tanlov"
+    },
+    "targetHint": {
+      "site": "xarita shu nuqtadan ochiladi",
+      "bot": "bot ochiladi (bot ulanmaguncha sayt)",
+      "choice": "odam o'zi tanlaydi: sayt yoki bot"
+    },
+    "zoneType": {
+      "qr": "QR zona",
+      "entrance": "Kirish"
+    },
+    "col": {
+      "point": "Nuqta",
+      "zone": "Joyi",
+      "target": "Qayerga",
+      "today": "Bugun",
+      "week": "7 kun",
+      "month": "30 kun",
+      "total": "Jami",
+      "split": "Jami: sayt / bot"
+    },
+    "channel": {
+      "site": "Sayt",
+      "bot": "Bot"
+    },
+    "chart": {
+      "title": "So'nggi 30 kun",
+      "max": "eng ko'pi {n}",
+      "table": "Jadval ko'rinishida",
+      "day": "Kun"
+    },
+    "sticker": {
+      "title": "Xaritani oching",
+      "alt": "{label} uchun QR kod",
+      "print": "Chop etish",
+      "download": "SVG yuklab olish"
+    },
+    "choice": {
+      "here": "Siz shu yerdasiz",
+      "lead": "Qayerda ochamiz?",
+      "site": "Xaritani ochish",
+      "bot": "Telegram botda ochish",
+      "gone": "Bu QR endi ishlamaydi"
     }
   }
 }
