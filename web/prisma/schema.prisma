@@ -103,6 +103,8 @@ model User {
   playlistsCreated  Playlist[]        @relation("PlaylistCreatedBy")
   promoRedeemed     PromoRedemption[] @relation("PromoRedeemedBy")
   memberships       StoreMember[]
+  telegramLink      TelegramLink?
+  telegramLinkCode  TelegramLinkCode?
   sessions          Session[]
   accounts          Account[]
   twoFactors        TwoFactor[]
@@ -796,4 +798,28 @@ model ScreenStat {
   @@index([adItemId])
   @@index([storeId])
   @@map("screen_stats")
+}
+
+/// A store account linked to a Telegram user (Stage 6 D). Written only through
+/// telegram_link_claim(); permissions are read live on every bot request.
+model TelegramLink {
+  userId     String   @id @map("user_id")
+  telegramId BigInt   @unique @map("telegram_id")
+  linkedAt   DateTime @default(now()) @map("linked_at")
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("telegram_links")
+}
+
+/// One open link code per account: SHA-256 of a random 24-character code, 15 minutes.
+model TelegramLinkCode {
+  userId    String   @id @map("user_id")
+  codeHash  String   @unique @map("code_hash")
+  expiresAt DateTime @map("expires_at")
+  createdAt DateTime @default(now()) @map("created_at")
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("telegram_link_codes")
 }

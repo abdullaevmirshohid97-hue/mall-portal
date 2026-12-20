@@ -1,0 +1,87 @@
+// Internal API for the Telegram bot (Stage 6; ARCHITECTURE 4.4, S8, S20, S24).
+// Only the bot service calls it, with `Authorization: Bearer <BOT_SERVICE_TOKEN>`;
+// the reverse proxy does not route /api/internal from the internet at all
+// (DEPLOY.md). Every call names the Telegram user it is for (`tg`), which
+// gives a per-user rate limit, and tenant calls read rights fresh each time.
+//
+//   GET  stores?q=…&tg=…          search (same as the site)
+//   GET  stores/<slug>?tg=…       one store card
+//   GET  promotions?tg=…          live promotions
+//   GET  qr/<code>?tg=…           a sticker's spot (not counted again)
+//   GET  me?tg=…                  tenant view (404 notLinked, 403 noAccess)
+//   POST link   {tg, code}        link with a cabinet code
+//   POST unlink {tg}
+import { cleanSlug } from "@/lib/directory";
+import { MAX_QUERY } from "@/lib/search";
+import { botPromotions, botQr, botSearchStores, botStore, botTenant, claimTelegramLink, serviceAuthorized, telegramId, unlinkTelegramUser } from "@/server/bot";
+import { takeToken } from "@/server/rate-limit";
+
+/** Requests per Telegram user per minute: plenty for a person, not for a script. */
+const PER_USER_PER_MIN = 40;
+const MAX_BODY = 1024;
+
+const json = (status: number, body: unknown) =>
+  new Response(JSON.stringify(body), { status, headers: { "Content-Type": "application/json", "Cache-Control": "no-store" } });
+
+type Ctx = { params: Promise<{ path: string[] }> };
+
+/** Service token, then the Telegram user and its rate limit. */
+function gate(request: Request, rawTg: unknown): Response | bigint {
+  if (!serviceAuthorized(request.headers.get("authorization"))) return json(401, { ok: false, error: "unauthorized" });
+  const tg = telegramId(rawTg);
+  if (tg === null) return json(400, { ok: false, error: "tg" });
+  if (!takeToken(`bot:${tg}`, PER_USER_PER_MIN, 60_000)) return json(429, { ok: false, error: "tooMany" });
+  return tg;
+}
+
+export async function GET(request: Request, { params }: Ctx): Promise<Response> {
+  const { path } = await params;
+  const q = new URL(request.url).searchParams;
+  const tg = gate(request, q.get("tg"));
+  if (tg instanceof Response) return tg;
+  const [head, arg, extra] = path;
+  if (extra !== undefined) return json(404, { ok: false, error: "notFound" });
+
+  if (head === "stores" && arg === undefined) {
+    return json(200, { ok: true, ...(await botSearchStores((q.get("q") ?? "").slice(0, MAX_QUERY))) });
+  }
+  if (head === "stores") {
+    const slug = cleanSlug(arg);
+    const store = slug ? await botStore(slug) : null;
+    return store ? json(200, { ok: true, store }) : json(404, { ok: false, error: "notFound" });
+  }
+  if (head === "promotions" && arg === undefined) return json(200, { ok: true, promotions: await botPromotions() });
+  if (head === "qr" && arg) {
+    const point = await botQr(arg);
+    return point ? json(200, { ok: true, point }) : json(404, { ok: false, error: "notFound" });
+  }
+  if (head === "me" && arg === undefined) {
+    const r = await botTenant(tg);
+    if (r.ok) return json(200, r);
+    return json(r.error === "notLinked" ? 404 : 403, r);
+  }
+  return json(404, { ok: false, error: "notFound" });
+}
+
+export async function POST(request: Request, { params }: Ctx): Promise<Response> {
+  const { path } = await params;
+  if (!serviceAuthorized(request.headers.get("authorization"))) return json(401, { ok: false, error: "unauthorized" });
+  if (Number(request.headers.get("content-length") ?? "0") > MAX_BODY) return json(413, { ok: false, error: "tooBig" });
+  let body: Record<string, unknown>;
+  try {
+    const text = await request.text();
+    if (text.length > MAX_BODY) return json(413, { ok: false, error: "tooBig" });
+    const parsed: unknown = JSON.parse(text);
+    if (!parsed || typeof parsed !== "object") return json(400, { ok: false, error: "body" });
+    body = parsed as Record<string, unknown>;
+  } catch {
+    return json(400, { ok: false, error: "body" });
+  }
+  const tg = gate(request, body.tg);
+  if (tg instanceof Response) return tg;
+  if (path.length === 1 && path[0] === "link") {
+    return (await claimTelegramLink(body.code, tg)) ? json(200, { ok: true }) : json(400, { ok: false, error: "codeInvalid" });
+  }
+  if (path.length === 1 && path[0] === "unlink") return json(200, { ok: true, unlinked: await unlinkTelegramUser(tg) });
+  return json(404, { ok: false, error: "notFound" });
+}
