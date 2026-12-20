@@ -5,14 +5,19 @@ import { getTranslations, setRequestLocale } from "next-intl/server";
 import { notFound } from "next/navigation";
 import { connection } from "next/server";
 import { PairForm } from "@/components/screens/DeviceParts";
+import { KioskFlow } from "@/components/screens/KioskFlow";
 import { ScreenPlayer } from "@/components/screens/Player";
-import { isLocale, type Locale } from "@/lib/routing";
+import { kioskStart } from "@/lib/kiosk";
+import { isLocale, siteOrigin, type Locale } from "@/lib/routing";
+import { botUsername } from "@/lib/telegram";
 import { SCREEN_COOKIE } from "@/lib/screens";
 import { deviceFeed } from "@/server/ads";
+import { getPublicMap } from "@/server/public-map";
 import { screenForToken } from "@/server/screens";
 
 // ekran.[domen] (Stage 5 A): a device, not a person. Unpaired: the code form.
-// Paired: the playlist player (Stage 5 B); the kiosk flow comes in Stage 5 C.
+// Paired: the playlist player (Stage 5 B); a kiosk adds "Qayerga borasiz?" ->
+// store -> route -> QR on top of it (Stage 5 C).
 export const metadata: Metadata = { robots: { index: false, follow: false }, referrer: "no-referrer" };
 
 export default function ScreenPage(props: PageProps<"/[locale]/screen">) {
@@ -35,7 +40,7 @@ async function Body({ params }: PageProps<"/[locale]/screen">) {
   const screen = await screenForToken(token);
   if (!screen) return <Unpaired locale={locale} title={t("title")} lead={t("lead")} />;
   const feed = await deviceFeed(screen, locale);
-  return (
+  const player = (
     <ScreenPlayer locale={locale} initial={feed}>
       <div className="grid gap-3" data-screen={screen.id}>
         <p className="text-sm font-semibold tracking-[0.3em] text-white/50 uppercase">POYTAXT</p>
@@ -44,6 +49,20 @@ async function Body({ params }: PageProps<"/[locale]/screen">) {
         <p className="text-sm text-white/50">{t("waiting")}</p>
       </div>
     </ScreenPlayer>
+  );
+  if (screen.kind !== "kiosk") return player;
+  // The map goes into the page, so the kiosk can search and route offline too.
+  const map = await getPublicMap();
+  return (
+    <KioskFlow
+      locale={locale}
+      map={map && map.doc.floors.length ? { doc: map.doc, stores: map.stores, categories: map.categories } : null}
+      start={map ? kioskStart(map.doc, screen.zoneKey) : null}
+      siteOrigin={siteOrigin(process.env.SITE_ORIGIN, process.env.ADMIN_ORIGIN)}
+      bot={botUsername(process.env.TELEGRAM_BOT_USERNAME)}
+    >
+      {player}
+    </KioskFlow>
   );
 }
 

@@ -108,3 +108,9 @@ export function screenOrigin(explicit: string | undefined, adminOrigin: string |
   if (explicit?.trim()) return explicit.trim().replace(/\/$/, "");
   return (adminOrigin?.trim() || "http://admin.localhost:3000").replace("://admin.", "://ekran.").replace(/\/$/, "");
 }
+
+/** The public site's origin: SITE_ORIGIN, else ADMIN_ORIGIN without "admin.". */
+export function siteOrigin(explicit: string | undefined, adminOrigin: string | undefined): string {
+  if (explicit?.trim()) return explicit.trim().replace(/\/$/, "");
+  return (adminOrigin?.trim() || "http://admin.localhost:3000").replace("://admin.", "://").replace(/\/$/, "");
+}

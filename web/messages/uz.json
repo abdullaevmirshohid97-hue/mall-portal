@@ -103,7 +103,11 @@
         "ride": "{side, select, north {Shimoliy} east {Sharqiy} south {Janubiy} center {Markaziy} other {G'arbiy}} {via, select, lift {lift} escalator {eskalator} other {zina}} orqali {to}-qavatga {up, select, yes {chiqing} other {tushing}}",
         "arrive": "Manzil: {name} · {unit}"
       },
-      "interior": "Do'kon ichi"
+      "interior": "Do'kon ichi",
+      "botQr": {
+        "title": "Telegram botda ochish",
+        "hint": "Skanerlang: do'kon kartasi botda ochiladi."
+      }
     }
   },
   "admin": {
@@ -1220,5 +1224,18 @@
     "slotError": "{n}-joy: {error}",
     "duplicate": "Nusxa olish",
     "copySuffix": "nusxa"
+  },
+  "kiosk": {
+    "where": "Qayerga borasiz?",
+    "touch": "Do'konni toping va yo'lni ko'ring — ekranga teging",
+    "toAds": "Bosh ekran",
+    "typeHint": "Do'kon, brend yoki raqam…",
+    "all": "Hammasi",
+    "noResults": "Hech narsa topilmadi. Boshqacha yozib ko'ring.",
+    "unit": "Do'kon {unit}",
+    "space": "Bo'sh joy",
+    "clear": "Tozalash",
+    "backspace": "O'chirish",
+    "otherStore": "Boshqa do'kon"
   }
 }

@@ -103,7 +103,11 @@
         "ride": "{side, select, north {Шимолий} east {Шарқий} south {Жанубий} center {Марказий} other {Ғарбий}} {via, select, lift {лифт} escalator {эскалатор} other {зина}} орқали {to}-қаватга {up, select, yes {чиқинг} other {тушинг}}",
         "arrive": "Манзил: {name} · {unit}"
       },
-      "interior": "Дўкон ичи"
+      "interior": "Дўкон ичи",
+      "botQr": {
+        "title": "Telegram ботда очиш",
+        "hint": "Сканерланг: дўкон картаси ботда очилади."
+      }
     }
   },
   "admin": {
@@ -1220,5 +1224,18 @@
     "slotError": "{n}-жой: {error}",
     "duplicate": "Нусха олиш",
     "copySuffix": "нусха"
+  },
+  "kiosk": {
+    "where": "Қаерга борасиз?",
+    "touch": "Дўконни топинг ва йўлни кўринг — экранга тегинг",
+    "toAds": "Бош экран",
+    "typeHint": "Дўкон, бренд ёки рақам…",
+    "all": "Ҳаммаси",
+    "noResults": "Ҳеч нарса топилмади. Бошқача ёзиб кўринг.",
+    "unit": "Дўкон {unit}",
+    "space": "Бўш жой",
+    "clear": "Тозалаш",
+    "backspace": "Ўчириш",
+    "otherStore": "Бошқа дўкон"
   }
 }

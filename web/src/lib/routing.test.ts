@@ -5,6 +5,7 @@ import {
   pickLocale,
   knownHosts,
   screenOrigin,
+  siteOrigin,
   requestHost,
   resolveArea,
 } from "./routing";
@@ -92,5 +93,13 @@ describe("screenOrigin", () => {
     expect(screenOrigin("https://tv.example.uz/", "https://admin.example.uz")).toBe("https://tv.example.uz");
     expect(screenOrigin(undefined, "https://admin.example.uz")).toBe("https://ekran.example.uz");
     expect(screenOrigin("", undefined)).toBe("http://ekran.localhost:3000");
+  });
+});
+
+describe("siteOrigin", () => {
+  it("uses SITE_ORIGIN, else the admin origin without admin.", () => {
+    expect(siteOrigin("https://poytaxt.uz/", "https://admin.example.uz")).toBe("https://poytaxt.uz");
+    expect(siteOrigin(undefined, "https://admin.example.uz")).toBe("https://example.uz");
+    expect(siteOrigin("", undefined)).toBe("http://localhost:3000");
   });
 });

@@ -9,18 +9,14 @@ import { CodeToggle } from "@/components/promotions/PromoCodeForms";
 import { pickText, type LocalizedText } from "@/lib/catalog";
 import { canMap } from "@/lib/permissions";
 import type { DayCount } from "@/lib/qr";
-import { HTML_LANG, type Locale } from "@/lib/routing";
+import { HTML_LANG, siteOrigin, type Locale } from "@/lib/routing";
 import * as qr from "@/server/qr";
 import { setQrPointActiveAction } from "@/server/qr-actions";
 import { PrintButton, QrPointForm, type ZoneOption } from "./QrForms";
 
 /** The address printed on stickers: the public site + /q/<code>, no locale (the phone's language picks it). */
 function stickerUrl(code: string): string {
-  const site =
-    process.env.SITE_ORIGIN?.trim() ||
-    process.env.ADMIN_ORIGIN?.trim().replace("://admin.", "://") ||
-    "http://localhost:3000";
-  return `${site.replace(/\/$/, "")}/q/${code}`;
+  return `${siteOrigin(process.env.SITE_ORIGIN, process.env.ADMIN_ORIGIN)}/q/${code}`;
 }
 
 async function zoneOptions(locale: Locale): Promise<{ options: ZoneOption[]; names: Map<string, string> }> {

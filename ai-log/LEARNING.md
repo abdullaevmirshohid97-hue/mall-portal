@@ -404,3 +404,12 @@
 - **Muqobil:** Har kun uchun alohida ustun (7 ta boolean) — o'qish oson, lekin ko'proq ustun; brauzerning `Intl` vaqt zonasi — qurilma sozlamasiga bog'liq.
 - **Tekshiruv savoli:** `days = 0b0011111` (31) qaysi kunlarni bildiradi? Juma kuni 23:00 dagi 22:00–02:00 oralig'i qaysi kunning belgisi bilan tekshiriladi, shanba 01:00 dagisi-chi?
 - **Holat:** needs review
+
+## 2026-12-20 — Kiosk: ekrandagi klaviatura va "tegilmasa qaytish" taymeri
+- **Faza / stage:** 4 (Stage 5 C)
+- **Qaror / vaziyat:** Kiosk qulflangan sensorli ekran: unda jismoniy klaviatura yo'q, OS klaviaturasi esa kiosk rejimida chiqmasligi mumkin. Shuning uchun qidiruvga o'zimizning tugmali klaviaturamiz (lotin va kirill) qo'yildi. Qidiruv kaliti kirillni lotinga o'giradi, shuning uchun "шарқ" ham, "sharq" ham bir do'konni topadi. 60 soniya tegilmasa kiosk reklamaga qaytadi: har `pointerdown`/`keydown` da taymer qaytadan boshlanadi. Tinglovchi `capture: true` bilan qo'yilgan, shuning uchun xarita ichidagi tegishlar ham hisobga olinadi (ular o'zi `stopPropagation` qilsa ham).
+- **Nega:** Kioskdan keyingi odam oldingisining qidiruvini ko'rmasligi va ekran reklamaga qaytishi kerak (#78, buyurtmachi: 60 s). Xarita va marshrut kodi sayt bilan bitta (`PublicMap` + `kiosk` prop), ikki nusxa yo'q.
+- **Muqobil:** OS klaviaturasi (har OS da har xil, #61 javobsiz); kiosk uchun alohida xarita sahifasi (kod ikki marta yoziladi).
+- **Tekshiruv savoli:** Nega taymer tinglovchisi `capture: true` bilan qo'yilgan? Kiosk QR kodi nega `ekran.` emas, sayt manziliga olib boradi?
+- **Holat:** needs review
+

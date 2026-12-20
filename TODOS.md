@@ -1,6 +1,6 @@
 ## Now
-Phase 4 (Build). Stage 5 (screens and kiosk, 0.5.0) in progress on branch stage-5: A (device pairing), B (ads, playlists, offline playback) and B2 (playlist templates, day schedule, background) done.
-Next: Stage 5 B3 (kiosk shell), C (kiosk flow), D (statistics, day/night theme), independent review and release 0.5.0; then Stage 6 (bot), Stage 7 (DEPLOY.md only).
+Phase 4 (Build). Stage 5 (screens and kiosk, 0.5.0) in progress on branch stage-5: A (pairing), B (ads, offline playback), B2 (templates, schedule) and C (kiosk flow) done.
+Next: Stage 5 D (statistics, day/night theme), then B3 (kiosk shell, waits for #59/#61), independent review and release 0.5.0; then Stage 6 (bot), Stage 7 (DEPLOY.md only).
 
 ## Open
 - [ ] Re-measure the screen swap (≤ 20 ms, no black frame) on the real kiosk hardware once B3 picks the shell (#59/#61)
@@ -35,6 +35,7 @@ Next: Stage 5 B3 (kiosk shell), C (kiosk flow), D (statistics, day/night theme),
 - [ ] 6. Reflect: PORTFOLIO.md, ai-log/PROGRESS.md
 
 ## Done
+- [x] Stage 5 C: kiosk flow — ads with "Qayerga borasiz?", on-screen keyboard (Latin/Cyrillic) and categories, route on the public map in kiosk mode with "you are here", phone QR to the public site (bot QR when set), back to ads after 60 s; works with the server down (stage-5)
 - [x] Stage 5 B2: playlist templates — per-slot seconds, time window and week days (checked on the device, Tashkent clock), background colour and background ad, "Nusxa olish"; swaps measured (median 0.4 ms, max 7.4 ms) (stage-5)
 - [x] Stage 5 B: screen ads (picture/video upload, store caption, dates), playlists as screen groups, device player with Service Worker — keeps playing and reloads with the server down (stage-5)
 - [x] Stage 5 A: ekran. device area — screens registered in admin, one-time 8-digit pairing code (15 min), hashed revocable device token in a __Host- cookie, heartbeat, "screens" role section (stage-5)

@@ -19,6 +19,7 @@ import { bbox, centroid, insideOrOn, type Point } from "@/lib/map/geometry";
 import { formatUzs } from "@/lib/products";
 import { findRoute, startZones, type Route, type Step } from "@/lib/map/route";
 import { phoneRouteUrl } from "@/lib/map/share";
+import { telegramStoreLink } from "@/lib/telegram";
 import { matchesWords, queryWords, searchKeyOf } from "@/lib/search";
 import { FloorArt, type StoreInfo } from "@/components/map/FloorArt";
 import { GlyphIcon } from "@/components/map/icons";
@@ -36,6 +37,12 @@ export type PublicMapProps = {
   initial: { store?: string; floor?: string; category?: string; from?: string; lift?: string };
   /** Mall bot username; null hides "Open in Telegram" (until Stage 6). */
   bot: string | null;
+  /**
+   * Kiosk mode (Stage 5 C, F35): the map fills its box, the kiosk's own search
+   * replaces the search field, nothing links away from the kiosk, and the
+   * route ends with QR codes to the public site (and the bot) for the phone.
+   */
+  kiosk?: { siteOrigin: string; fixedFrom: boolean };
 };
 
 type Placed = { store: PublicMapStore; floor: Floor; zone: Zone };
@@ -96,6 +103,7 @@ export function PublicMap({
   categories,
   initial,
   bot,
+  kiosk,
 }: PublicMapProps) {
   const t = useTranslations("site.mapPage");
   const d = useTranslations("site.directory");
@@ -149,7 +157,9 @@ export function PublicMap({
   const [onlyLift, setOnlyLift] = useState(auto?.lift ?? false);
   const floor = floors.find((f) => f.id === floorId) ?? floors[0];
   // This site's own origin for the phone QR; empty while rendering on the server.
-  const origin = useSyncExternalStore(noSubscribe, () => window.location.origin, () => "");
+  const hereOrigin = useSyncExternalStore(noSubscribe, () => window.location.origin, () => "");
+  // A kiosk lives on ekran.[domain]: the phone must open the public site.
+  const origin = kiosk?.siteOrigin ?? hereOrigin;
 
   // "You are here": a QR or entrance zone named in ?from= (kiosk stickers).
   const youAt = useMemo(() => {
@@ -227,6 +237,7 @@ export function PublicMap({
   };
 
   const syncUrl = (next: { store?: string; floor?: string }) => {
+    if (kiosk) return; // the kiosk page keeps its own address
     const u = new URL(window.location.href);
     for (const [k, v] of Object.entries(next)) {
       if (v) u.searchParams.set(k, v);
@@ -346,7 +357,11 @@ export function PublicMap({
 
   return (
     <div
-      className="relative flex h-[calc(100dvh-120px)] min-h-[520px] overflow-hidden rounded-[28px] border border-[#e4d7bd] shadow-[0_30px_80px_-40px_rgba(80,60,20,.45)] max-sm:h-[calc(100dvh-140px)] max-sm:min-h-[460px] max-sm:rounded-[20px]"
+      className={
+        kiosk
+          ? "relative flex h-full overflow-hidden"
+          : "relative flex h-[calc(100dvh-120px)] min-h-[520px] overflow-hidden rounded-[28px] border border-[#e4d7bd] shadow-[0_30px_80px_-40px_rgba(80,60,20,.45)] max-sm:h-[calc(100dvh-140px)] max-sm:min-h-[460px] max-sm:rounded-[20px]"
+      }
       style={{
         background:
           "radial-gradient(1200px 700px at 25% 0%, #fdf9f1, #efe5d3 75%)",
@@ -376,7 +391,7 @@ export function PublicMap({
         </svg>
 
         {/* Search + category-by-floor */}
-        <div className="absolute top-3 left-3 z-20 w-[min(380px,calc(100%-24px))] sm:top-5 sm:left-5">
+        <div className={`absolute top-3 left-3 z-20 w-[min(380px,calc(100%-24px))] sm:top-5 sm:left-5 ${kiosk ? "hidden" : ""}`}>
           <div className="glass flex items-center gap-2 rounded-full py-1.5 pr-1.5 pl-4 shadow-lg">
             <svg
               viewBox="0 0 24 24"
@@ -647,12 +662,14 @@ export function PublicMap({
               </p>
             )}
 
-            {!routing && bot && (
+            {!routing && bot && !kiosk && (
               <TelegramLink bot={bot} storeSlug={sel.store.slug} label={t("openInTelegram")} className="mt-3 min-h-0 px-3.5 py-2 text-sm" />
             )}
 
             {routing && (
               <section className="mt-4" aria-label={t("route")}>
+                {!kiosk?.fixedFrom && (
+                <>
                 <label className="block text-xs font-bold tracking-wide text-ink-3 uppercase" htmlFor="route-from">
                   {t("from")}
                 </label>
@@ -671,6 +688,8 @@ export function PublicMap({
                     </option>
                   ))}
                 </select>
+                </>
+                )}
                 <label className="mt-2 flex items-center gap-2 text-sm">
                   <input
                     type="checkbox"
@@ -722,12 +741,15 @@ export function PublicMap({
                     </ol>
                     {/* Kiosk, tablet, desktop: continue on the phone. A phone already is one. */}
                     {sel && start && origin && (
-                      <div className="max-sm:hidden">
+                      <div className={kiosk ? undefined : "max-sm:hidden"} data-route-qr>
                         <PhoneQr
                           url={phoneRouteUrl({ origin, locale, storeSlug: sel.store.slug, fromZoneId: start.zone.id, onlyLift })}
                           title={t("phoneQr.title")}
                           hint={t("phoneQr.hint")}
                         />
+                        {kiosk && bot && (
+                          <PhoneQr url={telegramStoreLink(bot, sel.store.slug)} title={t("botQr.title")} hint={t("botQr.hint")} />
+                        )}
                       </div>
                     )}
                   </>
@@ -796,14 +818,16 @@ export function PublicMap({
                 {routing ? t("hideRoute") : t("route")}
               </button>
             )}
-            <Link
-              href={`/${locale}/stores/${sel.store.slug}`}
-              className="btn btn-primary flex-1 justify-center"
-            >
-              {routing ? t("openStore") : sel.store.productCount > 0
-                ? t("openStoreCount", { n: sel.store.productCount })
-                : t("openStore")}
-            </Link>
+            {!kiosk && (
+              <Link
+                href={`/${locale}/stores/${sel.store.slug}`}
+                className="btn btn-primary flex-1 justify-center"
+              >
+                {routing ? t("openStore") : sel.store.productCount > 0
+                  ? t("openStoreCount", { n: sel.store.productCount })
+                  : t("openStore")}
+              </Link>
+            )}
           </div>
         </aside>
       )}
