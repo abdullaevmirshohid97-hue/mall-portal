@@ -27,6 +27,7 @@ export type NavKey =
   | "qr"
   | "screens"
   | "analytics"
+  | "audit"
   | "moderation"
   | "security";
 
@@ -74,6 +75,7 @@ function navFor(area: StaffArea, locale: Locale): NavGroup[] {
         { key: "screens", href: `${p}/screens`, icon: "screen" },
         { key: "analytics", href: `${p}/analytics`, icon: "chart" },
         { key: "staff", href: `${p}/staff`, icon: "people" },
+        { key: "audit", href: `${p}/audit`, icon: "history" },
         { key: "security", href: `${p}/security`, icon: "shield" },
       ],
     },

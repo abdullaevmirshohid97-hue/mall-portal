@@ -461,6 +461,8 @@ model AuditLog {
   hash      String   @default("")
 
   @@index([storeId])
+  @@index([at])
+  @@index([actorId])
   @@map("audit_log")
 }
 

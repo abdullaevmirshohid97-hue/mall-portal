@@ -333,7 +333,8 @@
       "promoCodes": "Promokodlar",
       "qr": "QR nuqtalar",
       "screens": "Ekranlar",
-      "analytics": "Analitika"
+      "analytics": "Analitika",
+      "audit": "Audit jurnali"
     },
     "quick": {
       "product": "Tovar",
@@ -1348,5 +1349,34 @@
     "times": "Marta",
     "otherTerms": "boshqa so'rovlar",
     "privacy": "Shaxsiy ma'lumot saqlanmaydi: IP, qurilma va foydalanuvchi yozilmaydi; telefon raqami yoki e-pochtaga o'xshash so'rov hisobga olinmaydi."
+  },
+  "audit": {
+    "title": "Audit jurnali",
+    "intro": "Kim, qachon va nimani o'zgartirgani — yangisi tepada. Jurnalga faqat yoziladi: hech kim (superadmin ham) qatorni o'zgartira yoki o'chira olmaydi; har qator oldingisining xeshini saqlaydi, shuning uchun bazada yashirincha o'zgartirish \"Zanjirni tekshirish\" da ko'rinadi.",
+    "verify": "Zanjirni tekshirish",
+    "chainOk": "Zanjir butun: {n} ta yozuv tekshirildi.",
+    "chainBroken": "Zanjir #{id} yozuvda uzilgan: shu yozuv yoki undan oldingisi bazada o'zgartirilgan. Zaxira nusxa bilan solishtiring.",
+    "entity": "Obyekt turi",
+    "action": "Amal",
+    "who": "Kim",
+    "store": "Do'kon",
+    "from": "Dan",
+    "to": "Gacha",
+    "all": "Hammasi",
+    "apply": "Ko'rsatish",
+    "reset": "Tozalash",
+    "when": "Qachon (Toshkent)",
+    "object": "Obyekt",
+    "details": "O'zgarish",
+    "before": "Oldin",
+    "after": "Keyin",
+    "empty": "Bu filtrga mos yozuv yo'q.",
+    "older": "Eskiroqlar →",
+    "newest": "← Eng yangilari",
+    "deletedUser": "o'chirilgan akkaunt",
+    "kind": {
+      "system": "tizim",
+      "other": "noma'lum"
+    }
   }
 }
