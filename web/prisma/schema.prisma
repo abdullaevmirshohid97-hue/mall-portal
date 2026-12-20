@@ -11,11 +11,12 @@ datasource db {
   provider = "postgresql"
 }
 
+/// The kind of staff account (decisions 2026-12-15). What a "staff" member may do
+/// comes from their role row (Role.sections), see src/lib/permissions.ts.
 enum StaffRole {
   superadmin
-  content_manager
+  staff
   tenant
-  analyst
 
   @@map("staff_role")
 }
@@ -30,7 +31,7 @@ enum ContentMode {
 
 enum PublishStatus {
   draft
-  /// Waiting for mall review (F9); only products use it.
+  /// Waiting for mall review (F9): products and promotions use it.
   pending
   published
   hidden
@@ -78,20 +79,76 @@ model User {
   emailVerified    Boolean   @default(false) @map("email_verified")
   image            String?
   role             StaffRole @default(tenant)
+  /// Set for kind "staff" only (CHECK users_staff_has_role); a role in use cannot be deleted.
+  roleId           String?   @map("role_id") @db.Uuid
   /// Bumped when role or permissions change; future caches compare it (S21).
   authzVersion     Int       @default(1) @map("authz_version")
   invitedById      String?   @map("invited_by_id")
+  /// Set when the superadmin takes the account's access away (E2); it cannot sign in.
+  disabledAt       DateTime? @map("disabled_at")
   /// Set by Better Auth's two-factor plugin. Mandatory for mall staff (F14, S3).
   twoFactorEnabled Boolean   @default(false) @map("two_factor_enabled")
   createdAt        DateTime  @default(now()) @map("created_at")
   updatedAt        DateTime  @updatedAt @map("updated_at")
 
-  memberships StoreMember[]
-  sessions    Session[]
-  accounts    Account[]
-  twoFactors  TwoFactor[]
+  accessRole        Role?             @relation("UserRole", fields: [roleId], references: [id], onDelete: Restrict)
+  rolesCreated      Role[]            @relation("RoleCreator")
+  invitesSent       Invitation[]      @relation("InviteSender")
+  inviteUsed        Invitation[]      @relation("InviteAccepted")
+  promotionsCreated Promotion[]       @relation("PromotionsCreated")
+  promoCodesCreated PromoCode[]       @relation("PromoCodesCreated")
+  qrPointsCreated   QrPoint[]         @relation("QrPointCreatedBy")
+  promoRedeemed     PromoRedemption[] @relation("PromoRedeemedBy")
+  memberships       StoreMember[]
+  sessions          Session[]
+  accounts          Account[]
+  twoFactors        TwoFactor[]
 
+  @@index([roleId])
   @@map("users")
+}
+
+/// Admin roles built without code (F48). sections: { catalog|moderation|map: "none"|"view"|"edit" }.
+/// systemKey marks the two built-in roles (content_manager, analyst): editable, never deleted.
+model Role {
+  id          String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  systemKey   String?  @unique @map("system_key")
+  /// { uz, cy, ru }
+  name        Json
+  sections    Json     @default("{}")
+  createdById String?  @map("created_by_id")
+  createdAt   DateTime @default(now()) @map("created_at")
+  updatedAt   DateTime @default(now()) @updatedAt @map("updated_at")
+
+  createdBy   User?        @relation("RoleCreator", fields: [createdById], references: [id], onDelete: SetNull)
+  users       User[]       @relation("UserRole")
+  invitations Invitation[]
+
+  @@map("roles")
+}
+
+/// One-time staff invitation (E3): only the SHA-256 of the link token is stored.
+/// Open = not accepted and not revoked; one open invitation per email (partial unique index).
+/// No RLS (like the auth tables): only src/server/invitations.ts uses it.
+model Invitation {
+  id             String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  tokenHash      String    @unique @map("token_hash")
+  email          String
+  name           String
+  roleId         String    @map("role_id") @db.Uuid
+  invitedById    String?   @map("invited_by_id")
+  expiresAt      DateTime  @map("expires_at")
+  acceptedAt     DateTime? @map("accepted_at")
+  acceptedUserId String?   @map("accepted_user_id")
+  revokedAt      DateTime? @map("revoked_at")
+  createdAt      DateTime  @default(now()) @map("created_at")
+
+  role         Role  @relation(fields: [roleId], references: [id], onDelete: Cascade)
+  invitedBy    User? @relation("InviteSender", fields: [invitedById], references: [id], onDelete: SetNull)
+  acceptedUser User? @relation("InviteAccepted", fields: [acceptedUserId], references: [id], onDelete: SetNull)
+
+  @@index([createdAt])
+  @@map("invitations")
 }
 
 // ---------------------------------------------------------------------------
@@ -189,13 +246,15 @@ model Store {
   createdAt    DateTime      @default(now()) @map("created_at")
   updatedAt    DateTime      @updatedAt @map("updated_at")
 
-  members     StoreMember[]
-  permissions StorePermission?
-  categories  StoreCategory[]
-  zones       Zone[]
-  promotions  Promotion[]
-  products    Product[]
-  photos      StorePhoto[]
+  members          StoreMember[]
+  permissions      StorePermission?
+  categories       StoreCategory[]
+  zones            Zone[]
+  promotions       Promotion[]
+  products         Product[]
+  photos           StorePhoto[]
+  promoCodes       PromoCode[]
+  promoRedemptions PromoRedemption[]
 
   @@map("stores")
 }
@@ -329,21 +388,49 @@ model Zone {
 }
 
 model Promotion {
-  id        String        @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  storeId   String        @map("store_id") @db.Uuid
-  title     Json
-  terms     Json?
-  bannerUrl String?       @map("banner_url")
-  startsAt  DateTime      @map("starts_at")
-  endsAt    DateTime      @map("ends_at")
-  status    PublishStatus @default(draft)
-  createdAt DateTime      @default(now()) @map("created_at")
-  updatedAt DateTime      @updatedAt @map("updated_at")
+  id           String        @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  /// null = a mall campaign (Black Friday ...); only mall staff write those.
+  storeId      String?       @map("store_id") @db.Uuid
+  /// {"uz": "...", "cy": "...", "ru": "..."}
+  title        Json
+  terms        Json?
+  startsAt     DateTime      @map("starts_at")
+  endsAt       DateTime      @map("ends_at")
+  /// pending = waiting for mall review (F9, ASSUMPTION #83).
+  status       PublishStatus @default(draft)
+  reviewNote   String?       @map("review_note")
+  /// The mall took it off the site: the store may only send it to review again.
+  hiddenByMall Boolean       @default(false) @map("hidden_by_mall")
+  createdById  String?       @map("created_by_id")
+  /// Banner photo: WebP copies under /media/p/<bannerId>/<width>.webp, like product photos.
+  bannerId     String?       @map("banner_id") @db.Uuid
+  bannerFormat String?       @map("banner_format")
+  bannerWidth  Int?          @map("banner_width")
+  bannerHeight Int?          @map("banner_height")
+  bannerWidths Int[]         @default([]) @map("banner_widths")
+  createdAt    DateTime      @default(now()) @map("created_at")
+  updatedAt    DateTime      @updatedAt @map("updated_at")
 
-  store Store @relation(fields: [storeId], references: [id], onDelete: Cascade)
+  store      Store?             @relation(fields: [storeId], references: [id], onDelete: Cascade)
+  createdBy  User?              @relation("PromotionsCreated", fields: [createdById], references: [id], onDelete: SetNull)
+  products   PromotionProduct[]
+  promoCodes PromoCode[]
 
   @@index([storeId])
+  @@index([status, endsAt])
   @@map("promotions")
+}
+
+model PromotionProduct {
+  promotionId String @map("promotion_id") @db.Uuid
+  productId   String @map("product_id") @db.Uuid
+
+  promotion Promotion @relation(fields: [promotionId], references: [id], onDelete: Cascade)
+  product   Product   @relation(fields: [productId], references: [id], onDelete: Cascade)
+
+  @@id([promotionId, productId])
+  @@index([productId])
+  @@map("promotion_products")
 }
 
 /// Append-only (S25): INSERT/SELECT only for db_app, triggers block UPDATE/DELETE/TRUNCATE,
@@ -393,9 +480,10 @@ model Product {
   createdAt    DateTime      @default(now()) @map("created_at")
   updatedAt    DateTime      @updatedAt @map("updated_at")
 
-  store    Store          @relation(fields: [storeId], references: [id], onDelete: Cascade)
-  category Category?      @relation(fields: [categoryId], references: [id], onDelete: SetNull)
-  images   ProductImage[]
+  store      Store              @relation(fields: [storeId], references: [id], onDelete: Cascade)
+  category   Category?          @relation(fields: [categoryId], references: [id], onDelete: SetNull)
+  images     ProductImage[]
+  promotions PromotionProduct[]
 
   @@index([storeId, position])
   @@index([status, updatedAt], map: "products_status_updated_idx")
@@ -448,4 +536,98 @@ model StorePhoto {
   @@index([storeId, position])
   @@index([status, updatedAt])
   @@map("store_photos")
+}
+
+enum PromoKind {
+  percent
+  amount
+
+  @@map("promo_kind")
+}
+
+/// Promo code (F27). store_id null = a mall code, valid in every store.
+model PromoCode {
+  id          String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  storeId     String?   @map("store_id") @db.Uuid
+  promotionId String?   @map("promotion_id") @db.Uuid
+  /// Upper case A-Z, 0-9 and "-", 4-20 characters; unique in the mall.
+  code        String    @unique
+  kind        PromoKind
+  /// Percent (1-90) or whole so'm off (1 000 - 100 000 000).
+  value       Int
+  startsAt    DateTime  @map("starts_at")
+  endsAt      DateTime  @map("ends_at")
+  /// null = no limit.
+  maxUses     Int?      @map("max_uses")
+  /// Moved only by a redemption (trigger).
+  uses        Int       @default(0)
+  active      Boolean   @default(true)
+  createdById String?   @map("created_by_id")
+  createdAt   DateTime  @default(now()) @map("created_at")
+  updatedAt   DateTime  @default(now()) @updatedAt @map("updated_at")
+
+  store       Store?            @relation(fields: [storeId], references: [id], onDelete: Cascade)
+  promotion   Promotion?        @relation(fields: [promotionId], references: [id], onDelete: SetNull)
+  createdBy   User?             @relation("PromoCodesCreated", fields: [createdById], references: [id], onDelete: SetNull)
+  redemptions PromoRedemption[]
+
+  @@index([storeId])
+  @@index([promotionId])
+  @@map("promo_codes")
+}
+
+/// One use of a promo code (at the till now; online orders in R2).
+model PromoRedemption {
+  id           String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  codeId       String   @map("code_id") @db.Uuid
+  storeId      String   @map("store_id") @db.Uuid
+  channel      String   @default("till")
+  orderUzs     Int?     @map("order_uzs")
+  discountUzs  Int?     @map("discount_uzs")
+  redeemedById String?  @map("redeemed_by_id")
+  createdAt    DateTime @default(now()) @map("created_at")
+
+  code       PromoCode @relation(fields: [codeId], references: [id], onDelete: Cascade)
+  store      Store     @relation(fields: [storeId], references: [id], onDelete: Cascade)
+  redeemedBy User?     @relation("PromoRedeemedBy", fields: [redeemedById], references: [id], onDelete: SetNull)
+
+  @@index([codeId])
+  @@index([storeId, createdAt])
+  @@map("promo_redemptions")
+}
+
+/// A QR sticker in the mall (F15a, F19): /q/<code> records a scan and opens the
+/// map at the point's zone ("You are here"), the bot, or a page with both.
+model QrPoint {
+  id          String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  /// Printed on the sticker; never changes (trigger).
+  code        String   @unique
+  /// The zone's key in the map document (type qr or entrance).
+  zoneKey     String?  @map("zone_key")
+  label       Json
+  /// site | bot | choice
+  target      String   @default("site")
+  active      Boolean  @default(true)
+  createdById String?  @map("created_by_id")
+  createdAt   DateTime @default(now()) @map("created_at")
+  updatedAt   DateTime @default(now()) @updatedAt @map("updated_at")
+
+  createdBy User?    @relation("QrPointCreatedBy", fields: [createdById], references: [id], onDelete: SetNull)
+  scans     QrScan[]
+
+  @@map("qr_points")
+}
+
+/// One scan of a QR point; no personal data.
+model QrScan {
+  id        String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  pointId   String   @map("point_id") @db.Uuid
+  /// site | bot
+  channel   String
+  createdAt DateTime @default(now()) @map("created_at")
+
+  point QrPoint @relation(fields: [pointId], references: [id], onDelete: Restrict)
+
+  @@index([pointId, createdAt])
+  @@map("qr_scans")
 }

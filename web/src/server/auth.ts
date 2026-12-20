@@ -3,6 +3,7 @@ import { headers } from "next/headers";
 import { prisma } from "./db";
 import { createAuth, type StaffAuth } from "./auth-options";
 import { isRoleAllowed, TWO_FACTOR_REQUIRED, type StaffArea } from "@/lib/areas";
+import { NO_ACCESS, accessFor, type Access } from "@/lib/permissions";
 
 function requireEnv(name: string): string {
   const value = process.env[name];
@@ -33,7 +34,12 @@ export type StaffSession = {
   userId: string;
   name: string;
   email: string;
+  /** Account kind: superadmin, staff or tenant. */
   role: string;
+  /** What this person may do in the admin panel, from their role row read now (F48). */
+  access: Access;
+  /** The role's name { uz, cy, ru } for a staff member; null for the superadmin and tenants. */
+  roleName: Record<string, string> | null;
   twoFactorEnabled: boolean;
   /** True when this area demands 2FA and the user has not turned it on yet. */
   mustSetUpTwoFactor: boolean;
@@ -57,11 +63,20 @@ export async function getStaffSession(
   const twoFactorEnabled = Boolean(user.twoFactorEnabled);
   const mustSetUpTwoFactor = TWO_FACTOR_REQUIRED[area] && !twoFactorEnabled;
   if (mustSetUpTwoFactor && !options.allowWithoutTwoFactor) return null;
+  const role = String(user.role);
+  // The role row is read on every request (no cache), so an edited role applies at once.
+  const roleRow =
+    role === "staff" && typeof user.roleId === "string"
+      ? await prisma.role.findUnique({ where: { id: user.roleId }, select: { name: true, sections: true } })
+      : null;
+  const access = area === "admin" ? accessFor(role, roleRow?.sections) : NO_ACCESS;
   return {
     userId: user.id,
     name: user.name,
     email: user.email,
-    role: String(user.role),
+    role,
+    access,
+    roleName: roleRow ? (roleRow.name as Record<string, string>) : null,
     twoFactorEnabled,
     mustSetUpTwoFactor,
   };

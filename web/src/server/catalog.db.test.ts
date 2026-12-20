@@ -1,6 +1,7 @@
 // Integration tests for the admin catalog service against the local Postgres.
 // Run with: npm run test:db
 import "dotenv/config";
+import { BUILTIN_ROLES, NO_ACCESS, SUPERADMIN_ACCESS, accessFor } from "@/lib/permissions";
 import { randomUUID } from "node:crypto";
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { mkdtemp, rm } from "node:fs/promises";
@@ -27,10 +28,10 @@ import {
 
 const owner = new Client({ connectionString: process.env.MIGRATION_DATABASE_URL });
 const run = randomUUID().slice(0, 8);
-const superadmin: Actor = { userId: `boss-${run}`, role: "superadmin" };
-const editor: Actor = { userId: `editor-${run}`, role: "content_manager" };
-const analyst: Actor = { userId: `analyst-${run}`, role: "analyst" };
-const tenant: Actor = { userId: `tenant-${run}`, role: "tenant" };
+const superadmin: Actor = { userId: `boss-${run}`, access: SUPERADMIN_ACCESS };
+const editor: Actor = { userId: `editor-${run}`, access: accessFor("staff", BUILTIN_ROLES.content_manager) };
+const analyst: Actor = { userId: `analyst-${run}`, access: accessFor("staff", BUILTIN_ROLES.analyst) };
+const tenant: Actor = { userId: `tenant-${run}`, access: NO_ACCESS };
 
 const createdStores: string[] = [];
 const createdCategories: string[] = [];

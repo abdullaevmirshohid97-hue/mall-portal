@@ -308,3 +308,76 @@
 - **Muqobil:** Faqat ilovada tekshirish — parallel yuklashda limit buziladi (testda 8 ta parallel yuklash bilan tekshirildi). `SERIALIZABLE` izolyatsiya — ishlaydi, lekin xato bo'lsa qayta urinishni yozish kerak.
 - **Tekshiruv savoli:** Agar trigger bo'lmasa-yu, faqat advisory lock bo'lsa, qaysi holatda 6 dan ortiq rasm paydo bo'lishi mumkin?
 - **Holat:** needs review
+
+## 2026-12-15 — RBAC: "tur" enum'da, ruxsatlar jadvalda (rollar konstruktori)
+- **Faza / stage:** 4 (Build, stage-4 E1, F48)
+- **Qaror / vaziyat:** `users.role` endi faqat tur: superadmin, staff yoki tenant. Staff nima qila olishini `roles` jadvalidagi qator belgilaydi: har bo'lim uchun none, view yoki edit. Eski content_manager va analyst ikkita ichki rol bo'lib qoldi, ruxsatlari avvalgidek. Rol qatori har so'rovda o'qiladi.
+- **Nega:** Har yangi rol uchun enum'ga qiymat qo'shish migratsiya talab qiladi, ya'ni dasturchi kerak bo'ladi — F48 aynan shuni taqiqlaydi. RLS faqat "markaz xodimimi yoki yo'q" degan savolni beradi, shuning uchun baza siyosatlari o'zgarmadi. Ruxsat tekshiruvi bitta toza funksiyada (`src/lib/permissions.ts`); u noma'lum qiymatni "none" deb oladi: xato yozilgan ruxsat hech narsani ochmaydi (deny by default).
+- **Muqobil:** Erkin matnli ruxsatlar ro'yxati (`"stores.edit"`). Moslashuvchan, lekin xato yozilgan nom jim turib hech narsa bermaydi va UI'da ro'yxat qilib ko'rsatib bo'lmaydi.
+- **Tekshiruv savoli:** Superadmin "Marketing" rolida xaritani "view" dan "edit" ga o'zgartirdi. Shu roldagi xodim yangi huquqni qachon oladi, qayta kirishi kerakmi? Xodimning rolini boshqa rolga almashtirsak-chi?
+- **Holat:** needs review
+
+## 2026-12-15 — Hisobni o'chirmaslik, kirishni o'chirish (soft disable)
+- **Faza / stage:** 4 (Build, stage-4 E2, F48)
+- **Qaror / vaziyat:** Superadmin xodimni o'chirmaydi, "Kirishni o'chirish" tugmasini bosadi. Bazada `users.disabled_at` yoziladi: kirish "noto'g'ri parol" javobini oladi, ochiq sessiyalar trigger orqali shu zahoti o'chadi. "Kirishni qaytarish" esa hisobni avvalgidek tiklaydi.
+- **Nega:** Audit log "kim nima qildi" deb `actor_id` ga ishora qiladi. Hisob o'chirilsa, bu iz uziladi. O'chirilgan hisobning javobi noto'g'ri parol bilan bir xil, shuning uchun begona odam bu email bazada borligini bilib ololmaydi (account enumeration).
+- **Muqobil:** Haqiqiy DELETE. Sodda, lekin tarix va 2FA ma'lumotlari yo'qoladi, adashib o'chirilgan hisobni qaytarib bo'lmaydi.
+- **Tekshiruv savoli:** Nega o'chirilgan hisob kirmoqchi bo'lganda "hisobingiz bloklangan" demaymiz, "noto'g'ri parol" bilan bir xil javob beramiz?
+- **Holat:** needs review
+
+## 2026-12-15 — Taklif havolasi: tokenning faqat xeshi saqlanadi
+- **Faza / stage:** 4 (Build, stage-4 E3)
+- **Qaror / vaziyat:** Taklif havolasidagi token 32 baytli tasodifiy qiymat. Bazada uning o'zi emas, faqat SHA-256 xeshi saqlanadi. Havolani ochish hech narsani o'zgartirmaydi: hisobni tugma yaratadi, taklif qatori `FOR UPDATE` bilan bloklanadi, shuning uchun havola faqat bir marta ishlaydi.
+- **Nega:** Baza yoki zaxira nusxasi sizib chiqsa ham, xeshdan havolani tiklab bo'lmaydi. Parolni sekin xeshlaymiz (scrypt), chunki odam o'ylagan parolni taxmin qilish mumkin; 32 baytli tasodifiy tokenni taxmin qilib bo'lmaydi, shuning uchun tez SHA-256 yetarli. GET so'rovda hisob yaratilmaydi: Telegram kabi ilovalar havolani oldindan ochib ko'radi va uni ishlatib yuborardi.
+- **Muqobil:** Tokenni ochiq saqlash yoki vaqtinchalik parol berish: soddaroq, lekin bazani o'qigan har kim xodim bo'la oladi, parol esa chatda qoladi.
+- **Tekshiruv savoli:** Nega parolni sekin (scrypt), taklif tokenini esa tez (SHA-256) xeshlash yetarli?
+- **Holat:** needs review
+
+## 2026-12-16 — Muddat tugashini "jadval" emas, RLS hal qiladi
+- **Faza / stage:** 4 (Build, stage-4 A)
+- **Qaror / vaziyat:** Aksiya oxirgi kuni tugagach saytdan o'zi yo'qoladi. Buni har kecha statusni o'zgartiradigan job emas, bazaning o'qish qoidasi (RLS) qiladi: tashrif buyuruvchi faqat `now()` aksiya sanalari ichida bo'lgan qatorni ko'radi.
+- **Nega:** Job to'xtab qolsa, eski aksiya saytda qolib ketardi. Qoida bazada bo'lsa, ilovadagi xato yoki to'xtagan worker ham uni chetlab o'tolmaydi. Kunlar Toshkent vaqtida butun kun: do'konchi "31-gacha" deb o'ylaydi, soat bilan emas.
+- **Muqobil:** pg-boss job bilan `hidden` qilish — qo'shimcha harakatlanuvchi qism.
+- **Tekshiruv savoli:** Nega muddati o'tgan aksiyani yashirishni job emas, RLS siyosatiga topshirdik? Job to'xtasa nima bo'lardi?
+- **Holat:** needs review
+
+## 2026-12-16 — Host sarlavhasi va server action redirect
+- **Faza / stage:** 4 (Build, stage-4 A)
+- **Qaror / vaziyat:** Admin'da yangi do'kon yaratilgach sayt sahifasi ("do'kon topilmadi") ochilardi. Sabab: Next redirect sahifasini ichki so'rov bilan chizadi, unda `Host` = Node serverning o'zi, haqiqiy host faqat `X-Forwarded-Host` da. Proxy endi avval shuni o'qiydi.
+- **Nega:** Taxmin qilmasdan, proxy'ga vaqtincha log qo'yib, ikkala sarlavhani ko'rib isbotladik. URL to'g'ri bo'lsa ham sahifa matnini tekshirish kerak ekan.
+- **Muqobil:** absolyut URL bilan redirect (sinab ko'rildi, ishlamadi) yoki har formada mijoz tomonda navigatsiya.
+- **Tekshiruv savoli:** Production'da nega nginx `X-Forwarded-Host` ni o'zi yozishi shart?
+- **Holat:** needs review
+
+## 2026-12-16 — Limitni kod emas, baza ushlab turadi (race condition)
+- **Faza / stage:** 4 (Stage 4 B, promokodlar)
+- **Qaror / vaziyat:** Promokod limiti (masalan 3 marta) TypeScript'da "uses < max_uses" deb tekshirilmaydi; ishlatish qatori qo'shilganda trigger kod qatorini qulflaydi (`FOR UPDATE`), tekshiradi va `uses` ni oshiradi; CHECK `uses <= max_uses` oxirgi himoya.
+- **Nega:** Ikki kassir bir soniyada bir kodni yozsa, ikkala so'rov ham "2 ta ishlatilgan, 3 limit" ni ko'radi va ikkalasi o'tadi — limit 4 bo'lib qoladi. Bu "race condition". Qulf so'rovlarni navbatga qo'yadi: ikkinchisi birinchisi tugashini kutadi va yangilangan sonni ko'radi. Test: 10 ta parallel so'rov, limit 3 → aynan 3 tasi o'tdi.
+- **Muqobil:** Ilovada tekshirish (oddiy, lekin parallelda buziladi) yoki `UPDATE ... SET uses = uses + 1 WHERE uses < max_uses` bitta so'rov (bu ham to'g'ri, lekin ishlatish qatori bilan birga atomik bo'lishi uchun trigger qulayroq).
+- **Tekshiruv savoli:** Nega "avval sanab ko'r, keyin yoz" usuli ikki kassirda limitni buzadi?
+- **Holat:** needs review
+
+## 2026-12-16 — SECURITY DEFINER trigger: boshqa do'konning qatorini o'zgartirish
+- **Faza / stage:** 4 (Stage 4 B)
+- **Qaror / vaziyat:** Markaz promokodini do'kon kassiri ishlatganda `uses` oshmadi: RLS do'konga markaz qatorini yangilashga ruxsat bermaydi va UPDATE jimgina 0 qatorga tegdi. Trigger funksiyasi `SECURITY DEFINER` (egasi huquqi bilan) va `SET search_path` bilan qilindi.
+- **Nega:** Do'kon markaz kodini o'zgartira olmasligi kerak (foizni 90 ga ko'tarib qo'ymasin), lekin hisoblagich oshishi kerak. Trigger faqat bitta aniq ishni qiladi, shuning uchun unga keng huquq berish xavfsiz; `search_path` qotirilmasa, kimdir o'z sxemasida bir xil nomli funksiya qo'yib uni aldashi mumkin.
+- **Muqobil:** Do'konga markaz kodlarini yangilash huquqini berish (keyin do'kon chegirmani o'zgartirib qo'yishi mumkin) yoki ishlatishni faqat markaz serveri orqali qilish.
+- **Tekshiruv savoli:** RLS UPDATE ni rad etganda nega xato chiqmaydi va buni qanday test bilan ushlaymiz?
+- **Holat:** needs review
+
+## 2026-12-16 — QR: bosilgan havola o'zgarmasligi kerak (redirect qatlami)
+- **Faza / stage:** 4 (Stage 4 C–D, QR nuqtalar)
+- **Qaror / vaziyat:** Stikerga xarita manzili emas, qisqa `/q/<code>` havolasi bosiladi. Server skanerni yozadi va keyin xaritaga ("Siz shu yerdasiz" bilan) yoki botga yo'naltiradi (302 redirect).
+- **Nega:** Stiker devorga yopishtirilgandan keyin uni o'zgartirib bo'lmaydi, lekin xarita, zona, til va maqsad (sayt/bot) o'zgaradi. O'rtadagi redirect qatlami "qayerga" degan savolni serverda qoldiradi. Bonus: har skaner shu yerda hisoblanadi. Hisob 10 daqiqada bir marta (bir odam qayta-qayta yangilasa son shishmasin), IP saqlanmaydi.
+- **Muqobil:** To'g'ridan-to'g'ri `/uz/map?from=...` bosish — oddiy, lekin zona ko'chsa stikerni qayta chop etish kerak, tilni stiker tanlaydi va hisob yo'q.
+- **Tekshiruv savoli:** Nega skanerni xarita sahifasi ochilganda emas, `/q/` redirectda hisoblaymiz?
+- **Holat:** needs review
+
+## 2026-12-20 — Mustaqil review nima uchun kerak
+- **Faza / stage:** 4 (Stage 4, reliz oldidan)
+- **Qaror / vaziyat:** Kodni yozgan sessiya emas, alohida agent diffni o'qidi (xulosani emas, kodni berdik). 9 ta topilma: masalan, QR skanerni IP bo'yicha sanash savdo markazi Wi-Fi da hamma odamni bitta deb sanardi; `SET app.promo_redeeming='on'` ni har qanday sessiya yoza oladi, demak u ruxsat emas.
+- **Nega:** Kod muallifi o'z taxminlarini ko'rmaydi ("IP = bitta odam", "GUC = bizning bayroq"). Testlar ham shu taxminlar bilan yozilgan, shuning uchun ular o'tadi. Yangi ko'z boshqa savol beradi.
+- **Muqobil:** Faqat testlarga ishonish (taxminlarni tekshirmaydi) yoki inson review (eng yaxshisi, lekin hozir dasturchi yolg'iz).
+- **Tekshiruv savoli:** Nega `current_setting('app.promo_redeeming')` ni tekshirish xavfsizlik uchun yetarli emas edi?
+- **Holat:** needs review
+

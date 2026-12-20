@@ -27,6 +27,37 @@ export function isLocale(value: string | undefined): value is Locale {
 }
 
 /** "admin.example.uz:443" -> "admin"; "example.uz" -> "site". */
+/**
+ * The host the visitor asked for. X-Forwarded-Host first: when a server action
+ * redirects, Next renders the target with an internal request whose Host is the
+ * Node server itself (localhost:3000) and only X-Forwarded-Host keeps the real
+ * one, so reading Host alone sent "/uz/stores/<id>" on admin. to the public
+ * site (lessons 2026-12-16). In production the reverse proxy must overwrite
+ * X-Forwarded-Host with the real host (docs/DEPLOY.md), so a visitor cannot pick it.
+ */
+export function requestHost(headers: { get(name: string): string | null }, known?: ReadonlySet<string>): string | null {
+  const forwarded = headers.get("x-forwarded-host")?.split(",")[0]?.trim();
+  // Only one of our own hosts counts (independent review 2026-12-16): a made-up
+  // value never reaches the area logic or a cache key. Not a substitute for the
+  // proxy overwriting the header — see the deploy check in docs/DEPLOY.md.
+  if (forwarded && (!known || known.size === 0 || known.has(forwarded.toLowerCase()))) return forwarded;
+  return headers.get("host");
+}
+
+/** "http://admin.example.uz:3000" -> "admin.example.uz:3000"; the hosts our origins name. */
+export function knownHosts(origins: readonly (string | undefined)[]): Set<string> {
+  const out = new Set<string>();
+  for (const o of origins) {
+    if (!o) continue;
+    try {
+      out.add(new URL(o.trim()).host.toLowerCase());
+    } catch {
+      // A bad origin in the environment just adds nothing.
+    }
+  }
+  return out;
+}
+
 export function resolveArea(host: string | null): Area {
   if (!host) return "site";
   const hostname = host.split(":")[0].toLowerCase();

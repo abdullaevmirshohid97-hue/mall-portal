@@ -7,7 +7,7 @@ import * as map from "./map";
 
 async function actor(): Promise<map.Actor | null> {
   const s = await getStaffSession("admin");
-  return s ? { userId: s.userId, role: s.role } : null;
+  return s ? { userId: s.userId, access: s.access } : null;
 }
 
 const NO_SESSION = { ok: false as const, error: "forbidden" as const };

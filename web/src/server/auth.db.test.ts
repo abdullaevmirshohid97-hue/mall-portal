@@ -149,6 +149,18 @@ describe("staff sign-in", () => {
     }
   });
 
+  it("a disabled account cannot sign in, and gets the wrong-password answer (E2)", async () => {
+    await prisma.user.update({ where: { id: users.boss.id }, data: { disabledAt: new Date() } });
+    try {
+      const disabled = await post(admin, ADMIN, "/sign-in/email", { email: users.boss.email, password: PASSWORD });
+      const wrongPw = await post(admin, ADMIN, "/sign-in/email", { email: users.boss.email, password: "wrong-password-123" });
+      expect(disabled.status).toBe(401);
+      expect(await disabled.json()).toEqual(await wrongPw.json());
+    } finally {
+      await prisma.user.update({ where: { id: users.boss.id }, data: { disabledAt: null } });
+    }
+  });
+
   it("rejects a wrong password", async () => {
     const res = await post(admin, ADMIN, "/sign-in/email", { email: users.boss.email, password: "wrong-password-123" });
     expect(res.status).toBe(401);
@@ -227,12 +239,30 @@ describe("revocation (S20)", () => {
     const res = await post(admin, ADMIN, "/sign-in/email", { email: users.boss.email, password: PASSWORD });
     const cookie = cookieHeader(res);
     expect(await admin.api.getSession({ headers: new Headers({ cookie }) })).not.toBeNull();
-    await prisma.user.update({ where: { id: users.boss.id }, data: { role: "analyst" } });
+    const analyst = await prisma.role.findUniqueOrThrow({ where: { systemKey: "analyst" } });
+    await prisma.user.update({ where: { id: users.boss.id }, data: { role: "staff", roleId: analyst.id } });
     try {
       expect(await admin.api.getSession({ headers: new Headers({ cookie }) })).toBeNull();
       expect(await prisma.session.count({ where: { userId: users.boss.id } })).toBe(0);
     } finally {
-      await prisma.user.update({ where: { id: users.boss.id }, data: { role: "superadmin" } });
+      await prisma.user.update({ where: { id: users.boss.id }, data: { role: "superadmin", roleId: null } });
+    }
+  });
+
+  it("moving a staff member to another role ends their sessions too (F48)", async () => {
+    const [editor, analyst] = await Promise.all([
+      prisma.role.findUniqueOrThrow({ where: { systemKey: "content_manager" } }),
+      prisma.role.findUniqueOrThrow({ where: { systemKey: "analyst" } }),
+    ]);
+    await prisma.user.update({ where: { id: users.boss.id }, data: { role: "staff", roleId: editor.id } });
+    try {
+      const res = await post(admin, ADMIN, "/sign-in/email", { email: users.boss.email, password: PASSWORD });
+      const cookie = cookieHeader(res);
+      expect(await admin.api.getSession({ headers: new Headers({ cookie }) })).not.toBeNull();
+      await prisma.user.update({ where: { id: users.boss.id }, data: { roleId: analyst.id } });
+      expect(await admin.api.getSession({ headers: new Headers({ cookie }) })).toBeNull();
+    } finally {
+      await prisma.user.update({ where: { id: users.boss.id }, data: { role: "superadmin", roleId: null } });
     }
   });
 });

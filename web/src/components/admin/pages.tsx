@@ -6,7 +6,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 import { missingCardItems, pickText, storeStatus, type LocalizedText, type StoreInput, type StoreStatus } from "@/lib/catalog";
-import { canCatalog } from "@/lib/permissions";
+import { canCatalog, canManageStaff, canMap, canPromotions, canReview, type Access } from "@/lib/permissions";
 import { HTML_LANG, type Locale } from "@/lib/routing";
 import * as catalog from "@/server/catalog";
 import * as moderation from "@/server/moderation";
@@ -14,34 +14,63 @@ import { countPhotoQueue, listPhotoQueue } from "@/server/store-photos";
 import { PhotoStrip } from "@/components/media/PhotoStrip";
 import { ReviewDecision } from "./ReviewDecision";
 import { requireStaff } from "@/components/staff/require-staff";
-import { ContextCard, WorkShell } from "@/components/work/WorkShell";
+import { ContextCard, WorkNav, WorkShell, type NavKey } from "@/components/work/WorkShell";
 import { CategoryForm } from "./CategoryForm";
 import { DeleteForm } from "./DeleteForm";
 import { StoreForm, type StoreFormValues } from "./StoreForm";
 import { StorePermsForm } from "./StorePermsForm";
 
-type Section = "home" | "moderation" | "stores" | "categories" | "map" | "security";
+type Section = "home" | "moderation" | "stores" | "categories" | "map" | "qr" | "promotions" | "promoCodes" | "staff" | "security";
+
+/** Menu items a role may not open are left out (F48); the server refuses them anyway. */
+const GATED = ["moderation", "stores", "categories", "map", "qr", "promotions", "promoCodes", "staff"] as const satisfies readonly NavKey[];
+
+function hiddenFor(a: Access): NavKey[] {
+  const open: Record<(typeof GATED)[number], boolean> = {
+    moderation: canReview(a),
+    stores: canCatalog(a, "view"),
+    categories: canCatalog(a, "view"),
+    map: canMap(a, "view"),
+    qr: canMap(a, "view"),
+    promotions: canPromotions(a, "view"),
+    promoCodes: canPromotions(a, "view"),
+    staff: canManageStaff(a),
+  };
+  return GATED.filter((k) => !open[k]);
+}
+
+async function AdminNav({ locale, active }: { locale: Locale; active: Section }) {
+  const s = await requireStaff("admin", locale, { allowWithoutTwoFactor: true });
+  return <WorkNav area="admin" locale={locale} active={active} hide={hiddenFor(s.access)} />;
+}
 
 /** Panel and role under the logo: the role name, never "superadmin" for everyone. */
 async function AdminContext({ locale }: { locale: Locale }) {
   const s = await requireStaff("admin", locale, { allowWithoutTwoFactor: true });
   const t = await getTranslations("work");
-  const role = (["superadmin", "content_manager", "analyst"] as const).find((r) => r === s.role);
-  return <ContextCard label={t("panel")} value={role ? t(`role.${role}`) : s.role} />;
+  const value = s.role === "superadmin" ? t("role.superadmin") : s.roleName ? pickText(s.roleName, locale) : s.role;
+  return <ContextCard label={t("panel")} value={value} />;
 }
 
 export async function AdminFrame({ locale, active, children }: { locale: Locale; active: Section; children: ReactNode }) {
   const a = await getTranslations("auth");
   return (
-    <WorkShell area="admin" locale={locale} active={active} context={<AdminContext locale={locale} />}>
+    <WorkShell
+      area="admin"
+      locale={locale}
+      active={active}
+      context={<AdminContext locale={locale} />}
+      nav={<AdminNav locale={locale} active={active} />}
+      hideWhileLoading={GATED}
+    >
       <Suspense fallback={<p className="mx-auto max-w-6xl px-6 py-16 text-ink-3">{a("loading")}</p>}>{children}</Suspense>
     </WorkShell>
   );
 }
 
-async function session(locale: Locale) {
+export async function session(locale: Locale) {
   const s = await requireStaff("admin", locale);
-  return { actor: { userId: s.userId, role: s.role } as catalog.Actor, role: s.role };
+  return { actor: { userId: s.userId, access: s.access } satisfies catalog.Actor, access: s.access };
 }
 
 function StatusChip({ status, label }: { status: StoreStatus; label: string }) {
@@ -61,7 +90,7 @@ function Meter({ value }: { value: number }) {
   );
 }
 
-function PageHead({ title, action }: { title: string; action?: ReactNode }) {
+export function PageHead({ title, action }: { title: string; action?: ReactNode }) {
   return (
     <div className="flex flex-wrap items-center justify-between gap-4">
       <h1 className="text-2xl font-bold tracking-tight">{title}</h1>
@@ -73,7 +102,7 @@ function PageHead({ title, action }: { title: string; action?: ReactNode }) {
 // ------------------------------------------------------------------ stores
 
 export async function StoresListBody({ locale }: { locale: Locale }) {
-  const { actor, role } = await session(locale);
+  const { actor, access } = await session(locale);
   const t = await getTranslations("catalog");
   const stores = (await catalog.listStores(actor)) ?? [];
   const date = new Intl.DateTimeFormat(HTML_LANG[locale], { dateStyle: "medium", timeStyle: "short", timeZone: "Asia/Tashkent" });
@@ -83,7 +112,7 @@ export async function StoresListBody({ locale }: { locale: Locale }) {
       <PageHead
         title={t("storesTitle")}
         action={
-          canCatalog(role, "edit") && (
+          canCatalog(access, "edit") && (
             <Link href={`/${locale}/stores/new`} className="btn btn-primary">
               + {t("newStore")}
             </Link>
@@ -137,9 +166,9 @@ async function categoryOptions(actor: catalog.Actor, locale: Locale) {
 }
 
 export async function StoreNewBody({ locale }: { locale: Locale }) {
-  const { actor, role } = await session(locale);
+  const { actor, access } = await session(locale);
   const t = await getTranslations("catalog");
-  if (!canCatalog(role, "edit")) notFound();
+  if (!canCatalog(access, "edit")) notFound();
   const empty: StoreFormValues = { name: {}, description: {}, status: "draft", categoryIds: [] };
   return (
     <section className="mx-auto max-w-6xl px-6 py-10">
@@ -158,7 +187,7 @@ export async function StoreNewBody({ locale }: { locale: Locale }) {
 }
 
 export async function StoreEditBody({ locale, id, created }: { locale: Locale; id: string; created: boolean }) {
-  const { actor, role } = await session(locale);
+  const { actor, access } = await session(locale);
   const t = await getTranslations("catalog");
   const p = await getTranslations("perms");
   const store = await catalog.getStore(actor, id);
@@ -196,7 +225,7 @@ export async function StoreEditBody({ locale, id, created }: { locale: Locale; i
             locale={locale}
             initial={initial}
             categories={await categoryOptions(actor, locale)}
-            canEdit={canCatalog(role, "edit")}
+            canEdit={canCatalog(access, "edit")}
             created={created}
             logoUrl={store.logoUrl}
           />
@@ -207,7 +236,7 @@ export async function StoreEditBody({ locale, id, created }: { locale: Locale; i
                 <span className="text-xs text-ink-3">{perms.version === 0 ? p("defaults") : p("version", { n: perms.version })}</span>
               </div>
               <p className="mt-1 mb-4 text-sm text-ink-3">{p("intro")}</p>
-              <StorePermsForm id={store.id} perms={perms.perms} version={perms.version} canEdit={canCatalog(role, "permissions")} />
+              <StorePermsForm id={store.id} perms={perms.perms} version={perms.version} canEdit={canCatalog(access, "permissions")} />
             </section>
           )}
         </div>
@@ -231,7 +260,7 @@ export async function StoreEditBody({ locale, id, created }: { locale: Locale; i
               </ul>
             )}
           </div>
-          {canCatalog(role, "delete") && (
+          {canCatalog(access, "delete") && (
             <div className="rounded-[10px] border border-coral/30 p-5">
               <DeleteForm kind="store" id={store.id} locale={locale} />
             </div>
@@ -245,7 +274,7 @@ export async function StoreEditBody({ locale, id, created }: { locale: Locale; i
 // -------------------------------------------------------------- categories
 
 export async function CategoriesBody({ locale }: { locale: Locale }) {
-  const { actor, role } = await session(locale);
+  const { actor, access } = await session(locale);
   const t = await getTranslations("catalog");
   const list = (await catalog.listCategories(actor)) ?? [];
 
@@ -287,7 +316,7 @@ export async function CategoriesBody({ locale }: { locale: Locale }) {
             </table>
           </div>
         )}
-        {canCatalog(role, "edit") ? (
+        {canCatalog(access, "edit") ? (
           <div className="rounded-[10px] border border-line bg-surface p-5 sm:p-6">
             <h2 className="mb-4 text-lg font-bold">{t("newCategory")}</h2>
             <CategoryForm locale={locale} initial={{ name: {} }} />
@@ -301,7 +330,7 @@ export async function CategoriesBody({ locale }: { locale: Locale }) {
 }
 
 export async function CategoryEditBody({ locale, id }: { locale: Locale; id: string }) {
-  const { actor, role } = await session(locale);
+  const { actor, access } = await session(locale);
   const t = await getTranslations("catalog");
   const category = await catalog.getCategory(actor, id);
   if (!category) notFound();
@@ -314,7 +343,7 @@ export async function CategoryEditBody({ locale, id }: { locale: Locale; id: str
         <PageHead title={pickText(category.name, locale)} />
       </div>
       <div className="mt-6 rounded-[10px] border border-line bg-surface p-5 sm:p-6">
-        {canCatalog(role, "edit") ? (
+        {canCatalog(access, "edit") ? (
           <CategoryForm
             id={category.id}
             locale={locale}
@@ -324,7 +353,7 @@ export async function CategoryEditBody({ locale, id }: { locale: Locale; id: str
           <p className="text-sm">{t("readOnly")}</p>
         )}
       </div>
-      {canCatalog(role, "delete") && (
+      {canCatalog(access, "delete") && (
         <div className="mt-5 rounded-[10px] border border-coral/30 p-5">
           <DeleteForm kind="category" id={category.id} locale={locale} />
         </div>
@@ -336,7 +365,7 @@ export async function CategoryEditBody({ locale, id }: { locale: Locale; id: str
 // -------------------------------------------------------------------- home
 
 export async function AdminHomeCards({ locale }: { locale: Locale }) {
-  const { actor } = await session(locale);
+  const { actor, access } = await session(locale);
   const t = await getTranslations("catalog");
   const r = await getTranslations("review");
   const [stores, categories, pending, pendingPhotos] = await Promise.all([
@@ -346,11 +375,13 @@ export async function AdminHomeCards({ locale }: { locale: Locale }) {
     countPhotoQueue(actor),
   ]);
   const reviewText = pendingPhotos ? `${r("count", { count: pending })} · ${r("photos.count", { count: pendingPhotos })}` : r("count", { count: pending });
+  const hidden = new Set(hiddenFor(access));
   const cards = [
-    { href: `/${locale}/moderation`, title: r("title"), text: reviewText, dot: pending || pendingPhotos ? "bg-saffron" : "bg-mint" },
-    { href: `/${locale}/stores`, title: t("nav.stores"), text: t("storesCount", { count: stores?.length ?? 0 }), dot: "bg-coral" },
-    { href: `/${locale}/categories`, title: t("nav.categories"), text: t("categoriesCount", { count: categories?.length ?? 0 }), dot: "bg-violet" },
-  ];
+    { key: "moderation", href: `/${locale}/moderation`, title: r("title"), text: reviewText, dot: pending || pendingPhotos ? "bg-saffron" : "bg-mint" },
+    { key: "stores", href: `/${locale}/stores`, title: t("nav.stores"), text: t("storesCount", { count: stores?.length ?? 0 }), dot: "bg-coral" },
+    { key: "categories", href: `/${locale}/categories`, title: t("nav.categories"), text: t("categoriesCount", { count: categories?.length ?? 0 }), dot: "bg-violet" },
+  ].filter((c) => !hidden.has(c.key as NavKey));
+  if (cards.length === 0) return <p className="mt-8 rounded-[10px] bg-warning-soft p-5 text-sm">{t("noSections")}</p>;
   return (
     <div className="mt-8">
       <p className="eyebrow">{t("homeIntro")}</p>

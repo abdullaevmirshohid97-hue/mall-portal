@@ -52,16 +52,20 @@ Talab qaysi F-raqamdan kelgani qavsda (`docs/PRD.md` v0.4).
 - [x] 1-qavatdan 3-qavatdagi do'kongacha marshrut to'g'ri (test bilan); qoralama saytda ko'rinmaydi (test bilan)
 - [x] VERSION = 0.3.0, CHANGELOG, `git tag -a v0.3.0`
 
-### Stage 4 — Aksiyalar, promokod, QR · 0.4.0 · 2 kun
-**Maqsad:** do'kon tovarini aksiyaga qo'yadi; QR nuqtalar ishlaydi va hisoblanadi.
+### Stage 4 — Rollar konstruktori, aksiyalar, promokod, QR · 0.4.0 · ~3.5 kun (3E shu yerga qo'shildi, dasturchi 2026-12-15)
+**Maqsad:** superadmin kod yozmasdan rol ochadi va xodimni havola bilan taklif qiladi; do'kon tovarini aksiyaga qo'yadi; QR nuqtalar ishlaydi va hisoblanadi.
+- **E1.** Baza: `roles` jadvali (bo'lim → yo'q/ko'rish/tahrir), `staff_role` = superadmin/staff/tenant, eski content_manager va analyst — ichki rollar; ruxsat tekshiruvi rolga o'tadi (F48).
+- **E2.** Admin "Xodimlar va rollar": rol yaratish/tahrirlash (3 tilda nom, bo'limlar), xodimlar ro'yxati, rolni almashtirish, kirishni o'chirish.
+- **E3.** Taklif havolasi: bir martalik, 72 soat; ochilganda faqat sahifa, tugma parolni o'rnatadi; keyin 2FA. `staff:create` faqat birinchi superadmin uchun qoladi.
 - **A.** Aksiyalar: do'kon o'zi qo'yadi, muddat o'tsa avtomatik nofaol (F6).
 - **B.** Promokod: muddat, limit, kim yaratdi (F27).
 - **C.** QR nuqtalar: har nuqtaga kod, `?src=qr-…`, "Siz shu yerdasiz" (F15a, F19).
 - **D.** Har QR bo'yicha analitika (bot / sayt) (F19).
 
 **Tayyor deb hisoblanadi:**
-- [ ] muddati o'tgan aksiya ommaga chiqmaydi (test bilan)
-- [ ] VERSION = 0.4.0, CHANGELOG, `git tag -a v0.4.0`
+- [x] muddati o'tgan aksiya ommaga chiqmaydi (test bilan: promotions.db.test.ts)
+- [x] yangi rol yaratilib, taklif qilingan xodim faqat ruxsat berilgan bo'limlarni ko'radi (test bilan: staff.db.test.ts, invitations.db.test.ts, roles.db.test.ts)
+- [x] VERSION = 0.4.0, CHANGELOG, `git tag -a v0.4.0`
 
 ### Stage 5 — Ekranlar va kiosk · 0.5.0 · 3 kun
 **Maqsad:** marketing bo'limi barcha ekranlarga reklama chiqaradi; kioskdan do'kon tanlanadi va yo'l QR orqali telefonda davom etadi (#42).

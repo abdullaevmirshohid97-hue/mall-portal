@@ -1,10 +1,12 @@
 ## Now
-Phase 4 (Build): Stage 3 released as 0.3.0 (tag v0.3.0, pushed on branch stage-3).
-Next: merge stage-3 into main, then Stage 3E (roles builder + invitations) or Stage 4 (promotions, promo codes, QR).
+Phase 4 (Build). Stage 4 released as 0.4.0 (tag v0.4.0, branch stage-4, PR to main); PR #3 (stage-3) is still open.
+Next: Stage 5 (screens and kiosk, 0.5.0), then Stage 6 (bot, grammY), Stage 7 (DEPLOY.md only); then merge R1 into main and start R2 (developer 2026-12-16).
 
 ## Open
 - [ ] Set TELEGRAM_BOT_USERNAME when the mall creates the bot (#80); the bot must answer /start store-<slug> (Stage 6 B)
-- [ ] Stage 3E (next release): roles builder + staff invitations (F48)
+- [ ] Fix scripts/secrets_patterns.py public-prefix pattern: add a word boundary so names with the prefix inside a word are not flagged; add a hook test
+- [ ] Stage 6 bot: answer /start qr-<code> with the map link but do not count the scan again (the /q/ redirect already counted it)
+- [ ] Ask the customer #83 (do store promotions go through mall review?) and #84 (promo code uniqueness, public or not, per-customer limit)
 - [ ] Tune route timings after the pilot (#81: lift wait, escalator/stairs per floor, one-way escalators)
 - [ ] Map editor: refactor its pan/zoom onto the shared useViewport hook
 - [ ] Measure touch timings on a production build (dev numbers: tap→photo 22 ms, swipe 17 ms)
@@ -20,7 +22,6 @@ Next: merge stage-3 into main, then Stage 3E (roles builder + invitations) or St
 - [ ] Decide remaining stack proposals: Tailwind UI, aiogram, media on volume, monitoring (OPEN_QUESTIONS #34)
 - [ ] RESEARCH part 2: map editor approach, bot library, similar products
 - [ ] Configure the reverse proxy to set X-Real-IP to the real client IP (rate limit and session IP depend on it)
-- [ ] Stage 3 invitations: replace the staff:create bootstrap password with an invite link and a forced password set
 - [ ] Public store page: pagination or "load more" (now capped at 240 products per page)
 - [ ] Ask the customer #65 (what mall review covers; price edits live; keep the old version visible while pending?)
 - [ ] Retake the cabinet product screenshots with the review states for the README
@@ -32,6 +33,15 @@ Next: merge stage-3 into main, then Stage 3E (roles builder + invitations) or St
 - [ ] 6. Reflect: PORTFOLIO.md, ai-log/PROGRESS.md
 
 ## Done
+- [x] Release 0.4.0: roles builder, invitations, promotions, promo codes, QR points (0.4.0)
+- [x] Independent review of Stage 4 (roles, invitations, promotions, promo codes, QR, proxy): 2 medium + 7 low found, 8 fixed, 1 kept by design (stage-4)
+- [x] Stage 4 C–D: QR points — /q/<code> sticker link (site map with "You are here", bot, or choice page), admin list and per-point page with counters, 30-day chart, printable SVG sticker; scans counted once per visitor per 10 min (stage-4)
+- [x] Stage 4 B: promo codes — store and mall codes (percent/amount, dates, limit, link to a promotion), till check and use in the cabinet, admin list with totals and switch-off, active linked code on the promotion page; limit held by the database (stage-4)
+- [x] Stage 4 A: promotions — store promotions on own products, mall campaigns, review, banner, site list/detail/store strip, ended ones hidden by RLS (stage-4)
+- [x] Fix: action redirects on admin./kabinet. rendered the public site page (proxy now reads X-Forwarded-Host) (stage-4)
+- [x] Stage 4 E3: one-time invite links (72 h, hashed token, copy button, revoke); the invited person sets a password with a button, then signs in and turns on 2FA (stage-4)
+- [x] Stage 4 E2: admin "Xodimlar va rollar" — role builder (3 languages, section levels), move staff between roles, switch access off/on; menu and home cards follow the role (stage-4)
+- [x] Stage 4 E1: roles table, users.role = superadmin/staff/tenant, built-in content_manager and analyst roles, permission checks read from the role on every request (stage-4)
 - [x] Stage 3 released: map editor, map versions, public map, multi-floor routes, phone QR, Telegram button, interior photos (0.3.0)
 - [x] Phase 3. Planning: detailed PRD, ARCHITECTURE, STAGES, decisions, project README (0.0.0)
 - [x] Phase 2. Research: docs/RESEARCH.md (0.0.0)

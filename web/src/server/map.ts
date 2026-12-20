@@ -8,9 +8,10 @@ import { Prisma } from "@/generated/prisma/client";
 import { checkMap, hasErrors, type Issue } from "@/lib/map/check";
 import { EMPTY_DOC, parseMapDoc, type MapDoc } from "@/lib/map/doc";
 import { canMap, type MapAction } from "@/lib/permissions";
+import type { Actor } from "./catalog";
 import { withDbContext, type DbContext } from "./db";
 
-export type Actor = { userId: string; role: string };
+export type { Actor };
 export type MapError = "forbidden" | "notFound" | "stale" | "invalid" | "blocked" | "noteRequired" | "notDraft";
 export type MapResult<T = Record<never, never>> = ({ ok: true } & T) | { ok: false; error: MapError; detail?: string; issues?: Issue[] };
 
@@ -18,7 +19,7 @@ const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 type Tx = Parameters<Parameters<typeof withDbContext>[1]>[0];
 
 const ctx = (actor: Actor): DbContext => ({ userId: actor.userId, storeIds: [], isMallStaff: true });
-const allowed = (actor: Actor, action: MapAction) => canMap(actor.role, action);
+const allowed = (actor: Actor, action: MapAction) => canMap(actor.access, action);
 const fail = (error: MapError, extra: { detail?: string; issues?: Issue[] } = {}) => ({ ok: false as const, error, ...extra });
 
 async function audit(tx: Tx, actor: Actor, action: string, entityId: string, before: unknown, after: unknown) {

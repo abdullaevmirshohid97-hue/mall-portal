@@ -18,11 +18,13 @@ export type NavKey =
   | "photos"
   | "stock"
   | "promotions"
+  | "promoCodes"
   | "orders"
   | "staff"
   | "stores"
   | "categories"
   | "map"
+  | "qr"
   | "moderation"
   | "security";
 
@@ -42,7 +44,8 @@ function navFor(area: StaffArea, locale: Locale): NavGroup[] {
           { key: "products", href: `${p}/products`, icon: "box", shortcut: "T" },
           { key: "photos", href: `${p}/photos`, icon: "photo" },
           { key: "stock", icon: "warehouse" },
-          { key: "promotions", icon: "tag", shortcut: "A" },
+          { key: "promotions", href: `${p}/promotions`, icon: "tag", shortcut: "A" },
+          { key: "promoCodes", href: `${p}/promo-codes`, icon: "ticket", shortcut: "P" },
           { key: "orders", icon: "cart" },
         ],
       },
@@ -58,10 +61,18 @@ function navFor(area: StaffArea, locale: Locale): NavGroup[] {
         { key: "stores", href: `${p}/stores`, icon: "store" },
         { key: "categories", href: `${p}/categories`, icon: "grid" },
         { key: "map", href: `${p}/map`, icon: "map", shortcut: "X" },
-        { key: "promotions", icon: "tag" },
+        { key: "qr", href: `${p}/qr`, icon: "qr" },
+        { key: "promotions", href: `${p}/promotions`, icon: "tag" },
+        { key: "promoCodes", href: `${p}/promo-codes`, icon: "ticket" },
       ],
     },
-    { title: "center", items: [{ key: "security", href: `${p}/security`, icon: "shield" }] },
+    {
+      title: "center",
+      items: [
+        { key: "staff", href: `${p}/staff`, icon: "people" },
+        { key: "security", href: `${p}/security`, icon: "shield" },
+      ],
+    },
   ];
 }
 

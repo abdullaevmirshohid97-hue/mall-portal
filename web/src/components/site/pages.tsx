@@ -13,6 +13,7 @@ import { storeOnMap } from "@/server/public-map";
 import { ProductTile } from "./ProductTile";
 import { botUsername } from "@/lib/telegram";
 import { TelegramLink } from "./TelegramLink";
+import { StorePromotionsStrip } from "@/components/promotions/pages";
 
 function Initials({ name }: { name: string }) {
   const letters = name
@@ -260,6 +261,8 @@ export async function StoreBody({ locale, slug, q }: { locale: Locale; slug: str
           )}
         </dl>
       </section>
+
+      <StorePromotionsStrip locale={locale} storeId={store.id} />
 
       <div className="mt-10 flex flex-wrap items-end justify-between gap-4">
         <div>

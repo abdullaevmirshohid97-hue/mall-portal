@@ -5,7 +5,7 @@ import { LocaleSwitcher } from "@/components/LocaleSwitcher";
 import { ThemeToggle } from "@/components/ui/ThemeToggle";
 import type { Locale } from "@/lib/routing";
 
-export async function SiteHeader({ locale, path = "", active }: { locale: Locale; path?: string; active?: "stores" | "map" }) {
+export async function SiteHeader({ locale, path = "", active }: { locale: Locale; path?: string; active?: "stores" | "map" | "promotions" }) {
   const t = await getTranslations("site");
   const c = await getTranslations("common");
   return (
@@ -28,6 +28,13 @@ export async function SiteHeader({ locale, path = "", active }: { locale: Locale
             className="rounded-full px-2.5 py-1.5 whitespace-nowrap text-ink-2 sm:px-3 hover:text-ink aria-[current=page]:bg-ink/8 aria-[current=page]:text-ink"
           >
             {t("map")}
+          </Link>
+          <Link
+            href={`/${locale}/promotions`}
+            aria-current={active === "promotions" ? "page" : undefined}
+            className="rounded-full px-2.5 py-1.5 whitespace-nowrap text-ink-2 sm:px-3 hover:text-ink aria-[current=page]:bg-ink/8 aria-[current=page]:text-ink"
+          >
+            {t("promos")}
           </Link>
         </nav>
       </div>

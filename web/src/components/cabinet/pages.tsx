@@ -19,7 +19,7 @@ import { ProductGrid, type GridItem } from "./ProductGrid";
 import { StorePhotos } from "./StorePhotos";
 
 /** Session + store, or a redirect to the login page. */
-async function requireTenant(locale: Locale): Promise<TenantContext> {
+export async function requireTenant(locale: Locale): Promise<TenantContext> {
   await requireStaff("cabinet", locale);
   const t = await getTenant();
   if (!t) redirect(`/${locale}/login`);
@@ -42,9 +42,9 @@ async function QuickActions({ locale }: { locale: Locale }) {
       <span className="btn btn-sm cursor-default opacity-60 max-sm:hidden" aria-disabled="true" title={w("soon")}>
         {w("quick.sale")}
       </span>
-      <span className="btn btn-sm cursor-default opacity-60 max-sm:hidden" aria-disabled="true" title={w("soon")}>
+      <Link href={`/${locale}/promotions/new`} className="btn btn-sm max-sm:hidden">
         {w("quick.promotion")}
-      </span>
+      </Link>
       <Link href={`/${locale}/products?new=1`} className="btn btn-primary btn-sm">
         + {w("quick.product")}
       </Link>
@@ -53,7 +53,7 @@ async function QuickActions({ locale }: { locale: Locale }) {
 }
 
 /** Menu sections a store permission can switch off (F29). */
-const GATED: readonly GatedSection[] = ["sales", "stock", "promotions", "orders"];
+const GATED: readonly GatedSection[] = ["sales", "stock", "promotions", "promoCodes", "orders"];
 
 /** The cabinet menu without the sections this store may not use. */
 async function CabinetNav({ locale, active }: { locale: Locale; active: NavKey }) {
@@ -79,7 +79,7 @@ export async function CabinetFrame({ locale, active, children }: { locale: Local
   );
 }
 
-function NoStore({ text }: { text: string }) {
+export function NoStore({ text }: { text: string }) {
   return (
     <section className="mx-auto max-w-3xl px-6 py-12">
       <p className="rounded-[10px] border border-line bg-surface p-6 text-ink-2">{text}</p>

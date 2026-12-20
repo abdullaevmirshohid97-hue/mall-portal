@@ -75,6 +75,7 @@ export function createAuth(area: StaffArea, prisma: PrismaClient, env: AuthEnv) 
       additionalFields: {
         // input: false -> a client can never send its own role.
         role: { type: "string", input: false, required: false },
+        roleId: { type: "string", input: false, required: false },
         authzVersion: { type: "number", input: false, required: false },
       },
     },
@@ -100,8 +101,9 @@ export function createAuth(area: StaffArea, prisma: PrismaClient, env: AuthEnv) 
           // answer as a wrong password, so this host cannot confirm a password
           // for an account that belongs to the other one. Hashing keeps the timing equal.
           const email = String(ctx.body?.email ?? "").toLowerCase();
-          const user = await prisma.user.findUnique({ where: { email }, select: { role: true } });
-          if (user && !isRoleAllowed(area, user.role)) {
+          const user = await prisma.user.findUnique({ where: { email }, select: { role: true, disabledAt: true } });
+          // A disabled account (E2) gets the same answer too.
+          if (user && (!isRoleAllowed(area, user.role) || user.disabledAt)) {
             await hashPassword(String(ctx.body?.password ?? ""));
             throw APIError.from("UNAUTHORIZED", INVALID_LOGIN);
           }
@@ -117,9 +119,9 @@ export function createAuth(area: StaffArea, prisma: PrismaClient, env: AuthEnv) 
           before: async (session) => {
             const user = await prisma.user.findUnique({
               where: { id: session.userId },
-              select: { role: true },
+              select: { role: true, disabledAt: true },
             });
-            if (!user || !isRoleAllowed(area, user.role)) return false;
+            if (!user || user.disabledAt || !isRoleAllowed(area, user.role)) return false;
             return { data: { ...session, area } };
           },
         },

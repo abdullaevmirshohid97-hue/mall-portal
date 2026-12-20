@@ -55,7 +55,7 @@ const localeOf = (fd: FormData): Locale => {
 /** The actor always comes from the session cookie (2FA required), never from the form. */
 async function actor(): Promise<catalog.Actor | null> {
   const session = await getStaffSession("admin");
-  return session ? { userId: session.userId, role: session.role } : null;
+  return session ? { userId: session.userId, access: session.access } : null;
 }
 
 function failed(prev: FormState, result: catalog.ActionResult, values?: Record<string, unknown>): FormState {

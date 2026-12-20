@@ -6,6 +6,8 @@ import "server-only";
 
 type Window = { hits: number[] };
 const buckets = new Map<string, Window>();
+/** Hard cap on remembered keys: a flood of new keys (rotated headers) cannot eat memory. */
+const MAX_KEYS = 20_000;
 
 /** Records one hit for `key`; false if it already had `limit` hits in the last `windowMs`. */
 export function takeToken(key: string, limit: number, windowMs: number, now = Date.now()): boolean {
@@ -16,8 +18,16 @@ export function takeToken(key: string, limit: number, windowMs: number, now = Da
     return false;
   }
   w.hits.push(now);
+  // Re-insert so Map order is "least recently used first".
+  buckets.delete(key);
   buckets.set(key, w);
-  // Keep memory bounded: drop idle keys now and then.
-  if (buckets.size > 10_000) for (const [k, v] of buckets) if (!v.hits.some((t) => now - t < windowMs)) buckets.delete(k);
+  if (buckets.size > MAX_KEYS) {
+    // Drop idle keys first, then the least recently used ones down to 90%.
+    for (const [k, v] of buckets) if (!v.hits.some((t) => now - t < windowMs)) buckets.delete(k);
+    for (const k of buckets.keys()) {
+      if (buckets.size <= MAX_KEYS * 0.9) break;
+      buckets.delete(k);
+    }
+  }
   return true;
 }

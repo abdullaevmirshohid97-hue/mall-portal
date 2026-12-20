@@ -10,6 +10,63 @@ Why: <the reason, with the number or evidence that settled it>
 Rejected: <alternatives and why not>
 Revisit when: <the condition that would change it>
 -->
+
+## 2026-12-20 — Independent review of Stage 4: what was fixed and what stays by design
+Why: AGENTS.md asks for a fresh review before shipping auth and public endpoints. A separate agent read the stage-4 diff (roles, invitations, promotions, promo codes, QR, proxy) and found no high-severity issue, 2 medium and 7 low. Fixed: (1) QR scans are deduplicated by a 10-minute cookie, not the IP (the mall Wi-Fi shares one IP), link-preview robots do not count, and caps per sticker and per address limit pumping; the in-memory limiter now has a hard key limit; (2) X-Forwarded-Host counts only when it names one of our origins, plus a deploy check that a spoofed value is ignored; (3) the promo-code "redeeming" setting is trusted only inside the owner-run trigger; (4) a promotion the mall hid stays hidden until the mall approves it again (`hidden_by_mall`); (6) a promo code links only to its owner's promotion (trigger); (7) an invite link is checked before the slow password hash; (8) the invite page sends no Referer; (9) a new role section "promotions" (campaigns and promo codes); existing roles got their catalog level, so nothing changed for anyone today.
+Rejected: (5) re-review when only the products of a live promotion change; kept as decided in #83 (the site shows only reviewed products anyway). Trusting X-Forwarded-Host only behind an env flag: Next's own redirect render needs it, so the guarantee stays with the reverse proxy (docs/DEPLOY.md).
+Revisit when: the customer answers #83; or several app servers run (move the limiter to Postgres/Redis).
+
+## 2026-12-16 — QR stickers print a short /q/<code> link that counts the scan, then redirects
+Why: one printed link must keep working when the map, the zone or the target (site / bot / choice) changes, and every sticker needs its own counter (F19). A redirect route records the scan once (rate limit: 1 per visitor and sticker per 10 min) and sends the visitor to `/<locale>/map?from=<zone>&src=qr-<code>` or to the bot. The language comes from the phone (Accept-Language), not from the sticker. Scans store no IP or user id. The bot (Stage 6) must not count `/start qr-…` again: every count happens at /q/.
+Rejected: printing `/uz/map?from=<zone>` (dead after the zone moves, no counter, fixed language); counting on the map page render (prefetch and reloads inflate it); Google Analytics UTM (needs consent, hard to tie to a sticker; #34 chose our own events).
+Revisit when: several app servers run (move the in-memory scan limiter to Postgres/Redis), or the generic `events` table (F12) is built — then scans can move there.
+
+## 2026-12-16 — Promo codes: the database holds the use limit; codes are unique in the mall and not public
+Why: two cashiers can type the same code at the same second; the redemption trigger locks the code row, checks it and bumps `uses`, and a CHECK keeps `uses <= max_uses` (test: 10 parallel redemptions, limit 3 → exactly 3). A mall-wide unique code means a cashier never has to ask "which store's QISH20?" (ASSUMPTION #84). Codes are not readable by the public; only an active code linked to a visible promotion shows on its page.
+Rejected: checking the limit in TypeScript before the insert (race: both requests see 2 of 3); per-store code namespaces (same text, two discounts); a public "check code" endpoint before online sales exist (lets anyone enumerate codes).
+Revisit when: online checkout arrives (R2) and codes must be applied to an order, or the customer answers #84.
+
+## 2026-12-16 — Promotions: whole Tashkent days, hidden by RLS after the end, store review via the product switch
+Why: F6 says "muddat o'tsa avtomatik nofaol". Instead of a worker that flips a status, the read policy shows a promotion only while `now()` is inside its dates, so an ended one can never leak even if a job fails; the store and the mall still see it (archive, #74). Days are whole Tashkent days (UTC+5, no DST): a shop owner thinks "until the 31st", not in hours. A store under review (F9) sends new or changed text/dates/banner to the mall; only changing the product list keeps it live (#83 ASSUMPTION). Mall campaigns have no store and need no review (#73 answer). Banners reuse the product photo pipeline (WebP copies, 1600 px minimum).
+Rejected: a pg-boss job that sets `hidden` at the end (one more moving part; a stopped worker would leave old promotions on the site); time of day in the form (more fields, rarely needed).
+Revisit when: the customer wants promotions that start at a given hour, or a separate approval rule for promotions.
+
+## 2026-12-16 — The proxy reads X-Forwarded-Host before Host
+Why: Next renders a server action's redirect target with an internal request (Host = the Node server); with Host only, every action redirect on admin./kabinet. whose path also exists on the site (stores, promotions) rendered the public page. Proved by logging both headers in the proxy.
+Rejected: absolute redirect URLs (Next still renders them in-process, tried); client-side navigation after every action (each form would need its own effect).
+Revisit when: Next forwards the original Host on internal renders, or the app sits behind a proxy that cannot set X-Forwarded-Host.
+
+## 2026-12-16 — Developer answers: R1 to 0.7.0 then merge to main and go on to R2; deploy only on paper; photos at least 1600 px
+Why: the developer answered P1–P4 and #19, #20, #34, #58, #59, #64 on 2026-12-16. One branch and PR per stage, tags pushed, a report after each push. When R1 (0.7.0) is done I merge it into main myself (the developer allowed it) and continue with R2. No server deploy until the developer deploys; `docs/DEPLOY.md` is kept up to date instead. #58 "only good camera photos": the minimum long side goes from 600 to 1600 px, the old "low quality" line. Bot in Node (grammY), as the accepted #34 assumption said.
+Rejected: keeping 600 px with a warning (the developer wants only good photos); a Python bot (a second language and runtime for one small service).
+Revisit when: the customer complains that tenants cannot upload phone photos, or a real server is ready for deploy.
+
+## 2026-12-16 — Developer override: build the remaining stages without a stop per stage, commit and push each stage
+Why: the developer asked (2026-12-16) to answer all open questions once and then have every stage built in a row, with a commit and push per stage, instead of confirming each stage first (AGENTS.md section 5, Phase 4).
+Rejected: confirming each stage before starting (the default rule; slower, the developer chose speed).
+Kept: tests must pass before a commit; an independent review before auth/payment code ships; PRs are merged by the developer; no deploy without a separate request; stakeholder questions without an answer keep their ASSUMPTION.
+Revisit when: the developer asks to go back to stage-by-stage confirmation, or a stage needs an outside key (bot token, payment or fiscal account) that only the customer can give.
+
+## 2026-12-15 — Invitations: hashed one-time token, no RLS on the table, account made by a button
+Why: the token is 32 random bytes; only its SHA-256 is stored, so a leaked row or backup cannot be used as a link, and the superadmin sees the link once. The invited person has no session, so the table follows the Better Auth tables (no RLS, only `src/server/invitations.ts` touches it). Opening the link only shows a page; the button creates the account under a row lock (a link works once, even with two clicks). The person then signs in and must turn on 2FA, as all admin staff do. Accept is limited to 10 tries per IP and 5 per link in 10 minutes.
+Rejected: storing the token itself (anyone who reads the database could join the staff); creating the account on GET (link previews in chat apps open links and would use them up); a temporary password from `staff:create` (it travels in chat and nobody is forced to change it).
+Revisit when: an email/SMS provider is chosen, or store owners get invitations too (F44).
+
+## 2026-12-15 — Staff page manages only "staff" accounts; access is switched off, not deleted
+Why: superadmins hold every power, so creating, demoting or disabling one stays a deliberate command-line step (`npm run staff:create`) until the mall says otherwise; nobody can change or disable their own account (no lock-out by mistake). Disabling sets `users.disabled_at`: sign-in answers like a wrong password, sessions end at once (trigger), and the audit log keeps pointing at a real account. ASSUMPTION (developer to confirm).
+Rejected: deleting the user (loses who did what in the audit trail and the 2FA history); letting the superadmin demote another superadmin from the page (one click away from losing the last superadmin).
+Revisit when: the mall has more than one superadmin who must manage each other, or asks for a "last superadmin" safeguard instead.
+
+## 2026-12-15 — Roles builder: staff kind in the enum, permissions in a roles table; some powers stay superadmin-only
+Why: RLS only needs "mall staff or not" (`app.is_mall_staff`), so the database enum becomes a kind (`superadmin`, `staff`, `tenant`) and what a staff member may do lives in `roles.sections` (section → none/view/edit), read on every request (no cookie cache), so an edited role applies at once. The old `content_manager` and `analyst` become two built-in roles with the same rights as before. ASSUMPTION (developer to confirm): map publish, delete, the store permission matrix and staff/roles management stay superadmin-only, as decided for #66 ("putting anything live is the superadmin's call").
+Rejected: one enum value per role (needs a migration for every new role, which is what F48 forbids); free-form permission strings (typos grant nothing silently and cannot be listed in the UI).
+Revisit when: the mall wants to hand publishing or staff management to a non-superadmin role, or store-side roles (F44, Stage 12) need actions that do not fit view/edit.
+
+## 2026-12-15 — 3E and Stage 4 ship together as 0.4.0; invitations are copy-a-link; mall side first
+Why: the developer chose all three (2026-12-15). One release keeps the planned version numbers (Stage 5 = 0.5.0). No email or SMS provider is chosen yet (#37), so the superadmin copies a one-time link (72 hours) and sends it by any channel; opening the link only shows a page, a button sets the password (AGENTS.md: a link must not act just by being opened). Store-side roles (F44) use the same tables but get their UI with the till in Stage 12.
+Rejected: two releases (shifts every later stage number); email invitations (needs provider research and secrets first); store-side roles now (about one more day, most permissions would have nothing to control yet).
+Revisit when: an email/SMS provider is chosen, or the mall asks for store staff accounts before Stage 12.
+
 ## 2026-12-15 — Stage 3 "pilot floor created in the editor" is accepted with the seeded demo map
 Why: the developer decided (override of the STAGES.md wording). The published map v1 has 3 floors with 18 store zones each, all linked; the drawing came from `scripts/seed-demo-map.mts` as a draft, the superadmin checked and published it in the admin editor. The map document, geometry and pre-publish checks have unit tests (`web/src/lib/map/map.test.ts`); the editor's drawing UI itself has no automated test, only manual checks and screenshots (stage3a-*).
 Rejected: drawing floor 1 again by hand before the release (about 20–30 minutes; proves the "no developer needed" goal end to end, the only gap it closes is a manual walk through the drawing UI, which was already done while building Stage 3A).
