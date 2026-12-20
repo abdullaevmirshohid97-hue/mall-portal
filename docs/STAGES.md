@@ -77,8 +77,8 @@ Talab qaysi F-raqamdan kelgani qavsda (`docs/PRD.md` v0.4).
 - **D.** Ko'rsatish va QR skanerlash statistikasi; kunduzgi/tungi mavzu vaqt bo'yicha (F34, F37).
 
 **Tayyor deb hisoblanadi:**
-- [ ] bekor qilingan qurilma tokeni bilan pleylist ochilmaydi (test bilan)
-- [ ] internet o'chirilganda ekran keshdagi pleylistni davom ettiradi
+- [x] bekor qilingan qurilma tokeni bilan pleylist ochilmaydi (test bilan)
+- [x] internet o'chirilganda ekran keshdagi pleylistni davom ettiradi
 - [ ] kioskda rasm almashishi ≤ 20 ms, video almashishida qora kadr yo'q (o'lchov bilan)
 - [ ] VERSION = 0.5.0, CHANGELOG, `git tag -a v0.5.0`
 

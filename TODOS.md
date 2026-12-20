@@ -1,8 +1,9 @@
 ## Now
-Phase 4 (Build). PRs #3 and #4 merged into main (0.4.0). Stage 5 (screens and kiosk, 0.5.0) in progress on branch stage-5: A (device pairing) done.
-Next: Stage 5 B (ads, playlists, media upload, Service Worker cache), then B2, B3, C, D and release 0.5.0; then Stage 6 (bot), Stage 7 (DEPLOY.md only).
+Phase 4 (Build). PRs #3 and #4 merged into main (0.4.0). Stage 5 (screens and kiosk, 0.5.0) in progress on branch stage-5: A (device pairing) and B (ads, playlists, offline playback) done.
+Next: Stage 5 B2 (playlist templates, day schedule), then B3, C, D and release 0.5.0; then Stage 6 (bot), Stage 7 (DEPLOY.md only).
 
 ## Open
+- [ ] Ask the customer #44/#63 again: app limits are wider (100 MB, 3–120 s) than the assumptions (50 MB, 5–60 s); confirm or narrow
 - [ ] Set TELEGRAM_BOT_USERNAME when the mall creates the bot (#80); the bot must answer /start store-<slug> (Stage 6 B)
 - [ ] Fix scripts/secrets_patterns.py public-prefix pattern: add a word boundary so names with the prefix inside a word are not flagged; add a hook test
 - [ ] Stage 6 bot: answer /start qr-<code> with the map link but do not count the scan again (the /q/ redirect already counted it)
@@ -33,6 +34,7 @@ Next: Stage 5 B (ads, playlists, media upload, Service Worker cache), then B2, B
 - [ ] 6. Reflect: PORTFOLIO.md, ai-log/PROGRESS.md
 
 ## Done
+- [x] Stage 5 B: screen ads (picture/video upload, store caption, dates), playlists as screen groups, device player with Service Worker — keeps playing and reloads with the server down (stage-5)
 - [x] Stage 5 A: ekran. device area — screens registered in admin, one-time 8-digit pairing code (15 min), hashed revocable device token in a __Host- cookie, heartbeat, "screens" role section (stage-5)
 - [x] Release 0.4.0: roles builder, invitations, promotions, promo codes, QR points (0.4.0)
 - [x] Independent review of Stage 4 (roles, invitations, promotions, promo codes, QR, proxy): 2 medium + 7 low found, 8 fixed, 1 kept by design (stage-4)

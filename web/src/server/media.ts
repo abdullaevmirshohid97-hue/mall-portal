@@ -198,3 +198,58 @@ export async function openPublicVariant(kind: "p" | "l", imageId: string, width:
     return null;
   }
 }
+
+// -------------------------------------------------------------- screen ads
+
+/** Ad files (Stage 5 B): public/a/<adId>.webp|mp4|webm; the random id is the key. */
+function adPath(file: string) {
+  return path.join(mediaRoot(), "public", "a", file);
+}
+
+/**
+ * A screen picture: EXIF orientation applied, metadata dropped, long side at
+ * most `longSide`, one WebP file. Returns the stored size in bytes.
+ */
+export async function writeAdImage(file: string, buffer: Buffer, longSide: number): Promise<number> {
+  await mkdir(path.dirname(adPath(file)), { recursive: true });
+  return withSlot(async () => {
+    const info = await sharp(buffer, { limitInputPixels: MAX_PIXELS })
+      .rotate()
+      .resize({ width: longSide, height: longSide, fit: "inside", withoutEnlargement: true })
+      .webp({ quality: WEBP_QUALITY })
+      .toFile(adPath(file));
+    return info.size;
+  });
+}
+
+/** A video is stored as uploaded (its container was checked by sniffVideo). */
+export async function writeAdVideo(file: string, buffer: Buffer): Promise<void> {
+  await mkdir(path.dirname(adPath(file)), { recursive: true });
+  await writeFile(adPath(file), buffer);
+}
+
+/** Never throws (see removeImageFiles). */
+export async function removeAdFile(file: string) {
+  try {
+    await rm(adPath(file), { force: true });
+  } catch (error) {
+    console.error(`media: could not remove ad ${file}`, error);
+  }
+}
+
+/**
+ * A stream of an ad file, whole or one byte range (videos are read in ranges by
+ * browsers). `file` must come from parseAdMediaPath.
+ */
+export async function openAdFile(file: string, range?: { start: number; end?: number }): Promise<{ stream: ReadableStream; size: number; start: number; end: number } | null> {
+  let size: number;
+  try {
+    size = (await stat(adPath(file))).size;
+  } catch {
+    return null;
+  }
+  const start = range?.start ?? 0;
+  const end = Math.min(range?.end ?? size - 1, size - 1);
+  if (start > end || start >= size) return { stream: new ReadableStream({ start: (c) => c.close() }), size, start: size, end: size - 1 };
+  return { stream: Readable.toWeb(createReadStream(adPath(file), { start, end })) as ReadableStream, size, start, end };
+}

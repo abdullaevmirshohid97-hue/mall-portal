@@ -70,12 +70,13 @@ export type ScreenRecord = {
   state: ScreenState;
   /** An open pairing code exists (its digits are shown only once, when made). */
   pairingOpenUntil: Date | null;
+  playlistName: string | null;
 };
 
 export async function listScreens(a: Actor): Promise<ScreenRecord[] | null> {
   if (!canScreens(a.access, "view")) return null;
   const rows = await withDbContext(staffCtx(a), (tx) =>
-    tx.screen.findMany({ orderBy: [{ active: "desc" }, { createdAt: "asc" }] }),
+    tx.screen.findMany({ orderBy: [{ active: "desc" }, { createdAt: "asc" }], include: { playlist: { select: { name: true } } } }),
   );
   if (!rows.length) return [];
   const ids = rows.map((r) => r.id);
@@ -100,6 +101,7 @@ export async function listScreens(a: Actor): Promise<ScreenRecord[] | null> {
       devices: n,
       state: screenState({ active: r.active, paired: n > 0, lastSeenAt: r.lastSeenAt }, now),
       pairingOpenUntil: open.get(r.id) ?? null,
+      playlistName: r.playlist?.name ?? null,
     };
   });
 }

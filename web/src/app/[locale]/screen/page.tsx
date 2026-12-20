@@ -4,13 +4,15 @@ import { cookies } from "next/headers";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { notFound } from "next/navigation";
 import { connection } from "next/server";
-import { Heartbeat, PairForm } from "@/components/screens/DeviceParts";
+import { PairForm } from "@/components/screens/DeviceParts";
+import { ScreenPlayer } from "@/components/screens/Player";
 import { isLocale, type Locale } from "@/lib/routing";
 import { SCREEN_COOKIE } from "@/lib/screens";
+import { deviceFeed } from "@/server/ads";
 import { screenForToken } from "@/server/screens";
 
 // ekran.[domen] (Stage 5 A): a device, not a person. Unpaired: the code form.
-// Paired: the screen (ads and the kiosk come in Stage 5 B and C).
+// Paired: the playlist player (Stage 5 B); the kiosk flow comes in Stage 5 C.
 export const metadata: Metadata = { robots: { index: false, follow: false }, referrer: "no-referrer" };
 
 export default function ScreenPage(props: PageProps<"/[locale]/screen">) {
@@ -32,14 +34,16 @@ async function Body({ params }: PageProps<"/[locale]/screen">) {
   await connection(); // the token check reads the clock: request time only
   const screen = await screenForToken(token);
   if (!screen) return <Unpaired locale={locale} title={t("title")} lead={t("lead")} />;
+  const feed = await deviceFeed(screen, locale);
   return (
-    <div className="grid gap-3" data-screen={screen.id}>
-      <Heartbeat />
-      <p className="text-sm font-semibold tracking-[0.3em] text-white/50 uppercase">POYTAXT</p>
-      <h1 className="text-4xl font-bold">{screen.name}</h1>
-      <p className="text-white/70">{t("paired", { kind: t(`kind.${screen.kind}`) })}</p>
-      <p className="text-sm text-white/50">{t("waiting")}</p>
-    </div>
+    <ScreenPlayer locale={locale} initial={feed}>
+      <div className="grid gap-3" data-screen={screen.id}>
+        <p className="text-sm font-semibold tracking-[0.3em] text-white/50 uppercase">POYTAXT</p>
+        <h1 className="text-4xl font-bold">{screen.name}</h1>
+        <p className="text-white/70">{t("paired", { kind: t(`kind.${screen.kind}`) })}</p>
+        <p className="text-sm text-white/50">{t("waiting")}</p>
+      </div>
+    </ScreenPlayer>
   );
 }
 

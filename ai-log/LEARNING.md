@@ -388,3 +388,11 @@
 - **Muqobil:** Har qurilmaga xodim akkaunti va parol (jamoat joyidagi ekranda parol; 2FA mumkin emas) yoki uzoq muddatli imzolangan JWT (bekor qilib bo'lmaydi, buning uchun baribir jadval kerak).
 - **Tekshiruv savoli:** Nega tokenning o'zini emas, faqat uning xeshini bazada saqlaymiz, va nega parol uchun ishlatadigan sekin xesh (argon2) bu yerda shart emas?
 - **Holat:** needs review
+
+## 2026-12-20 — Service Worker: internet uzilganda ham ishlaydigan ekran
+- **Faza / stage:** 4 (Stage 5 B)
+- **Qaror / vaziyat:** Ekran sahifasi `screen-sw.js` Service Worker ni o'rnatadi. U brauzer va server orasida turadi va har so'rov uchun qoida tanlaydi: reklama fayllari "kesh-birinchi" (fayl hech qachon o'zgarmaydi), sahifa va pleylist "tarmoq-birinchi" (yangisi bo'lsa yangisi, uzilsa oxirgi saqlangani). Pleyer keyingi reklamani oldindan yuklab, joriysining ustiga qo'yadi, shuning uchun almashishda qora kadr yo'q.
+- **Nega:** Savdo markazi Wi-Fi uzilishi mumkin, lekin ekran qorayib qolmasligi kerak (F36). Production build da tekshirildi: server o'chirilganda reklama aylanaverdi, sahifani qayta yuklaganda ham keshdan ochildi.
+- **Muqobil:** Faqat brauzerning oddiy HTTP keshi (offline qayta yuklashda sahifa ochilmaydi) yoki maxsus kiosk ilova (Stage 5 B3 da, #59).
+- **Tekshiruv savoli:** Nega reklama fayllari uchun "kesh-birinchi", pleylist uchun esa "tarmoq-birinchi" tanladik? Teskarisi bo'lsa nima bo'lardi?
+- **Holat:** needs review

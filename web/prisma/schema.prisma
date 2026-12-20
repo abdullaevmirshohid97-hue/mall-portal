@@ -99,6 +99,8 @@ model User {
   promoCodesCreated PromoCode[]       @relation("PromoCodesCreated")
   qrPointsCreated   QrPoint[]         @relation("QrPointCreatedBy")
   screensCreated    Screen[]          @relation("ScreenCreatedBy")
+  adsCreated        AdItem[]          @relation("AdCreatedBy")
+  playlistsCreated  Playlist[]        @relation("PlaylistCreatedBy")
   promoRedeemed     PromoRedemption[] @relation("PromoRedeemedBy")
   memberships       StoreMember[]
   sessions          Session[]
@@ -256,6 +258,7 @@ model Store {
   photos           StorePhoto[]
   promoCodes       PromoCode[]
   promoRedemptions PromoRedemption[]
+  ads              AdItem[]
 
   @@map("stores")
 }
@@ -649,10 +652,15 @@ model Screen {
   createdAt   DateTime  @default(now()) @map("created_at")
   updatedAt   DateTime  @default(now()) @updatedAt @map("updated_at")
 
+  /// The playlist this screen plays (Stage 5 B); screens sharing one form a group.
+  playlistId String? @map("playlist_id") @db.Uuid
+
   createdBy User?           @relation("ScreenCreatedBy", fields: [createdById], references: [id], onDelete: SetNull)
+  playlist  Playlist?       @relation(fields: [playlistId], references: [id], onDelete: SetNull)
   pairings  ScreenPairing[]
   tokens    ScreenToken[]
 
+  @@index([playlistId])
   @@map("screens")
 }
 
@@ -684,4 +692,62 @@ model ScreenToken {
 
   @@index([screenId])
   @@map("screen_tokens")
+}
+
+/// One ad for screens (Stage 5 B; F34): a WebP picture or an MP4/WebM video for one orientation.
+model AdItem {
+  id          String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  title       String
+  /// image | video
+  mediaKind   String    @map("media_kind")
+  /// "<uuid>.webp|mp4|webm" under MEDIA_ROOT/public/a/
+  mediaFile   String    @unique @map("media_file")
+  mediaBytes  Int       @map("media_bytes")
+  /// portrait | landscape
+  orientation String
+  /// Seconds a picture stays on screen (a video plays to its end).
+  durationS   Int       @default(10) @map("duration_s")
+  storeId     String?   @map("store_id") @db.Uuid
+  startsAt    DateTime? @map("starts_at")
+  endsAt      DateTime? @map("ends_at")
+  active      Boolean   @default(true)
+  createdById String?   @map("created_by_id")
+  createdAt   DateTime  @default(now()) @map("created_at")
+  updatedAt   DateTime  @default(now()) @updatedAt @map("updated_at")
+
+  store     Store?         @relation(fields: [storeId], references: [id], onDelete: SetNull)
+  createdBy User?          @relation("AdCreatedBy", fields: [createdById], references: [id], onDelete: SetNull)
+  items     PlaylistItem[]
+
+  @@index([storeId])
+  @@map("ad_items")
+}
+
+/// An ordered list of ads; every screen pointing to it plays it.
+model Playlist {
+  id          String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  name        String
+  createdById String?  @map("created_by_id")
+  createdAt   DateTime @default(now()) @map("created_at")
+  updatedAt   DateTime @default(now()) @updatedAt @map("updated_at")
+
+  createdBy User?          @relation("PlaylistCreatedBy", fields: [createdById], references: [id], onDelete: SetNull)
+  items     PlaylistItem[]
+  screens   Screen[]
+
+  @@map("playlists")
+}
+
+model PlaylistItem {
+  id         String @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  playlistId String @map("playlist_id") @db.Uuid
+  adItemId   String @map("ad_item_id") @db.Uuid
+  position   Int
+
+  playlist Playlist @relation(fields: [playlistId], references: [id], onDelete: Cascade)
+  adItem   AdItem   @relation(fields: [adItemId], references: [id], onDelete: Cascade)
+
+  @@unique([playlistId, position])
+  @@index([adItemId])
+  @@map("playlist_items")
 }

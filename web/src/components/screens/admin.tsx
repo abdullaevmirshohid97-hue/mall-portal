@@ -10,6 +10,7 @@ import type { ScreenState } from "@/lib/screens";
 import { qrZones } from "@/server/qr";
 import { setScreenActiveAction } from "@/server/screen-actions";
 import { listScreens } from "@/server/screens";
+import { ScreensTabs } from "./admin-ads";
 import { PairingCode, RevokeButton, ScreenForm, type ZoneOption } from "./ScreenForms";
 
 const TONE: Record<ScreenState, string> = {
@@ -36,6 +37,7 @@ export async function AdminScreensBody({ locale }: { locale: Locale }) {
   const online = list.filter((s) => s.state === "online").length;
   return (
     <section className="mx-auto max-w-6xl px-6 py-10">
+      <ScreensTabs locale={locale} active="screens" />
       <PageHead title={t("title")} action={<span className="text-sm text-ink-2 tabular-nums">{t("summary", { online, total: list.length })}</span>} />
       <p className="mt-2 max-w-3xl text-sm text-ink-2">{t("intro", { url: screenOrigin(process.env.SCREEN_ORIGIN, process.env.ADMIN_ORIGIN) })}</p>
       {devices && (
@@ -62,6 +64,7 @@ export async function AdminScreensBody({ locale }: { locale: Locale }) {
                     {" · "}
                     {s.lastSeenAt ? t("lastSeen", { at: time.format(s.lastSeenAt) }) : t("neverSeen")}
                     {s.devices > 0 && ` · ${t("devices", { n: s.devices })}`}
+                    {` · ${s.playlistName ? t("playlist", { name: s.playlistName }) : t("noPlaylist")}`}
                   </p>
                 </div>
                 {devices && (

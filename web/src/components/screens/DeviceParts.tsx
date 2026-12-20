@@ -1,8 +1,8 @@
 "use client";
-// Device side of a screen (Stage 5 A): the pairing form and the heartbeat that
-// sends an unpaired device back to it.
+// Device side of a screen (Stage 5 A): the pairing form. Once paired, the
+// player (Player.tsx) polls the playlist and sends an unpaired device back here.
 
-import { useActionState, useEffect } from "react";
+import { useActionState } from "react";
 import { useTranslations } from "next-intl";
 import { pairAction, type PairState } from "@/server/screen-actions";
 
@@ -35,21 +35,4 @@ export function PairForm({ locale }: { locale: string }) {
       </button>
     </form>
   );
-}
-
-/** Asks every 60 s whether this device is still paired; reloads to the pairing page if not. */
-export function Heartbeat() {
-  useEffect(() => {
-    const tick = async () => {
-      try {
-        const r = await fetch("/api/screen/state", { cache: "no-store" });
-        if (r.status === 401) window.location.reload();
-      } catch {
-        // Offline: keep showing what we have (Stage 5 B plays from the cache).
-      }
-    };
-    const id = window.setInterval(tick, 60_000);
-    return () => window.clearInterval(id);
-  }, []);
-  return null;
 }

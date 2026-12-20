@@ -1,5 +1,6 @@
 // The screen device asks "am I still paired?" every 60 s (Stage 5 A). 401 sends
-// it back to the pairing page; Stage 5 B adds the playlist to this answer.
+// it back to the pairing page. The player itself polls /api/screen/playlist
+// (Stage 5 B); this short answer stays for the kiosk shell (Stage 5 B3).
 import { cookies } from "next/headers";
 import { SCREEN_COOKIE } from "@/lib/screens";
 import { screenForToken } from "@/server/screens";

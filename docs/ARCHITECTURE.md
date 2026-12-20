@@ -69,6 +69,8 @@ Uchalasi bitta Next.js ilova va bitta deploy; ajratish `Host` bo'yicha (decision
 
 **Stage 5 A da qilindi (2026-12-20):** `screens`, `screen_pairings`, `screen_tokens` (3.1 jadvalida), qurilma sahifasi `app/[locale]/screen`, holat API `GET /api/screen/state` (200 yoki 401), admin `admin.[domen]/{til}/screens`.
 
+**Stage 5 B da qilindi (2026-12-20):** `ad_items`, `playlists`, `playlist_items`, `screens.playlist_id`; yuklash `POST /api/admin/ads` (xom bayt, 100 MB gacha), qurilma navbati `GET /api/screen/playlist` (200 yoki 401), fayllar `/media/a/<id>.webp|mp4|webm` (Range bilan). Qurilmada `public/screen-sw.js` Service Worker: `/media/a/*` kesh-birinchi, sahifa va navbat tarmoq-birinchi (uzilganda keshdagisi). Pleyer keyingi reklamani oldindan yuklab, joriysining ustiga qo'yadi (qora kadr yo'q).
+
 Taklif qilingan jadvallar (R1): `screens` (nom, tur, zona/qavat, holat, oxirgi aloqa), `screen_tokens` (xesh, bekor qilish), `ad_items` (media, do'kon, aksiya, muddat, 9:16 / 16:9 fayl), `playlists` va `playlist_items` (tartib, davomiylik, qaysi ekranlar), `screen_events` (ko'rsatildi, tegildi, yo'l so'raldi, QR skan) — analitika F12, F36 uchun.
 
 **Platforma (#39, tavsiya):** telefon uchun alohida React Native ilova emas — sayt PWA sifatida (bosh ekranga qo'shiladi, tez ochiladi) va Telegram bot/Mini App. Premium ko'rinish CSS bilan: `backdrop-filter` (glass), CSS animatsiya va View Transitions, video fon (`<video muted autoplay playsinline>`), `prefers-reduced-motion` hurmat qilinadi.
@@ -149,6 +151,9 @@ erDiagram
 | `screens` | `name`, `kind` kiosk · display, `orientation` portrait · landscape, `zone_key` (kiosk uchun "Siz shu yerdasiz"), `active`, `last_seen_at` (onlayn = oxirgi 3 daqiqa), yaratuvchi. RLS: xodim (bo'lim "screens") o'qiydi va yozadi; qurilma (`app.screen_id`) faqat o'z qatorini o'qiydi va faqat `last_seen_at` ni o'zgartiradi (trigger) | F34 (Stage 5 A) |
 | `screen_pairings` | screen_id, `code_hash` (8 raqamli kodning SHA-256 i, kodning o'zi saqlanmaydi), `expires_at` (15 daqiqa), `used_at`. Bir marta ishlaydi; yangi kod eskisini bekor qiladi | F34 |
 | `screen_tokens` | screen_id, `token_hash` (32 baytli tasodifiy tokenning SHA-256 i), `revoked_at`, `last_used_at`. Token qurilmada `__Host-screen` httpOnly cookie da; "Uzish" barcha tokenlarni bekor qiladi | F34 |
+| `ad_items` | `title`, `media_kind` image · video, `media_file` (`<uuid>.webp|mp4|webm`, `MEDIA_ROOT/public/a/`), `media_bytes`, `orientation`, `duration_s` (rasm 3–120 s; video oxirigacha), `store_id` (ekranda do'kon nomi, raqami, qavati), `starts_at`/`ends_at` (ixtiyoriy, Toshkent kunlari), `active`. RLS: xodim; qurilma faqat o'z pleylistidagi reklamani o'qiydi | F34, F36 (Stage 5 B) |
+| `playlists` | `name`. Unga ishora qiluvchi ekranlar (`screens.playlist_id`) bitta guruh. RLS: xodim; qurilma faqat o'z pleylistini | F34 |
+| `playlist_items` | playlist_id, ad_item_id, `position` (yagona; reklama takrorlanishi mumkin). Saqlashda butun navbat almashtiriladi | F34 |
 | `external_profiles` | store_id (null = markaz), `kind` (instagram · telegram · google · yandex), URL | F28 |
 | `change_requests` | store_id, muallif, `entity` + `entity_id`, `payload` (jsonb farq), `status` (pending · approved · rejected), ko'rib chiquvchi, izoh | F9 moderatsiya; tasdiqlangach haqiqiy jadvalga yoziladi |
 | `audit_log` | actor, amal, ob'ekt, oldingi/yangi qiymat (sirlarsiz), IP, vaqt | F11; faqat qo'shiladi |

@@ -261,7 +261,8 @@
       "percentRange": "Foiz 1 dan 90 gacha",
       "amountRange": "Summa 1 000 dan 100 000 000 so'mgacha",
       "qrCodeFormat": "Kod: lotin kichik harf, raqam va \"-\", 3–32 belgi",
-      "qrCodeTaken": "Bunday QR kod allaqachon bor"
+      "qrCodeTaken": "Bunday QR kod allaqachon bor",
+      "durationRange": "3 dan 120 soniyagacha."
     },
     "homeIntro": "Markaz kontentini boshqarish",
     "storesCount": "{count} ta do'kon",
@@ -1094,7 +1095,102 @@
       "errors": {
         "codeInvalid": "Kod noto'g'ri yoki muddati tugagan. Admin panelida yangi kod oling.",
         "tooMany": "Juda ko'p urinish. 10 daqiqadan keyin qayta urining."
-      }
+      },
+      "unit": "Do'kon {unit}"
+    },
+    "playlist": "pleylist: {name}",
+    "noPlaylist": "pleylist yo'q"
+  },
+  "ads": {
+    "tabs": {
+      "label": "Ekranlar bo'limlari",
+      "screens": "Ekranlar",
+      "ads": "Reklamalar",
+      "playlists": "Pleylistlar"
+    },
+    "title": "Reklamalar",
+    "summary": "{running} / {total} efirda",
+    "intro": "Rasm yoki video yuklang, kerak bo'lsa do'kon va sanalarni belgilang, so'ng uni pleylistga qo'shing. Ekran faqat o'z yo'nalishidagi (vertikal yoki gorizontal) reklamani ko'rsatadi.",
+    "new": "Yangi reklama",
+    "upload": "Fayl tanlash va yuklash",
+    "uploading": "Yuklanmoqda…",
+    "uploadHint": "Rasm: JPEG, PNG yoki WebP, 20 MB gacha, uzun tomoni kamida 720 px (yo'nalish rasmning o'zidan olinadi). Video: MP4 yoki WebM, 100 MB gacha, ovozsiz ko'rsatiladi.",
+    "videoOrientation": "Video yo'nalishi",
+    "empty": "Hali reklama yuklanmagan.",
+    "edit": "Tahrirlash",
+    "save": "Saqlash",
+    "saved": "Saqlandi.",
+    "delete": "Yo'q qilish",
+    "deleteConfirm": "Reklama va uning fayli o'chiriladi. Davom etasizmi?",
+    "deleteUsedConfirm": "Bu reklama {n} ta pleylistda bor va ulardan ham olib tashlanadi. O'chirasizmi?",
+    "seconds": "{n} s",
+    "toEnd": "oxirigacha",
+    "inPlaylists": "{n} ta pleylistda",
+    "kind": {
+      "image": "Rasm",
+      "video": "Video"
+    },
+    "orientation": {
+      "portrait": "Vertikal",
+      "landscape": "Gorizontal"
+    },
+    "phase": {
+      "running": "Efirda",
+      "scheduled": "Rejada",
+      "ended": "Tugagan",
+      "off": "O'chirilgan"
+    },
+    "field": {
+      "title": "Nomi",
+      "store": "Do'kon",
+      "storeHint": "Ekranda do'kon nomi, raqami va qavati chiqadi",
+      "noStore": "Do'konsiz (markaz reklamasi)",
+      "orientation": "Yo'nalishi",
+      "duration": "Davomiyligi (soniya)",
+      "durationHint": "3–120 soniya",
+      "from": "Boshlanishi",
+      "to": "Oxirgi kuni",
+      "datesHint": "Sanalar ixtiyoriy: bo'sh bo'lsa reklama o'chirilguncha aylanadi.",
+      "playlistName": "Pleylist nomi",
+      "playlistNameHint": "Masalan: 1-qavat kiosklari, kunduzgi"
+    },
+    "playlistsTitle": "Pleylistlar",
+    "playlistsIntro": "Pleylist — reklamalar navbati. Uni bir nechta ekranga biriktiring: ular bitta guruh bo'lib bir xil navbatni ko'rsatadi.",
+    "playlistsEmpty": "Hali pleylist yo'q.",
+    "createPlaylist": "Pleylist yaratish",
+    "playlistCreated": "Pleylist yaratildi.",
+    "items": "{n} ta reklama",
+    "noScreensYet": "ekranga biriktirilmagan",
+    "order": "Navbat",
+    "playlistEmpty": "Navbat bo'sh. Pastdan reklama qo'shing.",
+    "playlistTotal": "{n} ta joy · rasmlar {s} s (videolar oxirigacha)",
+    "addAd": "Qo'shish",
+    "chooseAd": "Reklamani tanlang…",
+    "up": "Yuqoriga",
+    "down": "Pastga",
+    "remove": "Olib tashlash",
+    "screensTitle": "Ekranlar",
+    "screensHint": "Belgilangan ekranlar shu pleylistni ko'rsatadi. Boshqa pleylistdagi ekran bu yerga o'tadi.",
+    "noScreens": "Hali ekran qo'shilmagan.",
+    "screenOff": "o'chirilgan",
+    "otherPlaylist": "boshqa pleylistda",
+    "mismatch": "{n} ta reklama bu ekran yo'nalishiga mos emas, o'tkazib yuboriladi",
+    "saveScreens": "Ekranlarni saqlash",
+    "screensSaved": "Ekranlar saqlandi.",
+    "deletePlaylist": "Pleylistni o'chirish",
+    "deletePlaylistConfirm": "Pleylist o'chiriladi; uni ko'rsatayotgan ekranlar bo'sh qoladi. Davom etasizmi?",
+    "errors": {
+      "mediaFormat": "Fayl turi mos emas. Rasm (JPEG, PNG, WebP) yoki video (MP4, WebM) yuklang.",
+      "videoTooBig": "Fayl juda katta (video 100 MB gacha).",
+      "imageTooBig": "Rasm juda katta (20 MB gacha).",
+      "imageTooSmall": "Rasm juda kichik: uzun tomoni kamida 720 px bo'lsin.",
+      "imageShape": "Rasm shakli g'alati (juda uzun yoki tor).",
+      "imageBusy": "Server band, bir daqiqadan keyin qayta urining.",
+      "tooMany": "Juda ko'p yuklash. Bir oz kuting.",
+      "forbidden": "Bu amal uchun huquq yo'q.",
+      "unauthorized": "Qayta kiring.",
+      "network": "Internet bilan muammo. Qayta urining.",
+      "unknown": "Yuklab bo'lmadi. Qayta urining."
     }
   }
 }
