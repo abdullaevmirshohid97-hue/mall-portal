@@ -116,7 +116,22 @@
   },
   "cabinet": {
     "title": "Do'kon kabineti",
-    "subtitle": "Do'kon egalari va xodimlari uchun"
+    "subtitle": "Do'kon egalari va xodimlari uchun",
+    "telegramBot": {
+      "title": "Telegram bot",
+      "lead": "Botni do'kon akkauntingizga ulang: botda do'koningiz holati va aksiyalaringiz ko'rinadi. Havola bir marta ishlaydi, 15 daqiqa.",
+      "link": "Ulash havolasini olish",
+      "relink": "Boshqa Telegram akkauntga ulash",
+      "unlink": "Botdan uzish",
+      "linked": "Bot ulangan ({date} dan), Telegram ID: {id}. Bu siz bo'lmasangiz, \"Botdan uzish\" ni bosing.",
+      "expires": "Havola {time} gacha ishlaydi. Uni Telegram o'rnatilgan telefonda oching.",
+      "noBot": "Savdo markazi boti hali sozlanmagan.",
+      "errors": {
+        "noBot": "Savdo markazi boti hali sozlanmagan.",
+        "tooMany": "Juda ko'p urinish. 10 daqiqadan keyin qayta urinib ko'ring.",
+        "unauthorized": "Qaytadan kiring."
+      }
+    }
   },
   "auth": {
     "loginTitle": "Tizimga kirish",

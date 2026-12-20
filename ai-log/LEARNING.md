@@ -437,3 +437,10 @@
 - **Tekshiruv savoli:** Nega Chromium `--incognito` bilan ishga tushirilmaydi? `Restart=always` va watchdog timer qanday holatlarni alohida ushlaydi?
 - **Holat:** needs review
 
+## 2026-12-20 — Bot bazaga emas, ichki API ga boradi; ruxsat har so'rovda qayta o'qiladi
+- **Faza / stage:** 4 (Stage 6)
+- **Qaror / vaziyat:** Telegram bot alohida servis (Node + grammY). Unda `DATABASE_URL` yo'q: u web ilovaning `/api/internal/bot/*` yo'liga servis tokeni bilan murojaat qiladi. Ijarachi botni kabinetdagi bir martalik havola bilan ulaydi; lekin bog'lanishda "ruxsatlar" saqlanmaydi — har `/mystore` da akkaunt, do'kon a'zoligi va `store_permissions` bazadan qayta o'qiladi.
+- **Nega:** "Eng kam huquq" (least privilege): bot konteyneri buzilsa ham, unda baza paroli yo'q, faqat bir nechta tor so'rov qila oladi. Ruxsatni keshlamaslik — ijarachi olib tashlansa, keyingi so'rov darhol rad etiladi (S20), "eski ruxsat" muammosi yo'q.
+- **Muqobil:** Bot to'g'ridan-to'g'ri Postgres ga (tez, lekin parol botda); bog'lanishda ruxsatlarni saqlash (tez, lekin olib tashlangan ijarachi botda ishlashda davom etadi).
+- **Tekshiruv savoli:** Webhook so'rovi haqiqatan Telegramdan kelganini bot qanday biladi? Nega ulash kodi 8 raqam emas, 24 belgili tasodifiy satr?
+- **Holat:** needs review

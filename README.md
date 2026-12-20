@@ -2,7 +2,7 @@
 
 <p align="center">
   «Poytaxt» savdo majmuasi (Toshkent) uchun raqamli portal: xaridorlarga sayt, markaz xodimlariga superadmin paneli, do'konlarga kabinet.<br>
-  <sub>Versiya 0.5.0 · web · Next.js 16, PostgreSQL 16, Prisma 7, Better Auth</sub>
+  <sub>Versiya 0.6.0 · web · Next.js 16, PostgreSQL 16, Prisma 7, Better Auth</sub>
 </p>
 
 <p align="center"><a href="#2-qism-dasturchilar-uchun">Dasturchilar uchun</a> · Live demo: hali yo'q (Faza 5)</p>
@@ -97,6 +97,12 @@ Dasturchi bergan namunalar asosida: sensorli kassa (chapda menyu, o'rtada rasmli
 </table>
 
 Yana: variant oynasi (`design-v4-variant.png`), tovar kartasining 4 holati (`design-v4-card.png`). Konsept fayli: `docs/design/concept-v4-store.html`.
+
+## Telegram bot (Stage 6)
+
+Savdo markazining boti uch tilda (lotin, kirill, rus): do'kon qidirish (nomi, raqami yoki turi bo'yicha, istalgan yozuvda), do'kon kartasi (ish vaqti, telefon, xaritada yo'l, saytdagi sahifa), hozirgi aksiyalar, manzil va aloqa. Saytdagi "Telegramda ochish" tugmasi botda shu do'konni, QR stiker esa "Siz shu yerdasiz" xaritasini ochadi. Ijarachi kabinetdagi bir martalik havola bilan botni o'z akkauntiga ulaydi va `/mystore` da do'kon holati va aksiyalarini ko'radi. Bot bazaga ulanmaydi: faqat web ilovaning ichki API si orqali (`bot/`, `docs/DEPLOY.md`).
+
+<img src="docs/screenshots/stage6-cabinet-telegram-uz.png" alt="Kabinet: Xavfsizlik sahifasida Telegram bot ulangan" width="70%">
 
 ## Ekranlar va kiosk (Stage 5)
 

@@ -12,6 +12,9 @@ import { requireStaff } from "./require-staff";
 import { SignOutButton } from "./SignOutButton";
 import { StaffShell } from "./StaffShell";
 import { TwoFactorSetup } from "./TwoFactorSetup";
+import { TelegramLink } from "@/components/cabinet/TelegramLink";
+import { botUsername } from "@/lib/telegram";
+import { telegramLinkOf } from "@/server/bot";
 
 function Loading({ text }: { text: string }) {
   return <p className="mx-auto max-w-4xl px-6 py-16 text-ink/50">{text}</p>;
@@ -98,6 +101,12 @@ async function StaffSecurityBody({ area, locale }: { area: StaffArea; locale: Lo
           </div>
         </>
       )}
+      {area === "cabinet" && <TelegramCard userId={session.userId} />}
     </section>
   );
+}
+
+async function TelegramCard({ userId }: { userId: string }) {
+  const link = await telegramLinkOf(userId);
+  return <TelegramLink linkedAt={link ? link.linkedAt.toISOString() : null} telegramId={link?.telegramId ?? null} botReady={Boolean(botUsername(process.env.TELEGRAM_BOT_USERNAME))} />;
 }
