@@ -12,6 +12,13 @@ export type StatKind = (typeof STAT_KINDS)[number];
 export type StatBucket = { kind: DeviceStatKind; adId: string | null; storeId: string | null; at: string; n: number };
 
 export const MAX_STAT_BATCH = 500;
+/**
+ * Most one hourly bucket can hold: an ad every 3 s (1200), a kiosk touch or
+ * route every 6 s (600). The database clips to the same numbers
+ * (screen_stat_cap), so a stolen device token cannot add millions.
+ */
+export const STAT_CAP: Record<StatKind, number> = { ad_shown: 1200, kiosk_open: 600, route: 600, qr_scan: 600 };
+const MAX_STAT_N = STAT_CAP.ad_shown;
 /** Bytes of one POST body (500 buckets of ~150 bytes). */
 export const MAX_STAT_BODY = 96 * 1024;
 
@@ -33,7 +40,7 @@ const batchShape = z.object({
         adId: id,
         storeId: id,
         at: z.iso.datetime(),
-        n: z.number().int().min(1).max(10_000),
+        n: z.number().int().min(1).max(MAX_STAT_N),
       }),
     )
     .max(MAX_STAT_BATCH),
@@ -43,7 +50,12 @@ const batchShape = z.object({
 export function parseStatBatch(raw: unknown): StatBucket[] | null {
   const r = batchShape.safeParse(raw);
   if (!r.success) return null;
-  return r.data.events.map((e) => ({ ...e, adId: e.adId?.toLowerCase() ?? null, storeId: e.storeId?.toLowerCase() ?? null }));
+  return r.data.events.map((e) => ({
+    ...e,
+    n: Math.min(e.n, STAT_CAP[e.kind]),
+    adId: e.adId?.toLowerCase() ?? null,
+    storeId: e.storeId?.toLowerCase() ?? null,
+  }));
 }
 
 /** Adds one to the bucket for now (the device's queue; keeps at most `max` buckets, oldest dropped). */
@@ -51,7 +63,7 @@ export function addToQueue(queue: StatBucket[], e: Omit<StatBucket, "at" | "n">,
   const b = { ...e, at: hourStart(now), n: 1 };
   const k = bucketKey(b);
   const hit = queue.find((q) => bucketKey(q) === k);
-  if (hit) return queue.map((q) => (q === hit ? { ...q, n: q.n + 1 } : q));
+  if (hit) return queue.map((q) => (q === hit ? { ...q, n: Math.min(q.n + 1, STAT_CAP[q.kind]) } : q));
   return [...queue, b].slice(-max);
 }
 

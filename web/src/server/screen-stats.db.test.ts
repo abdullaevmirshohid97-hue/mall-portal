@@ -5,7 +5,10 @@
 //     late (> 7 days) and future counters are dropped; unknown ads still count;
 //   * a kiosk QR scan counts only for an active kiosk and a published store;
 //   * nobody writes or reads the table directly except staff reading it;
-//   * the report adds up per day, ad (routes to the ad's own store), screen, store.
+//   * the report adds up per day, ad (routes to the ad's own store), screen, store;
+//   * review 2026-12-20: a device counts only ads of its own playlist (or its
+//     background), only a kiosk reports kiosk touches and routes, and no hourly
+//     bucket goes past what a real screen can do (a stolen token cannot pump it).
 import "dotenv/config";
 import { randomUUID } from "node:crypto";
 import { Client } from "pg";
@@ -27,10 +30,15 @@ const store = { id: randomUUID(), slug: `stat-${run}` };
 const draft = { id: randomUUID(), slug: `stat-draft-${run}` };
 const ad = randomUUID();
 const otherAd = randomUUID();
+const bgAd = randomUUID();
+const playlist = randomUUID();
 
 async function screen(name: string, kind: "kiosk" | "display") {
   const s = await createScreen(boss, { name: `${name} ${run}`, kind, orientation: "portrait", zoneKey: "" });
   if (!s.ok) throw new Error(JSON.stringify(s));
+  // The screens guard lets only staff change a screen row: act as staff here.
+  await owner.query("SELECT set_config('app.is_mall_staff', 'true', false)");
+  await owner.query("UPDATE screens SET playlist_id = $2 WHERE id = $1", [s.id, playlist]);
   return s.id;
 }
 
@@ -46,17 +54,21 @@ beforeAll(async () => {
     draft.id,
     draft.slug,
   ]);
-  for (const [id, storeId] of [[ad, store.id], [otherAd, null]] as const) {
+  for (const [id, storeId] of [[ad, store.id], [otherAd, null], [bgAd, null]] as const) {
     await owner.query(
       `INSERT INTO ad_items (id, title, media_kind, media_file, media_bytes, orientation, store_id, updated_at) VALUES ($1, $2, 'image', $3, 1, 'portrait', $4, now())`,
       [id, `Stat ad ${run}`, `${id}.webp`, storeId],
     );
   }
+  // The screens' playlist: `ad` in it, `bgAd` as its background, `otherAd` not.
+  await owner.query(`INSERT INTO playlists (id, name, background_ad_id) VALUES ($1, $2, $3)`, [playlist, `Stat pl ${run}`, bgAd]);
+  await owner.query(`INSERT INTO playlist_items (playlist_id, ad_item_id, position) VALUES ($1, $2, 0)`, [playlist, ad]);
 });
 
 afterAll(async () => {
   await owner.query("DELETE FROM screens WHERE name LIKE $1", [`% ${run}`]);
-  await owner.query("DELETE FROM ad_items WHERE id = ANY($1::uuid[])", [[ad, otherAd]]);
+  await owner.query("DELETE FROM playlists WHERE id = $1", [playlist]);
+  await owner.query("DELETE FROM ad_items WHERE id = ANY($1::uuid[])", [[ad, otherAd, bgAd]]);
   await owner.query("DELETE FROM stores WHERE id = ANY($1::uuid[])", [[store.id, draft.id]]);
   await owner.query("DELETE FROM users WHERE id = ANY($1::text[])", [Object.values(users)]);
   await owner.end();
@@ -75,7 +87,7 @@ describe("screen statistics", () => {
       b("ad_shown", 5),
       b("kiosk_open", 2),
       b("route", 1, { storeId: store.id }), // from the ad to its own store
-      b("route", 1, { adId: otherAd, storeId: store.id }), // another ad
+      b("route", 1, { adId: otherAd, storeId: store.id }), // an ad not on this screen: counted without it
       b("ad_shown", 4, { adId: randomUUID() }), // an ad deleted meanwhile: counted without it
       b("ad_shown", 9, { at: new Date(now.getTime() - 8 * 86_400_000).toISOString() }), // too late
       b("ad_shown", 9, { at: new Date(now.getTime() + 86_400_000).toISOString() }), // the future
@@ -83,6 +95,7 @@ describe("screen statistics", () => {
     expect(counted).toBe(5);
     expect(await recordDeviceStats(kiosk, [b("ad_shown", 1)])).toBe(1); // same bucket: +1
     expect(await recordDeviceStats(tv, [b("ad_shown", 10)])).toBe(1);
+    expect(await recordDeviceStats(tv, [b("kiosk_open", 3), b("route", 1, { storeId: store.id })])).toBe(0); // not a kiosk
 
     expect(await recordKioskScan(kiosk, store.slug)).toBe(true);
     expect(await recordKioskScan(kiosk, store.slug)).toBe(true);
@@ -106,5 +119,28 @@ describe("screen statistics", () => {
     expect(r.screens.find((s) => s.id === kiosk)?.counts).toEqual({ ad_shown: 10, kiosk_open: 2, route: 2, qr_scan: 2 });
     expect(r.screens.find((s) => s.id === tv)?.counts).toEqual({ ad_shown: 10, kiosk_open: 0, route: 0, qr_scan: 0 });
     expect(r.stores.find((s) => s.id === store.id)).toMatchObject({ routes: 2, scans: 2 });
+  });
+
+  it("a device cannot pump other ads or past what a screen can show", async () => {
+    const tv = await screen("Stat pump", "display");
+    const at = hourStart(new Date(Date.now() - 3_600_000));
+    const b = (adId: string, n: number): StatBucket => ({ kind: "ad_shown", adId, storeId: null, at, n });
+    expect(await recordDeviceStats(tv, [b(otherAd, 1200), b(bgAd, 5), b(ad, 1200), b(ad, 1200)])).toBe(4);
+    const rows = await owner.query<{ ad: string | null; count: number }>(
+      "SELECT ad_item_id AS ad, count FROM screen_stats WHERE screen_id = $1 ORDER BY count, ad_item_id NULLS FIRST",
+      [tv],
+    );
+    // otherAd -> no ad; the background ad counts; `ad` stops at 1200 in the hour
+    expect(rows.rows).toEqual([
+      { ad: bgAd, count: 5 },
+      { ad: null, count: 1200 },
+      { ad, count: 1200 },
+    ]);
+    await expect(withScreenDb(tv, (tx) => tx.$queryRaw`SELECT screen_stat_add('ad_shown', NULL, NULL, now(), 1201)`)).rejects.toThrow();
+    // Only the app role may call the entry functions.
+    const grants = await owner.query<{ f: string; pub: boolean }>(
+      "SELECT p.proname AS f, has_function_privilege('public', p.oid, 'EXECUTE') AS pub FROM pg_proc p WHERE p.proname IN ('screen_stat_add', 'kiosk_qr_scan')",
+    );
+    expect(grants.rows.every((g) => !g.pub)).toBe(true);
   });
 });

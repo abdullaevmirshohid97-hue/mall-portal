@@ -1,7 +1,7 @@
 // Screen counter tests (Stage 5 D): the device's hourly buckets survive being
 // sent while new counts arrive, and a malformed batch is refused as a whole.
 import { describe, expect, it } from "vitest";
-import { addToQueue, afterSent, hourStart, parseStatBatch, type StatBucket } from "./screen-stats";
+import { addToQueue, afterSent, hourStart, parseStatBatch, STAT_CAP, type StatBucket } from "./screen-stats";
 
 const AD = "0b7c3a8e-1f2d-4c5b-9a6e-7d8f9a0b1c2d";
 
@@ -40,5 +40,15 @@ describe("screen counters", () => {
     expect(parseStatBatch({ events: [{ ...ok, adId: "x" }] })).toBeNull();
     expect(parseStatBatch({ events: Array(501).fill(ok) })).toBeNull();
     expect(parseStatBatch("nope")).toBeNull();
+  });
+  it("no bucket holds more than a real screen can do in an hour", () => {
+    const ok = { kind: "route", adId: null, storeId: null, at: "2026-12-20T12:00:00.000Z", n: 900 };
+    expect(parseStatBatch({ events: [ok] })?.[0].n).toBe(STAT_CAP.route); // clipped to 600
+    expect(parseStatBatch({ events: [{ ...ok, kind: "ad_shown", n: 1200 }] })?.[0].n).toBe(1200);
+    expect(parseStatBatch({ events: [{ ...ok, kind: "ad_shown", n: 1201 }] })).toBeNull();
+    const t = new Date("2026-12-20T12:10:00Z");
+    let q: StatBucket[] = [{ kind: "kiosk_open", adId: null, storeId: null, at: hourStart(t), n: STAT_CAP.kiosk_open }];
+    q = addToQueue(q, { kind: "kiosk_open", adId: null, storeId: null }, t);
+    expect(q[0].n).toBe(STAT_CAP.kiosk_open);
   });
 });

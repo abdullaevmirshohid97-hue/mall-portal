@@ -7,7 +7,7 @@
 import { cookies } from "next/headers";
 import { isPreviewBot, SCAN_WINDOW_S } from "@/lib/qr";
 import { isLocale } from "@/lib/routing";
-import { takeToken } from "@/server/rate-limit";
+import { clientIp, takeToken } from "@/server/rate-limit";
 import { recordKioskScan } from "@/server/screen-stats";
 
 const WINDOW_MS = SCAN_WINDOW_S * 1000;
@@ -36,8 +36,10 @@ export async function GET(request: Request, { params }: RouteContext<"/[locale]/
 
   const cookie = `ks_${screen.replace(/-/g, "").slice(0, 12)}_${store.slice(0, 24)}`;
   if (isPreviewBot(request.headers.get("user-agent")) || (await cookies()).has(cookie)) return go(location);
-  const ip = (process.env.AUTH_IP_HEADER && request.headers.get(process.env.AUTH_IP_HEADER)) || request.headers.get("x-real-ip") || "unknown";
-  if (takeToken(`kiosk-qr:${screen}`, PER_KIOSK, WINDOW_MS) && takeToken(`kiosk-qr:${screen}:${ip}`, PER_ADDRESS, WINDOW_MS)) {
+  const ip = clientIp(request.headers);
+  // The address first: one address over its cap must not use up the kiosk's
+  // budget (review 2026-12-20). The database also caps each hour (600).
+  if (takeToken(`kiosk-qr:${screen}:${ip}`, PER_ADDRESS, WINDOW_MS) && takeToken(`kiosk-qr:${screen}`, PER_KIOSK, WINDOW_MS)) {
     await recordKioskScan(screen, store);
   }
   return go(location, `${cookie}=1; Max-Age=${SCAN_WINDOW_S}; Path=/; HttpOnly; SameSite=Lax`);

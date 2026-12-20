@@ -141,13 +141,17 @@ export async function updateScreen(a: Actor, id: unknown, raw: unknown): Promise
 export async function setScreenActive(a: Actor, id: unknown, active: boolean): Promise<ScreenResult> {
   if (!canScreens(a.access, "devices")) return FORBIDDEN;
   if (!isId(id)) return NOT_FOUND;
-  return withDbContext(staffCtx(a), async (tx) => {
+  const r: ScreenResult = await withDbContext(staffCtx(a), async (tx) => {
     const s = await tx.screen.findUnique({ where: { id }, select: { active: true } });
     if (!s) return NOT_FOUND;
     await tx.screen.update({ where: { id }, data: { active }, select: { id: true } });
     await audit(tx, a.userId, active ? "screen.on" : "screen.off", id, { active: s.active }, { active });
     return { ok: true as const, id };
   });
+  // Switching a screen off blocks its devices for good: switching it on again
+  // needs a new pairing code, so an old (maybe stolen) token stays dead.
+  if (r.ok && !active) await prisma.screenToken.updateMany({ where: { screenId: id, revokedAt: null }, data: { revokedAt: new Date() } });
+  return r;
 }
 
 /**

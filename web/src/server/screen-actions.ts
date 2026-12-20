@@ -8,7 +8,7 @@ import type { FieldErrors } from "@/lib/catalog";
 import { isLocale } from "@/lib/routing";
 import { SCREEN_COOKIE, SCREEN_COOKIE_MAX_AGE_S } from "@/lib/screens";
 import { getStaffSession } from "./auth";
-import { takeToken } from "./rate-limit";
+import { clientIp, takeToken } from "./rate-limit";
 import * as screens from "./screens";
 
 export type ScreenFormState = { errors?: FieldErrors; saved?: boolean; values?: Record<string, unknown>; attempt: number };
@@ -82,7 +82,7 @@ const WINDOW_MS = 10 * 60 * 1000;
 
 export async function pairAction(prev: PairState, fd: FormData): Promise<PairState> {
   const h = await headers();
-  const ip = (process.env.AUTH_IP_HEADER && h.get(process.env.AUTH_IP_HEADER)) || h.get("x-real-ip") || "unknown";
+  const ip = clientIp(h);
   if (!takeToken(`pair:${ip}`, PAIR_TRIES_PER_IP, WINDOW_MS) || !takeToken("pair:all", PAIR_TRIES_ALL, WINDOW_MS)) {
     return { error: "tooMany", attempt: prev.attempt + 1 };
   }

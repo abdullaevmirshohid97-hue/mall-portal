@@ -89,6 +89,9 @@ describe("screens: pairing", () => {
     expect(await screenForToken(b.token)).toBeNull();
     // A switched-off screen cannot get a new code either.
     expect(await newPairingCode(boss, b.id)).toEqual({ ok: false, errors: { _form: "notFound" } });
+    // Switching it on again does not bring the old token back (review 2026-12-20).
+    expect((await setScreenActive(boss, b.id, true)).ok).toBe(true);
+    expect(await screenForToken(b.token)).toBeNull();
     expect(await screenForToken("x".repeat(43))).toBeNull();
   });
 });

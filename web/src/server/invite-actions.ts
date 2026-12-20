@@ -8,7 +8,7 @@ import type { FieldErrors } from "@/lib/catalog";
 import { isLocale, type Locale } from "@/lib/routing";
 import { getStaffSession } from "./auth";
 import * as invitations from "./invitations";
-import { takeToken } from "./rate-limit";
+import { clientIp, takeToken } from "./rate-limit";
 
 const str = (fd: FormData, key: string) => {
   const v = fd.get(key);
@@ -54,16 +54,16 @@ export async function revokeInvitationAction(prev: InviteFormState, fd: FormData
 }
 
 /** Same header as Better Auth's limiter (auth-options.ts); the proxy must set it (DEPLOY). */
-async function clientIp(): Promise<string> {
+async function requestIp(): Promise<string> {
   const h = await headers();
-  return h.get(process.env.AUTH_IP_HEADER || "x-real-ip")?.split(",")[0].trim() || "unknown";
+  return clientIp(h);
 }
 
 /** 10 tries per IP and 5 per link in 10 minutes: enough for typos, not for guessing. */
 export async function acceptInvitationAction(prev: InviteFormState, fd: FormData): Promise<InviteFormState> {
   const attempt = prev.attempt + 1;
   const token = str(fd, "token") ?? "";
-  const ip = await clientIp();
+  const ip = await requestIp();
   if (!takeToken(`invite-ip:${ip}`, 10, 10 * 60_000) || !takeToken(`invite-link:${token.slice(0, 16)}`, 5, 10 * 60_000)) {
     return { errors: { _form: "tooMany" }, attempt };
   }
