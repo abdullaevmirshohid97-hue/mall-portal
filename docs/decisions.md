@@ -10,6 +10,180 @@ Why: <the reason, with the number or evidence that settled it>
 Rejected: <alternatives and why not>
 Revisit when: <the condition that would change it>
 -->
+## 2026-12-15 — Stage 3 "pilot floor created in the editor" is accepted with the seeded demo map
+Why: the developer decided (override of the STAGES.md wording). The published map v1 has 3 floors with 18 store zones each, all linked; the drawing came from `scripts/seed-demo-map.mts` as a draft, the superadmin checked and published it in the admin editor. The map document, geometry and pre-publish checks have unit tests (`web/src/lib/map/map.test.ts`); the editor's drawing UI itself has no automated test, only manual checks and screenshots (stage3a-*).
+Rejected: drawing floor 1 again by hand before the release (about 20–30 minutes; proves the "no developer needed" goal end to end, the only gap it closes is a manual walk through the drawing UI, which was already done while building Stage 3A).
+Revisit when: the mall's real floor plans arrive — then the mall's staff draw the real floors in the editor, and that is the real acceptance test.
+
+## 2026-12-15 — Store interior photos: own table with a per-photo review status, gated by "edit info"
+Why: F51 with the ASSUMPTION from #82 (up to 6 photos, uploaded from the cabinet, mall review). Photos belong to the store card, so the "canEditInfo" switch (and content mode not "mall") decides, not "canEditCatalog". Each photo is reviewed on its own (pending / published / rejected + reason), so one bad photo does not take the others off the site. The store_photos_guard trigger repeats the rules (no self-approval, no review note by the store, file facts immutable, max 6), and uploads of one store are serialized with a transaction advisory lock: a tenant may not lock the stores row (its RLS UPDATE policy is staff only).
+Rejected: reusing product_images with a nullable product_id (mixes two RLS rules in one table); reviewing the whole set at once like product photos (one rejected photo would hide all); counting the limit only in the app (parallel uploads could pass it).
+Revisit when: the customer answers #82 (count, who uploads, review) or stores need more than 6 photos.
+
+## 2026-12-15 — Pull two small pieces into Stage 3: map-to-phone QR and a Telegram bot button
+Why: developer request (2026-12-15). The phone side already works (/map?store=…&from=<zone> opens the route), so a QR on the store panel is small; the QR opens the website map (no app or bot needed). The bot button is only a t.me deep link with the bot name from .env, hidden while there is no bot.
+Rejected: building the Telegram bot now (Stage 6; bot name and token come from the mall, #80); the full kiosk app now (Stage 5; kiosk technology #59 and OS #61 are open); a "site or bot" choice page before the route (one extra step).
+Revisit when: Stage 5 builds the kiosk shell and Stage 6 the bot; then the QR may offer "continue in Telegram".
+
+## 2026-12-15 — The app version shown by /health comes only from the repo-root VERSION file
+Why: /health read web/package.json, which the 0.2.0 release did not bump, so it reported 0.1.0 after the release. next.config.ts now reads VERSION once (dev start / build) and inlines it as APP_VERSION; a missing or non-X.Y.Z VERSION fails the build. web/package.json "version" is no longer used by the app.
+Rejected: bumping web/package.json in every release (two files to keep in sync; already forgotten once); reading VERSION from disk at request time (the deployed container may not have the repo root).
+Revisit when: the deploy builds web/ without the repo root in the build context (then pass APP_VERSION as a build arg).
+
+## 2026-12-15 — Routes: Dijkstra over hand-drawn corridors with costs in seconds; lifts link every floor, escalators and stairs the next floor
+Why: the customer draws corridors by hand (#68), so the graph is small (≈100 nodes per floor) and a plain O(n²) Dijkstra answers in well under 1 ms in the browser — no server call, works on a kiosk offline. Seconds, not metres, let a lift's wait compete fairly with walking: lift 30 s wait + 6 s per floor, escalator 20 s and stairs 28 s per floor (ASSUMPTION, tune after the pilot). On the demo map the south entrance → C-302 route is "north 32 m → central escalator to floor 3 → west 65 m", the customer's own example. Shops are never walked through; a connector near the middle of a floor is called "central".
+Rejected: A* (no gain on a graph this small); routes on the server (a public endpoint to rate-limit, and kiosks need offline); automatic corridors from free space (the customer chose hand-drawn, #68).
+Revisit when: escalator direction matters (one-way pairs), or a floor plan grows past a few thousand nodes.
+
+## 2026-12-15 — The map is one JSON document per version; floors and zones tables are a derived index
+Why: the editor saves the whole floor set at once (undo, autosave, publish a version, roll back), which is one row update instead of hundreds of row diffs. zod validates the document on every save (limits on floors, zones, points). `floors`/`zones` are rewritten from the document on save and publish so SQL and RLS can still answer "which floor is store X on". Saves carry a revision number and lock the row (optimistic lock), so two editors cannot overwrite each other silently. At most one draft and one published version (partial unique indexes); the public reads only the published one, and links to stores the public cannot see are stripped before the document leaves the server.
+Rejected: normalised tables only (every drag = many writes; versions and rollback need copies anyway); a separate map service or GeoJSON tile server (overkill for 3–5 floors).
+Revisit when: two people need to edit the same floor at the same time (then per-floor documents or CRDT).
+
+## 2026-12-15 — Stage 3 scope grows to the customer's map requirements: free drawing, stairs, store panel, category by floor, multi-floor routes (~5 days instead of 3)
+Why: the customer (2026-12-15) sent a reference picture and answers #66–#80: floors are drawn from scratch in the editor (no plan files, no fixed floor count); zones are moved, resized, reshaped and rotated; lifts, stairs, escalators and WC go anywhere; icons and emblems are placed; clicking a store shows its interior photos and products (F51); a category shows which floors have it (F50); routes go between floors by lift, stairs or escalator with side words (east/west). Only the superadmin publishes (#66).
+Rejected: a photo-realistic 3D map as in the reference picture — it is a render, not something a browser draws from data; we draw a 2D top view in the same warm style (shadows, logos, glowing route) and keep "3D view" as a later Could. Real brand logos in demo data — demo uses made-up names; tenants upload their own logos.
+Revisit when: the pilot shows that the 2D view is hard to read, or the customer asks for 3D explicitly.
+
+## 2026-12-14 — Roles builder (F48) moves from Stage 2C to Stage 3, together with staff invitations (supersedes the F48 placement in the Stage 2C plan)
+Why: a role is only useful when it can be given to someone, and Stage 2 has no staff management UI (staff accounts are still created with `npm run staff:create`). Building the builder first would ship a screen nobody can use. Stage 2C keeps the per-store permission matrix (F29), which tenants feel at once.
+Rejected: a builder without invitations (unusable); squeezing invitations into Stage 2 (adds ~1 day to a 3-day stage).
+Revisit when: the customer needs a custom staff role before Stage 3.
+
+## 2026-12-14 — Store search runs in memory over published stores with one search key (Latin, Cyrillic, Russian); no search index yet
+Why: a mall has at most a few hundred stores (ASSUMPTION; the exact count is still open, #4), so filtering them in JS after one indexed query is well under 1 ms and keeps one function (`searchKey`) for text and query. Cyrillic is mapped to Uzbek Latin, apostrophes dropped, "ye" → "e", so «Шарқ», "Sharq" and "ШАРК" give the same result (unit-tested and DB-tested). Category names in all languages are part of the key.
+Rejected: PostgreSQL full-text search (no Uzbek dictionary; still needs the Cyrillic mapping); pg_trgm index (useful later for typos); an external engine (Meilisearch) — another service to run for 300 rows.
+Revisit when: product search across all stores is needed (thousands of rows), or typo tolerance is asked for (then pg_trgm on the stored key).
+
+## 2026-12-14 — Mall review (F9): new and changed products of a reviewed store wait as `pending`; price, sale price, stock and order stay live; the database enforces it
+Why: the customer wants the mall to see what goes on its site (F9), but a store must be able to change a price at once (#65). Name, description, category, MXIK and photos go back to review when a live product changes; draft and hidden apply at once. Triggers refuse a non-staff publish or content change on a live product, so a bug in the app cannot skip review. Review is per store (`store_permissions.requires_review`, default on), so trusted stores can skip it. Approval re-checks the publish rule (name, price, photo).
+Rejected: review only in the app (one missed check publishes); a copy of the product for the pending version (doubles the schema; the live version would stay visible meanwhile — kept as an option if the customer wants that, see #65).
+Revisit when: the customer answers #65, or the queue grows beyond what one content manager reviews a day.
+
+## 2026-12-14 — Permission matrix saves carry a version; a save from an older form is refused as stale
+Why: two superadmins editing the same store would otherwise silently overwrite each other (lost update). The form sends the version it was opened with; the server locks the row (`FOR UPDATE`), compares, saves, bumps the version (S21) and writes the audit row with before/after.
+Rejected: last write wins (silent loss of a security setting); a lock held while the form is open (stale locks).
+Revisit when: more admin forms need the same pattern (then a shared helper).
+
+## 2026-12-14 — Store logos: square WebP copies (128/256/512) with the whole logo fitted on a transparent background; no original kept
+Why: logos are shown small (64–88 px, up to 3× density) and must not be cropped (wide wordmarks). Keeping no original avoids storing EXIF data and saves space; the store can upload again. Same upload route pattern as product photos (Origin, 2FA session, rate limit, capped read, 5 MB, 200 px minimum).
+Rejected: a server action (1 MB body limit, auth after body read); cropping to a square (cuts wordmarks); SVG logos (script risk unless sanitised).
+Revisit when: kiosks need bigger logos, or SVG is asked for.
+
+## 2026-12-14 — Every DB transaction first awaits `io()` (Next 16 Cache Components)
+Why: Prisma names each interactive transaction with `crypto.randomUUID()`. The public pages read no cookies, so Next's prerender validation reached that call and reported "unstable value crypto.randomUUID() while prerendering". `await io()` in `withDbContext` marks database work as request-time; it resolves at once during a request and in tests.
+Rejected: `"use cache"` for public reads (would need cache invalidation on every publish; added later if load needs it); `connection()` per page (easy to forget on a new page).
+Revisit when: public pages get cached on purpose (then a cached read path without a transaction).
+
+## 2026-12-14 — Performance budget: ≤ 20 ms for local touch feedback, ≤ 1 s for server actions; measured, not assumed
+Why: the developer asked for "no more than 20 ms, never over 1 s". One frame at 60 Hz is 16.7 ms, so local feedback (drag, swipe, open the viewer) must be done in the same frame; anything that goes to the server shows its result at once and confirms later. Measured on a 1366×768 touch device (dev build): tap → photo 22 ms, swipe → next photo 16–17 ms, sharp 1600 px copy 94 ms. Big originals (30–50 MB) are never decoded on screen: decoding a 50 MP JPEG takes hundreds of ms on any device; a screen-sized WebP copy is opened instead.
+Rejected: showing the original file in the viewer (slow decode, high RAM); no budget at all (regressions go unnoticed).
+Revisit when: production-build measurements or kiosk hardware (#61) show the budget is missed.
+
+## 2026-12-14 — Proposal: desktop and kiosk apps as a Tauri 2 shell around the same web app, with a local cache and a sync queue (pending #59, #60)
+Why: Tauri uses the OS webview, so the installer is a few MB and RAM use is lower than Electron (one benchmark: 8.6 MiB vs 244 MiB on disk, ~172 vs ~409 MB RAM; see RESEARCH 6). A native shell gives a guaranteed local disk cache (browser storage can be evicted unless persistent), full-screen lock for kiosks and access to printers and scanners for the POS. The UI stays one codebase. The Telegram bot gets the same "load once" effect by storing each photo's file_id after the first upload and resending by file_id.
+Rejected: Electron (bigger installer and RAM, same benefit); PWA only (simplest, but storage is best-effort and kiosk lock depends on the browser; kept as the web fallback); a separate native app (two UIs to maintain).
+Revisit when: the developer picks the technology (#59) or the kiosk OS is not Windows/Linux (#61).
+
+## 2026-12-14 — Load protection lives in front of the app (reverse proxy + CDN); the app adds per-user limits and a bounded image queue
+Why: a load test of one Node process (production build, 100 parallel clients) gave ~365 req/s for /media and ~254 req/s for a page, all 200, p95 under 0.5 s. That is fine for normal traffic but no single process survives a real DDoS; that has to be absorbed before it reaches Node: nginx limit_req/limit_conn, /media served as static files with a 30-day cache, and a CDN/DDoS service in front. Inside the app: upload rate limit per user (120 per 10 min), at most 2 images processed at once and 8 waiting (the rest get "busy"), body read with a hard cap after auth.
+Rejected: rate limiting by IP inside Node only (spoofable behind a proxy, still burns CPU); no queue cap (a burst of 4K uploads could exhaust memory).
+Revisit when: traffic numbers from production, or when the rate limit must be shared across several app instances (then Redis).
+
+## 2026-12-14 — Photo upload moves from a server action to an authenticated route handler; server actions back to the 1 MB default (supersedes the "one server action per photo" part of the photo storage decision)
+Why: an independent review found that raising the server-action body limit to 32 MB applied to every action, before any auth check, so anyone could send 32 MB bodies. The route checks Origin, session and store first, then the per-user rate limit, then reads the body with a hard cap (413 above it). Also added: security headers (nosniff, frame DENY, CSP frame-ancestors, Referrer-Policy, Permissions-Policy), a DB trigger that forbids moving a product to another store, row locks for photo checks, and a 50 MP / 1:4 shape limit for images.
+Rejected: keeping the action with a larger limit (limit is global); a separate upload service (more to run for one endpoint).
+Revisit when: uploads go directly to object storage with signed URLs (if media moves off the app server).
+
+## 2026-12-14 — Design v3 is applied through a `.work` wrapper (admin and cabinet only); the public site keeps v2
+Why: the developer approved Lapis & Saffron for work screens; the public site was not part of the request. A scoped class remaps the old token names (coral, sky, mint, sun) to v3 colours, so the Stage 2A admin forms switched without rewriting every component.
+Rejected: changing the global tokens (would repaint the public site unasked); a second Tailwind theme (two builds, more to maintain).
+Revisit when: the public site is redesigned (Stage 2D) — then one token set.
+
+## 2026-12-14 — Product photos: private original on disk + WebP copies served by a Next route; one server action per photo
+Why: originals can carry GPS/camera EXIF, so they never leave the server; visitors get 480–3840 px WebP made by sharp (metadata stripped, EXIF rotation applied). Format and size are read from the bytes, not the file name. A 4K photo is up to 30 MB, so each photo is its own request (body limit 32 MB) with a progress bar. Files are written before the DB row and removed if the transaction fails; on delete, files go after the commit. Copies of draft products are reachable only by their random UUID (not listed anywhere).
+Rejected: storing images in Postgres (DB grows by GBs, backups slow); a paid image CDN (monthly cost, data abroad — RESEARCH); uploading all photos in one request (one 30 MB failure loses all).
+Revisit when: storage passes ~50 GB or we add a second server — then S3-compatible object storage and the reverse proxy serves `/media` directly.
+
+## 2026-12-14 — Manual product order is a `position` column with steps of 10, saved after every drag
+Why: F39 needs the site to show products in the owner's order. Steps of 10 leave room; a reorder rewrites only rows whose position changed, ignores ids of other stores, and is audited as one `product.reorder` row. Drag is disabled while a search filter is on, so a partial list cannot reshuffle hidden products. Keyboard/touch users get ← → buttons on each card.
+Rejected: a drag-and-drop library (dnd-kit; +1 dependency, the native HTML5 API plus buttons covers mouse, keyboard and touch); fractional ranks (harder to explain, not needed at hundreds of products per store).
+Revisit when: a store has thousands of products — then paginate and reorder within a page or category.
+
+## 2026-12-14 — Stage 2B = big images + drag sorting in design v3; stock, POS, KPI and store roles become R2 Stage 12
+Why: developer decision (#52). Images and ordering are catalog work that the public pages (2D) need now; stock, POS, KPI and roles depend on fiscal receipts (Stage 10) and feed the sales log, so they go right before it. The old Stage 12 (sales log, 1.0.0) is now Stage 13; R2 grows by ~4 days. Supersedes the stage list in the 2026-12-14 kiosk entry.
+Rejected: building POS in R1 (R1 would slip by a week and POS would ship without receipts).
+Revisit when: the customer needs in-store sales before R2.
+
+## 2026-12-14 — Serial numbers: per unit or per batch, chosen per product (#53); customer identified by bot, phone or gift card (#54)
+Why: developer decisions. Clothes with tags (jeans "1132AB") need per-unit tracing for returns; cheap items are received as a batch. Three ways to identify a customer at the till so a lost receipt never blocks a return.
+Rejected: forcing per-unit serials on every product (slows the till for socks and accessories).
+Revisit when: the gift card design is answered (#55).
+
+## 2026-12-14 — Stock is an append-only movement ledger; sale and stock deduction in one transaction
+Why: the developer requires that a sale always leaves the stock and every step is traceable (receipt date, batch/serial, sale time, seller). Quantity on hand is the sum of movements (receipt, sale, return, write-off, count adjustment), never edited in place; a sale writes the receipt, its movements and KPI in one DB transaction with a CHECK that stock cannot go below zero and an idempotency key so a double click cannot sell twice. Cost price lives only in owner-visible columns (RLS + role check).
+Rejected: a mutable `quantity` column (no history, lost updates when two cashiers sell at once); deducting stock in a background job (a crash between sale and deduction leaves stock wrong).
+Revisit when: offline sales are needed (a kiosk/POS without internet) — then sales queue locally and sync with the same idempotency keys.
+
+## 2026-12-14 — KPI from the amount actually paid; store discounts never reduce fixed salary
+Why: developer decision (#48): each seller has a personal rate on the post-discount paid amount; returns subtract KPI; a plan threshold can add a fixed bonus. Fixed salary is independent of store promotions.
+Rejected: KPI on list price (would pay commission on money the store never received).
+Revisit when: stores ask for profit-based commission (needs cost price per batch, already stored).
+
+## 2026-12-14 — Product images: keep the original, serve generated WebP/AVIF sizes (proposal, F38)
+Why: 4K photos are 8–30 MB; sending them to a phone would take seconds and waste data, but zoom and 4K ad screens need full detail. Keeping the original and generating widths 480/960/1600/2560/3840 (sharp, already a Next.js dependency) gives each screen the smallest sharp file, and the original can be re-processed later.
+Rejected: storing only one resized copy (loses quality for 4K screens forever); serving originals (slow, expensive bandwidth).
+Revisit when: the customer answers OPEN_QUESTIONS #51 or storage grows past the VPS volume, then move originals to object storage.
+
+## 2026-12-14 — Design v3 "Lapis & Saffron" for admin and cabinet (approved by developer)
+Why: the developer found v2 not professional enough for all-day work. v3 follows the pattern of large commerce back offices (dark frame, off-white work area, one bright action colour) with our own colours: chrome #131C2B, canvas #F4F5F7, ink #1B2433, saffron #F5A524 for the one main action, lapis #1F5FBF for links and selection; every pair checked at WCAG AA or better. Inter font for tabular numbers. Concept: docs/design/concept-v3-work.html.
+Rejected: v2 glass style for work screens (decorative, lower density); copying Amazon orange #FF9900 (would look like a clone).
+Revisit when: real store staff test the cabinet and report problems.
+
+## 2026-12-14 — Admin catalog: role matrix in code, only superadmin deletes (ASSUMPTION)
+Why: Stage 2A needed some rule today; deleting a store removes its products, map link and promotions, so it is the riskiest action. `canCatalog(role, action)` in `web/src/lib/permissions.ts` is the single place to change; every write is checked on the server and written to the audit log.
+Rejected: letting content_manager delete (one mistake erases a store); waiting for the Stage 2C permission matrix (would block CRUD).
+Revisit when: the customer answers OPEN_QUESTIONS #46 or Stage 2C adds the per-store permission matrix.
+
+## 2026-12-14 — Store card: publish requires names in 3 languages, store unit and a category (ASSUMPTION)
+Why: a published card without a unit cannot be found on the map, and without a category it cannot be browsed; everything else only raises the completeness percentage, so drafts can be saved with just the Latin name.
+Rejected: requiring every field (stores would stay drafts for weeks waiting for a logo); no rule (empty cards on the public site).
+Revisit when: the customer answers OPEN_QUESTIONS #45.
+
+## 2026-12-14 — Store unit is a plain text column on stores; zod is a direct dependency
+Why: the map (Stage 3) is not built yet, but admins need to record "A-112" now; a nullable `unit` column is one small migration and becomes the link key for map rooms later. zod was already installed through Better Auth, but importing a transitive package breaks when that package upgrades, so it is pinned directly (^4.6.7).
+Rejected: a `units` table now (no map data to fill it); hand-written validation (more code, no type inference).
+Revisit when: Stage 3 adds map rooms; then unit may become a foreign key.
+
+## 2026-12-14 — Secret checks fail closed and run at two layers: Claude Code hook and git pre-commit
+Why: The /baho review found that the project hooks never ran today: Claude Code was opened in d:\dev, so mall-portal/.claude/settings.json was not loaded, and the edit check only covered Edit/Write while many files were written through Bash. security_check.py also allowed the edit when its input was bad or it crashed. Now the PreToolUse wrapper covers Edit, Write, MultiEdit, NotebookEdit, Bash and PowerShell and blocks (exit 2) when Python is missing or the check crashes; a git pre-commit hook (core.hooksPath scripts/git-hooks) blocks staged secrets, real .env files and private key files for every tool and person. The prompt logger is the opposite: it must never block a prompt, so it always exits 0 and writes failures to the gitignored .claude/hook-errors.log. 28 tests with synthetic secrets run locally and in CI.
+Rejected: only fixing the folder Claude Code is opened in (Bash writes and human commits would still be unchecked); a secret-scanning dependency such as gitleaks (one more tool to install; our patterns cover the keys this project uses).
+Revisit when: The project adds a provider whose keys our patterns do not know, or before the repo goes public: then add gitleaks in CI.
+
+## 2026-12-14 — Design tokens as CSS variables; Manrope instead of Plus Jakarta Sans
+Why: Stage 2.0. All colours live in globals.css variables mapped to Tailwind (`bg-canvas`, `text-ink`, `bg-primary`...); the night theme only swaps the variables, so components carry no `dark:` pairs. Plus Jakarta Sans (concept v2) has no basic Cyrillic subset in Google Fonts, so Russian and Uzbek Cyrillic would fall back; Manrope has latin, latin-ext and cyrillic and looks close. Primary buttons are ink-black by day and champagne by night.
+Rejected: Tailwind `dark:` classes everywhere (two colours per element, easy to miss); Plus Jakarta Sans (no Cyrillic); Onest/Golos (good Cyrillic, but less like the approved concept).
+Revisit when: The customer has a brand book with its own font or colours.
+
+## 2026-12-14 — Screens and kiosk are in R1 as a new Stage 5; later stages shift by one
+Why: The developer approved #42. The kiosk → phone route is the main new customer flow and needs the map and route (Stage 3) and promos (Stage 4), so it goes right after them. A new stage keeps every stage at 1–3 days; R1 grows from ~14 to ~17 days. Bot is now Stage 6, launch Stage 7 (0.7.0 = R1), R2 is Stage 8–12.
+Rejected: folding the kiosk into Stage 4 (a 5-day stage, too big to review and roll back); moving it to R2 (the customer flow would wait for payments).
+Revisit when: The customer answers #41 (hardware) or #43 (who places ads) in a way that changes the scope.
+
+## 2026-12-14 — Night theme switches on automatically in the evening and with the device dark mode
+Why: The developer approved: the light day concept v2 is the base, the dark v1 stays for the evening. The page picks night from 18:00 to 06:00 local time or when the device asks for dark mode; a manual choice in the header wins and is kept in localStorage. A tiny inline script sets the theme before the first paint, so there is no white flash.
+Rejected: dark only (too heavy by day); light only (a bright screen in an evening mall); time only, ignoring the device setting.
+Revisit when: Analytics or customer feedback show people switch the theme by hand often.
+
+## 2026-12-14 — Phones use the web (PWA) and the Telegram bot, not a React Native app
+Why: The developer approved #39. A kiosk QR must open the route at once; an app would first need a store install. TZ 6 asks for Next.js and SEO, and one codebase serves the site, kiosk, screens and Mini App.
+Rejected: React Native / Expo now (a second codebase, install friction in the main flow).
+Revisit when: R3 needs loyalty cards or push notifications that the web cannot give; then Expo on the same API.
+
+## 2026-12-14 — Daytime design (concept v2) is the base: light background, black text, bright accents
+Why: The developer reviewed concept v1 "Noir & Champagne" (dark) and found it too heavy and oppressive for daytime visitors; the day concept v2 was approved for the README. Light glass works over soft colour blobs; one sans font (Plus Jakarta Sans) replaced the thin serif. Primary buttons are black with white text because white text on coral fails WCAG AA at 14px.
+Rejected: dark-only v1 (good at night, too heavy by day).
+Revisit when: The night mode proposal (v1 colours switched on in the evening and by the device dark-mode setting) is decided in OPEN_QUESTIONS #40.
 
 ## 2026-12-14 — CI on GitHub Actions with a real PostgreSQL service; production audit blocks only on critical
 Why: Stage 1 D. The DB tests (RLS, audit, auth) are the most important ones and need a real PostgreSQL, so CI starts postgres:16 as a service, creates db_migrator/db_app with the same init script as local Docker and random passwords per run, applies migrations as db_migrator and runs tests as db_app. Type check runs after build because Next generates route types during build. `npm audit --omit=dev` still reports 3 high findings, all in the Prisma CLI's `effect` dependency (a dev tool pulled in as a peer of @prisma/client); the fix would downgrade Prisma to 6.x, so the audit step blocks on critical only. First run green in 1m13s.

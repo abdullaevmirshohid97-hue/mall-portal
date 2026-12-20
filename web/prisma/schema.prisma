@@ -30,6 +30,8 @@ enum ContentMode {
 
 enum PublishStatus {
   draft
+  /// Waiting for mall review (F9); only products use it.
+  pending
   published
   hidden
 
@@ -44,6 +46,15 @@ enum MapVersionStatus {
   @@map("map_version_status")
 }
 
+/// Store interior photos (F51): a photo waits for mall review unless review is off.
+enum PhotoStatus {
+  pending
+  published
+  rejected
+
+  @@map("photo_status")
+}
+
 enum ZoneType {
   store
   empty
@@ -51,6 +62,7 @@ enum ZoneType {
   entrance
   lift
   escalator
+  stairs
   qr
   parking
 
@@ -60,19 +72,19 @@ enum ZoneType {
 /// Staff only (mall and stores). Customers get their own table in R2 (F32).
 /// Shaped for Better Auth's user model (Stage 1 C).
 model User {
-  id            String    @id
-  name          String
-  email         String    @unique
-  emailVerified Boolean   @default(false) @map("email_verified")
-  image         String?
-  role          StaffRole @default(tenant)
+  id               String    @id
+  name             String
+  email            String    @unique
+  emailVerified    Boolean   @default(false) @map("email_verified")
+  image            String?
+  role             StaffRole @default(tenant)
   /// Bumped when role or permissions change; future caches compare it (S21).
-  authzVersion  Int       @default(1) @map("authz_version")
-  invitedById   String?   @map("invited_by_id")
+  authzVersion     Int       @default(1) @map("authz_version")
+  invitedById      String?   @map("invited_by_id")
   /// Set by Better Auth's two-factor plugin. Mandatory for mall staff (F14, S3).
-  twoFactorEnabled Boolean @default(false) @map("two_factor_enabled")
-  createdAt     DateTime  @default(now()) @map("created_at")
-  updatedAt     DateTime  @updatedAt @map("updated_at")
+  twoFactorEnabled Boolean   @default(false) @map("two_factor_enabled")
+  createdAt        DateTime  @default(now()) @map("created_at")
+  updatedAt        DateTime  @updatedAt @map("updated_at")
 
   memberships StoreMember[]
   sessions    Session[]
@@ -164,6 +176,8 @@ model Store {
   name         Json
   description  Json?
   logoUrl      String?       @map("logo_url")
+  /// Lease unit number shown to visitors and on ads ("214"); geometry comes from zones.
+  unit         String?
   phone        String?
   telegram     String?
   openingHours Json?         @map("opening_hours")
@@ -180,6 +194,8 @@ model Store {
   categories  StoreCategory[]
   zones       Zone[]
   promotions  Promotion[]
+  products    Product[]
+  photos      StorePhoto[]
 
   @@map("stores")
 }
@@ -211,6 +227,8 @@ model StorePermission {
   canExportCustomers Boolean     @default(false) @map("can_export_customers")
   pickupEnabled      Boolean     @default(true) @map("pickup_enabled")
   deliveryEnabled    Boolean     @default(false) @map("delivery_enabled")
+  /// New and changed products wait for mall approval before they go live (F9).
+  requiresReview     Boolean     @default(true) @map("requires_review")
   /// Bumped on every change (S21).
   version            Int         @default(1)
   updatedAt          DateTime    @updatedAt @map("updated_at")
@@ -226,7 +244,8 @@ model Category {
   name      Json
   sortOrder Int    @default(0) @map("sort_order")
 
-  stores StoreCategory[]
+  stores   StoreCategory[]
+  products Product[]
 
   @@map("categories")
 }
@@ -242,34 +261,56 @@ model StoreCategory {
   @@map("store_categories")
 }
 
+/// Derived index of one floor of one map version (the source is map_versions.doc).
+/// Rewritten on every draft save, so stores can be found on the map with SQL.
 model Floor {
   id           String  @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  mapVersionId String  @map("map_version_id") @db.Uuid
+  /// The floor id inside the map document.
+  key          String
+  level        Int
   name         Json
   sortOrder    Int     @default(0) @map("sort_order")
   planImageUrl String? @map("plan_image_url")
   width        Int?
   height       Int?
 
-  zones Zone[]
+  mapVersion MapVersion @relation(fields: [mapVersionId], references: [id], onDelete: Cascade)
+  zones      Zone[]
 
+  @@unique([mapVersionId, key])
   @@map("floors")
 }
 
+/// One version of the whole mall map. `doc` is the editor document (lib/map/doc.ts);
+/// at most one draft and one published version exist (partial unique indexes).
 model MapVersion {
   id          String           @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  /// v1, v2, ... in creation order.
+  number      Int              @unique
   status      MapVersionStatus @default(draft)
+  doc         Json             @default("{\"floors\": []}")
+  /// Bumped on every draft save; a save from an older editor state is refused.
+  revision    Int              @default(0)
+  note        String?
   authorId    String?          @map("author_id")
+  publishedBy String?          @map("published_by")
   publishedAt DateTime?        @map("published_at")
   createdAt   DateTime         @default(now()) @map("created_at")
+  updatedAt   DateTime         @default(now()) @updatedAt @map("updated_at")
 
-  zones Zone[]
+  floors Floor[]
+  zones  Zone[]
 
   @@map("map_versions")
 }
 
+/// Derived index of the zones of one map version (source: map_versions.doc).
 model Zone {
   id           String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
   mapVersionId String   @map("map_version_id") @db.Uuid
+  /// The zone id inside the map document.
+  key          String
   floorId      String   @map("floor_id") @db.Uuid
   type         ZoneType
   /// [[x, y], ...] in floor plan coordinates
@@ -281,7 +322,9 @@ model Zone {
   floor      Floor      @relation(fields: [floorId], references: [id], onDelete: Cascade)
   store      Store?     @relation(fields: [storeId], references: [id], onDelete: SetNull)
 
+  @@unique([mapVersionId, key])
   @@index([mapVersionId, floorId])
+  @@index([storeId])
   @@map("zones")
 }
 
@@ -323,4 +366,86 @@ model AuditLog {
 
   @@index([storeId])
   @@map("audit_log")
+}
+
+/// Store catalog item (Stage 2B; PRD F21, F38, F39). Variants and stock quantity
+/// come with the stock ledger in Stage 12 (F40); until then only "in stock" yes/no.
+model Product {
+  id           String        @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  storeId      String        @map("store_id") @db.Uuid
+  categoryId   String?       @map("category_id") @db.Uuid
+  /// {"uz": "...", "cy": "...", "ru": "..."}
+  name         Json
+  description  Json?
+  /// Whole so'm. Int holds up to ~2.1 billion so'm per item.
+  priceUzs     Int           @map("price_uzs")
+  /// Discounted price shown with the old one crossed out; null = no discount.
+  salePriceUzs Int?          @map("sale_price_uzs")
+  /// MXIK (IKPU) code for fiscal receipts (F30); validated as 17 digits.
+  mxik         String?
+  inStock      Boolean       @default(true) @map("in_stock")
+  status       PublishStatus @default(draft)
+  /// Manual order set by dragging cards in the cabinet (F39); smaller = first.
+  position     Int           @default(0)
+  searchText   String        @default("") @map("search_text")
+  /// Why the mall sent the product back (F9); cleared when it is sent again.
+  reviewNote   String?       @map("review_note")
+  createdAt    DateTime      @default(now()) @map("created_at")
+  updatedAt    DateTime      @updatedAt @map("updated_at")
+
+  store    Store          @relation(fields: [storeId], references: [id], onDelete: Cascade)
+  category Category?      @relation(fields: [categoryId], references: [id], onDelete: SetNull)
+  images   ProductImage[]
+
+  @@index([storeId, position])
+  @@index([status, updatedAt], map: "products_status_updated_idx")
+  @@map("products")
+}
+
+/// One uploaded photo (F38). The original stays private on disk; visitors get
+/// WebP copies at the widths in `widths` (src/lib/images.ts).
+model ProductImage {
+  id        String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  productId String   @map("product_id") @db.Uuid
+  /// Copy of the product's store, so RLS can check it without a join.
+  storeId   String   @map("store_id") @db.Uuid
+  position  Int      @default(0)
+  width     Int
+  height    Int
+  bytes     Int
+  /// Format of the uploaded original: jpeg, png or webp.
+  format    String
+  widths    Int[]
+  createdAt DateTime @default(now()) @map("created_at")
+
+  product Product @relation(fields: [productId], references: [id], onDelete: Cascade)
+
+  @@index([productId, position])
+  @@map("product_images")
+}
+
+/// Interior photo of a store (F51; ASSUMPTION #82: up to 6, from the cabinet,
+/// reviewed like product photos). Files: same layout as product photos
+/// (originals/<storeId>/, public/p/<id>/), so /media/p/<id>/<width>.webp serves them.
+model StorePhoto {
+  id         String      @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  storeId    String      @map("store_id") @db.Uuid
+  status     PhotoStatus @default(pending)
+  /// Why the mall refused it (shown in the cabinet); set only by mall staff.
+  reviewNote String?     @map("review_note")
+  position   Int         @default(0)
+  width      Int
+  height     Int
+  bytes      Int
+  /// Format of the uploaded original: jpeg, png or webp.
+  format     String
+  widths     Int[]
+  createdAt  DateTime    @default(now()) @map("created_at")
+  updatedAt  DateTime    @default(now()) @updatedAt @map("updated_at")
+
+  store Store @relation(fields: [storeId], references: [id], onDelete: Cascade)
+
+  @@index([storeId, position])
+  @@index([status, updatedAt])
+  @@map("store_photos")
 }

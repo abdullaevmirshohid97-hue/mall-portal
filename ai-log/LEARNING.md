@@ -139,3 +139,172 @@
 - **Muqobil:** CI da bazani mock qilish — tezroq, lekin RLS va triggerlar umuman tekshirilmaydi; bizning eng muhim himoyamiz aynan shular.
 - **Tekshiruv savoli:** Nega /health baza ishlamayotganda ham 200 qaytarsa yomon bo'ladi?
 - **Holat:** needs review
+
+## 2026-12-14 — React Native yoki web (PWA): kiosk → telefon oqimi
+- **Faza / stage:** 4 (Stage 2 dan oldin)
+- **Qaror / vaziyat:** Tavsiya (#39, siz tasdiqlaysiz): telefon uchun alohida React Native ilova emas — sayt (PWA) + Telegram bot/Mini App. Kiosk va ekranlar ham shu Next.js ilovada (`ekran.[domen]`). Premium ko'rinish CSS bilan: glass (`backdrop-filter`), animatsiya, video fon.
+- **Nega:** Mijoz reklamani ko'radi → kioskdagi QR ni skanerlaydi → **shu soniyada** telefonida yo'l ochilishi kerak. React Native ilova bo'lsa, avval App Store / Google Play dan yuklab olish kerak — 50–100 MB, 1–2 daqiqa, ko'pchilik shu yerda to'xtaydi. Web sahifa yuklab olishsiz ochiladi, Android va iOS da bir xil ishlaydi. O'zbekistonda deyarli hamma telefonda Telegram bor — bot/Mini App "ilova" o'rnini bosadi. Bitta kod: sayt, kiosk, ekran, Mini App. TZ ham Next.js va SEO ni so'raydi. **PWA** — sayt telefon bosh ekraniga ikonka bilan qo'shiladi va ilovaga o'xshab ochiladi.
+- **Muqobil:** React Native (Expo) — push-xabarlar, loyalty karta, oflayn rejim, kamera/Bluetooth kabi chuqur imkoniyatlar kerak bo'lsa yaxshiroq; R3 da (loyalty) shu API ustiga qo'shish mumkin. Kamchiligi: ikkinchi kod bazasi, do'kon (store) tekshiruvi, yangilanishni foydalanuvchi o'zi o'rnatadi.
+- **Tekshiruv savoli:** Kiosk QR kodi React Native ilovani ochishi kerak bo'lsa, ilovasi yo'q mijoz bilan nima bo'ladi?
+- **Holat:** needs review
+
+
+## 2026-12-14 — Dizayn tokenlari va kunduzgi/tungi mavzu
+- **Faza / stage:** 4, Stage 2.0
+- **Qaror / vaziyat:** Ranglar komponentlarda emas, CSS o'zgaruvchilarida (`--canvas`, `--ink`, `--primary`, `--coral`...) turadi. Tungi rejim faqat shu o'zgaruvchilarni almashtiradi (`<html data-theme="night">`), komponentlar o'zgarmaydi. Mavzuni sahifa chizilishidan **oldin** `<head>` dagi kichik skript tanlaydi: kechqurun 18:00–06:00 yoki telefonda qorong'i rejim → tungi; foydalanuvchi tugma bilan tanlasa, o'sha tanlov `localStorage` da saqlanadi. Shrift: Manrope (konseptdagi Plus Jakarta Sans da to'liq kirill yo'q — `/ru` va `/cy` boshqa shriftda chiqib qolardi).
+- **Nega:** Bitta joyda o'zgaruvchi — bitta joyda tahrir: rangni almashtirish uchun 30 ta faylni emas, bitta `globals.css` ni o'zgartiramiz. Skript React dan oldin ishlaydi, shuning uchun kechqurun sahifa avval oq bo'lib, keyin qorayib "miltillamaydi". Qoida (`pickTheme`) toza funksiya — 7 ta test bilan tekshirildi va o'sha funksiyaning matni skriptga ko'chiriladi, ya'ni test qilingan kod aynan brauzerda ishlaydi.
+- **Muqobil:** Har komponentda `dark:` klasslari (har joyda ikki rang yozish, unutish oson); mavzuni serverda soat bo'yicha tanlash (server vaqti va mijoz vaqti farq qilishi mumkin, sahifani keshlab bo'lmaydi).
+- **Tekshiruv savoli:** Agar mavzuni React komponenti `useEffect` ichida tanlasa, kechqurun sahifa ochilganda foydalanuvchi nimani ko'radi?
+- **Holat:** needs review
+
+## 2026-12-14 — Fail-closed va fail-open: xavfsizlik tekshiruvi buzilsa nima bo'ladi
+- **Faza / stage:** 4 (hooklarni tiklash)
+- **Qaror / vaziyat:** Sir tekshiruvi (`security_check.py`) endi **fail-closed**: kirish buzilgan bo'lsa, skript qulasa yoki Python topilmasa — amal bloklanadi. Prompt logi (`log_prompt.py`) esa ataylab **fail-open**: u buzilsa ham prompt o'tadi, xato `.claude/hook-errors.log` ga yoziladi. Qo'shimcha himoya qatlami — git **pre-commit** hook: qaysi asbob yoki kim yozganidan qat'i nazar, staged diffda sir, haqiqiy `.env` yoki kalit fayli bo'lsa commit to'xtaydi.
+- **Nega:** Xavfsizlik tekshiruvi "ishlamay qolsa — o'tkazib yuboraveraman" desa, eng yomon paytda (xato bo'lganda) himoya yo'qoladi va buni hech kim sezmaydi — bugun aynan shunday bo'ldi. Log esa qulay vosita: uning xatosi ishingizni to'xtatmasligi kerak. Bitta qatlam yetmaydi: Claude Code hooki faqat Claude ichida ishlaydi, pre-commit esa hamma uchun.
+- **Muqobil:** Hammasini fail-open qoldirish (qulay, lekin himoya jim o'chadi); hammasini fail-closed qilish (log xatosi ham ishni to'xtatardi); tayyor skaner (gitleaks) — kuchliroq, lekin qo'shimcha o'rnatish talab qiladi; repo ochiq bo'lishidan oldin CI ga qo'shamiz.
+- **Tekshiruv savoli:** Nega sir tekshiruvini fail-closed, prompt logini esa fail-open qildik? Teskarisi bo'lsa nima bo'lardi?
+- **Holat:** needs review
+
+## 2026-12-14 — Server action, validatsiya va audit: admin formasi qanday himoyalanadi
+- **Faza / stage:** 4 (Stage 2A)
+- **Qaror / vaziyat:** Do'kon va kategoriya formalari Next.js server action orqali saqlanadi. Har yozuvda tartib: (1) sessiya va 2FA tekshiruvi, (2) rol ruxsati (`canCatalog`), (3) zod bilan validatsiya, (4) bitta tranzaksiyada yozuv + audit qatori.
+- **Nega:** Brauzerdagi tugmani yashirish xavfsizlik emas — har kim so'rovni qo'lda yuborishi mumkin. Shuning uchun ruxsat va validatsiya **serverda** qayta tekshiriladi. Yozuv va audit bitta tranzaksiyada bo'lgani uchun "o'zgardi, lekin jurnalda yo'q" holati bo'lmaydi.
+- **Muqobil:** Alohida REST API (`/api/stores`) + klient fetch. Mobil ilova yoki bot ham shu API dan foydalanishi kerak bo'lganda yaxshiroq (Stage 6 da bot uchun ichki API qo'shamiz).
+- **Tekshiruv savoli:** Analyst rolida "Saqlash" tugmasi ko'rinmaydi. Nega baribir serverda ham ruxsatni tekshiramiz?
+- **Holat:** needs review
+
+## 2026-12-14 — Katta rasmlar: asl nusxa + har ekranga mos o'lcham (responsive images)
+- **Faza / stage:** 4 (Stage 2B taklifi, F38)
+- **Qaror / vaziyat:** 4K asl rasm saqlanadi, undan avtomatik 480, 960, 1600, 2560 va 3840 px kenglikdagi WebP/AVIF nusxalar tayyorlanadi (sharp kutubxonasi). Brauzer `srcset` orqali o'z ekraniga mosini o'zi tanlaydi.
+- **Nega:** 4K rasm 8–30 MB; telefonda u bir necha soniya yuklanadi va internet pulini yeydi. Telefon ekraniga 960 px yetarli (~150 KB), zoom va 4K reklama ekrani esa 3840 px oladi. Asl nusxa saqlangani uchun keyin yangi format chiqsa qayta tayyorlash mumkin.
+- **Muqobil:** Bitta kichraytirilgan nusxa saqlash (oddiy, lekin 4K ekranda xira ko'rinadi va sifat abadiy yo'qoladi) yoki tayyor CDN xizmati (Cloudinary va h.k. — qulay, lekin oylik to'lov va ma'lumot chet elda).
+- **Tekshiruv savoli:** Nega mijozning telefoniga 4K asl rasmni to'g'ridan-to'g'ri yubormaymiz?
+- **Holat:** needs review
+
+## 2026-12-14 — Sudrab saralash: HTML5 drag-and-drop + klaviatura tugmalari, har o'zgarish darhol saqlanadi
+- **Faza / stage:** 4 (Stage 2B, F39)
+- **Qaror / vaziyat:** Tovar kartalari brauzerning o'z drag-and-drop API si bilan suriladi; har kartada ← → tugmalari ham bor (klaviatura, ekran o'quvchi va telefon uchun — telefonda HTML5 drag ishlamaydi). Qo'yib yuborilgach tartib serverga yuboriladi, server faqat shu do'kon tovarlarini qabul qiladi va `position` ni 10, 20, 30… qilib yozadi.
+- **Nega:** Qo'shimcha kutubxonasiz (dnd-kit) ishlaydi; sichqoncha bo'lmagan foydalanuvchi ham tartiblay oladi (WCAG: har amal klaviaturada ham bajarilishi kerak). Server mijozdan kelgan ro'yxatga ishonmaydi: boshqa do'kon tovarining id si yuborilsa, u shunchaki e'tiborsiz qoladi.
+- **Muqobil:** dnd-kit (silliqroq animatsiya, telefonda ham sudrash; lekin +1 dependency) yoki "tartib raqami" maydonini qo'lda yozish (oddiy, lekin noqulay).
+- **Tekshiruv savoli:** Qidiruv yoqilganda nega sudrashni o'chirib qo'ydik?
+- **Holat:** needs review
+
+## 2026-12-14 — Fayl va bazani birga o'zgartirish: avval fayl, keyin tranzaksiya, xatoda tozalash
+- **Faza / stage:** 4 (Stage 2B, F38)
+- **Qaror / vaziyat:** Rasm yuklashda avval WebP fayllar diskka yoziladi, keyin bazaga qator tranzaksiyada qo'shiladi; tranzaksiya yiqilsa fayllar o'chiriladi. O'chirishda teskari: avval baza (commit), keyin fayllar.
+- **Nega:** Disk va Postgres bitta tranzaksiyaga kirmaydi. Shu tartib bilan eng yomon holatda diskda "yetim" fayl qoladi (zararsiz), lekin bazada fayli yo'q rasm (sinib ko'rinadigan) hech qachon qolmaydi. Bir vaqtda 2 ta yuklash 8 ta limitdan oshmasligi uchun tovar qatori `FOR UPDATE` bilan qulflanadi.
+- **Muqobil:** Rasmni bazaga (bytea) saqlash — tranzaksiya oson, lekin baza GB larga o'sadi va zaxira nusxa sekinlashadi.
+- **Tekshiruv savoli:** Agar baza o'chirildi, lekin fayl o'chirilmay qolsa nima bo'ladi, aksincha bo'lsa-chi?
+- **Holat:** needs review
+
+## 2026-12-14 — Pointer events: bitta kod barmoq, qalam va sichqoncha uchun
+- **Faza / stage:** 4 (Stage 2B, F39)
+- **Qaror / vaziyat:** HTML5 drag-and-drop o'rniga pointer events (`pointerdown/move/up`, `setPointerCapture`) bilan sudrab saralash; ⠿ tutqichda `touch-action: none`, qolgan joyda sahifa odatdagidek aylanadi.
+- **Nega:** HTML5 drag-and-drop sensorli ekranda (kassa monobloki, planshet) umuman ishlamaydi. Pointer events bitta API bilan hammasini qamrab oladi. Tutqich alohida bo'lgani uchun karta ustida barmoq bilan aylantirish buzilmaydi.
+- **Muqobil:** tayyor kutubxona (dnd-kit) — yaxshi, lekin yangi dependency; bizga bitta panjara uchun 150 qator yetdi.
+- **Tekshiruv savoli:** Nega butun kartaga emas, faqat tutqichga `touch-action: none` qo'ydik?
+- **Holat:** needs review
+
+## 2026-12-14 — DDoS va yuklama: himoya qatlamlari
+- **Faza / stage:** 4 (xavfsizlik), 5 (deploy)
+- **Qaror / vaziyat:** bitta Node jarayon ~350 so'rov/s ko'tardi. Haqiqiy DDoS ilovagacha yetmasligi kerak: CDN/DDoS xizmati → nginx (so'rov chegarasi, statik rasmlar) → ilova (har foydalanuvchiga limit, rasm navbati chegarasi).
+- **Nega:** hujum trafigini ilova ichida "sanash" ham CPU yeydi; uni tarmoq chetida to'xtatish arzon. Ilova ichidagi limit esa bitta akkauntning suiiste'molidan himoya qiladi.
+- **Muqobil:** faqat ilova ichida IP bo'yicha limit — proksi ortida IP soxtalashtiriladi va baribir server ishlaydi.
+- **Tekshiruv savoli:** Rasm qayta ishlash navbatini nega 8 bilan cheklab, qolganiga "band" javobini qaytaramiz?
+- **Holat:** needs review
+
+## 2026-12-14 — Offline-first: lokal kesh + sinxron navbat
+- **Faza / stage:** 3 (reja, F46, F47)
+- **Qaror / vaziyat:** desktop va kiosk ma'lumot va rasmlarni o'z diskida saqlaydi; birinchi marta to'liq yuklab oladi, keyin faqat o'zgarganini (versiya raqami bo'yicha). Internet yo'qligida qilingan amal navbatga yoziladi va ulanganda yuboriladi.
+- **Nega:** rasm har safar tarmoqdan kelmaydi — tez ochiladi, trafik tejaladi, internet uzilsa ham ishlaydi. Eng qiyin joyi — ziddiyat: ikki kassa oxirgi donani bir vaqtda sotsa, kim yutadi (#62).
+- **Muqobil:** har doim onlayn (oddiy, lekin internet uzilsa savdo to'xtaydi); faqat brauzer keshi (brauzer joy tugasa o'chirishi mumkin).
+- **Tekshiruv savoli:** Offline sotuvda qoldiq ziddiyati qanday paydo bo'ladi va uni kim hal qiladi?
+- **Holat:** needs review
+
+## 2026-12-14 — Himoya ikki qavat: ilova tekshiradi, baza ham tekshiradi (moderatsiya triggerlari)
+- **Faza / stage:** 4 (Stage 2B/2C, F9)
+- **Qaror / vaziyat:** Tekshiruv yoqilgan do'kon tovarni o'zi nashr qila olmaydi: servis `pending` qiladi, bundan tashqari PostgreSQL trigger ham markaz xodimi bo'lmagan kishining `published` qilishini yoki saytdagi tovarning nomi/rasmini o'zgartirishini rad etadi.
+- **Nega:** Ilovada bitta tekshiruv unutilsa (yangi endpoint, xato), trigger baribir to'xtatadi. Bu "defense in depth" — bitta qulf buzilsa, ikkinchisi turadi. Narx va qoldiq tekshiruvsiz o'zgaradi, chunki do'kon narxni darhol o'zgartira olishi kerak (#65).
+- **Muqobil:** Faqat ilovada tekshirish — oddiyroq, lekin bitta xato butun moderatsiyani chetlab o'tadi.
+- **Tekshiruv savoli:** Nega narx o'zgarishi tekshiruvga tushmaydi, lekin rasm o'zgarishi tushadi?
+- **Holat:** needs review
+
+## 2026-12-14 — "Yo'qolgan yangilanish" va versiya raqami (optimistic locking)
+- **Faza / stage:** 4 (Stage 2C, F29)
+- **Qaror / vaziyat:** Ruxsatlar formasi ochilgandagi versiyani yashirin maydonda yuboradi. Saqlashda server qatorni qulflaydi (`FOR UPDATE`), versiyani solishtiradi; boshqa kishi oldinroq saqlagan bo'lsa — "sahifani yangilang" xatosi.
+- **Nega:** Ikki superadmin bir vaqtda tahrirlasa, ikkinchisi birinchisining o'zgarishini bilmasdan o'chirib yuborardi. Xavfsizlik sozlamasi jimgina yo'qolmasligi kerak.
+- **Muqobil:** "Oxirgi yozgan yutadi" (oddiy, lekin ma'lumot yo'qoladi) yoki forma ochiq turgan vaqtda qulf (qulf osilib qoladi).
+- **Tekshiruv savoli:** Versiya tekshiruvi bo'lmasa, qanday holatda superadminning o'zgarishi yo'qoladi?
+- **Holat:** needs review
+
+## 2026-12-14 — Bitta qidiruv kaliti: lotin, kirill va rus bir xil topiladi
+- **Faza / stage:** 4 (Stage 2D, F3)
+- **Qaror / vaziyat:** Matn ham, qidiruv so'zi ham bitta funksiyadan o'tadi: kirill harflari o'zbek lotiniga (қ→q, ў→o, ш→sh), apostrof olib tashlanadi, "ye"→"e". Shunda «Шарқ», "Sharq" va "ШАРК" bitta "sharq" bo'ladi. Do'konlar xotirada filtrlanadi (bir necha yuz qator).
+- **Nega:** Toshkentda odamlar ikkala alifboda yozadi; bitta funksiya bo'lsa, saqlangan matn va so'rov hech qachon "ajrab" qolmaydi. Bir necha yuz qatorni JS da filtrlash 1 ms dan kam.
+- **Muqobil:** PostgreSQL full-text search (o'zbek lug'ati yo'q) yoki Meilisearch (alohida servis) — minglab tovar bo'ylab qidiruv kerak bo'lganda.
+- **Tekshiruv savoli:** Nega NFKD normalizatsiyani kirill harflarini almashtirishdan *keyin* qilamiz?
+- **Holat:** needs review
+
+## 2026-12-14 — Streaming va HTTP status: nega "topilmadi" sahifasi 200 qaytaradi
+- **Faza / stage:** 4 (Stage 2D)
+- **Qaror / vaziyat:** Next 16 sahifaning "qobig'ini" darhol yuboradi; do'kon bazadan keyinroq o'qiladi. Status kodi birinchi baytlar bilan ketib bo'lgan, shuning uchun noma'lum do'kon uchun 404 emas, 200 + `noindex` va tarjima qilingan "Do'kon topilmadi" paneli.
+- **Nega:** Bu Next hujjatida yozilgan xatti-harakat; `noindex` qidiruv tizimlariga bu sahifani indekslamaslikni aytadi. Tezlik (qobiq darhol chiqadi) foydaliroq.
+- **Muqobil:** proxy.ts da slugni oldindan tekshirib haqiqiy 404 qaytarish — har so'rovda qo'shimcha baza so'rovi.
+- **Tekshiruv savoli:** Nima uchun streaming boshlangandan keyin status kodini o'zgartirib bo'lmaydi?
+- **Holat:** needs review
+
+## 2026-12-15 — Xarita = bitta JSON hujjat + optimistik qulf (revision)
+- **Faza / stage:** 4 (Build), Stage 3
+- **Qaror / vaziyat:** Har xarita versiyasi `map_versions.doc` da bitta JSON; `floors`/`zones` jadvallari undan qayta yoziladigan indeks. Har saqlashda `revision` yuboriladi; bazadagi revision boshqa bo'lsa — "stale" xato.
+- **Nega:** Muharrirda bir sudrash — bitta yozuv; versiya va orqaga qaytish — hujjat nusxasi. Optimistik qulf ikki kishi bir vaqtda tahrirlaganda birining ishini jimgina o'chirib yuborishdan saqlaydi: kim oldin saqlasa o'tadi, ikkinchisi "yangilang" xabarini ko'radi.
+- **Muqobil:** Har zona alohida qator (normallashgan) — SQL so'rovlar uchun qulay, lekin har harakat ko'p yozuv; pessimistik qulf ("hozir X tahrirlayapti") — oddiyroq, lekin kimdir oynani ochiq qoldirsa hamma kutadi.
+- **Tekshiruv savoli:** Ikki muharrir bir vaqtda saqlasa, revision qanday himoya qiladi?
+- **Holat:** needs review
+
+## 2026-12-15 — Eng qisqa yo'l: Dijkstra va "soniya" narxi
+- **Faza / stage:** 4 (Build), Stage 3D
+- **Qaror / vaziyat:** Yo'laklar graf (tugun + qirra), do'kon/lift eng yaqin tugunga ulanadi, bir xil `connector` kalitli liftlar qavatlararo bog'lanadi. Dijkstra eng arzon yo'lni topadi; narx metr emas, soniya (lift kutish 30 s).
+- **Nega:** Dijkstra har qadamda eng yaqin hali ko'rilmagan tugunni oladi va qo'shnilarining masofasini yangilaydi — manfiy narx bo'lmasa, eng qisqa yo'l kafolatlanadi. Soniya liftni kutish va yurishni bitta o'lchovga keltiradi.
+- **Muqobil:** A* — katta xaritada tezroq (yo'nalish taxmini bilan), bizda graf kichik; serverda hisoblash — kioskda internet bo'lmasa ishlamaydi.
+- **Tekshiruv savoli:** Nega narxni metrda emas, soniyada hisobladik?
+- **Holat:** needs review
+
+## 2026-12-15 — Hook buyruqni qanday "o'qiydi" (false positive)
+- **Faza / stage:** 4 (Build, stage-3, tooling)
+- **Qaror / vaziyat:** docs_check hook'i `git commit` so'zini buyruqning istalgan joyida qidirardi, shuning uchun `grep "git commit"` ham commit deb hisoblandi. Endi buyruq `&&`, `||`, `;`, `|` bo'yicha bo'laklarga ajratiladi, qo'shtirnoq ichidagi matn olib tashlanadi va faqat `git` bilan *boshlangan* bo'lak hisobga olinadi. PowerShell buyruqlari ham tekshiriladigan bo'ldi.
+- **Nega:** "So'z bor" degani "buyruq bajarildi" degani emas. Yolg'on signal (false positive) zararsiz ko'rinadi, lekin ko'payib ketsa, odam va AI ogohlantirishlarga e'tibor bermay qo'yadi, keyin haqiqiy muammo ham o'tib ketadi.
+- **Muqobil:** To'liq shell parser (masalan, `shlex` yoki bashlex) — aniqroq, lekin Bash va PowerShell sintaksisi farq qiladi va bu kichik hook uchun ortiqcha murakkablik. Hook hech narsani to'xtatmaydi, shuning uchun oddiy qoida yetarli.
+- **Tekshiruv savoli:** Nega testda nafaqat "haqiqiy commit topildi", balki "faqat eslatilgan commit topilmadi" holatini ham tekshirdik?
+- **Holat:** needs review
+
+## 2026-12-15 — Yagona manba (single source of truth) va build-time env
+- **Faza / stage:** 4 (Build, stage-3)
+- **Qaror / vaziyat:** `/health` versiyani `web/package.json` dan o'qirdi; 0.2.0 relizida u yangilanmagani uchun 0.1.0 ko'rsatdi. Endi `next.config.ts` ildizdagi `VERSION` faylini bir marta o'qiydi va `env.APP_VERSION` orqali kodga joylaydi (inline). Fayl yo'q yoki `X.Y.Z` emas bo'lsa, build to'xtaydi.
+- **Nega:** Bir qiymat ikki joyda saqlansa, ertami-kechmi ular farq qiladi. Qiymatni build paytida joylash ishlab turgan serverga `VERSION` faylining o'zi kerak emasligini bildiradi (deploy konteynerida repo ildizi bo'lmasligi mumkin). "Fail loudly" — noto'g'ri versiya bilan jim ishlagandan ko'ra build'ning to'xtashi yaxshiroq.
+- **Muqobil:** Har relizda `package.json` ni ham ko'tarish — oddiy, lekin bir marta unutildi. Har so'rovda faylni diskdan o'qish — server faylni topa olmasa, `/health` buziladi.
+- **Tekshiruv savoli:** `VERSION` ni o'zgartirgandan keyin dev serverda yangi versiya ko'rinishi uchun nima qilish kerak va nega?
+- **Holat:** understood (2026-12-15: afzalliklar to'g'ri — har so'rovda disk o'qilmaydi, barcha instansiyalar bir xil versiya, eski build eski qiymatni saqlaydi. Tuzatish: manba endi `package.json` emas, ildizdagi `VERSION`; dev serverda rebuild emas, qayta ishga tushirish yetarli)
+
+## 2026-12-15 — Holat URL'da: QR havolasi va hydration
+- **Faza / stage:** 4 (Build, stage-3, "Telefonga olish" QR)
+- **Qaror / vaziyat:** Kiosk QR'i hech qanday server yozuvisiz ishlaydi: marshrut holati to'liq havolaning o'zida (`/uz/map?store=…&from=…&lift=1`). Sahifa shu parametrlarni ko'rsa, marshrutni o'zi ochadi. QR brauzerda chiziladi; saytning manzili (`origin`) `useSyncExternalStore` bilan olinadi — serverda bo'sh, brauzerda `window.location.origin`.
+- **Nega:** Holat URL'da bo'lsa, havolani istalgan telefonga, chatga yoki stikerga berish mumkin, bazada "sessiya" saqlash va uni tozalash kerak emas. `window` serverda yo'q: uni render paytida to'g'ridan-to'g'ri o'qisak, server HTML'i va brauzer HTML'i farq qiladi (hydration xatosi). `useSyncExternalStore` serverga bitta qiymat, brauzerga boshqasini to'g'ri beradi.
+- **Muqobil:** Serverda qisqa kod (`/r/AB12`) saqlash — QR kichikroq va analitika osonroq, lekin jadval, muddat va tozalash kerak bo'ladi; QR analitikasi Stage 4 da `src=` parametri bilan keladi.
+- **Tekshiruv savoli:** Nega QR'ni server render paytida emas, brauzerda yasaymiz va `window.location.origin` ni nega oddiy o'zgaruvchiga o'qimadik?
+- **Holat:** needs review
+
+## 2026-12-15 — Server env yoki NEXT_PUBLIC_ env, deep link
+- **Faza / stage:** 4 (Build, stage-3, "Telegramda ochish")
+- **Qaror / vaziyat:** Bot nomi `TELEGRAM_BOT_USERNAME` (server env) da; server komponent uni o'qib, tekshirib (`botUsername()`), tugmaga beradi. Havola — Telegram "deep link": `https://t.me/<bot>?start=store-<slug>`; bot ochilganda `/start store-<slug>` oladi va (Stage 6 da) shu do'konni ko'rsatadi. Nom bo'sh yoki noto'g'ri bo'lsa tugma ko'rinmaydi.
+- **Nega:** `NEXT_PUBLIC_*` qiymatlari **build paytida** brauzer kodiga yozib qo'yiladi — bot nomini o'zgartirish uchun qayta build kerak bo'lardi. Server env esa ishga tushganda o'qiladi. Bot nomi sir emas, lekin bu qoida sirlar uchun ham bir xil: sir hech qachon `NEXT_PUBLIC_` ga qo'yilmaydi. Nom tekshiruvi (`...bot` bilan tugaydi, 5–32 belgi) xato yozilgan sozlama sababli buzuq havola chiqishining oldini oladi.
+- **Muqobil:** `NEXT_PUBLIC_TELEGRAM_BOT` — oddiyroq (klient komponent o'zi o'qiydi), lekin har o'zgarishda rebuild. Bot nomini bazada (admin sozlamalari) saqlash — markaz o'zi o'zgartira oladi, lekin hozir sozlamalar sahifasi yo'q.
+- **Tekshiruv savoli:** Nega `/start` payload'iga do'kon `id` (UUID) emas, `slug` qo'ydik va u qaysi cheklovga (64 belgi) sig'ishi kerak?
+- **Holat:** needs review
+
+## 2026-12-15 — Advisory lock, trigger va "ikki qavatli" himoya
+- **Faza / stage:** 4 (Build, stage-3, F51 ichki rasmlar)
+- **Qaror / vaziyat:** Do'konga 6 tagacha rasm. Ilova yuklashdan oldin sanaydi, keyin tranzaksiya ichida `pg_advisory_xact_lock` bilan shu do'kon yuklashlarini navbatga qo'yib, yana sanaydi. Bazadagi `store_photos_guard` trigger ham 6 dan oshishga, do'konning o'zini o'zi tasdiqlashiga va rasmni boshqa do'konga ko'chirishga yo'l qo'ymaydi.
+- **Nega:** Ikki so'rov bir vaqtda "5 ta bor, yana 1 ta mumkin" deb o'ylasa, 7 ta bo'lib qoladi (race condition). Qulf ularni ketma-ket qiladi. Odatda `SELECT ... FOR UPDATE` bilan qator qulflanadi, lekin do'konchi `stores` qatorini qulflay olmaydi: RLS bo'yicha uni faqat markaz o'zgartira oladi. Advisory lock — jadvalga bog'liq bo'lmagan "kalit" (do'kon id'sidan hisoblangan son), tranzaksiya tugaganda o'zi bo'shaydi. Trigger esa ilovadagi xato yoki to'g'ridan-to'g'ri SQL so'rov qoidani buzmasligi uchun ikkinchi qavat.
+- **Muqobil:** Faqat ilovada tekshirish — parallel yuklashda limit buziladi (testda 8 ta parallel yuklash bilan tekshirildi). `SERIALIZABLE` izolyatsiya — ishlaydi, lekin xato bo'lsa qayta urinishni yozish kerak.
+- **Tekshiruv savoli:** Agar trigger bo'lmasa-yu, faqat advisory lock bo'lsa, qaysi holatda 6 dan ortiq rasm paydo bo'lishi mumkin?
+- **Holat:** needs review

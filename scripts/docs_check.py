@@ -97,6 +97,36 @@ def check():
     return problems
 
 
+# Bodies of bash heredocs (<<'EOF' ... EOF) and PowerShell here-strings (@' ... '@)
+# are data, not commands; they often hold apostrophes (Uzbek o'z, to'g'ri) that
+# would otherwise pair up as quotes and hide the real command that follows.
+HEREDOC = re.compile(r"<<-?[ \t]*(['\"]?)(\w+)\1([^\n]*)\n.*?^[ \t]*\2[ \t]*$", re.M | re.S)
+HERESTRING = re.compile(r"@(['\"])[ \t]*\n.*?^\1@", re.M | re.S)
+QUOTED = re.compile(r"'[^']*'|\"(?:\\.|[^\"\\])*\"")
+SEGMENT_SPLIT = re.compile(r"&&|\|\||[;|\n]")
+# A segment that *runs* git: optional env assignments, then git, its global
+# options (-C <path>, -c <k=v>, --no-pager, ...), then the subcommand.
+GIT_RUN = re.compile(
+    r"^\s*(?:\w+=\S*\s+)*(?:\S*[/\\])?git(?:\.exe)?"
+    r"(?:\s+(?:-[Cc]\s+\S+|--?[\w-]+(?:=\S+)?))*\s+(commit|push)\b")
+
+
+def git_action(cmd):
+    """Return 'commit' or 'push' if the shell command runs one, else None.
+
+    Text inside quotes, heredocs and here-strings is ignored, and git must start a command segment
+    (after &&, ||, ;, | or a newline), so `grep "git commit"` or
+    `echo 'git push'` do not count.
+    """
+    found = None
+    cmd = HERESTRING.sub("''", HEREDOC.sub(r"<<H\3", cmd))
+    for seg in SEGMENT_SPLIT.split(QUOTED.sub("''", cmd)):
+        m = GIT_RUN.match(seg)
+        if m:
+            found = m.group(1) if found != "commit" else found
+    return found
+
+
 def hook():
     try:
         data = json.loads(sys.stdin.read() or "{}")
@@ -105,12 +135,12 @@ def hook():
     cmd = (data.get("tool_input") or {}).get("command") or ""
     if isinstance(cmd, list):
         cmd = " ".join(cmd)
-    m = re.search(r"\bgit\s+(?:-C\s+\S+\s+)?(commit|push)\b", cmd)
-    if not m:
+    action = git_action(cmd)
+    if not action:
         print("{}")
         return
     notes = check()
-    if m.group(1) == "commit":
+    if action == "commit":
         changed = subprocess.run(["git", "-C", ROOT, "show", "--name-only", "--format=", "HEAD"],
                                  capture_output=True, text=True).stdout.split()
         if not any(os.path.basename(f) in ("CHANGELOG.md", "TODOS.md", "VERSION", "README.md") for f in changed):

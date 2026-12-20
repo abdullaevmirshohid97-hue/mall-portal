@@ -6,9 +6,9 @@ import { authClient, errorKey } from "@/lib/auth-client";
 type Step = "password" | "totp" | "backup";
 
 const input =
-  "mt-1 w-full rounded border border-ink/20 bg-white px-3 py-2 outline-none focus:border-gold focus:ring-2 focus:ring-gold/30";
+  "mt-1 w-full rounded border border-ink/20 bg-surface px-3 py-2 outline-none focus:border-sky focus:ring-2 focus:ring-sky/30";
 const button =
-  "w-full rounded bg-navy px-4 py-2.5 font-medium text-paper hover:bg-panel disabled:opacity-60";
+  "w-full rounded-full bg-primary px-4 py-2.5 font-semibold text-on-primary hover:opacity-90 disabled:opacity-60";
 
 export function LoginForm({ locale }: { locale: string }) {
   const t = useTranslations("auth");
@@ -49,10 +49,10 @@ export function LoginForm({ locale }: { locale: string }) {
   }
 
   return (
-    <div className="mx-auto w-full max-w-sm rounded-xl border border-ink/10 bg-paper p-8 shadow-sm">
+    <div className="mx-auto w-full max-w-sm rounded-xl border border-ink/10 bg-surface p-8 shadow-sm">
       {step === "password" ? (
         <form onSubmit={onPassword} className="space-y-4">
-          <h1 className="font-serif text-3xl">{t("loginTitle")}</h1>
+          <h1 className="text-3xl font-extrabold tracking-tight">{t("loginTitle")}</h1>
           <label className="block text-sm">
             {t("email")}
             <input name="email" type="email" required autoComplete="username" className={input} />
@@ -67,7 +67,7 @@ export function LoginForm({ locale }: { locale: string }) {
         </form>
       ) : (
         <form onSubmit={onCode} className="space-y-4" key={step}>
-          <h1 className="font-serif text-3xl">{t("codeTitle")}</h1>
+          <h1 className="text-3xl font-extrabold tracking-tight">{t("codeTitle")}</h1>
           <p className="text-sm text-ink/70">{step === "totp" ? t("codeHint") : t("backupHint")}</p>
           <label className="block text-sm">
             {t("code")}
@@ -86,7 +86,7 @@ export function LoginForm({ locale }: { locale: string }) {
           <button
             type="button"
             onClick={() => { setError(null); setStep(step === "totp" ? "backup" : "totp"); }}
-            className="w-full text-sm text-gold-text underline-offset-4 hover:underline"
+            className="w-full text-sm text-coral-ink underline-offset-4 hover:underline"
           >
             {step === "totp" ? t("useBackup") : t("useTotp")}
           </button>

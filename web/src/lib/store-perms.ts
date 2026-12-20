@@ -1,0 +1,79 @@
+// Store permission matrix (Stage 2C; PRD F29). Pure: shared by the cabinet,
+// the admin form and tests. The table is store_permissions; the superadmin
+// edits it per store. Defaults equal the schema defaults.
+
+export const CONTENT_MODES = ["store", "mall", "both"] as const;
+export type ContentMode = (typeof CONTENT_MODES)[number];
+
+/** Boolean switches in the order the admin form shows them. */
+export const PERM_FLAGS = [
+  "canEditInfo",
+  "canEditCatalog",
+  "requiresReview",
+  "canPromote",
+  "canPromoCode",
+  "canViewSales",
+  "canViewAnalytics",
+  "canManagePayments",
+  "canExportCustomers",
+  "pickupEnabled",
+  "deliveryEnabled",
+] as const;
+export type PermFlag = (typeof PERM_FLAGS)[number];
+
+export type StorePerms = { contentMode: ContentMode } & Record<PermFlag, boolean>;
+
+export const DEFAULT_STORE_PERMS: StorePerms = {
+  contentMode: "both",
+  canEditInfo: true,
+  canEditCatalog: true,
+  requiresReview: true,
+  canPromote: true,
+  canPromoCode: false,
+  canViewSales: false,
+  canViewAnalytics: false,
+  canManagePayments: false,
+  canExportCustomers: false,
+  pickupEnabled: true,
+  deliveryEnabled: false,
+};
+
+/** Prisma select for exactly the fields of StorePerms. */
+export const storePermsSelect = {
+  contentMode: true,
+  ...Object.fromEntries(PERM_FLAGS.map((f) => [f, true])),
+} as { contentMode: true } & Record<PermFlag, true>;
+
+/** The store may change its catalog only if the switch is on and the mall does not run its content alone. */
+export function catalogEditable(p: StorePerms): boolean {
+  return p.canEditCatalog && p.contentMode !== "mall";
+}
+
+/** The store may change its own card (info, interior photos) only if the switch is on and the mall does not run its content alone. */
+export function infoEditable(p: StorePerms): boolean {
+  return p.canEditInfo && p.contentMode !== "mall";
+}
+
+/** Cabinet menu sections a permission can hide. Sections not listed are always shown. */
+export type GatedSection = "sales" | "stock" | "promotions" | "orders";
+
+/** Which gated cabinet sections this store may see (F29: "ruxsat berilgan bo'limlar"). */
+export function visibleSections(p: StorePerms): Set<GatedSection> {
+  const out = new Set<GatedSection>();
+  if (p.canViewSales) out.add("sales");
+  if (catalogEditable(p)) out.add("stock");
+  if (p.canPromote) out.add("promotions");
+  if (p.pickupEnabled || p.deliveryEnabled) out.add("orders");
+  return out;
+}
+
+/**
+ * Reads the admin form. Checkboxes: present = on, missing = off.
+ * Unknown content modes fall back to null (the caller reports an error).
+ */
+export function parseStorePerms(raw: { contentMode?: unknown; flags: Partial<Record<string, unknown>> }): StorePerms | null {
+  const mode = raw.contentMode;
+  if (typeof mode !== "string" || !(CONTENT_MODES as readonly string[]).includes(mode)) return null;
+  const flags = Object.fromEntries(PERM_FLAGS.map((f) => [f, raw.flags[f] === "on" || raw.flags[f] === true])) as Record<PermFlag, boolean>;
+  return { contentMode: mode as ContentMode, ...flags };
+}

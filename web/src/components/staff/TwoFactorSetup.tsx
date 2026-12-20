@@ -5,8 +5,8 @@ import QRCode from "qrcode";
 import { authClient, errorKey } from "@/lib/auth-client";
 
 const input =
-  "mt-1 w-full rounded border border-ink/20 bg-white px-3 py-2 outline-none focus:border-gold focus:ring-2 focus:ring-gold/30";
-const button = "rounded bg-navy px-4 py-2.5 font-medium text-paper hover:bg-panel disabled:opacity-60";
+  "mt-1 w-full rounded border border-ink/20 bg-surface px-3 py-2 outline-none focus:border-sky focus:ring-2 focus:ring-sky/30";
+const button = "rounded-full bg-primary px-4 py-2.5 font-semibold text-on-primary hover:opacity-90 disabled:opacity-60";
 
 type Setup = { qr: string; secret: string; backupCodes: string[] };
 
@@ -73,12 +73,12 @@ export function TwoFactorSetup({ locale }: { locale: string }) {
         {/* eslint-disable-next-line @next/next/no-img-element -- data: URL generated in the browser */}
         <img src={setup.qr} alt="QR" width={200} height={200} className="rounded border border-ink/10 bg-white p-2" />
         <p className="text-xs text-ink/60">{t("manualKey")}</p>
-        <code className="block break-all rounded bg-white px-3 py-2 text-xs">{setup.secret}</code>
+        <code className="block break-all rounded bg-surface px-3 py-2 text-xs">{setup.secret}</code>
       </div>
       <div className="space-y-5">
         <div>
           <p className="text-sm font-medium">{t("backupStep")}</p>
-          <ul className="mt-2 grid grid-cols-2 gap-1 rounded border border-ink/10 bg-white p-3 font-mono text-sm">
+          <ul className="mt-2 grid grid-cols-2 gap-1 rounded border border-ink/10 bg-surface p-3 font-mono text-sm">
             {setup.backupCodes.map((code) => <li key={code}>{code}</li>)}
           </ul>
         </div>

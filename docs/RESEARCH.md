@@ -73,7 +73,35 @@ avtomatik ochish" kerakmi — #31 javobidan keyin.
 **Tekshirish kerak (qo'lda):** Payme va Click bilan bitta platformadan ko'p merchant ulash shartlari;
 fiskal chekni kim chiqaradi (provayder yoki do'kon kassasi); Soliq qo'mitasining rasmiy matni.
 
+## 6. Desktop, offline va kiosk (2026-12-14)
+**Savollar (qidiruv so'zlari):** "Tauri vs Electron bundle size memory 2026", "Windows 11 kiosk mode single app Edge Assigned Access", "Telegram bot file_id resend photo", "PWA offline storage quota persistent".
+
+**Faktlar:**
+- Tauri OS webview dan foydalanadi (Windows da WebView2), Electron esa har ilovaga Chromium qo'shadi. Bitta o'lchovda: diskda 8.6 MiB vs 244 MiB, RAM ~172 MB vs ~409 MB; boshqa maqolalarda o'rnatuvchi 3–10 MB vs 80–200 MB. Raqamlar ilovaga qarab farq qiladi (dev.to/gethopp, tech-insider).
+- Windows kiosk: Assigned Access (bitta ilova rejimi) Windows 11 Pro/Enterprise/Education da; Microsoft tavsiyasi — Edge kiosk rejimi. Assigned Access ostida o'rnatilgan PWA qora ekran bilan ochilishi haqida foydalanuvchi xabarlari bor (Microsoft Q&A) — sinab ko'rish kerak.
+- Telegram: rasm bir marta yuklangandan keyin javobdagi `file_id` bilan qayta yuborish mumkin, fayl qayta yuklanmaydi; `file_id` faqat shu botga tegishli, `file_unique_id` bilan yuborib bo'lmaydi (core.telegram.org/bots/api, python-telegram-bot wiki).
+- Brauzer xotirasi: Cache Storage va IndexedDB bitta kvotani bo'lishadi; xotira odatda "best-effort" — joy tugasa brauzer o'chirishi mumkin, `navigator.storage.persist()` berilsa o'chirilmaydi; `navigator.storage.estimate()` bilan o'lchanadi (web.dev). Kvota hajmi (Chrome da disk foizi) brauzerga qarab farq qiladi — tekshirish kerak.
+
+**Taqqoslash:**
+
+| | Tauri 2 | Electron | Faqat PWA |
+|---|---|---|---|
+| O'rnatuvchi hajmi | bir necha MB | 80–250 MB | o'rnatuvchi yo'q |
+| Lokal disk (katta rasm, video) | kafolatlangan, fayl tizimi | kafolatlangan | best-effort, kvota bilan |
+| Kiosk qulfi, printer, skaner | ha (Rust plaginlar) | ha (Node) | brauzerga bog'liq |
+| Bitta UI kodi | ha | ha | ha |
+| Yangi narsa o'rganish | Rust (oz) | Node (tanish) | yo'q |
+
+**Tavsiya (fikr):** kassa monobloki va kiosk uchun Tauri 2 qobig'i; veb-sayt o'zi PWA keshini oladi (internet qisqa uzilsa ham ochiladi). Bot rasmlari uchun `file_id` keshi (Stage 6). Qaror dasturchida (#59).
+
 ## Manbalar
+- [Tauri vs Electron: performance, bundle size (dev.to/gethopp)](https://dev.to/gethopp/tauri-vs-electron-performance-bundle-size-and-the-real-trade-offs-1el4) — tekshirildi 2026-12-14
+- [Tauri vs Electron 2026 (tech-insider.org)](https://tech-insider.org/tauri-vs-electron-2026/) — tekshirildi 2026-12-14
+- [Windows kiosk configuration (Microsoft Learn)](https://learn.microsoft.com/windows/configuration/kiosk/) — tekshirildi 2026-12-14
+- [Telegram Bot API — sendPhoto, file_id](https://core.telegram.org/bots/api#sendphoto) — tekshirildi 2026-12-14
+- [python-telegram-bot wiki — Working with files and media](https://github.com/python-telegram-bot/python-telegram-bot/wiki/Working-with-Files-and-Media) — tekshirildi 2026-12-14
+- [web.dev — Offline data (PWA)](https://web.dev/learn/pwa/offline-data) — tekshirildi 2026-12-14
+- [web.dev — Storage for the web](https://web.dev/articles/storage-for-the-web) — tekshirildi 2026-12-14
 - [ubranch/uzbekistan-payment-skills](https://github.com/ubranch/uzbekistan-payment-skills) — tekshirildi 2026-12-14
 - [ATMOS for developers](https://atmos.uz/en/for-developers) — tekshirildi 2026-12-14
 - [ansoragroup/uzfintech-skills PR #8](https://github.com/ansoragroup/uzfintech-skills/pull/8) — tekshirildi 2026-12-14

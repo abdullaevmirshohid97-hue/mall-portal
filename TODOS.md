@@ -1,8 +1,19 @@
 ## Now
-Phase 4 (Build): Stage 1 finished as 0.1.0 on branch stage-1 (PR #2, CI green); waiting for merge and tag v0.1.0.
-Next: Stage 2 — stores, catalog, permission matrix, public pages (0.2.0).
+Phase 4 (Build): Stage 3 released as 0.3.0 (tag v0.3.0, pushed on branch stage-3).
+Next: merge stage-3 into main, then Stage 3E (roles builder + invitations) or Stage 4 (promotions, promo codes, QR).
 
 ## Open
+- [ ] Set TELEGRAM_BOT_USERNAME when the mall creates the bot (#80); the bot must answer /start store-<slug> (Stage 6 B)
+- [ ] Stage 3E (next release): roles builder + staff invitations (F48)
+- [ ] Tune route timings after the pilot (#81: lift wait, escalator/stairs per floor, one-way escalators)
+- [ ] Map editor: refactor its pan/zoom onto the shared useViewport hook
+- [ ] Measure touch timings on a production build (dev numbers: tap→photo 22 ms, swipe 17 ms)
+- [ ] Write docs/DEPLOY.md load-protection part: nginx limit_req, static /media, CDN
+- [ ] Developer: choose desktop/kiosk technology (#59) and clarify "only desktop" (#60)
+- [ ] Ask the customer #61 (kiosk OS), #62 (offline sales), #63 (playlist rules)
+- [ ] Before the repo goes public: add gitleaks (or similar) in CI as a second secret scanner
+- [ ] Retake the Stage 1 C auth screenshots in the new design (README 2FA image still shows the old colours)
+- [ ] Ask the customer #41 (screens and kiosks: count, size, devices), #43 (who places ads, marketing role), #44 (video requirements)
 - [ ] Ask the customer OPEN_QUESTIONS #31 (what "automatic cash register" means) and #32 (which payment providers each store has)
 - [ ] Ask the customer's lawyers #36 (server location for personal data) and #38 (which customer data a store may see and export)
 - [ ] Decide customer signup method (#37: phone SMS code or Telegram)
@@ -10,16 +21,36 @@ Next: Stage 2 — stores, catalog, permission matrix, public pages (0.2.0).
 - [ ] RESEARCH part 2: map editor approach, bot library, similar products
 - [ ] Configure the reverse proxy to set X-Real-IP to the real client IP (rate limit and session IP depend on it)
 - [ ] Stage 3 invitations: replace the staff:create bootstrap password with an invite link and a forced password set
+- [ ] Public store page: pagination or "load more" (now capped at 240 products per page)
+- [ ] Ask the customer #65 (what mall review covers; price edits live; keep the old version visible while pending?)
+- [ ] Retake the cabinet product screenshots with the review states for the README
+- [ ] Build warning: media.ts mediaRoot() path.resolve(process.env.MEDIA_ROOT) makes Turbopack trace the whole project; find the documented fix before deploy (Phase 5)
 
 ## Phases
-- [ ] 1. Brainstorm: docs/brainstorm/, docs/OPEN_QUESTIONS.md, docs/PRD.md v1
-- [ ] 2. Research: docs/RESEARCH.md (similar products, tools, stack, with sources)
-- [ ] 3. Planning: detailed PRD, docs/ARCHITECTURE.md, docs/STAGES.md, docs/decisions.md, project README
 - [ ] 4. Build: stage by stage, VERSION + CHANGELOG + git tag per stage
 - [ ] 5. Ship: live URL, docs/DEPLOY.md with rollback steps
 - [ ] 6. Reflect: PORTFOLIO.md, ai-log/PROGRESS.md
 
 ## Done
+- [x] Stage 3 released: map editor, map versions, public map, multi-floor routes, phone QR, Telegram button, interior photos (0.3.0)
+- [x] Phase 3. Planning: detailed PRD, ARCHITECTURE, STAGES, decisions, project README (0.0.0)
+- [x] Phase 2. Research: docs/RESEARCH.md (0.0.0)
+- [x] Phase 1. Brainstorm: docs/brainstorm/, OPEN_QUESTIONS, PRD v1 (0.0.0)
+- [x] F51 map: interior photo strip in the store panel, tap = full screen with swipe and zoom (0.3.0)
+- [x] F51 admin: interior photos in the moderation queue (approve / send back with a reason), count on the admin home card (0.3.0)
+- [x] F51 cabinet: "Do'kon rasmlari" section — upload with progress, review state and reason, make first, delete (0.3.0)
+- [x] F51 database: store_photos with per-photo review, RLS, guard trigger, max 6 (0.3.0)
+- [x] "Telegramda ochish" button on the store page and the map panel (t.me/<bot>?start=store-<slug>), hidden while TELEGRAM_BOT_USERNAME is empty (0.3.0)
+- [x] "Telefonga olish" QR in the map route panel (kiosk, tablet, desktop); /map?store=…&from=…[&lift=1] opens the route by itself on the phone (0.3.0)
+- [x] /health reads the version from the root VERSION file (was web/package.json, showed 0.1.0 after 0.2.0) (0.3.0)
+- [x] docs_check hook: reacts only to real git commit/push (no false alarms on grep/echo, heredoc-safe), covers PowerShell (0.3.0)
+- [x] Local dev server on :3000 restarted; site, admin, cabinet and map pages return 200 (0.3.0)
+- [x] Stage 3 independent review: no critical/high; 1 medium (store page loaded the whole map) and 4 low findings fixed, 1 nit noted (0.3.0)
+- [x] Stage 2 released: search (Latin/Cyrillic/Russian), public stores pages, mall review queue, permission matrix, store logo (0.2.0)
+- [x] Stage 2 independent review: 1 medium and 6 low findings fixed or capped (0.2.0)
+- [x] Stage 2B independent security review: 7 findings fixed (upload route, headers, store trigger, row locks, image limits, media streaming) (stage-2)
+- [x] Stage 2A: admin store and category CRUD with role checks, audit log and publish rule (stage-2)
+- [x] Hooks recovered and verified in real Claude Code sessions in the repo root: prompt log with session id and redaction, Bash secrets blocked, clean commands pass, pre-commit check (stage-2)
 - [x] Stage 1 A: Next.js skeleton, three hosts, three languages (0.1.0)
 - [x] Stage 1 B: Prisma schema, DB roles, RLS, append-only audit log (0.1.0)
 - [x] Stage 1 C: Better Auth staff sign-in, admin 2FA, revocation, rate limits, independent review (0.1.0)

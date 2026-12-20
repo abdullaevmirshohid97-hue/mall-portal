@@ -1,4 +1,5 @@
 import "server-only";
+import { io } from "next/cache";
 import { PrismaPg } from "@prisma/adapter-pg";
 import { PrismaClient } from "@/generated/prisma/client";
 import { toPgUuidArray, type DbContext } from "./db-context";
@@ -27,7 +28,11 @@ type Tx = Parameters<Parameters<PrismaClient["$transaction"]>[0]>[0];
  * The settings are local to this transaction (set_config(..., true)) and vanish after it.
  * Always derive ctx from the server-side session, never from request input.
  */
-export function withDbContext<T>(ctx: DbContext, work: (tx: Tx) => Promise<T>): Promise<T> {
+export async function withDbContext<T>(ctx: DbContext, work: (tx: Tx) => Promise<T>): Promise<T> {
+  // Prisma names each transaction with crypto.randomUUID(). With Cache Components
+  // that random value must not end up in a prerendered shell: io() marks this as
+  // request-time work (it resolves at once during a request, in tests and scripts).
+  await io();
   return prisma.$transaction(async (tx) => {
     await tx.$queryRaw`
       SELECT set_config('app.user_id', ${ctx.userId ?? ""}, true),
