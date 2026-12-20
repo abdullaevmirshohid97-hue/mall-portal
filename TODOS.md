@@ -1,8 +1,9 @@
 ## Now
-Phase 4 (Build). Stage 5 (screens and kiosk, 0.5.0) in progress on branch stage-5: A (pairing), B (ads, offline playback), B2 (templates, schedule) and C (kiosk flow) done.
-Next: Stage 5 D (statistics, day/night theme), then B3 (kiosk shell, waits for #59/#61), independent review and release 0.5.0; then Stage 6 (bot), Stage 7 (DEPLOY.md only).
+Phase 4 (Build). Stage 5 (screens and kiosk, 0.5.0) in progress on branch stage-5: A, B, B2, C and D (statistics, night hours, day/night theme) done.
+Next: B3 (kiosk shell) waits for the developer's #59 and the customer's #61; meanwhile independent review of Stage 5 and release 0.5.0 (B3 can follow in 0.5.x); then Stage 6 (bot), Stage 7 (DEPLOY.md only).
 
 ## Open
+- [ ] Ask the customer #85 (mall hours: when screens go dark and come back)
 - [ ] Re-measure the screen swap (≤ 20 ms, no black frame) on the real kiosk hardware once B3 picks the shell (#59/#61)
 - [ ] Ask the customer #44/#63 again: app limits are wider (100 MB, 3–120 s) than the assumptions (50 MB, 5–60 s); confirm or narrow
 - [ ] Set TELEGRAM_BOT_USERNAME when the mall creates the bot (#80); the bot must answer /start store-<slug> (Stage 6 B)
@@ -35,6 +36,7 @@ Next: Stage 5 D (statistics, day/night theme), then B3 (kiosk shell, waits for #
 - [ ] 6. Reflect: PORTFOLIO.md, ai-log/PROGRESS.md
 
 ## Done
+- [x] Stage 5 D: screen statistics (ads shown, kiosk opens, routes, kiosk QR scans) as hourly counters written only through SQL functions, admin "Statistika" tab; screens black in SCREEN_SLEEP_HOURS; theme on the Tashkent clock; night map panel readable again (stage-5)
 - [x] Stage 5 C: kiosk flow — ads with "Qayerga borasiz?", on-screen keyboard (Latin/Cyrillic) and categories, route on the public map in kiosk mode with "you are here", phone QR to the public site (bot QR when set), back to ads after 60 s; works with the server down (stage-5)
 - [x] Stage 5 B2: playlist templates — per-slot seconds, time window and week days (checked on the device, Tashkent clock), background colour and background ad, "Nusxa olish"; swaps measured (median 0.4 ms, max 7.4 ms) (stage-5)
 - [x] Stage 5 B: screen ads (picture/video upload, store caption, dates), playlists as screen groups, device player with Service Worker — keeps playing and reloads with the server down (stage-5)

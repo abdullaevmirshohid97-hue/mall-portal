@@ -4,7 +4,7 @@
 //   * ad dates are whole Tashkent days, optional, and in order;
 //   * the device drops an ad on time even when it is offline.
 import { describe, expect, it } from "vitest";
-import { ALL_DAYS, adPhase, inWindow, mallClock, orientationOf, parseAdInput, parseAdMediaPath, parsePlaylistInput, parseTime, playable, sniffVideo, timeText, type FeedItem } from "./ads";
+import { ALL_DAYS, adPhase, inWindow, isAsleep, parseSleepHours, screenTheme, mallClock, orientationOf, parseAdInput, parseAdMediaPath, parsePlaylistInput, parseTime, playable, sniffVideo, timeText, type FeedItem } from "./ads";
 
 const bytes = (head: number[] | string, size = 32) => {
   const b = new Uint8Array(size);
@@ -163,5 +163,26 @@ describe("playlists and schedule", () => {
     expect(orientationOf(1920, 1080)).toBe("landscape");
     expect(orientationOf(1080, 1920)).toBe("portrait");
     expect(orientationOf(1000, 1000)).toBe("portrait");
+  });
+});
+
+describe("night hours and theme", () => {
+  it("sleep hours come from SCREEN_SLEEP_HOURS, default 23:00-08:00, 'off' = never", () => {
+    expect(parseSleepHours(undefined)).toEqual({ fromMin: 1380, toMin: 480 });
+    expect(parseSleepHours("22:30-09:00")).toEqual({ fromMin: 1350, toMin: 540 });
+    expect(parseSleepHours("off")).toBeNull();
+    expect(parseSleepHours("nonsense")).toEqual({ fromMin: 1380, toMin: 480 });
+  });
+  it("a screen sleeps in the window on the Tashkent clock, past midnight too", () => {
+    const w = parseSleepHours(undefined);
+    expect(isAsleep(w, new Date("2026-12-20T18:30:00Z"))).toBe(true); // 23:30
+    expect(isAsleep(w, new Date("2026-12-20T02:59:00Z"))).toBe(true); // 07:59
+    expect(isAsleep(w, new Date("2026-12-20T03:00:00Z"))).toBe(false); // 08:00
+    expect(isAsleep(null, new Date("2026-12-20T18:30:00Z"))).toBe(false);
+  });
+  it("night theme 18:00-05:59 Tashkent, whatever the device's zone", () => {
+    expect(screenTheme(new Date("2026-12-20T12:59:00Z"))).toBe("day"); // 17:59
+    expect(screenTheme(new Date("2026-12-20T13:00:00Z"))).toBe("night"); // 18:00
+    expect(screenTheme(new Date("2026-12-20T01:00:00Z"))).toBe("day"); // 06:00
   });
 });

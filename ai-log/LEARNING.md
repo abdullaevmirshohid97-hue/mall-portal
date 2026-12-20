@@ -413,3 +413,11 @@
 - **Tekshiruv savoli:** Nega taymer tinglovchisi `capture: true` bilan qo'yilgan? Kiosk QR kodi nega `ekran.` emas, sayt manziliga olib boradi?
 - **Holat:** needs review
 
+## 2026-12-20 — Statistika: hodisalar emas, soatlik hisoblagichlar; yozish faqat SQL funksiya orqali
+- **Faza / stage:** 4 (Stage 5 D)
+- **Qaror / vaziyat:** Har reklama ko'rsatilishini alohida qator qilib yozmaymiz, (kun, soat, ekran, tur, reklama, do'kon) bo'yicha hisoblagichni oshiramiz: `INSERT … ON CONFLICT DO UPDATE SET count = count + n`. Qurilma hisobni localStorage da yig'ib, minutiga bir marta yuboradi. Jadvalga ilova roli to'g'ridan-to'g'ri yoza olmaydi (RLS da yozish siyosati yo'q); yozish faqat `SECURITY DEFINER` funksiyalar orqali, ular o'zi tekshiradi (qurilma faqat o'zi uchun, QR faqat faol kiosk va e'lon qilingan do'kon uchun).
+- **Nega:** 30 ekran × ~9 000 ko'rsatish = kuniga ~270 000 qator bo'lardi; soatlik hisoblagich bir necha ming qator. Hisobot savollari (kun, reklama, ekran, do'kon) baribir yig'indi so'raydi. Funksiya orqali yozish — "kim nima yoza oladi" qoidasini bazaning o'zida ushlaydi.
+- **Muqobil:** Har hodisa alohida qator (oddiy, lekin katta va sekin hisobot); ochiq INSERT siyosati (istalgan qurilma boshqa ekran nomidan yoza olardi).
+- **Tekshiruv savoli:** Nega qurilma hisobini darhol emas, minutiga bir marta va localStorage orqali yuboradi? `screen_stat_add()` ga ekran id si nega parametr qilib berilmaydi?
+- **Holat:** needs review
+

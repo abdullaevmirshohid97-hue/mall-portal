@@ -20,12 +20,13 @@ const PHASE_TONE: Record<AdRecord["phase"], string> = {
 };
 
 /** Ekranlar · Reklamalar · Pleylistlar. */
-export async function ScreensTabs({ locale, active }: { locale: Locale; active: "screens" | "ads" | "playlists" }) {
+export async function ScreensTabs({ locale, active }: { locale: Locale; active: "screens" | "ads" | "playlists" | "stats" }) {
   const t = await getTranslations("ads.tabs");
   const tabs = [
     { key: "screens", href: `/${locale}/screens` },
     { key: "ads", href: `/${locale}/screens/ads` },
     { key: "playlists", href: `/${locale}/screens/playlists` },
+    { key: "stats", href: `/${locale}/screens/stats` },
   ] as const;
   return (
     <nav className="mb-6 flex gap-1 border-b border-line" aria-label={t("label")}>

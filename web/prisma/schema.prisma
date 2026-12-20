@@ -260,6 +260,8 @@ model Store {
   promoRedemptions PromoRedemption[]
   ads              AdItem[]
 
+  screenStats ScreenStat[]
+
   @@map("stores")
 }
 
@@ -660,6 +662,8 @@ model Screen {
   pairings  ScreenPairing[]
   tokens    ScreenToken[]
 
+  stats ScreenStat[]
+
   @@index([playlistId])
   @@map("screens")
 }
@@ -721,6 +725,8 @@ model AdItem {
   /// Playlists that show this ad as their background.
   backgroundOf Playlist[]     @relation("PlaylistBackground")
 
+  stats ScreenStat[]
+
   @@index([storeId])
   @@map("ad_items")
 }
@@ -765,4 +771,29 @@ model PlaylistItem {
   @@unique([playlistId, position])
   @@index([adItemId])
   @@map("playlist_items")
+}
+
+/// Screen and kiosk counters per Tashkent hour (Stage 5 D; F34, F36). Written
+/// only through the SQL functions screen_stat_add / kiosk_qr_scan.
+model ScreenStat {
+  /// day|hour|screen|kind|ad|store
+  key      String   @id
+  day      DateTime @db.Date
+  hour     Int      @db.SmallInt
+  screenId String   @map("screen_id") @db.Uuid
+  /// ad_shown | kiosk_open | route | qr_scan
+  kind     String
+  adItemId String?  @map("ad_item_id") @db.Uuid
+  storeId  String?  @map("store_id") @db.Uuid
+  count    Int      @default(0)
+
+  screen Screen  @relation(fields: [screenId], references: [id], onDelete: Cascade)
+  adItem AdItem? @relation(fields: [adItemId], references: [id], onDelete: Cascade)
+  store  Store?  @relation(fields: [storeId], references: [id], onDelete: Cascade)
+
+  @@index([day])
+  @@index([screenId])
+  @@index([adItemId])
+  @@index([storeId])
+  @@map("screen_stats")
 }

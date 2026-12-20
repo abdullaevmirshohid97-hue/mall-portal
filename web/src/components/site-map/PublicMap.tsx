@@ -18,7 +18,7 @@ import {
 import { bbox, centroid, insideOrOn, type Point } from "@/lib/map/geometry";
 import { formatUzs } from "@/lib/products";
 import { findRoute, startZones, type Route, type Step } from "@/lib/map/route";
-import { phoneRouteUrl } from "@/lib/map/share";
+import { kioskRouteUrl, phoneRouteUrl } from "@/lib/map/share";
 import { telegramStoreLink } from "@/lib/telegram";
 import { matchesWords, queryWords, searchKeyOf } from "@/lib/search";
 import { FloorArt, type StoreInfo } from "@/components/map/FloorArt";
@@ -42,7 +42,7 @@ export type PublicMapProps = {
    * replaces the search field, nothing links away from the kiosk, and the
    * route ends with QR codes to the public site (and the bot) for the phone.
    */
-  kiosk?: { siteOrigin: string; fixedFrom: boolean };
+  kiosk?: { siteOrigin: string; fixedFrom: boolean; screenId: string };
 };
 
 type Placed = { store: PublicMapStore; floor: Floor; zone: Zone };
@@ -356,11 +356,14 @@ export function PublicMap({
     return <p className="glass rounded-[24px] p-8 text-ink-2">{t("empty")}</p>;
 
   return (
+    // The map is a light "paper" map by day and by night: its own tokens stay
+    // day ones (text-ink re-reads the colour: an inherited colour is already the night one).
     <div
+      data-theme="day"
       className={
         kiosk
-          ? "relative flex h-full overflow-hidden"
-          : "relative flex h-[calc(100dvh-120px)] min-h-[520px] overflow-hidden rounded-[28px] border border-[#e4d7bd] shadow-[0_30px_80px_-40px_rgba(80,60,20,.45)] max-sm:h-[calc(100dvh-140px)] max-sm:min-h-[460px] max-sm:rounded-[20px]"
+          ? "relative flex h-full overflow-hidden text-ink"
+          : "relative flex text-ink h-[calc(100dvh-120px)] min-h-[520px] overflow-hidden rounded-[28px] border border-[#e4d7bd] shadow-[0_30px_80px_-40px_rgba(80,60,20,.45)] max-sm:h-[calc(100dvh-140px)] max-sm:min-h-[460px] max-sm:rounded-[20px]"
       }
       style={{
         background:
@@ -743,7 +746,11 @@ export function PublicMap({
                     {sel && start && origin && (
                       <div className={kiosk ? undefined : "max-sm:hidden"} data-route-qr>
                         <PhoneQr
-                          url={phoneRouteUrl({ origin, locale, storeSlug: sel.store.slug, fromZoneId: start.zone.id, onlyLift })}
+                          url={
+                            kiosk
+                              ? kioskRouteUrl({ origin, locale, screenId: kiosk.screenId, storeSlug: sel.store.slug, fromZoneId: start.zone.id, onlyLift })
+                              : phoneRouteUrl({ origin, locale, storeSlug: sel.store.slug, fromZoneId: start.zone.id, onlyLift })
+                          }
                           title={t("phoneQr.title")}
                           hint={t("phoneQr.hint")}
                         />

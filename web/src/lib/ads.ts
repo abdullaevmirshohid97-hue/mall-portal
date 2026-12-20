@@ -260,6 +260,8 @@ export type FeedItem = {
   caption: { store: string; unit: string | null; floor: string | null } | null;
 };
 export type Backdrop = { kind: AdKind; url: string };
+/** Hours the screens are dark (#78: "kechasi ekran o'chadi"), Tashkent minutes. */
+export type SleepWindow = { fromMin: number; toMin: number };
 export type Feed = {
   version: string;
   items: FeedItem[];
@@ -267,6 +269,8 @@ export type Feed = {
   background: string;
   /** A picture or video shown full-screen behind the ads. */
   backdrop: Backdrop | null;
+  /** Night hours with a dark screen (checked on the device), or null. */
+  sleep: SleepWindow | null;
 };
 
 /** Whether an item may play at `now`: its ad's dates and the slot's window. */
@@ -278,4 +282,35 @@ export function isPlayable(i: FeedItem, now: Date): boolean {
 /** The items to play at `now` (checked again on the device). */
 export function playable(items: readonly FeedItem[], now: Date): FeedItem[] {
   return items.filter((i) => isPlayable(i, now));
+}
+
+// ------------------------------------------------------- night and theme
+
+/**
+ * SCREEN_SLEEP_HOURS: "23:00-08:00" (the default, ASSUMPTION until the mall's
+ * hours are confirmed, OPEN_QUESTIONS #85), or "off" for screens that never sleep.
+ */
+export function parseSleepHours(raw: string | undefined): SleepWindow | null {
+  const value = (raw ?? "").trim() || "23:00-08:00";
+  if (value === "off") return null;
+  const [from, to] = value.split("-").map((v) => parseTime(v.trim()));
+  if (from === null || to === null || from === undefined || to === undefined || from === to) return { fromMin: 23 * 60, toMin: 8 * 60 };
+  return { fromMin: from, toMin: to };
+}
+
+/** Whether the screens are dark at `now` (every day; the window may pass midnight). */
+export function isAsleep(w: SleepWindow | null, now: Date): boolean {
+  if (!w) return false;
+  const { minute } = mallClock(now);
+  return w.fromMin < w.toMin ? minute >= w.fromMin && minute < w.toMin : minute >= w.fromMin || minute < w.toMin;
+}
+
+/**
+ * The screens' day/night theme on the Tashkent clock (night 18:00–05:59, the
+ * same hours as the site's automatic theme in lib/theme.ts). A screen ignores
+ * the device's own dark mode and time zone.
+ */
+export function screenTheme(now: Date): "day" | "night" {
+  const hour = Math.floor(mallClock(now).minute / 60);
+  return hour >= 18 || hour < 6 ? "night" : "day";
 }

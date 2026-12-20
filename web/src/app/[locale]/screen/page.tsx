@@ -60,6 +60,8 @@ async function Body({ params }: PageProps<"/[locale]/screen">) {
       start={map ? kioskStart(map.doc, screen.zoneKey) : null}
       siteOrigin={siteOrigin(process.env.SITE_ORIGIN, process.env.ADMIN_ORIGIN)}
       bot={botUsername(process.env.TELEGRAM_BOT_USERNAME)}
+      screenId={screen.id}
+      sleep={feed.sleep}
     >
       {player}
     </KioskFlow>

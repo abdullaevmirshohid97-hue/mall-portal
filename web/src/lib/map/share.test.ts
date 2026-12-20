@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { phoneRouteUrl } from "./share";
+import { kioskRouteUrl, phoneRouteUrl } from "./share";
 
 describe("phoneRouteUrl", () => {
   const base = { origin: "https://mall.example.uz", locale: "uz", storeSlug: "sharq-libos", fromZoneId: "z-entrance-1" };
@@ -25,5 +25,13 @@ describe("phoneRouteUrl", () => {
 
   it("ignores any path on the origin", () => {
     expect(new URL(phoneRouteUrl({ ...base, origin: "https://mall.example.uz/uz/map?x=1" })).pathname).toBe("/uz/map");
+  });
+});
+
+describe("kioskRouteUrl", () => {
+  it("goes through the counting link on the public site", () => {
+    expect(kioskRouteUrl({ origin: "https://poytaxt.uz", locale: "uz", screenId: "0b7c3a8e-1f2d-4c5b-9a6e-7d8f9a0b1c2d", storeSlug: "amir", fromZoneId: "kirish-janub", onlyLift: true })).toBe(
+      "https://poytaxt.uz/uz/k/0b7c3a8e-1f2d-4c5b-9a6e-7d8f9a0b1c2d/amir?from=kirish-janub&lift=1",
+    );
   });
 });

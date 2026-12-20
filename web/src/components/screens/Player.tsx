@@ -8,6 +8,9 @@
 // Stage 5 B2: each slot may have a time-of-day window and week days (checked
 // here, on the Tashkent clock, so the schedule holds offline), and the playlist
 // may have a background colour and a full-screen background picture or video.
+// Stage 5 D: each ad shown is counted (stats-queue, sent once a minute); in
+// the night hours (feed.sleep) the screen is black; the day/night theme follows
+// the Tashkent clock.
 // Every swap is measured ("screen-swap" in the Performance timeline): the time
 // from "this ad is done" to "the next one is on screen".
 //
@@ -15,10 +18,13 @@
 // must happen in the same frame the next ad is ready, not after a re-render.
 import { useEffect, useRef, type ReactNode, type RefObject } from "react";
 import { useTranslations } from "next-intl";
-import { isPlayable, MAX_VIDEO_PLAY_S, type Backdrop, type Feed, type FeedItem } from "@/lib/ads";
+import { isAsleep, isPlayable, MAX_VIDEO_PLAY_S, screenTheme, type Backdrop, type Feed, type FeedItem } from "@/lib/ads";
+import { flushStats, track } from "./stats-queue";
 
 const POLL_MS = 60_000;
 const EMPTY_RETRY_MS = 5_000;
+const SLEEP_CHECK_MS = 30_000;
+const THEME_CHECK_MS = 60_000;
 const LOAD_TIMEOUT_MS = 30_000;
 const MEDIA_CACHE = "screen-media-v1";
 const SHELL_CACHE = "screen-shell-v1";
@@ -100,6 +106,7 @@ export function ScreenPlayer({ locale, initial, children }: { locale: string; in
   const empty = useRef<HTMLDivElement>(null);
   const backdropLayer = useRef<HTMLDivElement>(null);
   const frame = useRef<HTMLDivElement>(null);
+  const night = useRef<HTMLDivElement>(null);
   const feed = useRef<Feed>(initial);
   const showBackdrop = useBackdrop(backdropLayer);
   const applyLook = useRef((f: Feed) => {
@@ -118,7 +125,15 @@ export function ScreenPlayer({ locale, initial, children }: { locale: string; in
       .catch(() => {});
   }, []);
 
-  // Playlist polling (also tells the server the screen is alive).
+  // Day/night theme on the mall's clock (not the device's time zone or dark mode).
+  useEffect(() => {
+    const apply = () => (document.documentElement.dataset.theme = screenTheme(new Date()));
+    apply();
+    const id = window.setInterval(apply, THEME_CHECK_MS);
+    return () => window.clearInterval(id);
+  }, []);
+
+  // Playlist polling (also tells the server the screen is alive) and counters.
   useEffect(() => {
     const tick = async () => {
       try {
@@ -130,7 +145,7 @@ export function ScreenPlayer({ locale, initial, children }: { locale: string; in
         if (!r.ok) return;
         const next = (await r.json()) as Feed;
         if (next.version !== feed.current.version) {
-          feed.current = { version: next.version, items: next.items, background: next.background, backdrop: next.backdrop };
+          feed.current = { version: next.version, items: next.items, background: next.background, backdrop: next.backdrop, sleep: next.sleep };
           stage.current?.setAttribute("data-feed-version", next.version);
           applyLook.current(feed.current);
           void pruneCache(feed.current).catch(() => {});
@@ -138,6 +153,7 @@ export function ScreenPlayer({ locale, initial, children }: { locale: string; in
       } catch {
         // Offline: keep playing what we have.
       }
+      void flushStats();
     };
     void pruneCache(feed.current).catch(() => {});
     applyLook.current(feed.current);
@@ -253,6 +269,21 @@ export function ScreenPlayer({ locale, initial, children }: { locale: string; in
       let next = await prepareFrom(0);
       let dueAt: number | null = null;
       while (!signal.aborted) {
+        if (isAsleep(feed.current.sleep, new Date())) {
+          // Night: a black screen until the window ends (#78).
+          retire(shown);
+          retire(next);
+          shown = next = null;
+          dueAt = null;
+          delete root.dataset.playing;
+          delete root.dataset.playingAd;
+          empty.current?.setAttribute("hidden", "");
+          night.current?.removeAttribute("hidden");
+          while (!signal.aborted && isAsleep(feed.current.sleep, new Date())) await sleep(SLEEP_CHECK_MS, signal);
+          night.current?.setAttribute("hidden", "");
+          next = await prepareFrom(0);
+          continue;
+        }
         if (!next) {
           retire(shown);
           shown = null;
@@ -261,6 +292,7 @@ export function ScreenPlayer({ locale, initial, children }: { locale: string; in
           // background stays; with no background, the screen's info card shows.
           if (!feed.current.backdrop) empty.current?.removeAttribute("hidden");
           delete root.dataset.playing;
+          delete root.dataset.playingAd;
           await sleep(EMPTY_RETRY_MS, signal);
           next = await prepareFrom(0);
           continue;
@@ -276,6 +308,8 @@ export function ScreenPlayer({ locale, initial, children }: { locale: string; in
         retire(shown);
         shown = current;
         root.dataset.playing = current.item.key;
+        root.dataset.playingAd = current.item.adId;
+        track("ad_shown", current.item.adId);
         if (dueAt !== null) measure(dueAt, performance.now());
         const following = prepareFrom(current.pos + 1);
         await played(current);
@@ -294,6 +328,7 @@ export function ScreenPlayer({ locale, initial, children }: { locale: string; in
     <div ref={frame} className="fixed inset-0" style={{ backgroundColor: initial.background }} data-screen-player>
       <div ref={backdropLayer} className="absolute inset-0" data-backdrop />
       <div ref={stage} className="absolute inset-0" data-feed-version={initial.version} />
+      <div ref={night} hidden className="absolute inset-0 z-10 bg-black" data-screen-asleep />
       <div ref={empty} hidden className="absolute inset-0 grid place-items-center bg-[#0f1115] p-8 text-center text-white">
         {children}
       </div>

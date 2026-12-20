@@ -17,6 +17,7 @@ import {
   orientationOf,
   parseAdInput,
   parsePlaylistInput,
+  parseSleepHours,
   sniffVideo,
   type AdKind,
   type AdPhase,
@@ -416,8 +417,9 @@ export async function deviceFeed(screen: DeviceScreen, locale: TextLocale, now =
   const bg = playlist?.backgroundAd;
   const backdrop: Backdrop | null = bg && adPhase(bg, now) === "running" ? { kind: bg.mediaKind as AdKind, url: adMediaUrl(bg.mediaFile) } : null;
   const background = playlist?.background ?? "#000000";
-  const version = createHash("sha256").update(JSON.stringify({ items, background, backdrop })).digest("hex").slice(0, 16);
-  return { version, items, background, backdrop };
+  const sleep = parseSleepHours(process.env.SCREEN_SLEEP_HOURS);
+  const version = createHash("sha256").update(JSON.stringify({ items, background, backdrop, sleep })).digest("hex").slice(0, 16);
+  return { version, items, background, backdrop, sleep };
 }
 
 /** Stores an ad can name (any status: an ad may be prepared before the store opens). */

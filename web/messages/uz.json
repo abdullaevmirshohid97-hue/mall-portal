@@ -1114,7 +1114,8 @@
       "label": "Ekranlar bo'limlari",
       "screens": "Ekranlar",
       "ads": "Reklamalar",
-      "playlists": "Pleylistlar"
+      "playlists": "Pleylistlar",
+      "stats": "Statistika"
     },
     "title": "Reklamalar",
     "summary": "{running} / {total} efirda",
@@ -1237,5 +1238,34 @@
     "clear": "Tozalash",
     "backspace": "O'chirish",
     "otherStore": "Boshqa do'kon"
+  },
+  "screenStats": {
+    "title": "Ekranlar statistikasi",
+    "period": "Davr",
+    "days": "{n} kun",
+    "intro": "Raqamlar soatlik hisoblagichlardan (Toshkent vaqti). Ekran internetsiz qolsa, hisobini keyin yuboradi (7 kungacha). QR skanerlash bitta telefondan 10 daqiqada bir marta sanaladi.",
+    "kind": {
+      "ad_shown": "Ko'rsatildi",
+      "kiosk_open": "Kiosk ochildi",
+      "route": "Yo'l so'raldi",
+      "qr_scan": "QR skanerlandi"
+    },
+    "byDay": "Kunlar bo'yicha",
+    "day": "Kun",
+    "ads": "Reklamalar",
+    "adsHint": "\"Kiosk ochildi\" — reklama ekranda turganda kioskka tegildi; \"Do'koniga yo'l\" — shundan keyin aynan shu reklamaning do'koniga yo'l so'raldi.",
+    "ad": "Reklama",
+    "routesToStore": "Do'koniga yo'l",
+    "noStore": "do'konsiz",
+    "screens": "Ekranlar",
+    "screen": "Ekran",
+    "lastSeen": "Oxirgi aloqa",
+    "stores": "Do'konlar (kioskdan)",
+    "store": "Do'kon",
+    "empty": "Bu davrda hali ma'lumot yo'q.",
+    "screenKind": {
+      "kiosk": "kiosk",
+      "display": "ekran"
+    }
   }
 }
