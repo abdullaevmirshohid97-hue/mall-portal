@@ -11,6 +11,17 @@ Rejected: <alternatives and why not>
 Revisit when: <the condition that would change it>
 -->
 
+## 2026-12-21 — R2 order: payments 8, stock 9, orders + one sales ledger 10, receipts 11, returns 12, POS 13, reports 14 (1.0.0)
+Why: developer accepted the proposal (2026-12-21). Online orders must reserve stock, so the stock ledger
+(old 12A) comes before orders; online orders and till sales write one `sales` ledger from the start, so
+reports (old 13) only read it. Payment methods set by the developer: Click, Payme, Uzcard, Humo, Visa,
+Mastercard (cash at the till). Payme's docs name only Uzcard and HUMO, so Visa/Mastercard get a third
+adapter, ATMOS (one window for all four card types, no bank account needed; Octo needs an Octobank
+account) — ASSUMPTION #89. The desktop app (R3) moves from Stage 14 to Stage 15.
+Rejected: the old order (orders before stock: a temporary stock flag to be rewritten in Stage 12);
+separate online and till sales tables (reports would merge two shapes); Octo as the Visa/MC default.
+Revisit when: #89 is answered (another Visa/MC provider), or the lawyers' answer (#31, #36) changes what we may take online.
+
 ## 2026-12-20 — Stage 7 independent review: all 2 high, 3 medium and 3 of 4 low findings fixed before 0.7.0
 Why: a fresh review agent read the Stage 7 diff (0 critical, 2 high, 3 medium, 4 low, 3 nit). Fixed:
 H1 the schema owner's URL (MIGRATION_DATABASE_URL) is now only in `tools.env`; the web image sets

@@ -89,7 +89,7 @@ Konsept fayli: `docs/design/concept-v2-day.html` (`?view=site`, `?view=kiosk`, `
 
 ## Do'kon kabineti va admin paneli: dizayn v3 (ish rejimi)
 
-> Konsept: do'konchi va markaz xodimi kun bo'yi ishlaydigan ekranlar. Stage 2B dan boshlab ilovada quriladi; kassa, ombor jurnali va KPI — R2 (Stage 12). Do'kon va xodim nomlari to'qima.
+> Konsept: do'konchi va markaz xodimi kun bo'yi ishlaydigan ekranlar. Stage 2B dan boshlab ilovada quriladi; ombor jurnali — R2 Stage 9, kassa va KPI — Stage 13. Do'kon va xodim nomlari to'qima.
 
 To'q ramka, och neytral ish maydoni va har ekranda bitta yorqin tugma. Sof oq va sof qora o'rniga yumshoqroq ranglar, shunda ko'z charchamaydi; har bir rang juftining kontrasti WCAG AA dan yuqori.
 
@@ -136,7 +136,7 @@ Yana: ombor reviziyasi (`design-v3-stockcount.png`), rollar va ruxsatlar (`desig
 
 ## Do'kon: kassa va kirim — dizayn v4 (konsept, tasdiq kutilmoqda)
 
-Dasturchi bergan namunalar asosida: sensorli kassa (chapda menyu, o'rtada rasmli tovarlar va qoldiq belgisi, o'ngda doimiy chek, sotuvchi, mijoz va to'lov usuli), barmoq uchun katta variant oynasi (o'lcham, rang, partiya) va telefondan kirim (skaner → tasdiqlash → ro'yxat). Ranglar v3 "Lapis & Saffron"; hamma tugma kamida 48 px. Hali kod emas — kassa va kirim Stage 12 da quriladi.
+Dasturchi bergan namunalar asosida: sensorli kassa (chapda menyu, o'rtada rasmli tovarlar va qoldiq belgisi, o'ngda doimiy chek, sotuvchi, mijoz va to'lov usuli), barmoq uchun katta variant oynasi (o'lcham, rang, partiya) va telefondan kirim (skaner → tasdiqlash → ro'yxat). Ranglar v3 "Lapis & Saffron"; hamma tugma kamida 48 px. Hali kod emas — kirim Stage 9 da, kassa Stage 13 da quriladi.
 
 <table>
 <tr>

@@ -1,8 +1,10 @@
 ## Now
 Phase 4 (Build). R1 (0.7.0) is merged into main (PRs #5, #6, #7): complete as code, tested locally, not deployed.
-Next: the real server waits for the customer's answer #88; meanwhile R2 starts with Stage 8 (store payment connections) on branch stage-8.
+R2 plan accepted (2026-12-21, docs/STAGES.md): Stage 8 payments → 9 stock → 10 orders → 11 receipts → 12 returns → 13 POS → 14 reports (1.0.0).
+Next: Stage 8 A (payment key vault) on branch stage-8; the real server still waits for #88.
 
 ## Open
+- [ ] Ask the customer #89 (which provider takes Visa/Mastercard online: ATMOS, Octo, Click) and get sandbox merchant accounts for Payme, Click and ATMOS
 - [ ] Ask the customer #88 (server location / personal data in Uzbekistan), then deploy R1 by docs/DEPLOY.md and run scripts/smoke.sh with PROXY=1
 - [ ] On the real server: check X-Real-IP shows real client addresses; add an AAAA record only with Docker IPv6 enabled
 - [ ] Ask the customer #87 (analytics: which numbers the mall wants to see and share with tenants)

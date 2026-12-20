@@ -2,7 +2,7 @@
 
 > Faza 3. Asos: `docs/PRD.md` v0.4, `docs/RESEARCH.md`, `docs/decisions.md`. Har bir muhim tanlov `decisions.md` da.
 > **Holat:** 2026-12-14, draft. Stack asosiy qismi tasdiqlandi (#34); **TAKLIF** belgisi qolganlari hali ochiq.
-> Relizlar: R1 = portal (Stage 1–7, ekran va kiosk Stage 5 da), R2 = savdo (Stage 8–13; ombor va kassa Stage 12), `docs/STAGES.md`.
+> Relizlar: R1 = portal (Stage 1–7, ekran va kiosk Stage 5 da), R2 = savdo (Stage 8–14: to'lov 8, ombor 9, buyurtma 10, chek 11, qaytarish 12, kassa 13, hisobotlar 14; tartib 2026-12-21), `docs/STAGES.md`.
 
 ## 1. Umumiy ko'rinish
 
