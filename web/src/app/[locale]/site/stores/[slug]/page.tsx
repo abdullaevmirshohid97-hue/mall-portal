@@ -8,6 +8,8 @@ import { Scene } from "@/components/ui/Scene";
 import { cleanSlug } from "@/lib/directory";
 import { isLocale } from "@/lib/routing";
 import { MAX_QUERY } from "@/lib/search";
+import { alternates, MALL_NAME } from "@/lib/seo";
+import { publicOrigin } from "@/server/seo";
 
 const one = (v: string | string[] | undefined) => (typeof v === "string" ? v : undefined);
 
@@ -16,7 +18,24 @@ export async function generateMetadata({ params }: PageProps<"/[locale]/site/sto
   if (!isLocale(locale)) return {};
   const t = await getTranslations({ locale, namespace: "site" });
   const meta = await storeMeta(locale, slug);
-  return meta ? { title: `${meta.title} — ${t("title")}`, description: meta.description } : { title: t("title") };
+  if (!meta) return { title: t("title") };
+  // Absolute links (Stage 7 C, F28): the canonical page, its three languages, the share card.
+  const origin = publicOrigin();
+  const abs = (path: string) => `${origin}${path}`;
+  const languages = Object.fromEntries(Object.entries(alternates(`/stores/${meta.slug}`)).map(([k, v]) => [k, abs(v)]));
+  return {
+    title: `${meta.title} — ${t("title")}`,
+    description: meta.description,
+    alternates: { canonical: abs(`/${locale}/stores/${meta.slug}`), languages },
+    openGraph: {
+      type: "website",
+      siteName: MALL_NAME,
+      title: meta.title,
+      description: meta.description,
+      url: abs(`/${locale}/stores/${meta.slug}`),
+      ...(meta.logoUrl ? { images: [{ url: meta.logoUrl.startsWith("http") ? meta.logoUrl : abs(meta.logoUrl) }] } : {}),
+    },
+  };
 }
 
 // The slug is only known at request time (no generateStaticParams), so even

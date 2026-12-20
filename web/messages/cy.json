@@ -108,6 +108,16 @@
         "title": "Telegram ботда очиш",
         "hint": "Сканерланг: дўкон картаси ботда очилади."
       }
+    },
+    "footer": {
+      "tagline": "Тошкентдаги савдо маркази",
+      "channels": "Бизнинг саҳифаларимиз",
+      "channel": {
+        "instagram": "Instagram",
+        "telegram": "Telegram канал",
+        "google": "Google харитада",
+        "yandex": "Yandex Харитада"
+      }
     }
   },
   "admin": {

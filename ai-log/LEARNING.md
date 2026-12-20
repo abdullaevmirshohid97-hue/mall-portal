@@ -452,3 +452,11 @@
 - **Muqobil:** Google Analytics / Yandex Metrica (tez, lekin ma'lumot uchinchi tomonga ketadi, reklama bloklovchilar to'sadi); har hodisa uchun bitta qator (aniqroq, lekin katta va shaxsiy ma'lumotga yaqin).
 - **Tekshiruv savoli:** Nega qidiruv so'zida 5 ta raqam bo'lsa u saqlanmaydi? Nega `/api/e` har doim 204 qaytaradi, hatto hodisa sanalmagan bo'lsa ham?
 - **Holat:** needs review
+
+## 2026-12-20 — SEO asoslari: robots.txt, sitemap, hreflang, JSON-LD
+- **Faza / stage:** 4 (Stage 7 C)
+- **Qaror / vaziyat:** `robots.txt` qidiruv robotiga qayerga kirish mumkinligini aytadi (sayt — ha; admin, kabinet, ekran — yo'q). `sitemap.xml` — saytdagi barcha muhim sahifalar ro'yxati (3 til). `hreflang` — "bu sahifaning ruscha nusxasi mana bu" degan belgi. JSON-LD — sahifadagi ma'lumotni (do'kon nomi, telefon, ish vaqti) mashina o'qiydigan shaklda beradi, Google uni qidiruv natijasida ko'rsatishi mumkin.
+- **Nega:** Bitta ilova 4 ta hostga xizmat qiladi, shuning uchun robots.txt host ga qarab javob beradi. Kanal havolalari (Instagram va h.k.) `.env` dan so'rov paytida o'qiladi — bitta Docker image har xil sozlama bilan ishlaydi.
+- **Muqobil:** Next ning `robots.ts`/`sitemap.ts` fayllari (oddiyroq, lekin hamma host uchun bitta javob va build paytida qotadi).
+- **Tekshiruv savoli:** Nega admin.<domen>/robots.txt `Disallow: /` qaytaradi, axir admin baribir parol bilan himoyalangan? JSON-LD da nega `<` belgisi `\u003c` ga almashtiriladi?
+- **Holat:** needs review

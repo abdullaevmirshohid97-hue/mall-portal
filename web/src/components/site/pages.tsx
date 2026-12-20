@@ -15,6 +15,8 @@ import { botUsername } from "@/lib/telegram";
 import { TelegramLink } from "./TelegramLink";
 import { StorePromotionsStrip } from "@/components/promotions/pages";
 import { TrackEvent } from "./Tracker";
+import { jsonLd, storeJsonLd } from "@/lib/seo";
+import { publicOrigin } from "@/server/seo";
 
 function Initials({ name }: { name: string }) {
   const letters = name
@@ -201,6 +203,12 @@ export async function StoreBody({ locale, slug, q }: { locale: Locale; slug: str
   return (
     <div className="relative z-10 mx-auto max-w-[1360px] px-6 pt-10 pb-16 sm:px-10 lg:px-20">
       <TrackEvent kind="store_view" store={store.slug} />
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: jsonLd(storeJsonLd(publicOrigin(), locale, { slug: store.slug, name, description, phone: store.phone, hours: store.hours, logoUrl: store.logoUrl })),
+        }}
+      />
       <Link href={`/${locale}/stores`} className="text-sm font-semibold text-ink-3 hover:text-ink">
         {t("back")}
       </Link>
@@ -315,5 +323,5 @@ export async function StoreBody({ locale, slug, q }: { locale: Locale; slug: str
 export async function storeMeta(locale: Locale, slug: string) {
   const store = await publicData.getPublicStore(slug);
   if (!store) return null;
-  return { title: pickText(store.name, locale), description: pickText(store.description, locale) || undefined };
+  return { title: pickText(store.name, locale), description: pickText(store.description, locale) || undefined, slug: store.slug, logoUrl: store.logoUrl };
 }

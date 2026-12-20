@@ -108,6 +108,16 @@
         "title": "Открыть в Telegram-боте",
         "hint": "Отсканируйте: карточка магазина откроется в боте."
       }
+    },
+    "footer": {
+      "tagline": "торговый центр в Ташкенте",
+      "channels": "Наши страницы",
+      "channel": {
+        "instagram": "Instagram",
+        "telegram": "Telegram-канал",
+        "google": "В Google Картах",
+        "yandex": "В Яндекс Картах"
+      }
     }
   },
   "admin": {

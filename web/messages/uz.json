@@ -108,6 +108,16 @@
         "title": "Telegram botda ochish",
         "hint": "Skanerlang: do'kon kartasi botda ochiladi."
       }
+    },
+    "footer": {
+      "tagline": "Toshkentdagi savdo markazi",
+      "channels": "Bizning sahifalarimiz",
+      "channel": {
+        "instagram": "Instagram",
+        "telegram": "Telegram kanal",
+        "google": "Google xaritada",
+        "yandex": "Yandex Xaritada"
+      }
     }
   },
   "admin": {
