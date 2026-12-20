@@ -109,7 +109,7 @@ Talab qaysi F-raqamdan kelgani qavsda (`docs/PRD.md` v0.4).
 
 **Tayyor deb hisoblanadi:**
 - [ ] jonli URL README da
-- [ ] VERSION = 0.6.0, CHANGELOG, `git tag -a v0.6.0`
+- [ ] VERSION = 0.7.0, CHANGELOG, `git tag -a v0.7.0`
 
 ---
 
