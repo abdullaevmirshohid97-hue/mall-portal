@@ -48,7 +48,8 @@ export function channelLinks(env: Record<string, string | undefined>): { channel
  */
 export function robotsTxt(area: Area, siteOrigin: string): string {
   if (area !== "site") return "User-agent: *\nDisallow: /\n";
-  const lines = ["User-agent: *", "Allow: /", "Disallow: /api/"];
+  // The printed QR links are /q/<code> without a language (they redirect), plus each language's own.
+  const lines = ["User-agent: *", "Allow: /", "Disallow: /api/", "Disallow: /q/", "Disallow: /k/", "Disallow: /qr/"];
   for (const l of LOCALES) lines.push(`Disallow: /${l}/q/`, `Disallow: /${l}/k/`, `Disallow: /${l}/qr/`);
   lines.push("", `Sitemap: ${siteOrigin}/sitemap.xml`, "");
   return lines.join("\n");

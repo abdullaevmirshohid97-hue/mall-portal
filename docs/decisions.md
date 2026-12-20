@@ -11,6 +11,26 @@ Rejected: <alternatives and why not>
 Revisit when: <the condition that would change it>
 -->
 
+## 2026-12-20 — Stage 7 independent review: all 2 high, 3 medium and 3 of 4 low findings fixed before 0.7.0
+Why: a fresh review agent read the Stage 7 diff (0 critical, 2 high, 3 medium, 4 low, 3 nit). Fixed:
+H1 the schema owner's URL (MIGRATION_DATABASE_URL) is now only in `tools.env`; the web image sets
+`POYTAXT_CONTAINER=web` and its database client throws if it sees that variable (checked: the image
+answered /health 500 with it set). H2 `backup.sh` uses `pipefail`, rejects a dump under 4 KB, prunes
+only after a good backup and always keeps the newest 7 (checked: bad password → exit 1, nothing
+deleted; 10 old files → newest 7 kept). M1 the "term cap" is counted in a separate
+`site_stat_terms(day, term)` table, not by scanning `site_stats`, and per-IP limits (10/min per
+store, 10/min searches) stop one visitor from filling it. M2 IPv6 clients are limited per /64, and
+DEPLOY.md says no AAAA record unless Docker IPv6 is on. M3 top terms are ranked in SQL (`take 20`);
+`site_stats_prune(days ≥ 90)` for monthly cleanup. L1 the report says the counts are unverified.
+L2 HSTS (1 year, subdomains, no preload). L3 the audit page hides hash/token/secret/password/otp
+fields. L4 the chain check is limited to 3 a minute per person. Nits: the stat key no longer
+depends on DateStyle (`to_char`), robots also closes root `/q/ /k/ /qr/`, terms are cut by code point.
+Rejected: shipping 0.7.0 with H1/H2 open (they are about the server, which does not exist yet, but
+the stack files would be copied as they are); making the chain check a POST form (a GET with a rate
+limit is enough for one superadmin).
+Revisit when: the real server exists (redo the X-Real-IP and IPv6 checks there), or L1 matters for
+money (store reports to tenants would need verified counts, e.g. server-side render counts).
+
 ## 2026-12-20 — Production stack written and tested locally, not deployed: standalone image, Caddy, internal data network, age-encrypted backups
 Why: The developer asked for no server deploy until they say so, only DEPLOY.md (2026-12-16); a deploy guide nobody has run is a guess, so every piece was run locally instead. `web/Dockerfile` builds a standalone Next server (344 MB, user `node`, HEALTHCHECK) and a `tools` image for migrations and the first superadmin; it ran against the dev database (`/health` ok, host routing ok). Caddy (decided 2026-12-14, #35) gets certificates itself and sets `X-Real-IP` / `X-Forwarded-Host` (a spoofed host was ignored in the local test), closes `/api/internal`, and caps bodies (2 MB default, 32 MB photos, 100 MB ads). Only the proxy publishes ports; the database sits on an `internal: true` network (Docker bypasses ufw for published ports, so not publishing is the real firewall). Backups: nightly `pg_dump` + media, encrypted with `age` to a public key, so a stolen server or backup copy does not leak the data; `restore-check.sh` restores the newest dump into a scratch database and verifies counts and the audit hash chain (run locally: ok). Resource limits per container (S27).
 Rejected: nginx + certbot (more moving parts for the same result); `pg_dump` without encryption (backups usually leave the server); a managed database (cost, and data location #88 is open); running migrations on web start (a failed migration would crash-loop the site; a separate `tools` run stops the release instead).

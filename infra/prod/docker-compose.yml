@@ -88,7 +88,9 @@ services:
   tools:
     image: poytaxt-web-tools:${TAG}
     profiles: [tools]
-    env_file: web.env
+    # tools.env holds MIGRATION_DATABASE_URL (the schema owner). Only this
+    # one-off container gets it; the long-running web container never does.
+    env_file: [web.env, tools.env]
     networks: [data]
     depends_on:
       db:

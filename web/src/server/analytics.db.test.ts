@@ -38,7 +38,8 @@ beforeAll(async () => {
 });
 
 afterAll(async () => {
-  await owner.query("DELETE FROM site_stats WHERE term LIKE $1 OR term LIKE $2", [`%${run}%`, `cap-${run}-%`]);
+  await owner.query("DELETE FROM site_stats WHERE term LIKE $1", [`%${run}%`]);
+  await owner.query("DELETE FROM site_stat_terms WHERE term LIKE $1", [`%${run}%`]);
   await owner.query("DELETE FROM stores WHERE id = ANY($1::uuid[])", [[store.id, draft.id]]);
   await owner.end();
   await prisma.$disconnect();
@@ -67,6 +68,7 @@ describe("site analytics", () => {
   });
 
   it("the app role cannot write the table, and reads nothing without the staff context", async () => {
+    await expect(withPublicDb((tx) => tx.$queryRaw`SELECT count(*) FROM site_stat_terms`)).rejects.toThrow();
     await expect(
       withPublicDb((tx) => tx.$executeRaw`INSERT INTO site_stats (key, day, hour, kind, source, count) VALUES ('x', now(), 0, 'page_view', 'direct', 999)`),
     ).rejects.toThrow();
@@ -88,11 +90,7 @@ describe("site analytics", () => {
 
   it("past the daily number of distinct terms, a new term is counted without its text", async () => {
     const d = today();
-    await owner.query(
-      `INSERT INTO site_stats (key, day, hour, kind, source, term, count)
-       SELECT 'cap|' || $1 || '|' || g, $2::date, 0, 'search_empty', 'direct', 'cap-' || $1 || '-' || g, 1 FROM generate_series(1, 3000) g`,
-      [run, d],
-    );
+    await owner.query(`INSERT INTO site_stat_terms (day, term) SELECT $2::date, 'cap-' || $1 || '-' || g FROM generate_series(1, 3000) g`, [run, d]);
     expect(await recordSiteEvent({ kind: "search_empty", source: "direct", store: null, term: `new ${run}` })).toBe(true);
     const { rows } = await owner.query("SELECT count(*)::int AS n FROM site_stats WHERE term = $1", [`new ${run}`]);
     expect(rows[0].n).toBe(0);
@@ -100,13 +98,26 @@ describe("site analytics", () => {
     expect(await recordSiteEvent({ kind: "search", source: "direct", store: null, term })).toBe(true);
     const seen = await owner.query("SELECT sum(count)::int AS n FROM site_stats WHERE term = $1", [term]);
     expect(seen.rows[0].n).toBe(3);
-    await owner.query("DELETE FROM site_stats WHERE term LIKE $1", [`cap-${run}-%`]);
+    await owner.query("DELETE FROM site_stat_terms WHERE term LIKE $1", [`cap-${run}-%`]);
     // Take back the one "other terms" count this test added (the dev report stays true).
     await owner.query(
       `UPDATE site_stats SET count = count - 1 WHERE key = (SELECT key FROM site_stats WHERE day = $1::date AND kind = 'search_empty' AND source = 'direct' AND term IS NULL AND store_id IS NULL ORDER BY hour DESC LIMIT 1)`,
       [d],
     );
     await owner.query("DELETE FROM site_stats WHERE count = 0 AND term IS NULL");
+  });
+
+  it("a session DateStyle cannot split a bucket (review N1)", async () => {
+    await withPublicDb(async (tx) => {
+      await tx.$executeRawUnsafe("SET LOCAL DateStyle = 'SQL, DMY'");
+      await tx.$queryRaw`SELECT site_stat_add('store_view', 'kiosk', ${store.slug}, NULL)`;
+    });
+    await recordSiteEvent({ kind: "store_view", source: "kiosk", store: store.slug, term: null });
+    const { rows } = await owner.query("SELECT key, count FROM site_stats WHERE store_id = $1 AND source = 'kiosk'", [store.id]);
+    expect(rows).toHaveLength(1);
+    expect(rows[0].key).toMatch(/^\d{4}-\d{2}-\d{2}\|/);
+    expect(rows[0].count).toBe(2);
+    await owner.query("DELETE FROM site_stats WHERE store_id = $1 AND source = 'kiosk'", [store.id]);
   });
 
   it("the report needs the analytics section and adds up per store, term and source", async () => {

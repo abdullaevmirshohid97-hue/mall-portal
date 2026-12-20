@@ -63,9 +63,12 @@ export function tashkentDayStart(day: string): Date {
   return new Date(Date.parse(`${day}T00:00:00Z`) - 5 * 3600_000);
 }
 
-/** Shows a JSON snapshot compactly; long ones are cut (the page is not an export). */
+/** Keys whose values are secrets or derived from one (an invitation's token hash...): never shown. */
+const SECRET_KEY = /hash|token|secret|password|otp|code_?hash/i;
+
+/** Shows a JSON snapshot compactly, secrets redacted; long ones are cut (the page is not an export). */
 export function snapshot(v: unknown, max = 2000): string {
   if (v === null || v === undefined) return "";
-  const s = JSON.stringify(v, null, 2);
+  const s = JSON.stringify(v, (key, value) => (key && SECRET_KEY.test(key) ? "[hidden]" : value), 2);
   return s.length > max ? `${s.slice(0, max)}\n…` : s;
 }

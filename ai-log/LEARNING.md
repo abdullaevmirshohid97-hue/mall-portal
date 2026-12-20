@@ -468,3 +468,12 @@
 - **Muqobil:** nginx + certbot; shifrsiz zaxira; boshqariladigan (managed) baza.
 - **Tekshiruv savoli:** Nega serverda zaxiraning shaxsiy kaliti saqlanmaydi? Migratsiyani nega web konteyner ishga tushganda emas, alohida `tools` bilan yuritamiz?
 - **Holat:** needs review
+
+## 2026-12-20 — Mustaqil review: "eng kam huquq" va "xato bo'lsa hech narsani buzma"
+- **Faza / stage:** 4 (Stage 7 E)
+- **Qaror / vaziyat:** Yangi agent Stage 7 kodini ko'rib chiqdi va 2 ta jiddiy xato topdi: (1) sxema egasining paroli doimiy ishlaydigan web konteynerda turgan edi; (2) zaxira skriptida `pipefail` yo'q edi — `pg_dump` yiqilsa ham bo'sh "zaxira" yozilib, eskilarini o'chirib yuborishi mumkin edi. Ikkalasi tuzatildi va sinab ko'rildi.
+- **Nega:** "Eng kam huquq" (least privilege): har konteyner faqat o'ziga kerak bo'lgan sirni oladi — sayt buzilsa ham, hujumchi sxemani o'zgartira olmaydi. Zaxirada: shell da `a | b` qatorining natijasi faqat oxirgi buyruqniki; `pipefail` bo'lmasa birinchisining xatosi yo'qoladi. Shuning uchun: o'lchamni tekshir, faqat muvaffaqiyatdan keyin o'chir, oxirgi 7 tasini doim qoldir.
+- **Muqobil:** Hammasini bitta `.env` da saqlash (oddiy, lekin bitta xato hammasini ochadi); zaxirani tekshirmasdan o'chirish (oddiy, lekin bir hafta jim xato = zaxirasiz qolish).
+- **Tekshiruv savoli:** `false | cat` buyrug'i `pipefail` siz va bilan qanday exit kod qaytaradi va bu zaxira uchun nega muhim?
+- **Holat:** needs review
+

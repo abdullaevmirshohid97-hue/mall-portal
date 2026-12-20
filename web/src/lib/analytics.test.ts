@@ -6,6 +6,7 @@ describe("normalizeTerm", () => {
     expect(normalizeTerm("  Nike   KROSSOVKA ")).toBe("nike krossovka");
     expect(normalizeTerm("x".repeat(60))).toHaveLength(40);
     expect(normalizeTerm("   ")).toBeNull();
+    expect(normalizeTerm("a".repeat(39) + "😀😀")).toBe("a".repeat(39) + "😀"); // never half an emoji
     expect(normalizeTerm(42)).toBeNull();
   });
 

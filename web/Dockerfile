@@ -31,7 +31,7 @@ CMD ["npx", "prisma", "migrate", "deploy"]
 
 FROM node:20-alpine AS run
 WORKDIR /app
-ENV NODE_ENV=production NEXT_TELEMETRY_DISABLED=1 HOSTNAME=0.0.0.0 PORT=3000 MEDIA_ROOT=/data/media
+ENV NODE_ENV=production NEXT_TELEMETRY_DISABLED=1 HOSTNAME=0.0.0.0 PORT=3000 MEDIA_ROOT=/data/media POYTAXT_CONTAINER=web
 COPY --from=build --chown=node:node /repo/web/.next/standalone ./
 COPY --from=build --chown=node:node /repo/web/.next/static ./.next/static
 COPY --from=build --chown=node:node /repo/web/public ./public

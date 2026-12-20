@@ -53,11 +53,16 @@ export async function getSiteStats(a: Actor, days: unknown, group: unknown, now 
   const since = new Date(`${from}T00:00:00Z`);
   return withDbContext({ userId: a.userId, storeIds: [], isMallStaff: true }, async (tx) => {
     const where = { day: { gte: since } };
-    const [byDay, bySource, byStore, byTerm] = await Promise.all([
+    // Top terms are sorted and cut in the database (review 2026-12-20): junk
+    // terms must not all come back to Node.
+    const topTerms = (kind: "search" | "search_empty") =>
+      tx.siteStat.groupBy({ by: ["term"], where: { ...where, kind }, _sum: { count: true }, orderBy: [{ _sum: { count: "desc" } }, { term: "asc" }], take: TOP });
+    const [byDay, bySource, byStore, terms, emptyTerms] = await Promise.all([
       tx.siteStat.groupBy({ by: ["day", "kind"], where, _sum: { count: true } }),
       tx.siteStat.groupBy({ by: ["source", "kind"], where, _sum: { count: true } }),
       tx.siteStat.groupBy({ by: ["storeId", "kind"], where: { ...where, storeId: { not: null } }, _sum: { count: true } }),
-      tx.siteStat.groupBy({ by: ["term", "kind"], where: { ...where, kind: { in: ["search", "search_empty"] } }, _sum: { count: true } }),
+      topTerms("search"),
+      topTerms("search_empty"),
     ]);
     const n = (r: { _sum: { count: number | null } }) => r._sum.count ?? 0;
 
@@ -109,12 +114,7 @@ export async function getSiteStats(a: Actor, days: unknown, group: unknown, now 
       .sort((x, y) => y.views - x.views || y.contacts - x.contacts)
       .slice(0, TOP);
 
-    const top = (kind: "search" | "search_empty") =>
-      byTerm
-        .filter((r) => r.kind === kind)
-        .map((r) => ({ term: r.term, count: n(r) }))
-        .sort((x, y) => y.count - x.count || (x.term ?? "").localeCompare(y.term ?? ""))
-        .slice(0, TOP);
+    const top = (rows: { term: string | null; _sum: { count: number | null } }[]) => rows.map((r) => ({ term: r.term, count: n(r) }));
 
     return {
       days: period,
@@ -125,8 +125,8 @@ export async function getSiteStats(a: Actor, days: unknown, group: unknown, now 
       series: groupSeries(daily, from, to, g),
       sources,
       stores,
-      terms: top("search"),
-      emptyTerms: top("search_empty"),
+      terms: top(terms),
+      emptyTerms: top(emptyTerms),
     };
   });
 }

@@ -46,6 +46,13 @@ describe("helpers", () => {
     expect(tashkentDayStart("2026-12-20").toISOString()).toBe("2026-12-19T19:00:00.000Z");
   });
 
+  it("hides secret-like values (review L3)", () => {
+    const out = snapshot({ email: "a@b.uz", tokenHash: "abc123", nested: { codeHash: "x", passwordHash: "y" } });
+    expect(out).toContain("a@b.uz");
+    expect(out).not.toMatch(/abc123|"x"|"y"/);
+    expect(out).toContain("[hidden]");
+  });
+
   it("cuts long snapshots", () => {
     expect(snapshot(null)).toBe("");
     expect(snapshot({ a: "x".repeat(50) }, 20)).toMatch(/…$/);

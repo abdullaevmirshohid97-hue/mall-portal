@@ -15,6 +15,13 @@ const MAX_BODY = 1024;
 const PER_ADDRESS = 60;
 /** All visitors together per minute (a flood must not fill the database). */
 const ALL = 6000;
+/**
+ * Narrower limits (review 2026-12-20): one address may count one store, or
+ * send searches, 10 times a minute — a person never needs more, and one script
+ * cannot make a store look big or fill the day's list of search terms fast.
+ */
+const PER_STORE = 10;
+const SEARCHES = 10;
 /** Robots and test browsers are not visitors (isPreviewBot covers link previews and headless browsers). */
 const NOT_A_PERSON = /crawl|spider|slurp|lighthouse|node-fetch|axios|go-http|python/i;
 
@@ -37,6 +44,8 @@ export async function POST(request: Request): Promise<Response> {
     return done();
   }
   const event = parseSiteEvent(raw);
+  if (event?.store && !takeToken(`e:s:${ip}:${event.store}`, PER_STORE, 60_000)) return done();
+  if (event?.term && !takeToken(`e:t:${ip}`, SEARCHES, 60_000)) return done();
   if (event) {
     try {
       await recordSiteEvent(event);

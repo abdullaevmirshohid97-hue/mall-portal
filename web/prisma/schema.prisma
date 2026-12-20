@@ -821,8 +821,18 @@ model SiteStat {
   store Store? @relation(fields: [storeId], references: [id], onDelete: Cascade)
 
   @@index([day])
+  @@index([day, kind])
   @@index([storeId])
   @@map("site_stats")
+}
+
+/// Search terms seen per Tashkent day (Stage 7 review): only site_stat_add() uses it.
+model SiteStatTerm {
+  day  DateTime @db.Date
+  term String
+
+  @@id([day, term])
+  @@map("site_stat_terms")
 }
 
 /// A store account linked to a Telegram user (Stage 6 D). Written only through

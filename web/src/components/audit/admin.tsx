@@ -7,6 +7,7 @@ import { auditQuery, snapshot, type AuditFilter } from "@/lib/audit";
 import { pickText } from "@/lib/catalog";
 import { HTML_LANG, type Locale } from "@/lib/routing";
 import { checkAuditChain, listAudit } from "@/server/audit";
+import { takeToken } from "@/server/rate-limit";
 
 const field = "h-9 rounded-[10px] border border-line bg-surface px-3 text-sm";
 
@@ -16,7 +17,10 @@ export async function AdminAuditBody({ locale, filter, verify }: { locale: Local
   const c = await getTranslations("catalog");
   const page = await listAudit(actor, filter);
   if (!page) return <p className="mx-auto max-w-6xl px-6 py-10">{c("errors.forbidden")}</p>;
-  const chain = verify ? await checkAuditChain(actor) : null;
+  // The check reads the whole log: a link that opens ?verify=1 again and again
+  // must not turn into load (review 2026-12-20). 3 a minute per person.
+  const allowed = verify && takeToken(`audit-verify:${actor.userId}`, 3, 60_000);
+  const chain = allowed ? await checkAuditChain(actor) : null;
   const time = new Intl.DateTimeFormat(HTML_LANG[locale], { dateStyle: "short", timeStyle: "medium", timeZone: "Asia/Tashkent" });
   const base = `/${locale}/audit`;
   const firstPage = { ...filter, before: null };
@@ -33,6 +37,11 @@ export async function AdminAuditBody({ locale, filter, verify }: { locale: Local
       />
       <p className="mt-2 max-w-3xl text-sm text-ink-2">{t("intro")}</p>
 
+      {verify && !allowed && (
+        <p role="status" className="mt-4 rounded-[12px] border border-line bg-surface p-4 text-sm">
+          {t("chainBusy")}
+        </p>
+      )}
       {chain && (
         <p
           role="status"

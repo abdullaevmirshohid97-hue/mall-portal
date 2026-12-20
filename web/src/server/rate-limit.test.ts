@@ -3,7 +3,7 @@
 //     a bucket that is blocking someone right now, e.g. "pair:all";
 //   * the client address used for limits is one short value.
 import { afterEach, describe, expect, it } from "vitest";
-import { clientIp, takeToken } from "./rate-limit";
+import { clientIp, limitKeyOf, takeToken } from "./rate-limit";
 
 describe("rate limit", () => {
   it("a flood of new keys does not reset a full bucket", () => {
@@ -29,5 +29,26 @@ describe("clientIp", () => {
     expect(clientIp(new Headers({ "x-real-ip": "a".repeat(500) }))).toHaveLength(64);
     process.env.AUTH_IP_HEADER = "cf-connecting-ip";
     expect(clientIp(new Headers({ "x-real-ip": "10.0.0.7", "cf-connecting-ip": "5.6.7.8" }))).toBe("5.6.7.8");
+  });
+});
+
+describe("limitKeyOf (review 2026-12-20: IPv6 per /64)", () => {
+  it("IPv4 and IPv4-mapped addresses stay per address", () => {
+    expect(limitKeyOf("203.0.113.7")).toBe("203.0.113.7");
+    expect(limitKeyOf("::ffff:203.0.113.7")).toBe("203.0.113.7");
+  });
+
+  it("every address of one /64 shares a key, in any spelling", () => {
+    const a = limitKeyOf("2001:db8:12:34::1");
+    expect(a).toBe("2001:db8:12:34::/64");
+    expect(limitKeyOf("2001:0db8:0012:0034:ffff:1:2:3")).toBe(a);
+    expect(limitKeyOf("[2001:DB8:12:34::abcd]")).toBe(a);
+    expect(limitKeyOf("2001:db8:12:35::1")).not.toBe(a);
+    expect(limitKeyOf("::1")).toBe("0:0:0:0::/64");
+  });
+
+  it("junk is kept as it came (still capped by clientIp)", () => {
+    expect(limitKeyOf("not-an-ip")).toBe("not-an-ip");
+    expect(limitKeyOf("1:2:3")).toBe("1:2:3");
   });
 });

@@ -1358,7 +1358,7 @@
     "term": "So'rov",
     "times": "Marta",
     "otherTerms": "boshqa so'rovlar",
-    "privacy": "Shaxsiy ma'lumot saqlanmaydi: IP, qurilma va foydalanuvchi yozilmaydi; telefon raqami yoki e-pochtaga o'xshash so'rov hisobga olinmaydi."
+    "privacy": "Shaxsiy ma'lumot saqlanmaydi: IP, qurilma va foydalanuvchi yozilmaydi; telefon raqami yoki e-pochtaga o'xshash so'rov hisobga olinmaydi. Sonlar tasdiqlanmagan: brauzer yuborgan hodisa sanaladi, shuning uchun ularni taxminiy ko'rsatkich deb qabul qiling (ijarachi bilan hisob-kitob uchun emas)."
   },
   "audit": {
     "title": "Audit jurnali",
@@ -1387,6 +1387,7 @@
     "kind": {
       "system": "tizim",
       "other": "noma'lum"
-    }
+    },
+    "chainBusy": "Zanjir yaqinda tekshirildi. Bir daqiqadan keyin qayta urinib ko'ring."
   }
 }

@@ -40,7 +40,8 @@ export function needsStore(kind: SiteKind): boolean {
  */
 export function normalizeTerm(raw: unknown): string | null {
   if (typeof raw !== "string") return null;
-  const t = raw.normalize("NFKC").toLowerCase().replace(/\s+/g, " ").trim().slice(0, MAX_TERM).trim();
+  // Cut by characters (code points), not UTF-16 units: an emoji is never split in half.
+  const t = Array.from(raw.normalize("NFKC").toLowerCase().replace(/\s+/g, " ").trim()).slice(0, MAX_TERM).join("").trim();
   if (!t) return null;
   if (/@/.test(t) || (t.match(/\d/g)?.length ?? 0) >= 5) return null;
   return t;
