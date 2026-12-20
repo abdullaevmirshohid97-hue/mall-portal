@@ -106,7 +106,7 @@ describe("texts and helpers", () => {
     expect(text).toContain("214-do'kon");
     expect(text).toContain("Ish vaqti: 10:00–22:00");
     const urls = keyboard.inline_keyboard.flat().map((b) => ("url" in b ? b.url : ""));
-    expect(urls).toEqual(["https://poytaxt.test/uz/map?store=sharq-libos", "https://poytaxt.test/uz/stores/sharq-libos", "https://t.me/sharq_libos"]);
+    expect(urls).toEqual(["https://poytaxt.test/uz/map?store=sharq-libos&src=bot", "https://poytaxt.test/uz/stores/sharq-libos?src=bot", "https://t.me/sharq_libos"]);
   });
   it("knows the menu buttons in every language and dates in Tashkent", () => {
     expect(menuKey("🏷 Акции")).toBe("menuPromos");

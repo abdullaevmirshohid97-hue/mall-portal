@@ -14,6 +14,7 @@ import { ProductTile } from "./ProductTile";
 import { botUsername } from "@/lib/telegram";
 import { TelegramLink } from "./TelegramLink";
 import { StorePromotionsStrip } from "@/components/promotions/pages";
+import { TrackEvent } from "./Tracker";
 
 function Initials({ name }: { name: string }) {
   const letters = name
@@ -111,6 +112,7 @@ export async function DirectoryBody({ locale, q, category }: { locale: Locale; q
         </nav>
       )}
 
+      {q.trim() && <TrackEvent kind={found.length ? "search" : "search_empty"} term={q} />}
       <p className="mt-8 text-sm font-semibold text-ink-3" role="status">
         {t("count", { n: found.length })}
       </p>
@@ -198,6 +200,7 @@ export async function StoreBody({ locale, slug, q }: { locale: Locale; slug: str
 
   return (
     <div className="relative z-10 mx-auto max-w-[1360px] px-6 pt-10 pb-16 sm:px-10 lg:px-20">
+      <TrackEvent kind="store_view" store={store.slug} />
       <Link href={`/${locale}/stores`} className="text-sm font-semibold text-ink-3 hover:text-ink">
         {t("back")}
       </Link>
@@ -218,7 +221,7 @@ export async function StoreBody({ locale, slug, q }: { locale: Locale; slug: str
             {description && <p className="mt-4 max-w-[640px] leading-relaxed text-ink-2">{description}</p>}
             <div className="mt-5 flex flex-wrap gap-2">
             {onMap && (
-              <Link href={`/${locale}/map?store=${store.slug}`} className="btn btn-primary inline-flex gap-2">
+              <Link href={`/${locale}/map?store=${store.slug}`} className="btn btn-primary inline-flex gap-2" data-track="contact_route" data-store={store.slug}>
                 <svg viewBox="0 0 24 24" className="size-4" fill="none" stroke="currentColor" strokeWidth={2} aria-hidden="true">
                   <path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21Z" />
                   <circle cx={12} cy={9.5} r={2.5} />
@@ -226,7 +229,7 @@ export async function StoreBody({ locale, slug, q }: { locale: Locale; slug: str
                 {m("showOnMap")}
               </Link>
             )}
-            {bot && <TelegramLink bot={bot} storeSlug={store.slug} label={m("openInTelegram")} />}
+            {bot && <TelegramLink bot={bot} storeSlug={store.slug} label={m("openInTelegram")} track />}
             </div>
           </div>
         </div>
@@ -243,7 +246,7 @@ export async function StoreBody({ locale, slug, q }: { locale: Locale; slug: str
             <div>
               <dt className="text-ink-3">{t("phone")}</dt>
               <dd>
-                <a href={`tel:${store.phone}`} className="font-bold tabular-nums hover:underline">
+                <a href={`tel:${store.phone}`} className="font-bold tabular-nums hover:underline" data-track="contact_phone" data-store={store.slug}>
                   {store.phone}
                 </a>
               </dd>
@@ -253,7 +256,14 @@ export async function StoreBody({ locale, slug, q }: { locale: Locale; slug: str
             <div>
               <dt className="text-ink-3">{t("telegram")}</dt>
               <dd>
-                <a href={`https://t.me/${encodeURIComponent(tel)}`} rel="noopener noreferrer" target="_blank" className="font-bold hover:underline">
+                <a
+                  href={`https://t.me/${encodeURIComponent(tel)}`}
+                  rel="noopener noreferrer"
+                  target="_blank"
+                  className="font-bold hover:underline"
+                  data-track="contact_telegram"
+                  data-store={store.slug}
+                >
                   @{tel}
                 </a>
               </dd>

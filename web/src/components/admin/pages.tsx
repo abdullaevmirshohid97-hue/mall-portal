@@ -6,7 +6,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 import { missingCardItems, pickText, storeStatus, type LocalizedText, type StoreInput, type StoreStatus } from "@/lib/catalog";
-import { canCatalog, canManageStaff, canMap, canPromotions, canReview, canScreens, type Access } from "@/lib/permissions";
+import { canAnalytics, canCatalog, canManageStaff, canMap, canPromotions, canReview, canScreens, type Access } from "@/lib/permissions";
 import { HTML_LANG, type Locale } from "@/lib/routing";
 import * as catalog from "@/server/catalog";
 import * as moderation from "@/server/moderation";
@@ -20,10 +20,10 @@ import { DeleteForm } from "./DeleteForm";
 import { StoreForm, type StoreFormValues } from "./StoreForm";
 import { StorePermsForm } from "./StorePermsForm";
 
-type Section = "home" | "moderation" | "stores" | "categories" | "map" | "qr" | "promotions" | "promoCodes" | "screens" | "staff" | "security";
+type Section = "home" | "moderation" | "stores" | "categories" | "map" | "qr" | "promotions" | "promoCodes" | "screens" | "analytics" | "staff" | "security";
 
 /** Menu items a role may not open are left out (F48); the server refuses them anyway. */
-const GATED = ["moderation", "stores", "categories", "map", "qr", "promotions", "promoCodes", "screens", "staff"] as const satisfies readonly NavKey[];
+const GATED = ["moderation", "stores", "categories", "map", "qr", "promotions", "promoCodes", "screens", "analytics", "staff"] as const satisfies readonly NavKey[];
 
 function hiddenFor(a: Access): NavKey[] {
   const open: Record<(typeof GATED)[number], boolean> = {
@@ -35,6 +35,7 @@ function hiddenFor(a: Access): NavKey[] {
     promotions: canPromotions(a, "view"),
     promoCodes: canPromotions(a, "view"),
     screens: canScreens(a, "view"),
+    analytics: canAnalytics(a),
     staff: canManageStaff(a),
   };
   return GATED.filter((k) => !open[k]);

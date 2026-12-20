@@ -23,7 +23,7 @@ describe("accessFor", () => {
   });
 
   it("reads a staff member's rights from the role only", () => {
-    expect(editor.sections).toEqual({ catalog: "edit", moderation: "edit", map: "edit", promotions: "edit", screens: "none" });
+    expect(editor.sections).toEqual({ catalog: "edit", moderation: "edit", map: "edit", promotions: "edit", screens: "none", analytics: "none" });
     expect(editor.superadmin).toBe(false);
   });
 
@@ -49,9 +49,10 @@ describe("parseSections", () => {
       map: "none",
       promotions: "none",
       screens: "none",
+      analytics: "none",
     });
-    expect(parseSections(null)).toEqual({ catalog: "none", moderation: "none", map: "none", promotions: "none", screens: "none" });
-    expect(parseSections(["edit"])).toEqual({ catalog: "none", moderation: "none", map: "none", promotions: "none", screens: "none" });
+    expect(parseSections(null)).toEqual({ catalog: "none", moderation: "none", map: "none", promotions: "none", screens: "none", analytics: "none" });
+    expect(parseSections(["edit"])).toEqual({ catalog: "none", moderation: "none", map: "none", promotions: "none", screens: "none", analytics: "none" });
   });
 
   it("ignores inherited keys", () => {

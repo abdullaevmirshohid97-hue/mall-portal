@@ -2,10 +2,25 @@
 // Plain link, works in server and client components.
 import { telegramStoreLink } from "@/lib/telegram";
 
-export function TelegramLink({ bot, storeSlug, label, className = "" }: { bot: string; storeSlug: string; label: string; className?: string }) {
+export function TelegramLink({
+  bot,
+  storeSlug,
+  label,
+  className = "",
+  track = false,
+}: {
+  bot: string;
+  storeSlug: string;
+  label: string;
+  className?: string;
+  /** Count the click as "contact_bot" (store page only). */
+  track?: boolean;
+}) {
   return (
     <a
       href={telegramStoreLink(bot, storeSlug)}
+      data-track={track ? "contact_bot" : undefined}
+      data-store={track ? storeSlug : undefined}
       target="_blank"
       rel="noopener noreferrer"
       className={`btn inline-flex items-center gap-2 border border-[#2aabee] text-[#1b8fd1] hover:bg-[#2aabee]/10 dark:text-[#5cc4f5] ${className}`}

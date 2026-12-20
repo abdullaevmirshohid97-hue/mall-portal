@@ -1,6 +1,7 @@
 // Promotion pages (Stage 4 A; PRD F6): store cabinet, mall admin and the public
 // site. Route files only unwrap params; these bodies read the session or the
 // database, so they render per request inside Suspense.
+import { TrackEvent } from "@/components/site/Tracker";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getTranslations } from "next-intl/server";
@@ -467,6 +468,7 @@ export async function SitePromotionBody({ locale, id }: { locale: Locale; id: st
   const codeList = await codesForPromotion(p.id);
   return (
     <div className="relative z-10 mx-auto max-w-[1360px] px-6 pt-10 pb-16 sm:px-10 lg:px-20">
+      <TrackEvent kind="promo_view" />
       <Link href={`/${locale}/promotions`} className="text-sm font-semibold text-ink-3 hover:text-ink">
         ← {t("siteTitle")}
       </Link>

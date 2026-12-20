@@ -102,7 +102,7 @@ Talab qaysi F-raqamdan kelgani qavsda (`docs/PRD.md` v0.4).
 
 ### Stage 7 — Analitika, audit, ishga tushirish · 0.7.0 (R1) · 2 kun
 **Maqsad:** R1 serverda ishlaydi, orqaga qaytarish (rollback) yozilgan.
-- **A.** Hodisalar va hisobotlar: qidiruv, kartochka, aloqa bosish; kun/hafta/oy (F12).
+- **A.** Hodisalar va hisobotlar: qidiruv, kartochka, aloqa bosish; kun/hafta/oy (F12). ✅ 2026-12-20: `site_stats` (soatlik, shaxsiy ma'lumotsiz), `/api/e` beacon, bot hodisalari, admin "Analitika" (7/30/90 kun; kun/hafta/oy; manbalar, do'konlar, qidiruvlar, topilmaganlar), "analytics" bo'limi rollarda.
 - **B.** Audit jurnali (F11); tashqi kanallar, sitemap, SEO (F28).
 - **C.** Deploy alohida serverga: firewall, resurs limitlari, nomli volume lar (S27); `docs/DEPLOY.md` (rollback bilan), `/health` tekshiruvi.
 - **D.** Smoke test, README skrinshotlar, R1 ni buyurtmachiga ko'rsatish.

@@ -263,6 +263,7 @@ model Store {
   ads              AdItem[]
 
   screenStats ScreenStat[]
+  siteStats   SiteStat[]
 
   @@map("stores")
 }
@@ -798,6 +799,28 @@ model ScreenStat {
   @@index([adItemId])
   @@index([storeId])
   @@map("screen_stats")
+}
+
+/// Site and bot analytics per Tashkent hour (Stage 7 A; F12). No personal data.
+/// Written only through site_stat_add(); read by staff with the "analytics" section.
+model SiteStat {
+  /// day|hour|kind|source|store|term
+  key     String   @id
+  day     DateTime @db.Date
+  hour    Int      @db.SmallInt
+  /// page_view | search | search_empty | store_view | promo_view | contact_*
+  kind    String
+  /// direct | qr | kiosk | bot | search | instagram | telegram | facebook | maps | other
+  source  String
+  storeId String?  @map("store_id") @db.Uuid
+  term    String?
+  count   Int      @default(0)
+
+  store Store? @relation(fields: [storeId], references: [id], onDelete: Cascade)
+
+  @@index([day])
+  @@index([storeId])
+  @@map("site_stats")
 }
 
 /// A store account linked to a Telegram user (Stage 6 D). Written only through

@@ -444,3 +444,11 @@
 - **Muqobil:** Bot to'g'ridan-to'g'ri Postgres ga (tez, lekin parol botda); bog'lanishda ruxsatlarni saqlash (tez, lekin olib tashlangan ijarachi botda ishlashda davom etadi).
 - **Tekshiruv savoli:** Webhook so'rovi haqiqatan Telegramdan kelganini bot qanday biladi? Nega ulash kodi 8 raqam emas, 24 belgili tasodifiy satr?
 - **Holat:** needs review
+
+## 2026-12-20 — Analitika: "kim" emas, "nechta" ni saqlaymiz
+- **Faza / stage:** 4 (Stage 7 A)
+- **Qaror / vaziyat:** Saytda hodisalar (sahifa, qidiruv, do'kon kartochkasi, aloqa bosish) soatlik hisoblagichlarga yoziladi: `site_stats` qatori "shu soatda, shu manbadan, shu do'kon uchun N marta" degani. Brauzer `/api/e` ga kichik JSON yuboradi (`sendBeacon`), server faqat `site_stat_add()` (SECURITY DEFINER) orqali yozadi.
+- **Nega:** Shaxsiy ma'lumot saqlanmasa, uni o'g'irlab ham, sotib ham bo'lmaydi; cookie banneri ham kerak emas. Hisoblagich jadvali kichik qoladi (bir yilda yuz minglab qator, millionlab emas). Brauzerdan yuborish — chunki sahifalar keshlanadi va oldindan yuklanadi (prefetch), server render sonini sanash odamlarni emas, robot va prefetch ni sanaydi. Manba yopiq ro'yxat: har xil `utm_source` yangi qator qo'sha olmaydi ("cardinality" hujumi).
+- **Muqobil:** Google Analytics / Yandex Metrica (tez, lekin ma'lumot uchinchi tomonga ketadi, reklama bloklovchilar to'sadi); har hodisa uchun bitta qator (aniqroq, lekin katta va shaxsiy ma'lumotga yaqin).
+- **Tekshiruv savoli:** Nega qidiruv so'zida 5 ta raqam bo'lsa u saqlanmaydi? Nega `/api/e` har doim 204 qaytaradi, hatto hodisa sanalmagan bo'lsa ham?
+- **Holat:** needs review

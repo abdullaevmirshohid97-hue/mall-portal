@@ -11,9 +11,11 @@
 //   GET  me?tg=…                  tenant view (404 notLinked, 403 noAccess)
 //   POST link   {tg, code}        link with a cabinet code
 //   POST unlink {tg}
+import { normalizeTerm } from "@/lib/analytics";
 import { cleanSlug } from "@/lib/directory";
 import { MAX_QUERY } from "@/lib/search";
 import { botPromotions, botQr, botSearchStores, botStore, botTenant, claimTelegramLink, serviceAuthorized, telegramId, unlinkTelegramUser } from "@/server/bot";
+import { recordQuietly } from "@/server/analytics";
 import { takeToken } from "@/server/rate-limit";
 import { readCapped } from "@/server/upload";
 
@@ -47,15 +49,25 @@ export async function GET(request: Request, { params }: Ctx): Promise<Response> 
   const [head, arg, extra] = path;
   if (extra !== undefined) return json(404, { ok: false, error: "notFound" });
 
+  // Analytics (Stage 7 A, F12): searches, store cards and the promotions list
+  // are counted with source "bot"; a failure there never breaks the reply.
   if (head === "stores" && arg === undefined) {
-    return json(200, { ok: true, ...(await botSearchStores((q.get("q") ?? "").slice(0, MAX_QUERY))) });
+    const query = (q.get("q") ?? "").slice(0, MAX_QUERY);
+    const found = await botSearchStores(query);
+    const term = normalizeTerm(query);
+    if (term) await recordQuietly({ kind: found.total ? "search" : "search_empty", source: "bot", store: null, term });
+    return json(200, { ok: true, ...found });
   }
   if (head === "stores") {
     const slug = cleanSlug(arg);
     const store = slug ? await botStore(slug) : null;
+    if (store) await recordQuietly({ kind: "store_view", source: "bot", store: store.slug, term: null });
     return store ? json(200, { ok: true, store }) : json(404, { ok: false, error: "notFound" });
   }
-  if (head === "promotions" && arg === undefined) return json(200, { ok: true, promotions: await botPromotions() });
+  if (head === "promotions" && arg === undefined) {
+    await recordQuietly({ kind: "promo_view", source: "bot", store: null, term: null });
+    return json(200, { ok: true, promotions: await botPromotions() });
+  }
   if (head === "qr" && arg) {
     const point = await botQr(arg);
     return point ? json(200, { ok: true, point }) : json(404, { ok: false, error: "notFound" });

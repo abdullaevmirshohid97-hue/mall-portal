@@ -12,8 +12,9 @@
  * promo codes (a mall-wide code is real money, so it is not part of "catalog");
  * QR points belong to "map" (a sticker is a place on the map). "screens" (Stage 5):
  * ads, playlists and screen status; registering and pairing a device is the superadmin's.
+ * "analytics" (Stage 7, F12): the site and bot report; read only, so "view" and "edit" mean the same.
  */
-export const SECTIONS = ["catalog", "moderation", "map", "promotions", "screens"] as const;
+export const SECTIONS = ["catalog", "moderation", "map", "promotions", "screens", "analytics"] as const;
 export type Section = (typeof SECTIONS)[number];
 
 export const LEVELS = ["none", "view", "edit"] as const;
@@ -37,8 +38,8 @@ export const SUPERADMIN_ACCESS: Access = Object.freeze({ superadmin: true, secti
  * The analyst does not see the review queue: deciding there was always an edit.
  */
 export const BUILTIN_ROLES: Readonly<Record<"content_manager" | "analyst", SectionLevels>> = {
-  content_manager: { catalog: "edit", moderation: "edit", map: "edit", promotions: "edit", screens: "none" },
-  analyst: { catalog: "view", moderation: "none", map: "view", promotions: "view", screens: "none" },
+  content_manager: { catalog: "edit", moderation: "edit", map: "edit", promotions: "edit", screens: "none", analytics: "none" },
+  analyst: { catalog: "view", moderation: "none", map: "view", promotions: "view", screens: "none", analytics: "view" },
 };
 
 const isLevel = (v: unknown): v is Level => typeof v === "string" && (LEVELS as readonly string[]).includes(v);
@@ -111,6 +112,16 @@ export type ScreenAction = "view" | "edit" | "devices";
 export function canScreens(a: Access, action: ScreenAction): boolean {
   if (action === "devices") return a.superadmin;
   return canSection(a, "screens", action);
+}
+
+/** Site and bot analytics (F12): a report, nothing to change. */
+export function canAnalytics(a: Access): boolean {
+  return canSection(a, "analytics", "view");
+}
+
+/** The audit log (F11, S7): who changed what. Superadmin only. */
+export function canAudit(a: Access): boolean {
+  return a.superadmin;
 }
 
 /** Staff accounts, roles and invitations (F48). */
