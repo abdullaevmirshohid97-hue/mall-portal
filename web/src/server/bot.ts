@@ -121,10 +121,12 @@ export async function newTelegramLinkCode(userId: string, now = new Date()): Pro
 }
 
 /** Cabinet: is this account linked, and since when. */
-export async function telegramLinkOf(userId: string): Promise<{ linkedAt: Date } | null> {
-  return withDbContext({ userId, storeIds: [], isMallStaff: false }, (tx) =>
-    tx.telegramLink.findUnique({ where: { userId }, select: { linkedAt: true } }),
+export async function telegramLinkOf(userId: string): Promise<{ linkedAt: Date; telegramId: string } | null> {
+  const row = await withDbContext({ userId, storeIds: [], isMallStaff: false }, (tx) =>
+    tx.telegramLink.findUnique({ where: { userId }, select: { linkedAt: true, telegramId: true } }),
   );
+  // The id is shown in the cabinet, so a link made by someone else is noticed (review 2026-12-20).
+  return row ? { linkedAt: row.linkedAt, telegramId: row.telegramId.toString() } : null;
 }
 
 /** Cabinet: remove the link (and any open code). */

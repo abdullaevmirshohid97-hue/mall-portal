@@ -118,6 +118,15 @@ describe("bot: tenant link", () => {
     expect(await botTenant(tgA)).toEqual({ ok: false, error: "noAccess" });
     await owner.query("INSERT INTO store_members (user_id, store_id) VALUES ($1, $2)", [users.a, storeId]);
 
+    // Two codes claimed at once by one Telegram user: no error, one link wins.
+    const [c1, c2] = [await newTelegramLinkCode(users.a), await newTelegramLinkCode(users.b)];
+    const both = await Promise.all([claimTelegramLink(c1.code, tgA), claimTelegramLink(c2.code, tgA)]);
+    expect(both).toEqual([true, true]);
+    const linked = await owner.query("SELECT count(*)::int AS n FROM telegram_links WHERE telegram_id = $1", [tgA.toString()]);
+    expect(linked.rows[0].n).toBe(1);
+    const again = await newTelegramLinkCode(users.a);
+    expect(await claimTelegramLink(again.code, tgA)).toBe(true);
+
     // The same Telegram user linking another account moves the link.
     const moved = await newTelegramLinkCode(users.b);
     expect(await claimTelegramLink(moved.code, tgA)).toBe(true);

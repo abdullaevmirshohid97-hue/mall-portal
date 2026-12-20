@@ -64,6 +64,7 @@ const uz = {
   btnCabinet: "Kabinetni ochish",
   busy: "Hozir javob bera olmayapman, birozdan keyin urinib ko'ring.",
   tooMany: "Juda ko'p so'rov. Bir daqiqadan keyin urinib ko'ring.",
+  privateOnly: "Bu buyruq faqat bot bilan shaxsiy chatda ishlaydi.",
 } as const;
 
 export type Key = keyof typeof uz;
@@ -129,6 +130,7 @@ const cy: Texts = {
   btnCabinet: "Кабинетни очиш",
   busy: "Ҳозир жавоб бера олмаяпман, бироздан кейин уриниб кўринг.",
   tooMany: "Жуда кўп сўров. Бир дақиқадан кейин уриниб кўринг.",
+  privateOnly: "Бу буйруқ фақат бот билан шахсий чатда ишлайди.",
 };
 
 const ru: Texts = {
@@ -191,6 +193,7 @@ const ru: Texts = {
   btnCabinet: "Открыть кабинет",
   busy: "Сейчас не могу ответить, попробуйте чуть позже.",
   tooMany: "Слишком много запросов. Попробуйте через минуту.",
+  privateOnly: "Эта команда работает только в личном чате с ботом.",
 };
 
 export const TEXTS: Record<Lang, Texts> = { uz, cy, ru };

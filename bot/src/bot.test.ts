@@ -205,6 +205,14 @@ describe("tenant flows", () => {
     access = false;
     await h.text("/mystore");
     expect(h.messages().at(-1)).toBe(TEXTS.uz.noAccess);
+    // In a group the tenant view and link codes are refused before any API call.
+    const before = h.calls.length;
+    await h.bot.handleUpdate({
+      update_id: 999,
+      message: { message_id: 999, date: 0, chat: { id: -100, type: "group", title: "G" }, from: { id: 777, is_bot: false, first_name: "Ali" }, text: "/mystore", entities: [{ type: "bot_command", offset: 0, length: 8 }] },
+    } as never);
+    expect(h.messages().at(-1)).toBe(TEXTS.uz.privateOnly);
+    expect(h.calls.length).toBe(before);
   });
 });
 

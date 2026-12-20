@@ -5,7 +5,7 @@ import { useActionState, useTransition } from "react";
 import { useTranslations } from "next-intl";
 import { telegramLinkAction, unlinkTelegramAction, type LinkState } from "@/server/bot-actions";
 
-export function TelegramLink({ linkedAt, botReady }: { linkedAt: string | null; botReady: boolean }) {
+export function TelegramLink({ linkedAt, telegramId, botReady }: { linkedAt: string | null; telegramId: string | null; botReady: boolean }) {
   const t = useTranslations("cabinet.telegramBot");
   const [state, action, pending] = useActionState<LinkState>(telegramLinkAction, { attempt: 0 });
   const [unlinking, start] = useTransition();
@@ -15,7 +15,7 @@ export function TelegramLink({ linkedAt, botReady }: { linkedAt: string | null; 
       <p className="text-sm text-ink/70">{t("lead")}</p>
       {linkedAt && (
         <p className="rounded border border-mint/40 bg-mint/15 p-3 text-sm" data-linked>
-          {t("linked", { date: linkedAt.slice(0, 10) })}
+          {t("linked", { date: linkedAt.slice(0, 10), id: telegramId ?? "" })}
         </p>
       )}
       {!botReady ? (

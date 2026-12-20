@@ -162,7 +162,13 @@ export function createBot({ config, api, langs = new LangStore(), botInfo }: Bot
     if (!total) return ctx.reply(t(lang, "notFound"));
     if (total === 1 && stores[0]) return sendStore(ctx, lang, stores[0].slug);
     const kb = new InlineKeyboard();
-    for (const s of stores) kb.text(`${pick(s.name, lang)}${s.unit ? ` · ${s.unit}` : ""}`.slice(0, 60), `store:${s.slug}`).row();
+    const links = linksFor(config.siteOrigin, lang);
+    for (const s of stores) {
+      const label = `${pick(s.name, lang)}${s.unit ? ` · ${s.unit}` : ""}`.slice(0, 60);
+      // callback_data is at most 64 bytes: a very long slug opens the site page instead.
+      if (`store:${s.slug}`.length <= 64) kb.text(label, `store:${s.slug}`).row();
+      else kb.url(label, links.store(s.slug)).row();
+    }
     return ctx.reply(t(lang, total > stores.length ? "foundMore" : "found", { count: total, shown: stores.length }), { reply_markup: kb });
   };
 
@@ -172,7 +178,15 @@ export function createBot({ config, api, langs = new LangStore(), botInfo }: Bot
     return ctx.reply(t(lang, "chooseLang"), { reply_markup: kb });
   };
 
+  /** Tenant data and link codes only in a private chat, never in a group (review 2026-12-20). */
+  const privateOnly = (ctx: Context, lang: Lang) => {
+    if (ctx.chat?.type === "private") return true;
+    void ctx.reply(t(lang, "privateOnly"));
+    return false;
+  };
+
   const myStore = async (ctx: Context, lang: Lang) => {
+    if (!privateOnly(ctx, lang)) return;
     const r = await api.me(tgOf(ctx));
     if (!r.ok) return ctx.reply(t(lang, r.error));
     return ctx.reply(tenantMessage(r.tenant, lang), html);
@@ -194,6 +208,7 @@ export function createBot({ config, api, langs = new LangStore(), botInfo }: Bot
         return ctx.reply(point ? t(lang, "qrHere", { label: pick(point.label, lang) }) : t(lang, "qrUnknown"), { reply_markup: kb });
       }
       if (p.kind === "link") {
+        if (!privateOnly(ctx, lang)) return;
         const ok = await api.link(tgOf(ctx), p.code);
         return ctx.reply(t(lang, ok ? "linked" : "linkInvalid"), { reply_markup: mainMenu(lang) });
       }
@@ -205,6 +220,7 @@ export function createBot({ config, api, langs = new LangStore(), botInfo }: Bot
   bot.command(
     "unlink",
     guarded(async (ctx, lang) => {
+      if (!privateOnly(ctx, lang)) return;
       const done = await api.unlink(tgOf(ctx));
       return ctx.reply(t(lang, done ? "unlinked" : "notLinked"));
     }),
@@ -212,6 +228,7 @@ export function createBot({ config, api, langs = new LangStore(), botInfo }: Bot
   bot.command(
     "link",
     guarded(async (ctx, lang) => {
+      if (!privateOnly(ctx, lang)) return;
       const code = (typeof ctx.match === "string" ? ctx.match : "").trim();
       const ok = /^[A-Za-z0-9_-]{24}$/.test(code) && (await api.link(tgOf(ctx), code));
       return ctx.reply(t(lang, ok ? "linked" : "linkInvalid"));

@@ -108,5 +108,5 @@ async function StaffSecurityBody({ area, locale }: { area: StaffArea; locale: Lo
 
 async function TelegramCard({ userId }: { userId: string }) {
   const link = await telegramLinkOf(userId);
-  return <TelegramLink linkedAt={link ? link.linkedAt.toISOString() : null} botReady={Boolean(botUsername(process.env.TELEGRAM_BOT_USERNAME))} />;
+  return <TelegramLink linkedAt={link ? link.linkedAt.toISOString() : null} telegramId={link?.telegramId ?? null} botReady={Boolean(botUsername(process.env.TELEGRAM_BOT_USERNAME))} />;
 }

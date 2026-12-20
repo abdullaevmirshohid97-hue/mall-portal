@@ -15,9 +15,12 @@ import { cleanSlug } from "@/lib/directory";
 import { MAX_QUERY } from "@/lib/search";
 import { botPromotions, botQr, botSearchStores, botStore, botTenant, claimTelegramLink, serviceAuthorized, telegramId, unlinkTelegramUser } from "@/server/bot";
 import { takeToken } from "@/server/rate-limit";
+import { readCapped } from "@/server/upload";
 
 /** Requests per Telegram user per minute: plenty for a person, not for a script. */
 const PER_USER_PER_MIN = 40;
+/** All bot users together per minute (many accounts must not flood the app). */
+const ALL_PER_MIN = 1200;
 const MAX_BODY = 1024;
 
 const json = (status: number, body: unknown) =>
@@ -30,7 +33,9 @@ function gate(request: Request, rawTg: unknown): Response | bigint {
   if (!serviceAuthorized(request.headers.get("authorization"))) return json(401, { ok: false, error: "unauthorized" });
   const tg = telegramId(rawTg);
   if (tg === null) return json(400, { ok: false, error: "tg" });
-  if (!takeToken(`bot:${tg}`, PER_USER_PER_MIN, 60_000)) return json(429, { ok: false, error: "tooMany" });
+  if (!takeToken(`bot:${tg}`, PER_USER_PER_MIN, 60_000) || !takeToken("bot:all", ALL_PER_MIN, 60_000)) {
+    return json(429, { ok: false, error: "tooMany" });
+  }
   return tg;
 }
 
@@ -69,9 +74,10 @@ export async function POST(request: Request, { params }: Ctx): Promise<Response>
   if (Number(request.headers.get("content-length") ?? "0") > MAX_BODY) return json(413, { ok: false, error: "tooBig" });
   let body: Record<string, unknown>;
   try {
-    const text = await request.text();
-    if (text.length > MAX_BODY) return json(413, { ok: false, error: "tooBig" });
-    const parsed: unknown = JSON.parse(text);
+    // Read with a byte cap: a chunked body has no Content-Length to check first.
+    const raw = await readCapped(request, MAX_BODY);
+    if (!raw) return json(413, { ok: false, error: "tooBig" });
+    const parsed: unknown = JSON.parse(raw.toString("utf8"));
     if (!parsed || typeof parsed !== "object") return json(400, { ok: false, error: "body" });
     body = parsed as Record<string, unknown>;
   } catch {

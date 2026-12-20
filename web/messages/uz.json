@@ -123,7 +123,7 @@
       "link": "Ulash havolasini olish",
       "relink": "Boshqa Telegram akkauntga ulash",
       "unlink": "Botdan uzish",
-      "linked": "Bot ulangan ({date} dan).",
+      "linked": "Bot ulangan ({date} dan), Telegram ID: {id}. Bu siz bo'lmasangiz, \"Botdan uzish\" ni bosing.",
       "expires": "Havola {time} gacha ishlaydi. Uni Telegram o'rnatilgan telefonda oching.",
       "noBot": "Savdo markazi boti hali sozlanmagan.",
       "errors": {
