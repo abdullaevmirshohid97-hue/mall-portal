@@ -2,7 +2,7 @@
 
 <p align="center">
   «Poytaxt» savdo majmuasi (Toshkent) uchun raqamli portal: xaridorlarga sayt, markaz xodimlariga superadmin paneli, do'konlarga kabinet.<br>
-  <sub>Versiya 0.3.0 · web · Next.js 16, PostgreSQL 16, Prisma 7, Better Auth</sub>
+  <sub>Versiya 0.4.0 · web · Next.js 16, PostgreSQL 16, Prisma 7, Better Auth</sub>
 </p>
 
 <p align="center"><a href="#2-qism-dasturchilar-uchun">Dasturchilar uchun</a> · Live demo: hali yo'q (Faza 5)</p>
@@ -97,6 +97,44 @@ Dasturchi bergan namunalar asosida: sensorli kassa (chapda menyu, o'rtada rasmli
 </table>
 
 Yana: variant oynasi (`design-v4-variant.png`), tovar kartasining 4 holati (`design-v4-card.png`). Konsept fayli: `docs/design/concept-v4-store.html`.
+
+## Aksiyalar, promokodlar, QR nuqtalar va rollar (Stage 4)
+
+Do'kon kabinetida o'z tovarlariga **aksiya** qo'yadi: sarlavha va shart 3 tilda, sanalar, banner (kamida 1600 px). Do'kon tekshiruvda bo'lsa, aksiya markaz tasdiqlagandan keyin saytga chiqadi; muddat tugagach o'zi yo'qoladi (buni baza hal qiladi, jadval kutilmaydi). Markaz butun savdo markazi uchun kampaniya (Black Friday) qiladi.
+
+<table>
+<tr>
+<td width="50%"><img src="docs/screenshots/stage4-a-cabinet-edit-uz.png" alt="Kabinet: aksiya tahriri, banner va tovarlar" width="100%"></td>
+<td width="50%"><img src="docs/screenshots/stage4-a-site-detail-uz.png" alt="Sayt: aksiya sahifasi va tovarlar" width="100%"></td>
+</tr>
+</table>
+
+**Promokod:** do'kon (yoki markaz — hamma do'konda ishlaydi) foiz yoki summa chegirmali kod yaratadi, muddat va limit bilan. Kassada kodni tekshiradi va ishlatadi: chegirma so'mda hisoblanadi va qayd qilinadi. Limitni baza ushlab turadi: ikki kassa bir vaqtda oxirgi kodni ishlata olmaydi. Aksiyaga bog'langan faol kod aksiya sahifasida chiqadi.
+
+<table>
+<tr>
+<td width="50%"><img src="docs/screenshots/stage4-b-cabinet-till-uz.png" alt="Kabinet: kassada promokod, yangi promokod va ro'yxat" width="100%"></td>
+<td width="50%"><img src="docs/screenshots/stage4-b-admin-codes-uz.png" alt="Admin: barcha promokodlar, ishlatilgani va berilgan chegirma" width="100%"></td>
+</tr>
+</table>
+
+**QR nuqtalar:** kirish, lift va eskalator yonidagi stikerda qisqa havola `[domen]/q/<kod>`. Skanerlansa xarita "Siz shu yerdasiz" nuqtasidan ochiladi (yoki bot, yoki tanlov sahifasi), til telefondan olinadi. Admin har stiker uchun bugun / 7 / 30 kunlik skanerlarni (sayt va bot alohida) va 30 kunlik grafikni ko'radi, stikerni SVG qilib chop etadi.
+
+<table>
+<tr>
+<td width="65%"><img src="docs/screenshots/stage4-c-admin-qr-detail-uz.png" alt="Admin: QR nuqta sahifasi, hisoblagichlar, grafik va chop etiladigan stiker" width="100%"></td>
+<td width="35%"><img src="docs/screenshots/stage4-c-phone-scan-ru.png" alt="Telefon: QR skanerlangandan keyin xarita, Siz shu yerdasiz nuqtasi" width="100%"></td>
+</tr>
+</table>
+
+**Rollar konstruktori:** superadmin kod yozmasdan rol ochadi (bo'limlar: katalog, moderatsiya, xarita va QR, aksiyalar va promokodlar — yo'q / ko'rish / tahrir) va xodimni bir martalik havola bilan taklif qiladi (72 soat). Xodim faqat ruxsat berilgan bo'limlarni ko'radi.
+
+<table>
+<tr>
+<td width="50%"><img src="docs/screenshots/stage4-e2-role-edit-uz.png" alt="Admin: rol tahriri, bo'limlar bo'yicha huquqlar" width="100%"></td>
+<td width="50%"><img src="docs/screenshots/stage4-e3-invite-created-uz.png" alt="Admin: taklif havolasi yaratildi" width="100%"></td>
+</tr>
+</table>
 
 ## Xarita: muharrir, sayt xaritasi va marshrut (Stage 3)
 
@@ -209,7 +247,7 @@ Bitta ilova uchta manzilda ishlaydi: `[domen]` (sayt), `admin.[domen]` (superadm
 
 <img src="docs/screenshots/stage1c-admin-2fa-setup-uz.png" alt="Ikki bosqichli himoyani yoqish: QR kod va zaxira kodlar" width="100%">
 
-Ro'yxatdan o'tish yo'q: xodim hisobini superadmin ochadi. Markaz xodimlari uchun 2FA (authenticator ilovasidagi kod) majburiy, telefon yo'qolsa 10 ta bir martalik zaxira kod bor. Do'kon egasi admin paneliga, markaz xodimi do'kon kabinetiga kira olmaydi. Parolni taxmin qilish daqiqasiga 5 urinish bilan cheklangan.
+Ro'yxatdan o'tish yo'q: superadmin xodimga bir martalik taklif havolasini beradi (72 soat), xodim tugma bilan parol o'rnatadi. Markaz xodimlari uchun 2FA (authenticator ilovasidagi kod) majburiy, telefon yo'qolsa 10 ta bir martalik zaxira kod bor. Do'kon egasi admin paneliga, markaz xodimi do'kon kabinetiga kira olmaydi. Parolni taxmin qilish daqiqasiga 5 urinish bilan cheklangan.
 
 ## Do'kon faqat o'z ma'lumotini ko'radi
 
@@ -226,7 +264,7 @@ Ma'lumotlar bazasi darajasida ham himoya bor (PostgreSQL Row Level Security): il
 - **Kirish** (`web/src/server/auth*.ts`): Better Auth, admin va kabinet uchun alohida nusxa, TOTP 2FA, rate limit.
 - **Infra** (`infra/`): lokal PostgreSQL uchun Docker Compose.
 - **CI** (`.github/workflows/ci.yml`): lint, unit va DB testlari, migratsiya, build, type check.
-- `GET /health` — `{"status":"ok","version":"0.3.0","db":"ok"}` (versiya ildizdagi `VERSION` faylidan).
+- `GET /health` — `{"status":"ok","version":"0.4.0","db":"ok"}` (versiya ildizdagi `VERSION` faylidan).
 
 ## Lokal ishga tushirish
 

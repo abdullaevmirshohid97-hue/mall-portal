@@ -1,6 +1,6 @@
 ## Now
-Phase 4 (Build), Stage 4 on branch stage-4 (0.4.0 = roles builder 3E + promotions, promo codes, QR); PR #3 (stage-3 → main) waits for the developer's merge.
-Stage 4 E1–E3, A (promotions), B (promo codes), C–D (QR points + analytics) and the independent review fixes done. Next: release 0.4.0, release 0.4.0; then Stage 5–7 and merge R1 into main (developer 2026-12-16).
+Phase 4 (Build). Stage 4 released as 0.4.0 (tag v0.4.0, branch stage-4, PR to main); PR #3 (stage-3) is still open.
+Next: Stage 5 (screens and kiosk, 0.5.0), then Stage 6 (bot, grammY), Stage 7 (DEPLOY.md only); then merge R1 into main and start R2 (developer 2026-12-16).
 
 ## Open
 - [ ] Set TELEGRAM_BOT_USERNAME when the mall creates the bot (#80); the bot must answer /start store-<slug> (Stage 6 B)
@@ -33,6 +33,7 @@ Stage 4 E1–E3, A (promotions), B (promo codes), C–D (QR points + analytics) 
 - [ ] 6. Reflect: PORTFOLIO.md, ai-log/PROGRESS.md
 
 ## Done
+- [x] Release 0.4.0: roles builder, invitations, promotions, promo codes, QR points (0.4.0)
 - [x] Independent review of Stage 4 (roles, invitations, promotions, promo codes, QR, proxy): 2 medium + 7 low found, 8 fixed, 1 kept by design (stage-4)
 - [x] Stage 4 C–D: QR points — /q/<code> sticker link (site map with "You are here", bot, or choice page), admin list and per-point page with counters, 30-day chart, printable SVG sticker; scans counted once per visitor per 10 min (stage-4)
 - [x] Stage 4 B: promo codes — store and mall codes (percent/amount, dates, limit, link to a promotion), till check and use in the cabinet, admin list with totals and switch-off, active linked code on the promotion page; limit held by the database (stage-4)

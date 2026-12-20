@@ -63,9 +63,9 @@ Talab qaysi F-raqamdan kelgani qavsda (`docs/PRD.md` v0.4).
 - **D.** Har QR bo'yicha analitika (bot / sayt) (F19).
 
 **Tayyor deb hisoblanadi:**
-- [ ] muddati o'tgan aksiya ommaga chiqmaydi (test bilan)
-- [ ] yangi rol yaratilib, taklif qilingan xodim faqat ruxsat berilgan bo'limlarni ko'radi (test bilan)
-- [ ] VERSION = 0.4.0, CHANGELOG, `git tag -a v0.4.0`
+- [x] muddati o'tgan aksiya ommaga chiqmaydi (test bilan: promotions.db.test.ts)
+- [x] yangi rol yaratilib, taklif qilingan xodim faqat ruxsat berilgan bo'limlarni ko'radi (test bilan: staff.db.test.ts, invitations.db.test.ts, roles.db.test.ts)
+- [x] VERSION = 0.4.0, CHANGELOG, `git tag -a v0.4.0`
 
 ### Stage 5 — Ekranlar va kiosk · 0.5.0 · 3 kun
 **Maqsad:** marketing bo'limi barcha ekranlarga reklama chiqaradi; kioskdan do'kon tanlanadi va yo'l QR orqali telefonda davom etadi (#42).

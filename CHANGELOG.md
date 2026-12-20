@@ -17,6 +17,27 @@ Source: <who asked>, <date> (<their words or the reason>)
 Then: git tag -a vX.Y.Z -m "Short description" && git push --tags
 -->
 
+## 2026-12-20 — Stage 4: roles builder, invitations, promotions, promo codes, QR points (0.4.0)
+Source: developer, 2026-12-16 ("Stage 4 B (promokod), keyin C va D, mustaqil review va 0.4.0 relizi (tag bilan)")
+
+### Added
+- Roles builder (F48): the superadmin creates roles with sections (catalog, moderation, map, promotions → none / view / edit); built-in content manager and analyst roles.
+- Staff and roles page: move staff between roles, switch access off (their sessions end at once).
+- One-time staff invitation links (72 h, hashed token); the invited person sets a password with a button, then turns on 2FA.
+- Promotions (F6): stores promote their own products with a banner and dates; mall campaigns across stores; mall review for stores under review; ended promotions disappear on their own (RLS); site list, detail page and a strip on the store page.
+- Promo codes (F27): store and mall codes (percent or sum, dates, limit, link to a promotion); till check and use in the cabinet; admin list with uses and discount given; the database holds the limit under concurrent use.
+- QR points (F15a, F19): printed `/q/<code>` links open the map with "You are here", the bot or a choice page; per-sticker counters (today, 7 and 30 days, site / bot), 30-day chart and a printable SVG sticker.
+- `SITE_ORIGIN` setting for the address printed on QR stickers.
+
+### Changed
+- Photos must have a long side of at least 1600 px (developer answer #58).
+- Mall campaigns and promo codes need the new "promotions" role section; existing roles got their catalog level.
+
+### Fixed
+- Server action redirects on admin. and kabinet. opened the public site page (the proxy now reads X-Forwarded-Host, only for our own hosts).
+- Site home cards for the map and promotions linked to "soon".
+- Independent review fixes: QR scans counted per phone (cookie) instead of per IP, preview robots ignored; a promotion hidden by the mall cannot be re-published by the store; a promo code cannot link to another store's promotion; the redemption setting cannot be faked by a session; invite links are checked before the password hash.
+
 ## 2026-12-15 — Stage 3: map editor, public map, routes, phone QR, interior photos (0.3.0)
 Source: developer, 2026-12-15 ("Demo xarita yetarli, decisions.md ga yoz va 0.3.0 relizini boshla")
 
