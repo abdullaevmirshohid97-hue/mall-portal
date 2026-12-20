@@ -82,7 +82,7 @@ Talab qaysi F-raqamdan kelgani qavsda (`docs/PRD.md` v0.4).
 - [x] kioskda rasm almashishi ≤ 20 ms, video almashishida qora kadr yo'q (o'lchov bilan: production build, Chromium, `screen-swap` median 0.4 ms, max 7.4 ms; video readyState 4 bilan ko'rinadi. Haqiqiy kiosk qurilmada B3 da qayta o'lchanadi)
 - [x] kiosk qobig'i (B3): Ubuntu 24.04 + cage + Chromium kiosk + systemd, `infra/kiosk`; shellcheck toza, toza `ubuntu:24.04` konteynerida o'rnatish va `systemd-analyze verify` o'tdi. Haqiqiy qurilmadagi tekshiruv ro'yxati `infra/kiosk/README.md` da (qurilma hali yo'q)
 - [x] mustaqil xavfsizlik review (2026-12-20): kritik/yuqori yo'q; 2 o'rta va 5 past topilma tuzatildi (decisions.md)
-- [ ] VERSION = 0.5.0, CHANGELOG, `git tag -a v0.5.0`
+- [x] VERSION = 0.5.0, CHANGELOG, `git tag -a v0.5.0`
 
 ### Stage 6 — Telegram bot · 0.6.0 · 2 kun
 **Maqsad:** bot sayt bilan bitta bazadan ishlaydi.

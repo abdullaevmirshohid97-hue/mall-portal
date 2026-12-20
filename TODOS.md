@@ -1,10 +1,10 @@
 ## Now
-Phase 4 (Build). Stage 5 (screens and kiosk, 0.5.0) in progress on branch stage-5: A, B, B2, C and D (statistics, night hours, day/night theme) done.
-Next: B3 (kiosk shell) waits for the developer's #59 and the customer's #61; meanwhile independent review of Stage 5 and release 0.5.0 (B3 can follow in 0.5.x); then Stage 6 (bot), Stage 7 (DEPLOY.md only).
+Phase 4 (Build). Stage 5 released as 0.5.0 (screens, ads, kiosk, kiosk shell, review fixes); PR stage-5 → main open, merged after R1 (Stage 7).
+Next: Stage 6 (Telegram bot, 0.6.0) on branch stage-6, then Stage 7 (analytics, audit, SEO, DEPLOY.md only, 0.7.0).
 
 ## Open
 - [ ] Ask the customer #85 (mall hours: when screens go dark and come back)
-- [ ] Re-measure the screen swap (≤ 20 ms, no black frame) on the real kiosk hardware once B3 picks the shell (#59/#61)
+- [ ] Run the infra/kiosk/README.md checklist on the first real kiosk (Ubuntu 24.04): lock keys, crash/watchdog restart, offline, block from admin, Chromium policy, and re-measure the swap (≤ 20 ms)
 - [ ] Ask the customer #44/#63 again: app limits are wider (100 MB, 3–120 s) than the assumptions (50 MB, 5–60 s); confirm or narrow
 - [ ] Set TELEGRAM_BOT_USERNAME when the mall creates the bot (#80); the bot must answer /start store-<slug> (Stage 6 B)
 - [ ] Fix scripts/secrets_patterns.py public-prefix pattern: add a word boundary so names with the prefix inside a word are not flagged; add a hook test
@@ -14,8 +14,8 @@ Next: B3 (kiosk shell) waits for the developer's #59 and the customer's #61; mea
 - [ ] Map editor: refactor its pan/zoom onto the shared useViewport hook
 - [ ] Measure touch timings on a production build (dev numbers: tap→photo 22 ms, swipe 17 ms)
 - [ ] Write docs/DEPLOY.md load-protection part: nginx limit_req, static /media, CDN
-- [ ] Developer: choose desktop/kiosk technology (#59) and clarify "only desktop" (#60)
-- [ ] Ask the customer #61 (kiosk OS), #62 (offline sales), #63 (playlist rules)
+- [ ] Developer: clarify "only desktop" (#60)
+- [ ] Ask the customer #62 (offline sales), #63 (playlist rules), and the kiosk screen size and touch panel model (#61 follow-up)
 - [ ] Before the repo goes public: add gitleaks (or similar) in CI as a second secret scanner
 - [ ] Retake the Stage 1 C auth screenshots in the new design (README 2FA image still shows the old colours)
 - [ ] Ask the customer #41 (screens and kiosks: count, size, devices), #43 (who places ads, marketing role), #44 (video requirements)
@@ -36,6 +36,9 @@ Next: B3 (kiosk shell) waits for the developer's #59 and the customer's #61; mea
 - [ ] 6. Reflect: PORTFOLIO.md, ai-log/PROGRESS.md
 
 ## Done
+- [x] Release 0.5.0: screens, ads, playlist templates, kiosk flow, statistics, night hours, kiosk shell (0.5.0)
+- [x] Independent review of Stage 5: 0 critical/high, 2 medium + 5 low fixed (statistics bounds, limit order, limiter eviction, client IP, switch-off revokes tokens, function grants, upload concurrency) (0.5.0)
+- [x] Stage 5 B3: kiosk shell infra/kiosk — Ubuntu 24.04 + cage + Chromium kiosk via systemd, watchdog, locked policy, hardened OS; pairing keypad and DeviceGuard (0.5.0)
 - [x] Stage 5 D: screen statistics (ads shown, kiosk opens, routes, kiosk QR scans) as hourly counters written only through SQL functions, admin "Statistika" tab; screens black in SCREEN_SLEEP_HOURS; theme on the Tashkent clock; night map panel readable again (stage-5)
 - [x] Stage 5 C: kiosk flow — ads with "Qayerga borasiz?", on-screen keyboard (Latin/Cyrillic) and categories, route on the public map in kiosk mode with "you are here", phone QR to the public site (bot QR when set), back to ads after 60 s; works with the server down (stage-5)
 - [x] Stage 5 B2: playlist templates — per-slot seconds, time window and week days (checked on the device, Tashkent clock), background colour and background ad, "Nusxa olish"; swaps measured (median 0.4 ms, max 7.4 ms) (stage-5)
