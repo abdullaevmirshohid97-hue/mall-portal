@@ -98,6 +98,7 @@ model User {
   promotionsCreated Promotion[]       @relation("PromotionsCreated")
   promoCodesCreated PromoCode[]       @relation("PromoCodesCreated")
   qrPointsCreated   QrPoint[]         @relation("QrPointCreatedBy")
+  screensCreated    Screen[]          @relation("ScreenCreatedBy")
   promoRedeemed     PromoRedemption[] @relation("PromoRedeemedBy")
   memberships       StoreMember[]
   sessions          Session[]
@@ -630,4 +631,57 @@ model QrScan {
 
   @@index([pointId, createdAt])
   @@map("qr_scans")
+}
+
+/// A screen or kiosk (F34, F35). Signs in as a device with a token, not as a person.
+model Screen {
+  id          String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  name        String
+  /// kiosk (touch, with "You are here") | display (ads only)
+  kind        String
+  /// portrait | landscape
+  orientation String    @default("portrait")
+  /// The map zone a kiosk stands at (qr/entrance zone key of the published map).
+  zoneKey     String?   @map("zone_key")
+  active      Boolean   @default(true)
+  lastSeenAt  DateTime? @map("last_seen_at")
+  createdById String?   @map("created_by_id")
+  createdAt   DateTime  @default(now()) @map("created_at")
+  updatedAt   DateTime  @default(now()) @updatedAt @map("updated_at")
+
+  createdBy User?           @relation("ScreenCreatedBy", fields: [createdById], references: [id], onDelete: SetNull)
+  pairings  ScreenPairing[]
+  tokens    ScreenToken[]
+
+  @@map("screens")
+}
+
+/// A one-time pairing code (hash only), 15 minutes.
+model ScreenPairing {
+  id        String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  screenId  String    @map("screen_id") @db.Uuid
+  codeHash  String    @unique @map("code_hash")
+  expiresAt DateTime  @map("expires_at")
+  usedAt    DateTime? @map("used_at")
+  createdAt DateTime  @default(now()) @map("created_at")
+
+  screen Screen @relation(fields: [screenId], references: [id], onDelete: Cascade)
+
+  @@index([screenId])
+  @@map("screen_pairings")
+}
+
+/// A device token (hash only); revoked_at ends it.
+model ScreenToken {
+  id         String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  screenId   String    @map("screen_id") @db.Uuid
+  tokenHash  String    @unique @map("token_hash")
+  createdAt  DateTime  @default(now()) @map("created_at")
+  lastUsedAt DateTime? @map("last_used_at")
+  revokedAt  DateTime? @map("revoked_at")
+
+  screen Screen @relation(fields: [screenId], references: [id], onDelete: Cascade)
+
+  @@index([screenId])
+  @@map("screen_tokens")
 }

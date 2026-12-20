@@ -2,7 +2,7 @@ import "server-only";
 import { io } from "next/cache";
 import { PrismaPg } from "@prisma/adapter-pg";
 import { PrismaClient } from "@/generated/prisma/client";
-import { toPgUuidArray, type DbContext } from "./db-context";
+import { toPgUuid, toPgUuidArray, type DbContext } from "./db-context";
 
 export type { DbContext } from "./db-context";
 
@@ -37,9 +37,15 @@ export async function withDbContext<T>(ctx: DbContext, work: (tx: Tx) => Promise
     await tx.$queryRaw`
       SELECT set_config('app.user_id', ${ctx.userId ?? ""}, true),
              set_config('app.store_ids', ${toPgUuidArray(ctx.storeIds)}, true),
-             set_config('app.is_mall_staff', ${ctx.isMallStaff ? "true" : "false"}, true)`;
+             set_config('app.is_mall_staff', ${ctx.isMallStaff ? "true" : "false"}, true),
+             set_config('app.screen_id', ${ctx.screenId ? toPgUuid(ctx.screenId) : ""}, true)`;
     return work(tx);
   });
+}
+
+/** A paired screen device: sees its own screen row (and, from Stage 5 B, its playlist). */
+export function withScreenDb<T>(screenId: string, work: (tx: Tx) => Promise<T>): Promise<T> {
+  return withDbContext({ userId: null, storeIds: [], isMallStaff: false, screenId }, work);
 }
 
 /** Public, anonymous reads (site visitors): no context, so only published rows are visible. */

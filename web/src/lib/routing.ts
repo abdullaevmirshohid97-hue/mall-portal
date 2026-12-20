@@ -13,13 +13,15 @@ export const HTML_LANG: Record<Locale, string> = {
   ru: "ru",
 };
 
-export const AREAS = ["site", "admin", "cabinet"] as const;
+export const AREAS = ["site", "admin", "cabinet", "screen"] as const;
 export type Area = (typeof AREAS)[number];
 
 // Subdomain prefix -> app area. Everything else is the public site.
 const AREA_BY_SUBDOMAIN: Record<string, Area> = {
   admin: "admin",
   kabinet: "cabinet",
+  // Screens and kiosks sign in as devices, not people (Stage 5, ARCHITECTURE 1.1).
+  ekran: "screen",
 };
 
 export function isLocale(value: string | undefined): value is Locale {
@@ -99,4 +101,10 @@ export function internalPath(area: Area, pathname: string): string {
   const [, locale, ...rest] = pathname.split("/");
   const tail = rest.join("/");
   return `/${locale}/${area}${tail ? `/${tail}` : ""}`;
+}
+
+/** The screens' origin: SCREEN_ORIGIN, else ADMIN_ORIGIN with "ekran." instead of "admin.". */
+export function screenOrigin(explicit: string | undefined, adminOrigin: string | undefined): string {
+  if (explicit?.trim()) return explicit.trim().replace(/\/$/, "");
+  return (adminOrigin?.trim() || "http://admin.localhost:3000").replace("://admin.", "://ekran.").replace(/\/$/, "");
 }

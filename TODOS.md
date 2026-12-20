@@ -1,6 +1,6 @@
 ## Now
-Phase 4 (Build). Stage 4 released as 0.4.0 (tag v0.4.0, branch stage-4, PR to main); PR #3 (stage-3) is still open.
-Next: Stage 5 (screens and kiosk, 0.5.0), then Stage 6 (bot, grammY), Stage 7 (DEPLOY.md only); then merge R1 into main and start R2 (developer 2026-12-16).
+Phase 4 (Build). PRs #3 and #4 merged into main (0.4.0). Stage 5 (screens and kiosk, 0.5.0) in progress on branch stage-5: A (device pairing) done.
+Next: Stage 5 B (ads, playlists, media upload, Service Worker cache), then B2, B3, C, D and release 0.5.0; then Stage 6 (bot), Stage 7 (DEPLOY.md only).
 
 ## Open
 - [ ] Set TELEGRAM_BOT_USERNAME when the mall creates the bot (#80); the bot must answer /start store-<slug> (Stage 6 B)
@@ -33,6 +33,7 @@ Next: Stage 5 (screens and kiosk, 0.5.0), then Stage 6 (bot, grammY), Stage 7 (D
 - [ ] 6. Reflect: PORTFOLIO.md, ai-log/PROGRESS.md
 
 ## Done
+- [x] Stage 5 A: ekran. device area — screens registered in admin, one-time 8-digit pairing code (15 min), hashed revocable device token in a __Host- cookie, heartbeat, "screens" role section (stage-5)
 - [x] Release 0.4.0: roles builder, invitations, promotions, promo codes, QR points (0.4.0)
 - [x] Independent review of Stage 4 (roles, invitations, promotions, promo codes, QR, proxy): 2 medium + 7 low found, 8 fixed, 1 kept by design (stage-4)
 - [x] Stage 4 C–D: QR points — /q/<code> sticker link (site map with "You are here", bot, or choice page), admin list and per-point page with counters, 30-day chart, printable SVG sticker; scans counted once per visitor per 10 min (stage-4)

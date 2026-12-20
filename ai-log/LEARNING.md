@@ -381,3 +381,10 @@
 - **Tekshiruv savoli:** Nega `current_setting('app.promo_redeeming')` ni tekshirish xavfsizlik uchun yetarli emas edi?
 - **Holat:** needs review
 
+## 2026-12-20 — Qurilma (ekran) qanday "kiradi": juftlash kodi va token
+- **Faza / stage:** 4 (Stage 5 A)
+- **Qaror / vaziyat:** Kiosk odam emas, parol yoki 2FA kiritadigan hech kim yo'q. Admin "Juftlash" ni bosadi, 15 daqiqalik 8 raqamli kod chiqadi; qurilmada `ekran.` sahifasiga kod yoziladi va qurilma tasodifiy token oladi (httpOnly cookie). Bazada kod ham, token ham faqat xesh (SHA-256) bo'lib saqlanadi. "Uzish" tokenni darhol bekor qiladi.
+- **Nega:** Token = kalit. Uni bazada ochiq saqlasak, baza nusxasi tarqalsa har kim ekran bo'lib kira oladi; xesh bilan esa kalitni qayta tiklab bo'lmaydi. Kod qisqa (8 raqam) bo'lgani uchun u faqat 15 daqiqa va bir marta ishlaydi va urinishlar soni cheklangan (rate limit) — 10^8 variantni shu vaqtda tanlab bo'lmaydi.
+- **Muqobil:** Har qurilmaga xodim akkaunti va parol (jamoat joyidagi ekranda parol; 2FA mumkin emas) yoki uzoq muddatli imzolangan JWT (bekor qilib bo'lmaydi, buning uchun baribir jadval kerak).
+- **Tekshiruv savoli:** Nega tokenning o'zini emas, faqat uning xeshini bazada saqlaymiz, va nega parol uchun ishlatadigan sekin xesh (argon2) bu yerda shart emas?
+- **Holat:** needs review

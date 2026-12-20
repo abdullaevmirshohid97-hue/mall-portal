@@ -307,7 +307,8 @@
       "moderation": "Moderatsiya",
       "photos": "Do'kon rasmlari",
       "promoCodes": "Promokodlar",
-      "qr": "QR nuqtalar"
+      "qr": "QR nuqtalar",
+      "screens": "Ekranlar"
     },
     "quick": {
       "product": "Tovar",
@@ -743,13 +744,15 @@
       "catalog": "Do'konlar va kategoriyalar",
       "moderation": "Moderatsiya (tovar va rasmlarni tekshirish)",
       "map": "Xarita muharriri va QR nuqtalar",
-      "promotions": "Aksiyalar va promokodlar (markaz kampaniyalari)"
+      "promotions": "Aksiyalar va promokodlar (markaz kampaniyalari)",
+      "screens": "Ekranlar (reklama va pleylistlar)"
     },
     "sectionShort": {
       "catalog": "Katalog",
       "moderation": "Moderatsiya",
       "map": "Xarita",
-      "promotions": "Aksiyalar"
+      "promotions": "Aksiyalar",
+      "screens": "Ekranlar"
     },
     "level": {
       "none": "Yo'q",
@@ -1027,6 +1030,71 @@
       "site": "Xaritani ochish",
       "bot": "Telegram botda ochish",
       "gone": "Bu QR endi ishlamaydi"
+    }
+  },
+  "screens": {
+    "title": "Ekranlar va kiosklar",
+    "intro": "Savdo markazidagi ekranlar. Yangi ekran qo'shing, \"Juftlash\" ni bosing va qurilmada {url} manzilini ochib, 8 xonali kodni kiriting (15 daqiqa amal qiladi). Qurilma parol bilan emas, o'z kaliti bilan kiradi; \"Uzish\" uni darhol o'chiradi.",
+    "summary": "{online} / {total} onlayn",
+    "new": "Yangi ekran",
+    "empty": "Hali ekran qo'shilmagan.",
+    "created": "Ekran qo'shildi.",
+    "saved": "Saqlandi.",
+    "create": "Qo'shish",
+    "save": "Saqlash",
+    "edit": "Tahrirlash",
+    "pair": "Juftlash",
+    "newCode": "Yangi kod",
+    "codeLeft": "{m}:{s} qoldi",
+    "codeExpired": "Kod muddati tugadi",
+    "revoke": "Uzish",
+    "revokeConfirm": "Bu ekranning barcha qurilmalari uziladi va qayta juftlash kerak bo'ladi. Davom etasizmi?",
+    "lastSeen": "oxirgi aloqa {at}",
+    "neverSeen": "hali ulanmagan",
+    "devices": "{n} ta qurilma",
+    "zoneGone": "zona xaritada yo'q",
+    "state": {
+      "online": "Onlayn",
+      "offline": "Aloqa yo'q",
+      "unpaired": "Juftlanmagan",
+      "off": "O'chirilgan"
+    },
+    "kind": {
+      "kiosk": "Kiosk (sensorli)",
+      "display": "Reklama ekrani"
+    },
+    "orientation": {
+      "portrait": "Vertikal",
+      "landscape": "Gorizontal"
+    },
+    "zoneType": {
+      "qr": "QR zona",
+      "entrance": "Kirish"
+    },
+    "field": {
+      "name": "Nomi",
+      "nameHint": "Masalan: 1-qavat, janubiy kirish kioski",
+      "kind": "Turi",
+      "orientation": "Yo'nalishi",
+      "zone": "Xaritadagi joyi",
+      "zoneHint": "Kioskda \"Siz shu yerdasiz\" shu zonadan ko'rsatiladi",
+      "noZone": "Tanlanmagan"
+    },
+    "device": {
+      "title": "Ekranni ulash",
+      "lead": "Admin panelidagi \"Ekranlar\" bo'limida berilgan 8 xonali kodni kiriting.",
+      "code": "Juftlash kodi",
+      "pair": "Ulash",
+      "paired": "Ulandi · {kind}",
+      "waiting": "Reklama pleylisti hali biriktirilmagan.",
+      "kind": {
+        "kiosk": "kiosk",
+        "display": "reklama ekrani"
+      },
+      "errors": {
+        "codeInvalid": "Kod noto'g'ri yoki muddati tugagan. Admin panelida yangi kod oling.",
+        "tooMany": "Juda ko'p urinish. 10 daqiqadan keyin qayta urining."
+      }
     }
   }
 }

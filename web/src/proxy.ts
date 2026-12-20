@@ -7,6 +7,7 @@ import {
   pickLocale,
   requestHost,
   resolveArea,
+  screenOrigin,
 } from "@/lib/routing";
 import { isStaffArea, needsLogin, sessionCookieName } from "@/lib/areas";
 
@@ -17,7 +18,12 @@ import { isStaffArea, needsLogin, sessionCookieName } from "@/lib/areas";
 // Staff hosts without a session cookie go to /{locale}/login (optimistic check only).
 // Real authorization is NOT done here; every page and action checks the session on the server.
 // Hosts an X-Forwarded-Host may name (our three origins).
-const KNOWN_HOSTS = knownHosts([process.env.SITE_ORIGIN, process.env.ADMIN_ORIGIN, process.env.CABINET_ORIGIN]);
+const KNOWN_HOSTS = knownHosts([
+  process.env.SITE_ORIGIN,
+  process.env.ADMIN_ORIGIN,
+  process.env.CABINET_ORIGIN,
+  screenOrigin(process.env.SCREEN_ORIGIN, process.env.ADMIN_ORIGIN),
+]);
 
 export function proxy(request: NextRequest) {
   const { pathname, search } = request.nextUrl;
