@@ -1,0 +1,7 @@
+[Unit]
+Description=POYTAXT kiosk watchdog check
+
+[Service]
+Type=oneshot
+EnvironmentFile=-/etc/poytaxt-kiosk/kiosk.env
+ExecStart=/usr/local/bin/poytaxt-kiosk-watchdog

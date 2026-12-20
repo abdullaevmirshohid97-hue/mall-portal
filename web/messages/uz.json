@@ -1104,7 +1104,8 @@
         "codeInvalid": "Kod noto'g'ri yoki muddati tugagan. Admin panelida yangi kod oling.",
         "tooMany": "Juda ko'p urinish. 10 daqiqadan keyin qayta urining."
       },
-      "unit": "Do'kon {unit}"
+      "unit": "Do'kon {unit}",
+      "erase": "O'chirish"
     },
     "playlist": "pleylist: {name}",
     "noPlaylist": "pleylist yo'q"

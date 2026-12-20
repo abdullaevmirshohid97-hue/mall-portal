@@ -1,0 +1,10 @@
+[Unit]
+Description=POYTAXT kiosk nightly restart, inside the screens' sleep hours
+
+[Timer]
+# install.sh replaces the time (--restart-at). Keep it inside SCREEN_SLEEP_HOURS.
+OnCalendar=*-*-* 03:30:00
+Persistent=false
+
+[Install]
+WantedBy=timers.target

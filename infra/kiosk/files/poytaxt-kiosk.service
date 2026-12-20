@@ -1,0 +1,36 @@
+# POYTAXT kiosk: cage (a one-window Wayland compositor) + Chromium on tty1.
+# No desktop, no panel, no terminal, no VT switching (cage without -s).
+[Unit]
+Description=POYTAXT kiosk (cage + Chromium)
+After=systemd-user-sessions.service plymouth-quit-wait.service network-online.target
+After=dbus.socket systemd-logind.service getty@tty1.service
+Wants=dbus.socket systemd-logind.service network-online.target
+Conflicts=getty@tty1.service
+ConditionPathExists=/dev/tty1
+# Never give up: a crash loop keeps retrying every few seconds.
+StartLimitIntervalSec=0
+
+[Service]
+Type=simple
+User=kiosk
+PAMName=poytaxt-kiosk
+WorkingDirectory=/home/kiosk
+Environment=WLR_LIBINPUT_NO_DEVICES=1
+EnvironmentFile=/etc/poytaxt-kiosk/kiosk.env
+ExecStart=/usr/bin/cage -d -- /usr/local/bin/poytaxt-kiosk-launch
+Restart=always
+RestartSec=3
+UtmpIdentifier=tty1
+UtmpMode=user
+TTYPath=/dev/tty1
+TTYReset=yes
+TTYVHangup=yes
+TTYVTDisallocate=yes
+StandardInput=tty-fail
+StandardOutput=journal
+StandardError=journal
+# The kiosk user gets no new privileges (no setuid helpers).
+NoNewPrivileges=yes
+
+[Install]
+WantedBy=graphical.target

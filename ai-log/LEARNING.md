@@ -421,3 +421,19 @@
 - **Tekshiruv savoli:** Nega qurilma hisobini darhol emas, minutiga bir marta va localStorage orqali yuboradi? `screen_stat_add()` ga ekran id si nega parametr qilib berilmaydi?
 - **Holat:** needs review
 
+## 2026-12-20 — Mustaqil review: "qurilma tokeni o'g'irlansa nima bo'ladi?"
+- **Faza / stage:** 4 (Stage 5, reliz oldidan)
+- **Qaror / vaziyat:** Releasedan oldin kodni yangi agent ko'rib chiqdi (unga xulosamiz emas, kod berildi). Kritik xato topilmadi, lekin ikki o'rta xato bor edi: (1) QR havolada umumiy limit (kiosk) manzil limitidan oldin tekshirilgani uchun bitta manzil butun kiosk limitini yeb qo'yardi; (2) ulangan qurilma istalgan reklamaga millionlab "ko'rsatish" yozishi mumkin edi. Tuzatish: avval tor limit (manzil), keyin umumiy; bazada qurilma faqat o'z pleylistidagi reklamani hisoblaydi va bir soatlik hisob jismonan mumkin bo'lgandan (har 3 s da bitta = 1200) oshmaydi.
+- **Nega:** Xavfsizlikda "kim kira oladi"dan tashqari "kirgan odam qancha zarar qila oladi" ham so'raladi. Token o'g'irlanishi mumkin (kiosk ommaviy joyda turadi), shuning uchun zarar chegarasi bazaning o'zida bo'lishi kerak.
+- **Muqobil:** QR havolani HMAC bilan imzolash — QR ochiq ekranda turadi, nusxa olingan havola baribir qayta ishlaydi; foydasi kam.
+- **Tekshiruv savoli:** Ikki limit `&&` bilan birlashtirilganda nega tor limit birinchi turishi kerak? Ekranni o'chirib-yoqish nega eski tokenlarni qaytarmasligi kerak?
+- **Holat:** needs review
+
+## 2026-12-20 — Kiosk qobig'i: "bloklash" emas, "yo'q qilish"
+- **Faza / stage:** 4 (Stage 5 B3)
+- **Qaror / vaziyat:** Kiosk Ubuntu 24.04 **Server** ustida: ish stoli umuman o'rnatilmaydi, systemd `cage` (bitta oynali kompozitor) ichida Chromium `--kiosk` ni ishga tushiradi. Ctrl+Alt+T va sozlamalar bloklanmaydi — ular yo'q. Chromium siyosati faqat ekran domenini ochadi; brauzer yiqilsa systemd 3 s da qayta ochadi, qotib qolsa watchdog, butun tizim qotsa apparat watchdog qayta yuklaydi.
+- **Nega:** Bloklash ro'yxati hech qachon to'liq bo'lmaydi (har yangilanishda yangi tugma chiqishi mumkin); o'rnatilmagan dastur ochilmaydi. Bu "hujum yuzasini kamaytirish" (attack surface reduction) deyiladi.
+- **Muqobil:** Ubuntu Desktop + GNOME sozlamalarini birma-bir o'chirish; Porteus Kiosk (tayyor, lekin sozlamasi bizning repoda emas, masofaviy boshqaruvi pullik); Tauri 2 qobig'i (periferiya yo'q, foydasi yo'q).
+- **Tekshiruv savoli:** Nega Chromium `--incognito` bilan ishga tushirilmaydi? `Restart=always` va watchdog timer qanday holatlarni alohida ushlaydi?
+- **Holat:** needs review
+

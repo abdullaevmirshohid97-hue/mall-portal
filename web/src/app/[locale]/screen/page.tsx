@@ -4,7 +4,7 @@ import { cookies } from "next/headers";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { notFound } from "next/navigation";
 import { connection } from "next/server";
-import { PairForm } from "@/components/screens/DeviceParts";
+import { DeviceGuard, PairForm } from "@/components/screens/DeviceParts";
 import { KioskFlow } from "@/components/screens/KioskFlow";
 import { ScreenPlayer } from "@/components/screens/Player";
 import { kioskStart } from "@/lib/kiosk";
@@ -22,7 +22,8 @@ export const metadata: Metadata = { robots: { index: false, follow: false }, ref
 
 export default function ScreenPage(props: PageProps<"/[locale]/screen">) {
   return (
-    <main className="relative isolate grid min-h-dvh flex-1 place-items-center bg-[#0f1115] p-8 text-center text-white">
+    <main className="relative isolate grid min-h-dvh flex-1 place-items-center bg-[#0f1115] p-8 text-center text-white select-none">
+      <DeviceGuard />
       <Suspense fallback={null}>
         <Body {...props} />
       </Suspense>

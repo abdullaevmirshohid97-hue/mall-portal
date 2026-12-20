@@ -1,0 +1,6 @@
+[Unit]
+Description=POYTAXT kiosk nightly browser restart (clears memory, picks up updates)
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/systemctl restart poytaxt-kiosk.service

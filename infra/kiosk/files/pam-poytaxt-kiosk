@@ -1,0 +1,6 @@
+# PAM stack for poytaxt-kiosk.service: a logind session on tty1 (seat access
+# for the screen, touch and input), no password prompt.
+auth     required pam_unix.so nullok
+account  required pam_unix.so
+session  required pam_unix.so
+session  required pam_systemd.so
