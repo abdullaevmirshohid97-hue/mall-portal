@@ -1,9 +1,8 @@
 ## Now
-Phase 4 (Build). Stage 7 (analytics, audit log, SEO, production stack) released as 0.7.0 on branch stage-7: R1 is complete as code, tested locally, not deployed.
-Next: the developer merges the R1 PR chain (#5 stage-5, #6 stage-6, stage-7) into main; the real server waits for #88; then R2 (Stage 8).
+Phase 4 (Build). R1 (0.7.0) is merged into main (PRs #5, #6, #7): complete as code, tested locally, not deployed.
+Next: the real server waits for the customer's answer #88; meanwhile R2 starts with Stage 8 (store payment connections) on branch stage-8.
 
 ## Open
-- [ ] Developer: merge the R1 PR chain into main (#5 → #6 → stage-7 PR)
 - [ ] Ask the customer #88 (server location / personal data in Uzbekistan), then deploy R1 by docs/DEPLOY.md and run scripts/smoke.sh with PROXY=1
 - [ ] On the real server: check X-Real-IP shows real client addresses; add an AAAA record only with Docker IPv6 enabled
 - [ ] Ask the customer #87 (analytics: which numbers the mall wants to see and share with tenants)
@@ -40,6 +39,7 @@ Next: the developer merges the R1 PR chain (#5 stage-5, #6 stage-6, stage-7) int
 - [ ] 6. Reflect: PORTFOLIO.md, ai-log/PROGRESS.md
 
 ## Done
+- [x] R1 merged into main: PR #5 (stage-5), #6 (stage-6), #7 (stage-7), CI green on each (0.7.0)
 - [x] Release 0.7.0: analytics (sources, stores, searches), audit log page with chain check, robots/sitemap/JSON-LD and mall channels, production stack (Docker, Caddy, encrypted backups, restore drill), smoke test (0.7.0)
 - [x] Independent review of Stage 7: 0 critical, 2 high + 3 medium + 4 low fixed (secrets per container, safe backup pruning, term cap table, IPv6 /64, HSTS, audit redaction, verify limit) (0.7.0)
 - [x] Independent review of Stage 6: 0 critical/high, 1 medium + 5 low fixed (proxy rule committed, private-chat tenant commands, linked id shown, claim upsert, body cap, global limit) (0.6.0)
