@@ -460,3 +460,11 @@
 - **Muqobil:** Next ning `robots.ts`/`sitemap.ts` fayllari (oddiyroq, lekin hamma host uchun bitta javob va build paytida qotadi).
 - **Tekshiruv savoli:** Nega admin.<domen>/robots.txt `Disallow: /` qaytaradi, axir admin baribir parol bilan himoyalangan? JSON-LD da nega `<` belgisi `\u003c` ga almashtiriladi?
 - **Holat:** needs review
+
+## 2026-12-20 — Deploy rejasi: "yozib qo'yish" emas, "lokal sinab ko'rish"
+- **Faza / stage:** 4 (Stage 7 D)
+- **Qaror / vaziyat:** Server yo'q, lekin deploy qismlari lokal ishga tushirib tekshirildi: Docker image (standalone Next), Caddy (HTTPS proxy), zaxira (`pg_dump` + `age` shifrlash) va tiklash mashqi (`restore-check.sh`).
+- **Nega:** Hech kim ishga tushirib ko'rmagan yo'riqnoma — taxmin. Zaxira ochiq kalit bilan shifrlanadi: serverda faqat ochiq kalit, shaxsiy kalit oflayn — server o'g'irlansa ham zaxiralar ochilmaydi. "Tiklab ko'rilmagan zaxira — zaxira emas": oyiga bir marta tiklash mashqi. Docker ochiq portlarni `ufw` dan chetlab o'tadi, shuning uchun baza umuman port ochmaydi va internetga chiqmaydigan ichki tarmoqda turadi.
+- **Muqobil:** nginx + certbot; shifrsiz zaxira; boshqariladigan (managed) baza.
+- **Tekshiruv savoli:** Nega serverda zaxiraning shaxsiy kaliti saqlanmaydi? Migratsiyani nega web konteyner ishga tushganda emas, alohida `tools` bilan yuritamiz?
+- **Holat:** needs review

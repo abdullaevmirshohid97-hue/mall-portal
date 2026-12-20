@@ -7,6 +7,9 @@ const withNextIntl = createNextIntlPlugin("./src/i18n/request.ts");
 const nextConfig: NextConfig = {
   // One version source: the repo-root VERSION file, inlined at dev start / build.
   env: { APP_VERSION: readAppVersion() },
+  // The Docker image (web/Dockerfile) builds a standalone server: only the files
+  // the app needs, no dev dependencies. Local `npm run build/start` stays as it was.
+  ...(process.env.NEXT_OUTPUT === "standalone" ? { output: "standalone" as const } : {}),
   cacheComponents: true,
   partialPrefetching: true,
   // Product photos go through app/api/cabinet/products/[id]/images (auth first,

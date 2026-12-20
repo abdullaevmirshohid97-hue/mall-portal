@@ -97,9 +97,9 @@ Taklif qilingan jadvallar (R1): `screens` (nom, tur, zona/qavat, holat, oxirgi a
 | Telegram bot | Python 3.12, `aiogram` 3, webhook | Dasturchi Python tanladi; async, faol hamjamiyat | python-telegram-bot | decisions 2026-12-13 (kutubxona **TAKLIF**) |
 | Media | Rasm fayllari VPS volume da, `sharp` bilan siqish (WebP, o'lchamlar), saqlash interfeysi orqali | Pilot uchun oddiy; keyin S3-mos saqlashga ko'chirish oson | Darhol S3-mos (MinIO / bulut) | **TAKLIF** |
 | Xarita | Bazadagi poligonlardan SVG chizish; muharrir — brauzerda SVG ustida o'z komponent | Qavat va zona — ma'lumot (decisions 2026-12-14) | Indoor-map SaaS | decisions 2026-12-14 (kutubxona RESEARCH 2-qismda) |
-| Analitika | O'z `events` jadvali (server tomonda yoziladi) | QR va kanal bo'yicha aniq hisob, shaxsiy ma'lumot bizda | Google Analytics (QR atributsiyasi qiyin) | tasdiqlandi (#34) |
+| Analitika | O'z `events` jadvali (server tomonda yoziladi) | QR va kanal bo'yicha aniq hisob, shaxsiy ma'lumot bizda | Google Analytics (QR atributsiyasi qiyin) | tasdiqlandi (#34); Stage 7 A da `events` o'rniga soatlik `site_stats`, shaxsiy ma'lumotsiz (decisions 2026-12-20) |
 | To'lov (R2) | Provayder adapteri: Payme Merchant API, Click Shop API | Har do'kon o'z kalitlari bilan | Agregator + split | decisions 2026-12-14 |
-| Hosting | Alohida server (VPS) faqat mall portal uchun; bitta Docker Compose stack, Caddy | Boshqa loyiha bilan resurs va nosozlik bo'lishmaydi | Boshqa loyiha bilan umumiy VPS | decisions 2026-12-14 (#35) |
+| Hosting | Alohida server (VPS) faqat mall portal uchun; bitta Docker Compose stack, Caddy | Boshqa loyiha bilan resurs va nosozlik bo'lishmaydi | Boshqa loyiha bilan umumiy VPS | decisions 2026-12-14 (#35); Stage 7 D: `infra/prod` (compose, Caddyfile, zaxira), `web/Dockerfile` — server hali yo'q |
 | Monitoring | `/health`, tashqi uptime tekshiruvi, xatolar logi; Sentry (ixtiyoriy) | 99.5% maqsadini kuzatish | — | **TAKLIF** |
 
 ## 3. Ma'lumotlar modeli

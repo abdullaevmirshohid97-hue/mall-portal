@@ -104,7 +104,7 @@ Talab qaysi F-raqamdan kelgani qavsda (`docs/PRD.md` v0.4).
 **Maqsad:** R1 serverda ishlaydi, orqaga qaytarish (rollback) yozilgan.
 - **A.** Hodisalar va hisobotlar: qidiruv, kartochka, aloqa bosish; kun/hafta/oy (F12). ✅ 2026-12-20: `site_stats` (soatlik, shaxsiy ma'lumotsiz), `/api/e` beacon, bot hodisalari, admin "Analitika" (7/30/90 kun; kun/hafta/oy; manbalar, do'konlar, qidiruvlar, topilmaganlar), "analytics" bo'limi rollarda.
 - **B.** Audit jurnali (F11); tashqi kanallar, sitemap, SEO (F28). ✅ audit jurnali 2026-12-20: admin "Audit jurnali" (faqat superadmin; filtrlar, sahifalash, xesh zanjirini tekshirish). ✅ SEO va kanallar 2026-12-20: host bo'yicha `robots.txt`, `sitemap.xml` (3 til, hreflang), do'kon sahifasida canonical, Open Graph va JSON-LD, footerda markaz kanallari (`MALL_*_URL`).
-- **C.** Deploy alohida serverga: firewall, resurs limitlari, nomli volume lar (S27); `docs/DEPLOY.md` (rollback bilan), `/health` tekshiruvi.
+- **C.** Deploy alohida serverga: firewall, resurs limitlari, nomli volume lar (S27); `docs/DEPLOY.md` (rollback bilan), `/health` tekshiruvi. ✅ 2026-12-20 (serversiz, lokal sinov bilan): `web/Dockerfile`, `infra/prod` (compose, Caddyfile, zaxira va tiklash mashqi), `docs/DEPLOY.md` to'liq (server tayyorlash, birinchi ishga tushirish, reliz, rollback, zaxira, monitoring). Haqiqiy server — #88 hal bo'lgach.
 - **D.** Smoke test, README skrinshotlar, R1 ni buyurtmachiga ko'rsatish.
 
 **Tayyor deb hisoblanadi:**

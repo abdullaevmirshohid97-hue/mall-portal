@@ -5,3 +5,5 @@
 scripts/git-hooks/* text eol=lf
 # Kiosk shell files are copied onto Ubuntu as they are: keep LF
 infra/kiosk/files/* text eol=lf
+infra/prod/** text eol=lf
+infra/postgres/** text eol=lf

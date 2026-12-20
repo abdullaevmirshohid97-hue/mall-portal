@@ -1,0 +1,132 @@
+# POYTAXT production stack (Stage 7 D; S27). Not deployed yet: docs/DEPLOY.md
+# says how. One server, one compose project. From infra/prod/:
+#   docker compose --env-file .env up -d
+# Networks: "edge" reaches the internet (proxy, web, bot); "data" is internal
+# (no internet, no published ports): only web, the tools job and backups reach
+# the database. Only the proxy publishes ports (80, 443).
+name: poytaxt
+
+services:
+  proxy:
+    image: caddy:2.10-alpine
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"
+    environment:
+      DOMAIN: ${DOMAIN:?set DOMAIN in infra/prod/.env}
+      ACME_EMAIL: ${ACME_EMAIL:?set ACME_EMAIL in infra/prod/.env}
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    networks: [edge]
+    depends_on:
+      web:
+        condition: service_healthy
+    deploy:
+      resources:
+        limits: { cpus: "0.50", memory: 256m }
+
+  web:
+    image: poytaxt-web:${TAG:?set TAG (the release, e.g. 0.7.0) in infra/prod/.env}
+    restart: unless-stopped
+    env_file: web.env
+    environment:
+      MEDIA_ROOT: /data/media
+      AUTH_IP_HEADER: x-real-ip
+    volumes:
+      - media:/data/media
+    networks: [edge, data]
+    depends_on:
+      db:
+        condition: service_healthy
+    deploy:
+      resources:
+        limits: { cpus: "1.50", memory: 1536m }
+
+  bot:
+    image: poytaxt-bot:${TAG}
+    restart: unless-stopped
+    env_file: bot.env
+    environment:
+      WEB_INTERNAL_URL: http://web:3000
+    networks: [edge]
+    depends_on:
+      web:
+        condition: service_healthy
+    deploy:
+      resources:
+        limits: { cpus: "0.25", memory: 192m }
+
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_DB: mall
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in infra/prod/.env}
+      DB_MIGRATOR_PASSWORD: ${DB_MIGRATOR_PASSWORD:?set DB_MIGRATOR_PASSWORD in infra/prod/.env}
+      DB_APP_PASSWORD: ${DB_APP_PASSWORD:?set DB_APP_PASSWORD in infra/prod/.env}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ../postgres/init:/docker-entrypoint-initdb.d:ro
+    networks: [data]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d mall"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+    deploy:
+      resources:
+        limits: { cpus: "1.00", memory: 1g }
+
+  # One-off jobs, not a service: migrations before every release, the first superadmin.
+  #   docker compose --env-file .env run --rm tools                       (prisma migrate deploy)
+  #   docker compose --env-file .env run --rm tools npm run staff:create -- --email <e> --name "<n>" --role superadmin
+  tools:
+    image: poytaxt-web-tools:${TAG}
+    profiles: [tools]
+    env_file: web.env
+    networks: [data]
+    depends_on:
+      db:
+        condition: service_healthy
+
+  # Encrypted nightly backups of the database and the media files (S17, S25).
+  backup:
+    image: poytaxt-backup:${TAG}
+    build: ./backup
+    restart: unless-stopped
+    environment:
+      PGHOST: db
+      PGUSER: postgres
+      PGDATABASE: mall
+      PGPASSWORD: ${POSTGRES_PASSWORD}
+      AGE_RECIPIENT: ${BACKUP_AGE_RECIPIENT:?set BACKUP_AGE_RECIPIENT (an age public key) in infra/prod/.env}
+      BACKUP_AT: ${BACKUP_AT:-03:30}
+      KEEP_DAYS: ${BACKUP_KEEP_DAYS:-14}
+      TZ: Asia/Tashkent
+    volumes:
+      - backups:/backups
+      - media:/data/media:ro
+    networks: [data]
+    depends_on:
+      db:
+        condition: service_healthy
+    deploy:
+      resources:
+        limits: { cpus: "0.50", memory: 256m }
+
+networks:
+  edge: {}
+  data:
+    internal: true
+
+volumes:
+  pgdata:
+  media:
+  backups:
+  caddy_data:
+  caddy_config:
