@@ -9,7 +9,7 @@ import "server-only";
 // CHECK refuses the use past the limit, so two tills cannot both take the last one.
 import { Prisma } from "@/generated/prisma/client";
 import type { FieldErrors } from "@/lib/catalog";
-import { canCatalog } from "@/lib/permissions";
+import { canPromotions } from "@/lib/permissions";
 import { codeState, discountFor, normalizeCode, parsePromoCodeInput, type CodeState, type PromoKind } from "@/lib/promo-codes";
 import type { Actor } from "./catalog";
 import { withDbContext, withPublicDb } from "./db";
@@ -231,7 +231,7 @@ export type AdminCode = CodeRecord & { storeName: unknown | null; discountTotal:
 
 /** Every code with the store name and the discount given so far. Null = not allowed. */
 export async function listAllCodes(a: Actor, now = new Date()): Promise<AdminCode[] | null> {
-  if (!canCatalog(a.access, "view")) return null;
+  if (!canPromotions(a.access, "view")) return null;
   return withDbContext(staffCtx(a), async (tx) => {
     const rows = await tx.promoCode.findMany({ select: codeSelect, orderBy: { createdAt: "desc" }, take: 500 });
     const ids = [...new Set(rows.map((r) => r.storeId).filter((s): s is string => Boolean(s)))];
@@ -247,7 +247,7 @@ export async function listAllCodes(a: Actor, now = new Date()): Promise<AdminCod
 
 /** A mall code: valid in every store (a store still needs its switch on to accept it). */
 export async function createMallCode(a: Actor, raw: unknown, now = new Date()): Promise<CodeResult> {
-  if (!canCatalog(a.access, "edit")) return FORBIDDEN;
+  if (!canPromotions(a.access, "edit")) return FORBIDDEN;
   const parsed = parsePromoCodeInput(raw, now);
   if (!parsed.ok) return fail(parsed.errors);
   const v = parsed.value;
@@ -269,7 +269,7 @@ export async function createMallCode(a: Actor, raw: unknown, now = new Date()): 
 
 /** The mall switches any code off (a leaked code, a mistake) or on again. */
 export async function setCodeActive(a: Actor, id: unknown, active: boolean): Promise<CodeResult> {
-  if (!canCatalog(a.access, "edit")) return FORBIDDEN;
+  if (!canPromotions(a.access, "edit")) return FORBIDDEN;
   if (!isId(id)) return NOT_FOUND;
   return withDbContext(staffCtx(a), async (tx) => {
     const c = await tx.promoCode.findUnique({ where: { id }, select: { active: true, storeId: true } });
@@ -281,7 +281,7 @@ export async function setCodeActive(a: Actor, id: unknown, active: boolean): Pro
 }
 
 export async function listMallPromotionOptions(a: Actor) {
-  if (!canCatalog(a.access, "view")) return [];
+  if (!canPromotions(a.access, "view")) return [];
   return withDbContext(staffCtx(a), (tx) =>
     tx.promotion.findMany({ where: { storeId: null, endsAt: { gt: new Date() } }, select: { id: true, title: true }, orderBy: { endsAt: "asc" } }),
   );

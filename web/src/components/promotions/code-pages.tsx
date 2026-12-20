@@ -2,7 +2,7 @@
 // latest uses) and the mall admin (all codes, mall codes, discount given).
 import { getTranslations } from "next-intl/server";
 import { pickText, type LocalizedText } from "@/lib/catalog";
-import { canCatalog } from "@/lib/permissions";
+import { canPromotions } from "@/lib/permissions";
 import { formatDiscount, type CodeState } from "@/lib/promo-codes";
 import { lastDay, tashkentDay } from "@/lib/promotions";
 import { HTML_LANG, type Locale } from "@/lib/routing";
@@ -126,7 +126,7 @@ export async function AdminCodesBody({ locale }: { locale: Locale }) {
   const c = await getTranslations("catalog");
   const list = await codes.listAllCodes(actor);
   if (!list) return <p className="mx-auto max-w-6xl px-6 py-10">{c("errors.forbidden")}</p>;
-  const canEdit = canCatalog(access, "edit");
+  const canEdit = canPromotions(access, "edit");
   const promos = canEdit ? await codes.listMallPromotionOptions(actor) : [];
   const given = list.reduce((s, r) => s + r.discountTotal, 0);
   const used = list.reduce((s, r) => s + r.uses, 0);

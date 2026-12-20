@@ -151,6 +151,12 @@ export async function acceptInvitation(token: unknown, first: unknown, second: u
   const pw = parseNewPassword(first, second);
   if (!pw.ok) return fail(pw.errors);
   const tokenHash = hashLinkToken(token);
+  // Cheap check first: a made-up or used link must not cost a slow password hash
+  // (otherwise random tokens become a CPU-burning request). Re-checked under the lock below.
+  const early = await withPublicDb((tx) => tx.invitation.findUnique({ where: { tokenHash }, select: { expiresAt: true, acceptedAt: true, revokedAt: true } }));
+  if (!early) return fail({ _form: "inviteInvalid" });
+  const earlyState = inviteState(early, now);
+  if (earlyState !== "open") return fail({ _form: earlyState === "expired" ? "inviteExpired" : "inviteUsed" });
   const credential = await hashPassword(pw.value); // slow on purpose: outside the transaction
   const userId = randomUUID();
   try {

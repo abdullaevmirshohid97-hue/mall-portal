@@ -6,7 +6,7 @@ import { notFound } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 import { pickText, type LocalizedText } from "@/lib/catalog";
 import { imageUrl, pickWidth, srcSet } from "@/lib/images";
-import { canCatalog, canReview } from "@/lib/permissions";
+import { canPromotions, canReview } from "@/lib/permissions";
 import { BANNER_SIZES, daysLeft, lastDay, promotionPhase, tashkentDay, type PromotionPhase } from "@/lib/promotions";
 import { HTML_LANG, type Locale } from "@/lib/routing";
 import * as promos from "@/server/promotions";
@@ -223,7 +223,7 @@ export async function AdminPromotionsBody({ locale, tab: rawTab }: { locale: Loc
       <PageHead
         title={t("adminTitle")}
         action={
-          canCatalog(access, "edit") ? (
+          canPromotions(access, "edit") ? (
             <Link href={`/${locale}/promotions/new`} className="btn btn-primary">
               + {t("newCampaign")}
             </Link>
@@ -268,13 +268,13 @@ export async function AdminPromotionEditBody({ locale, id, created }: { locale: 
   const t = await getTranslations("promotions");
   const c = await getTranslations("catalog");
   const isNew = id === "new";
-  if (isNew && !canCatalog(access, "edit")) notFound();
+  if (isNew && !canPromotions(access, "edit")) notFound();
   const p = isNew ? null : await promos.getPromotion(actor, id);
   if (!isNew && !p) notFound();
 
   // A store's promotion is the store's text: the mall reads it, reviews it or hides it.
   if (p && p.storeId) {
-    const canHide = (canReview(access) || canCatalog(access, "edit")) && p.status !== "hidden";
+    const canHide = (canReview(access) || canPromotions(access, "edit")) && p.status !== "hidden";
     return (
       <section className="mx-auto max-w-5xl px-6 py-10">
         <Link href={`/${locale}/promotions`} className="text-sm font-semibold text-ink-3 hover:text-ink">
@@ -314,7 +314,7 @@ export async function AdminPromotionEditBody({ locale, id, created }: { locale: 
 
   const options = await promos.listCampaignProductOptions(actor);
   const products: ProductOption[] = options.map((o) => ({ id: o.id, label: pickText(o.name, locale), hint: `${formatUzs(o.salePriceUzs ?? o.priceUzs)} so'm` }));
-  const canEdit = canCatalog(access, "edit");
+  const canEdit = canPromotions(access, "edit");
   return (
     <section className="mx-auto max-w-5xl px-6 py-10">
       <Link href={`/${locale}/promotions`} className="text-sm font-semibold text-ink-3 hover:text-ink">
@@ -334,7 +334,7 @@ export async function AdminPromotionEditBody({ locale, id, created }: { locale: 
               id={p.id}
               locale={locale}
               hide={canEdit ? hidePromotionAction : undefined}
-              remove={canCatalog(access, "delete") ? deleteMallPromotionAction : undefined}
+              remove={canPromotions(access, "delete") ? deleteMallPromotionAction : undefined}
               canHide={p.status !== "hidden"}
             />
           </aside>

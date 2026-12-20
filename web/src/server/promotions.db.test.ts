@@ -240,4 +240,25 @@ describe("promotions: mall campaigns", () => {
     expect(await liveIds()).not.toContain(id);
     expect(await hidePromotion(boss, randomUUID())).toEqual({ ok: false, errors: { _form: "notFound" } });
   });
+
+  it("a promotion the mall hid stays hidden: even a trusted store only sends it to review", async () => {
+    const res = await saveStorePromotion(t, null, form("Yolg'on"), "published");
+    const id = res.ok ? res.id : "";
+    await hidePromotion(editor, id);
+    // The app sends it to the mall instead of publishing...
+    expect(await saveStorePromotion(t, id, form("Yolg'on"), "published")).toMatchObject({ ok: true, status: "pending" });
+    expect(await liveIds()).not.toContain(id);
+    // ...and the database refuses a direct publish or clearing the flag.
+    const store = { userId: t.userId, storeIds: [storeT], isMallStaff: false };
+    await expect(withDbContext(store, (tx) => tx.promotion.update({ where: { id }, data: { status: "published" } }))).rejects.toThrow(/needs mall review/);
+    await expect(withDbContext(store, (tx) => tx.promotion.update({ where: { id }, data: { hiddenByMall: false } }))).rejects.toThrow(/only the mall/);
+    // The mall approves: live again, and the flag is gone.
+    expect(await approvePromotion(editor, id)).toMatchObject({ ok: true, status: "published" });
+    expect(await liveIds()).toContain(id);
+  });
+
+  it("promotions are a section of their own: catalog edit alone does not run mall campaigns", async () => {
+    const catalogOnly = { userId: users.editor, access: accessFor("staff", { catalog: "edit", moderation: "none", map: "none", promotions: "view" }) };
+    expect(await saveMallPromotion(catalogOnly, null, form("Kampaniya"), "published")).toEqual({ ok: false, errors: { _form: "forbidden" } });
+  });
 });

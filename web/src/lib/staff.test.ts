@@ -7,7 +7,7 @@ describe("parseRoleInput", () => {
   it("accepts a full role; a missing section means 'none'", () => {
     expect(parseRoleInput({ name, sections: { catalog: "view", map: "edit" } })).toEqual({
       ok: true,
-      value: { name, sections: { catalog: "view", moderation: "none", map: "edit" } },
+      value: { name, sections: { catalog: "view", moderation: "none", map: "edit", promotions: "none" } },
     });
   });
 

@@ -373,3 +373,11 @@
 - **Tekshiruv savoli:** Nega skanerni xarita sahifasi ochilganda emas, `/q/` redirectda hisoblaymiz?
 - **Holat:** needs review
 
+## 2026-12-20 — Mustaqil review nima uchun kerak
+- **Faza / stage:** 4 (Stage 4, reliz oldidan)
+- **Qaror / vaziyat:** Kodni yozgan sessiya emas, alohida agent diffni o'qidi (xulosani emas, kodni berdik). 9 ta topilma: masalan, QR skanerni IP bo'yicha sanash savdo markazi Wi-Fi da hamma odamni bitta deb sanardi; `SET app.promo_redeeming='on'` ni har qanday sessiya yoza oladi, demak u ruxsat emas.
+- **Nega:** Kod muallifi o'z taxminlarini ko'rmaydi ("IP = bitta odam", "GUC = bizning bayroq"). Testlar ham shu taxminlar bilan yozilgan, shuning uchun ular o'tadi. Yangi ko'z boshqa savol beradi.
+- **Muqobil:** Faqat testlarga ishonish (taxminlarni tekshirmaydi) yoki inson review (eng yaxshisi, lekin hozir dasturchi yolg'iz).
+- **Tekshiruv savoli:** Nega `current_setting('app.promo_redeeming')` ni tekshirish xavfsizlik uchun yetarli emas edi?
+- **Holat:** needs review
+

@@ -742,12 +742,14 @@
     "section": {
       "catalog": "Do'konlar va kategoriyalar",
       "moderation": "Moderatsiya (tovar va rasmlarni tekshirish)",
-      "map": "Xarita muharriri"
+      "map": "Xarita muharriri va QR nuqtalar",
+      "promotions": "Aksiyalar va promokodlar (markaz kampaniyalari)"
     },
     "sectionShort": {
       "catalog": "Katalog",
       "moderation": "Moderatsiya",
-      "map": "Xarita"
+      "map": "Xarita",
+      "promotions": "Aksiyalar"
     },
     "level": {
       "none": "Yo'q",

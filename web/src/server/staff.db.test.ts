@@ -47,14 +47,14 @@ describe("roles", () => {
     expect(res.ok).toBe(true);
     if (!res.ok) return;
     created.push(res.id);
-    expect((await getRole(boss, res.id))?.sections).toEqual({ catalog: "view", moderation: "none", map: "edit" });
+    expect((await getRole(boss, res.id))?.sections).toEqual({ catalog: "view", moderation: "none", map: "edit", promotions: "none" });
 
     expect(await updateRole(boss, res.id, { name, sections: { catalog: "edit", moderation: "bogus" } })).toEqual({
       ok: false,
       errors: { "sections.moderation": "invalid" },
     });
     expect((await updateRole(boss, res.id, { name, sections: { catalog: "edit" } })).ok).toBe(true);
-    expect((await getRole(boss, res.id))?.sections).toEqual({ catalog: "edit", moderation: "none", map: "none" });
+    expect((await getRole(boss, res.id))?.sections).toEqual({ catalog: "edit", moderation: "none", map: "none", promotions: "none" });
 
     const { rows } = await owner.query(`SELECT action FROM audit_log WHERE entity_id = $1 ORDER BY id`, [res.id]);
     expect(rows.map((r) => r.action)).toEqual(["role.create", "role.update"]);

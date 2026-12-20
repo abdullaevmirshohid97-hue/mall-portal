@@ -11,7 +11,7 @@ import { randomUUID } from "node:crypto";
 import { Prisma } from "@/generated/prisma/client";
 import type { FieldErrors, LocalizedText } from "@/lib/catalog";
 import { nextStatus, parseReviewNote, type ReviewStatus } from "@/lib/moderation";
-import { canCatalog, canReview } from "@/lib/permissions";
+import { canPromotions, canReview } from "@/lib/permissions";
 import { parsePromotionInput, type PromotionInput } from "@/lib/promotions";
 import type { Actor } from "./catalog";
 import { withDbContext, withPublicDb } from "./db";
@@ -192,8 +192,9 @@ export async function saveStorePromotion(a: PromoActor, id: unknown, raw: unknow
       }
       const locked = await tx.$queryRaw<{ id: string }[]>`SELECT id FROM promotions WHERE id = ${id}::uuid AND store_id = ${a.storeId}::uuid FOR UPDATE`;
       if (!locked.length) return NOT_FOUND;
-      const before = await tx.promotion.findUniqueOrThrow({ where: { id }, select: promotionSelect });
-      const status = nextStatus({ requested, before: before.status as ReviewStatus, requiresReview: a.requiresReview, changed: changed(before, v) });
+      const before = await tx.promotion.findUniqueOrThrow({ where: { id }, select: { ...promotionSelect, hiddenByMall: true } });
+      // Hidden by the mall: publishing again goes through the mall's review, even for a trusted store.
+      const status = nextStatus({ requested, before: before.status as ReviewStatus, requiresReview: a.requiresReview || before.hiddenByMall, changed: changed(before, v) });
       const after = { title: json(v.title), terms: json(v.terms), startsAt: v.startsAt, endsAt: v.endsAt, status, reviewNote: null };
       await tx.promotion.update({ where: { id }, data: after, select: { id: true } });
       await replaceProducts(tx, id, v.productIds);
@@ -255,7 +256,7 @@ export type BannerOwner = { kind: "store"; a: PromoActor } | { kind: "mall"; a: 
  * promotion under review sends it back to the mall (the guard insists).
  */
 export async function setPromotionBanner(owner: BannerOwner, id: unknown, file: Buffer | Blob | unknown): Promise<PromotionResult> {
-  if (owner.kind === "store" ? !owner.a.canPromote : !canCatalog(owner.a.access, "edit")) return FORBIDDEN;
+  if (owner.kind === "store" ? !owner.a.canPromote : !canPromotions(owner.a.access, "edit")) return FORBIDDEN;
   if (!isId(id)) return NOT_FOUND;
   let buffer: Buffer;
   if (Buffer.isBuffer(file)) buffer = file;
@@ -329,7 +330,7 @@ async function withStores(tx: Tx, rows: Row[]): Promise<AdminPromotion[]> {
 
 /** Every promotion, newest end first. Null = not allowed. */
 export async function listPromotions(a: Actor, limit = 300): Promise<AdminPromotion[] | null> {
-  if (!canCatalog(a.access, "view")) return null;
+  if (!canPromotions(a.access, "view")) return null;
   return withDbContext(staffCtx(a), async (tx) => {
     const rows = await tx.promotion.findMany({ select: promotionSelect, orderBy: [{ endsAt: "desc" }, { createdAt: "desc" }], take: limit });
     return withStores(tx, rows);
@@ -337,7 +338,7 @@ export async function listPromotions(a: Actor, limit = 300): Promise<AdminPromot
 }
 
 export async function getPromotion(a: Actor, id: unknown): Promise<AdminPromotion | null> {
-  if (!canCatalog(a.access, "view") || !isId(id)) return null;
+  if (!canPromotions(a.access, "view") || !isId(id)) return null;
   return withDbContext(staffCtx(a), async (tx) => {
     const row = await tx.promotion.findUnique({ where: { id }, select: promotionSelect });
     return row ? (await withStores(tx, [row]))[0] : null;
@@ -346,7 +347,7 @@ export async function getPromotion(a: Actor, id: unknown): Promise<AdminPromotio
 
 /** Published products of published stores, for a mall campaign. */
 export async function listCampaignProductOptions(a: Actor) {
-  if (!canCatalog(a.access, "view")) return [];
+  if (!canPromotions(a.access, "view")) return [];
   return withDbContext(staffCtx(a), async (tx) => {
     const rows = await tx.product.findMany({
       where: { status: "published", store: { status: "published" } },
@@ -360,7 +361,7 @@ export async function listCampaignProductOptions(a: Actor) {
 
 /** A mall campaign (no store): created and changed by staff with catalog "edit"; no review needed. */
 export async function saveMallPromotion(a: Actor, id: unknown, raw: unknown, requestedRaw: unknown, now = new Date()): Promise<PromotionResult> {
-  if (!canCatalog(a.access, "edit")) return FORBIDDEN;
+  if (!canPromotions(a.access, "edit")) return FORBIDDEN;
   if (id !== null && !isId(id)) return NOT_FOUND;
   const parsed = parsePromotionInput(raw, now);
   if (!parsed.ok) return fail(parsed.errors);
@@ -392,20 +393,22 @@ export async function saveMallPromotion(a: Actor, id: unknown, raw: unknown, req
 
 /** The mall takes any promotion off the site (a store's too, e.g. misleading terms). */
 export async function hidePromotion(a: Actor, id: unknown): Promise<PromotionResult> {
-  if (!canReview(a.access) && !canCatalog(a.access, "edit")) return FORBIDDEN;
+  if (!canReview(a.access) && !canPromotions(a.access, "edit")) return FORBIDDEN;
   if (!isId(id)) return NOT_FOUND;
   return withDbContext(staffCtx(a), async (tx) => {
     const p = await tx.promotion.findUnique({ where: { id }, select: { status: true, storeId: true } });
     if (!p) return NOT_FOUND;
-    await tx.promotion.update({ where: { id }, data: { status: "hidden" }, select: { id: true } });
-    await audit(tx, a.userId, p.storeId, "promotion.hide", id, { status: p.status }, { status: "hidden" });
+    // A store promotion hidden by the mall stays off until the mall approves it again.
+    const data = { status: "hidden" as const, hiddenByMall: p.storeId !== null };
+    await tx.promotion.update({ where: { id }, data, select: { id: true } });
+    await audit(tx, a.userId, p.storeId, "promotion.hide", id, { status: p.status }, data);
     return { ok: true as const, id, status: "hidden" as const };
   });
 }
 
 /** Mall campaigns only; a store deletes its own promotions in the cabinet. Superadmin, like other deletes. */
 export async function deleteMallPromotion(a: Actor, id: unknown): Promise<PromotionResult> {
-  if (!canCatalog(a.access, "delete")) return FORBIDDEN;
+  if (!canPromotions(a.access, "delete")) return FORBIDDEN;
   if (!isId(id)) return NOT_FOUND;
   const row = await withDbContext(staffCtx(a), async (tx) => {
     const p = await tx.promotion.findFirst({ where: { id, storeId: null }, select: { ...promotionSelect, bannerFormat: true } });
@@ -447,7 +450,7 @@ async function decide(a: Actor, id: unknown, seen: unknown, decision: "approve" 
     const p = await tx.promotion.findUniqueOrThrow({ where: { id }, select: { status: true, storeId: true, reviewNote: true, updatedAt: true } });
     if (p.status !== "pending") return fail({ _form: "notPending" });
     if (typeof seen === "string" && seen !== p.updatedAt.toISOString()) return fail({ _form: "reviewChanged" });
-    const after = decision === "approve" ? { status: "published" as const, reviewNote: null } : { status: "draft" as const, reviewNote: note! };
+    const after = decision === "approve" ? { status: "published" as const, reviewNote: null, hiddenByMall: false } : { status: "draft" as const, reviewNote: note! };
     await tx.promotion.update({ where: { id }, data: after, select: { id: true } });
     await audit(
       tx,

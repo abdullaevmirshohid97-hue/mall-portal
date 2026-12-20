@@ -107,6 +107,13 @@ describe("promo codes: store", () => {
     await expect(
       withDbContext({ userId: a.userId, storeIds: [storeA], isMallStaff: false }, (tx) => tx.promoRedemption.updateMany({ where: { id: r.ok ? r.id : "" }, data: { discountUzs: 0 } })),
     ).rejects.toThrow(/is a record/);
+    // The redemption flag is an ordinary setting: setting it by hand does not open the counter.
+    await expect(
+      withDbContext({ userId: a.userId, storeIds: [storeA], isMallStaff: false }, async (tx) => {
+        await tx.$executeRaw`SELECT set_config('app.promo_redeeming', 'on', true)`;
+        return tx.promoCode.updateMany({ where: { code: `HAND${run}` }, data: { uses: 0 } });
+      }),
+    ).rejects.toThrow(/uses change only with a redemption/);
   });
 
   it("links to the store's own promotion and shows on its page", async () => {
@@ -115,6 +122,11 @@ describe("promo codes: store", () => {
     expect(await createStoreCode(b, form(`lnk${run}`, { promotionId: pid }))).toEqual({ ok: false, errors: { promotionId: "invalid" } });
     expect((await createStoreCode(a, form(`lnk${run}`, { promotionId: pid }))).ok).toBe(true);
     expect((await codesForPromotion(pid)).map((c) => c.code)).toEqual([`LNK${run}`]);
+    // The database also refuses another store's promotion (not only the app).
+    await owner.query("SELECT set_config('app.is_mall_staff', 'true', false)");
+    await expect(
+      owner.query("INSERT INTO promo_codes (store_id, promotion_id, code, kind, value, starts_at, ends_at) VALUES ($1, $2, $3, 'percent', 10, now(), now() + interval '1 day')", [storeB, pid, `XLNK${run}`]),
+    ).rejects.toThrow(/belongs to someone else/);
   });
 });
 

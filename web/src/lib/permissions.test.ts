@@ -7,6 +7,7 @@ import {
   canCatalog,
   canManageStaff,
   canMap,
+  canPromotions,
   canReview,
   hasAnySection,
   parseSections,
@@ -22,8 +23,15 @@ describe("accessFor", () => {
   });
 
   it("reads a staff member's rights from the role only", () => {
-    expect(editor.sections).toEqual({ catalog: "edit", moderation: "edit", map: "edit" });
+    expect(editor.sections).toEqual({ catalog: "edit", moderation: "edit", map: "edit", promotions: "edit" });
     expect(editor.superadmin).toBe(false);
+  });
+
+  it("promotions are their own section: a catalog editor without it cannot make mall codes", () => {
+    const catalogOnly = accessFor("staff", { catalog: "edit", promotions: "view" });
+    expect(canPromotions(catalogOnly, "view")).toBe(true);
+    expect(canPromotions(catalogOnly, "edit")).toBe(false);
+    expect(canPromotions(editor, "delete")).toBe(false);
   });
 
   it("gives tenants, unknown kinds and missing sessions nothing, even with sections", () => {
@@ -39,9 +47,10 @@ describe("parseSections", () => {
       catalog: "edit",
       moderation: "none",
       map: "none",
+      promotions: "none",
     });
-    expect(parseSections(null)).toEqual({ catalog: "none", moderation: "none", map: "none" });
-    expect(parseSections(["edit"])).toEqual({ catalog: "none", moderation: "none", map: "none" });
+    expect(parseSections(null)).toEqual({ catalog: "none", moderation: "none", map: "none", promotions: "none" });
+    expect(parseSections(["edit"])).toEqual({ catalog: "none", moderation: "none", map: "none", promotions: "none" });
   });
 
   it("ignores inherited keys", () => {

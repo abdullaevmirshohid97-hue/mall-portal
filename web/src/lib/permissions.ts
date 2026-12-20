@@ -7,8 +7,12 @@
 // and managing staff and roles.
 // Checked on the server for every action; the UI only hides what is not allowed.
 
-/** Admin sections a role can open. Stage 4 adds promotions and QR points. */
-export const SECTIONS = ["catalog", "moderation", "map"] as const;
+/**
+ * Admin sections a role can open. "promotions" (Stage 4) covers mall campaigns and
+ * promo codes (a mall-wide code is real money, so it is not part of "catalog");
+ * QR points belong to "map" (a sticker is a place on the map).
+ */
+export const SECTIONS = ["catalog", "moderation", "map", "promotions"] as const;
 export type Section = (typeof SECTIONS)[number];
 
 export const LEVELS = ["none", "view", "edit"] as const;
@@ -32,8 +36,8 @@ export const SUPERADMIN_ACCESS: Access = Object.freeze({ superadmin: true, secti
  * The analyst does not see the review queue: deciding there was always an edit.
  */
 export const BUILTIN_ROLES: Readonly<Record<"content_manager" | "analyst", SectionLevels>> = {
-  content_manager: { catalog: "edit", moderation: "edit", map: "edit" },
-  analyst: { catalog: "view", moderation: "none", map: "view" },
+  content_manager: { catalog: "edit", moderation: "edit", map: "edit", promotions: "edit" },
+  analyst: { catalog: "view", moderation: "none", map: "view", promotions: "view" },
 };
 
 const isLevel = (v: unknown): v is Level => typeof v === "string" && (LEVELS as readonly string[]).includes(v);
@@ -92,6 +96,12 @@ export type MapAction = "view" | "edit" | "publish";
 export function canMap(a: Access, action: MapAction): boolean {
   if (action === "publish") return a.superadmin;
   return canSection(a, "map", action);
+}
+
+/** Mall campaigns, hiding store promotions and promo codes (F6, F27). Deleting stays with the superadmin. */
+export function canPromotions(a: Access, action: CatalogAction): boolean {
+  if (action === "delete" || action === "permissions") return a.superadmin;
+  return canSection(a, "promotions", action);
 }
 
 /** Staff accounts, roles and invitations (F48). */

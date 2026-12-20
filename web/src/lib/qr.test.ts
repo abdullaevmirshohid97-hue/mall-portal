@@ -61,3 +61,17 @@ describe("QR helpers", () => {
     ]);
   });
 });
+
+describe("QR scan filters", () => {
+  it("does not count link-preview robots or requests without a browser", async () => {
+    const { isPreviewBot } = await import("./qr");
+    expect(isPreviewBot("TelegramBot (like TwitterBot)")).toBe(true);
+    expect(isPreviewBot("WhatsApp/2.23.20.0")).toBe(true);
+    expect(isPreviewBot("facebookexternalhit/1.1")).toBe(true);
+    expect(isPreviewBot(null)).toBe(true);
+    // Telegram's in-app browser is a person; only its preview robot is not.
+    expect(isPreviewBot("Mozilla/5.0 (Linux; Android 14) Chrome/120.0 Mobile Telegram-Android/10.5")).toBe(false);
+    expect(isPreviewBot("Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 Mobile/15E148 Safari/604.1")).toBe(false);
+    expect(isPreviewBot("Mozilla/5.0 (Linux; Android 14) AppleWebKit/537.36 Chrome/120.0 Mobile Safari/537.36")).toBe(false);
+  });
+});

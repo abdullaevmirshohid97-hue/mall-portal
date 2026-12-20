@@ -399,6 +399,8 @@ model Promotion {
   /// pending = waiting for mall review (F9, ASSUMPTION #83).
   status       PublishStatus @default(draft)
   reviewNote   String?       @map("review_note")
+  /// The mall took it off the site: the store may only send it to review again.
+  hiddenByMall Boolean       @default(false) @map("hidden_by_mall")
   createdById  String?       @map("created_by_id")
   /// Banner photo: WebP copies under /media/p/<bannerId>/<width>.webp, like product photos.
   bannerId     String?       @map("banner_id") @db.Uuid

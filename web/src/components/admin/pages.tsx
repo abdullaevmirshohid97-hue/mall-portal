@@ -6,7 +6,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 import { missingCardItems, pickText, storeStatus, type LocalizedText, type StoreInput, type StoreStatus } from "@/lib/catalog";
-import { canCatalog, canManageStaff, canMap, canReview, type Access } from "@/lib/permissions";
+import { canCatalog, canManageStaff, canMap, canPromotions, canReview, type Access } from "@/lib/permissions";
 import { HTML_LANG, type Locale } from "@/lib/routing";
 import * as catalog from "@/server/catalog";
 import * as moderation from "@/server/moderation";
@@ -32,8 +32,8 @@ function hiddenFor(a: Access): NavKey[] {
     categories: canCatalog(a, "view"),
     map: canMap(a, "view"),
     qr: canMap(a, "view"),
-    promotions: canCatalog(a, "view"),
-    promoCodes: canCatalog(a, "view"),
+    promotions: canPromotions(a, "view"),
+    promoCodes: canPromotions(a, "view"),
     staff: canManageStaff(a),
   };
   return GATED.filter((k) => !open[k]);

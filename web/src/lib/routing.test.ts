@@ -3,6 +3,7 @@ import {
   internalPath,
   localeFromPath,
   pickLocale,
+  knownHosts,
   requestHost,
   resolveArea,
 } from "./routing";
@@ -76,5 +77,11 @@ describe("requestHost", () => {
     expect(requestHost(h({ host: "x", "x-forwarded-host": "kabinet.example.uz, proxy" }))).toBe("kabinet.example.uz");
     expect(requestHost(h({ host: "example.uz" }))).toBe("example.uz");
     expect(requestHost(h({}))).toBeNull();
+  });
+  it("ignores an X-Forwarded-Host that is not one of our hosts", () => {
+    const known = knownHosts(["http://admin.localhost:3000", "http://kabinet.localhost:3000", undefined, "not a url"]);
+    expect(known).toEqual(new Set(["admin.localhost:3000", "kabinet.localhost:3000"]));
+    expect(requestHost(h({ host: "localhost:3000", "x-forwarded-host": "ADMIN.localhost:3000" }), known)).toBe("ADMIN.localhost:3000");
+    expect(requestHost(h({ host: "localhost:3000", "x-forwarded-host": "admin.evil.example" }), known)).toBe("localhost:3000");
   });
 });

@@ -102,3 +102,19 @@ export function dailySeries(rows: readonly DayCount[], days: number, now: Date):
   }
   return out;
 }
+
+/**
+ * Link-preview robots (Telegram, WhatsApp, Facebook...) open a shared /q/ link
+ * without a person behind it; they must not count as scans.
+ */
+const PREVIEW_BOT = /bot\b|crawler|spider|preview|facebookexternalhit|whatsapp|slack|discord|skype|curl|wget|python-requests|headless/i;
+
+export function isPreviewBot(userAgent: string | null | undefined): boolean {
+  return !userAgent || PREVIEW_BOT.test(userAgent);
+}
+
+/** Cookie that marks "this phone already counted this sticker" for SCAN_WINDOW_S. */
+export function scanCookieName(pointId: string): string {
+  return `qr_${pointId.replace(/-/g, "").slice(0, 12)}`;
+}
+export const SCAN_WINDOW_S = 10 * 60;
