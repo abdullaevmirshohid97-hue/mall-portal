@@ -117,19 +117,113 @@ export function parseAdInput(raw: unknown): { ok: true; value: AdInput } | { ok:
   };
 }
 
-export type PlaylistInput = { name: string; adIds: string[] };
+// ------------------------------------------------------- playlist templates
+
+/** Week days as bits: bit 0 = Monday … bit 6 = Sunday. */
+export const ALL_DAYS = 127;
+export const WEEK_DAYS = [0, 1, 2, 3, 4, 5, 6] as const;
+/** Tashkent is UTC+5 all year (no daylight saving since 1992). */
+export const MALL_UTC_OFFSET_MIN = 5 * 60;
+export const DEFAULT_BACKGROUND = "#000000";
+
+/** One place in the play order (Stage 5 B2; F49). */
+export type PlaylistSlot = {
+  adId: string;
+  /** Seconds for a picture here; null = the ad's own. */
+  durationS: number | null;
+  /** Time-of-day window in Tashkent minutes; both null = all day. */
+  fromMin: number | null;
+  toMin: number | null;
+  days: number;
+};
+
+export type PlaylistInput = { name: string; slots: PlaylistSlot[]; background: string; backgroundAdId: string | null };
+
+const TIME = /^([01]\d|2[0-3]):([0-5]\d)$/;
+
+/** "08:30" -> 510; anything else -> null. */
+export function parseTime(value: string): number | null {
+  const m = TIME.exec(value);
+  return m ? Number(m[1]) * 60 + Number(m[2]) : null;
+}
+
+/** 510 -> "08:30". */
+export function timeText(minute: number): string {
+  return `${String(Math.floor(minute / 60)).padStart(2, "0")}:${String(minute % 60).padStart(2, "0")}`;
+}
+
+const slotShape = z.object({
+  adId: z.uuid("invalid"),
+  durationS: z.union([z.number("invalid").int("invalid"), z.null()]).default(null),
+  from: z.string().max(5, "invalid").default(""),
+  to: z.string().max(5, "invalid").default(""),
+  days: z.number("invalid").int("invalid").default(ALL_DAYS),
+});
 
 const playlistShape = z.object({
   name: z.string().trim().max(80, "tooLong"),
-  adIds: z.array(z.uuid("invalid")).max(MAX_PLAYLIST_ITEMS, "tooLong").default([]),
+  /** Shorthand used by tests and old callers: ads with default settings. */
+  adIds: z.array(z.uuid("invalid")).max(MAX_PLAYLIST_ITEMS, "tooLong").optional(),
+  slots: z.array(z.unknown()).max(MAX_PLAYLIST_ITEMS, "tooLong").optional(),
+  background: z.string().trim().toLowerCase().default(DEFAULT_BACKGROUND),
+  backgroundAdId: z.union([z.literal(""), z.null(), z.uuid("invalid")]).default(null),
 });
 
-/** Name and the ads in play order (an ad may repeat). */
+/**
+ * Name, the slots in play order (an ad may repeat) and the background. A slot
+ * error is reported as "slots.<index>" so the editor can point at the row.
+ */
 export function parsePlaylistInput(raw: unknown): { ok: true; value: PlaylistInput } | { ok: false; errors: FieldErrors } {
   const r = playlistShape.safeParse(raw);
   if (!r.success) return { ok: false, errors: zodErrors(r.error) };
-  if (!r.data.name) return { ok: false, errors: { name: "required" } };
-  return { ok: true, value: { name: r.data.name, adIds: r.data.adIds.map((id) => id.toLowerCase()) } };
+  const v = r.data;
+  const errors: FieldErrors = {};
+  if (!v.name) errors.name = "required";
+  if (!/^#[0-9a-f]{6}$/.test(v.background)) errors.background = "colorInvalid";
+  const slots: PlaylistSlot[] = [];
+  const rawSlots: unknown[] = v.slots ?? (v.adIds ?? []).map((adId) => ({ adId }));
+  rawSlots.forEach((rawSlot, i) => {
+    const s = slotShape.safeParse(rawSlot);
+    if (!s.success) {
+      errors[`slots.${i}`] ??= Object.values(zodErrors(s.error))[0] ?? "invalid";
+      return;
+    }
+    const { adId, durationS, from, to, days } = s.data;
+    const fromMin = from ? parseTime(from) : null;
+    const toMin = to ? parseTime(to) : null;
+    let error: string | null = null;
+    if (durationS !== null && (durationS < AD_DURATION.min || durationS > AD_DURATION.max)) error = "durationRange";
+    else if ((from && fromMin === null) || (to && toMin === null)) error = "timeInvalid";
+    else if ((fromMin === null) !== (toMin === null)) error = "timeBoth";
+    else if (fromMin !== null && fromMin === toMin) error = "timeSame";
+    else if (days < 1 || days > ALL_DAYS) error = "daysNone";
+    if (error) errors[`slots.${i}`] = error;
+    else slots.push({ adId: adId.toLowerCase(), durationS, fromMin, toMin, days });
+  });
+  if (Object.keys(errors).length) return { ok: false, errors };
+  return { ok: true, value: { name: v.name, slots, background: v.background, backgroundAdId: v.backgroundAdId ? v.backgroundAdId.toLowerCase() : null } };
+}
+
+/** Minute of the day and week day (0 = Monday) in Tashkent. */
+export function mallClock(now: Date): { minute: number; day: number } {
+  const local = new Date(now.getTime() + MALL_UTC_OFFSET_MIN * 60_000);
+  return { minute: local.getUTCHours() * 60 + local.getUTCMinutes(), day: (local.getUTCDay() + 6) % 7 };
+}
+
+type Window = { fromMin: number | null; toMin: number | null; days: number };
+
+/**
+ * Whether a slot may play at `now`. A window that runs past midnight
+ * (22:00–02:00) belongs to the day it starts: Friday's ticked box covers
+ * Friday 22:00 to Saturday 02:00.
+ */
+export function inWindow(w: Window, now: Date): boolean {
+  const { minute, day } = mallClock(now);
+  const on = (d: number) => (w.days & (1 << d)) !== 0;
+  if (w.fromMin === null || w.toMin === null) return on(day);
+  if (w.fromMin < w.toMin) return on(day) && minute >= w.fromMin && minute < w.toMin;
+  if (minute >= w.fromMin) return on(day);
+  return minute < w.toMin && on((day + 6) % 7);
 }
 
 // ------------------------------------------------------------- schedule
@@ -154,16 +248,34 @@ export type FeedItem = {
   adId: string;
   kind: AdKind;
   url: string;
+  /** Seconds for a picture (the slot's own, else the ad's). */
   durationS: number;
+  /** The slot's time-of-day window and days (checked on the device). */
+  fromMin: number | null;
+  toMin: number | null;
+  days: number;
   /** ISO times; the player re-checks them, so an ad ends on time even offline. */
   startsAt: string | null;
   endsAt: string | null;
   caption: { store: string; unit: string | null; floor: string | null } | null;
 };
-export type Feed = { version: string; items: FeedItem[] };
+export type Backdrop = { kind: AdKind; url: string };
+export type Feed = {
+  version: string;
+  items: FeedItem[];
+  /** "#rrggbb" behind ads that do not fill the screen. */
+  background: string;
+  /** A picture or video shown full-screen behind the ads. */
+  backdrop: Backdrop | null;
+};
 
-/** The items to play at `now` (dates are checked again on the device). */
-export function playable(items: readonly FeedItem[], now: Date): FeedItem[] {
+/** Whether an item may play at `now`: its ad's dates and the slot's window. */
+export function isPlayable(i: FeedItem, now: Date): boolean {
   const t = now.getTime();
-  return items.filter((i) => (!i.startsAt || Date.parse(i.startsAt) <= t) && (!i.endsAt || t < Date.parse(i.endsAt)));
+  return (!i.startsAt || Date.parse(i.startsAt) <= t) && (!i.endsAt || t < Date.parse(i.endsAt)) && inWindow(i, now);
+}
+
+/** The items to play at `now` (checked again on the device). */
+export function playable(items: readonly FeedItem[], now: Date): FeedItem[] {
+  return items.filter((i) => isPlayable(i, now));
 }

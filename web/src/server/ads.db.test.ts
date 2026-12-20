@@ -6,7 +6,10 @@
 //   * a screen gets only its own playlist, in order, for its orientation, without
 //     switched-off or ended ads (Stage 5 done criterion for revoked tokens is in
 //     screens.db.test.ts);
-//   * RLS: a device reads no other playlist and cannot choose its own playlist.
+//   * RLS: a device reads no other playlist and cannot choose its own playlist;
+//   * Stage 5 B2 templates: a slot's seconds, hours and days and the playlist's
+//     background reach the device; the device may read its own background ad
+//     (and no other playlist's); a copy keeps the template but no screens.
 import "dotenv/config";
 import { randomUUID } from "node:crypto";
 import { existsSync, mkdtempSync, readFileSync, rmSync } from "node:fs";
@@ -16,7 +19,7 @@ import { Client } from "pg";
 import sharp from "sharp";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { SUPERADMIN_ACCESS, accessFor } from "@/lib/permissions";
-import { createPlaylist, deleteAd, deletePlaylist, deviceFeed, listAds, savePlaylist, setAdActive, setPlaylistScreens, updateAd, uploadAd } from "./ads";
+import { createPlaylist, deleteAd, deletePlaylist, deviceFeed, duplicatePlaylist, getPlaylist, listAds, savePlaylist, setAdActive, setPlaylistScreens, updateAd, uploadAd } from "./ads";
 import { prisma, withScreenDb } from "./db";
 import { createScreen, newPairingCode, pairDevice, screenForToken, type DeviceScreen } from "./screens";
 
@@ -58,8 +61,9 @@ beforeAll(async () => {
 
 afterAll(async () => {
   await owner.query("DELETE FROM ad_items WHERE title LIKE $1", [`%${run}%`]);
-  await owner.query("DELETE FROM playlists WHERE name LIKE $1", [`%${run}%`]);
+  // Screens first: unlinking a screen from a deleted playlist is a staff-only change (screens_guard).
   await owner.query("DELETE FROM screens WHERE name LIKE $1", [`% ${run}`]);
+  await owner.query("DELETE FROM playlists WHERE name LIKE $1", [`%${run}%`]);
   await owner.query("DELETE FROM stores WHERE id = $1", [storeId]);
   await owner.query("DELETE FROM users WHERE id = ANY($1::text[])", [Object.values(users)]);
   await owner.end();
@@ -140,5 +144,67 @@ describe("ads: playlists and the device feed", () => {
     const seen = await withScreenDb(kiosk.id, async (tx) => [await tx.playlist.count({ where: { id: pid } }), await tx.playlistItem.count({ where: { playlistId: pid } }), await tx.adItem.count({ where: { id: ad } })]);
     expect(seen).toEqual([0, 0, 0]);
     await expect(withScreenDb(kiosk.id, (tx) => tx.screen.update({ where: { id: kiosk.id }, data: { playlistId: pid } }))).rejects.toThrow();
+  });
+
+  it("templates: slot seconds, hours and days, background, background ad, copy", async () => {
+    const pic = await upload(await png(1080, 1920), "tpl");
+    const clip = await upload(mp4(), "bg", "landscape");
+    const other = await upload(await png(1080, 1920), "otherbg");
+    const p = await createPlaylist(editor, { name: `Shablon ${run}` });
+    const pid = p.ok ? p.id : "";
+    const slots = [
+      { adId: pic, durationS: 6, from: "08:00", to: "12:00", days: 0b0011111 },
+      { adId: pic, durationS: null, from: "22:00", to: "02:00", days: 1 << 4 },
+    ];
+    expect(await savePlaylist(editor, pid, { name: `Shablon ${run}`, background: "#102030", backgroundAdId: randomUUID(), slots })).toEqual({
+      ok: false,
+      errors: { backgroundAdId: "invalid" },
+    });
+    expect(await savePlaylist(editor, pid, { name: `Shablon ${run}`, slots: [{ adId: pic, from: "08:00" }] })).toEqual({ ok: false, errors: { "slots.0": "timeBoth" } });
+    expect(await savePlaylist(editor, pid, { name: `Shablon ${run}`, background: "#102030", backgroundAdId: clip, slots })).toEqual({ ok: true, id: pid });
+    expect(await getPlaylist(viewer, pid)).toMatchObject({
+      background: "#102030",
+      backgroundAdId: clip,
+      slots: [
+        { adId: pic, durationS: 6, fromMin: 480, toMin: 720, days: 31 },
+        { adId: pic, durationS: null, fromMin: 1320, toMin: 120, days: 16 },
+      ],
+    });
+
+    const kiosk = await device("Shablon", "portrait");
+    await setPlaylistScreens(editor, pid, [kiosk.id]);
+    const feed = await deviceFeed(kiosk, "uz");
+    expect(feed.background).toBe("#102030");
+    // A landscape video can be the background of a portrait screen: it is cropped to fill.
+    expect(feed.backdrop).toEqual({ kind: "video", url: `/media/a/${clip}.mp4` });
+    expect(feed.items.map((i) => [i.durationS, i.fromMin, i.toMin, i.days])).toEqual([
+      [6, 480, 720, 31],
+      [10, 1320, 120, 16],
+    ]);
+    // RLS: the device reads its own background ad, not another playlist's.
+    const q = await createPlaylist(editor, { name: `Begona ${run}` });
+    await savePlaylist(editor, q.ok ? q.id : "", { name: `Begona ${run}`, backgroundAdId: other });
+    const seen = await withScreenDb(kiosk.id, async (tx) => [await tx.adItem.count({ where: { id: clip } }), await tx.adItem.count({ where: { id: other } })]);
+    expect(seen).toEqual([1, 0]);
+    // A switched-off background leaves the colour only.
+    await setAdActive(editor, clip, false);
+    const plain = await deviceFeed(kiosk, "uz");
+    expect([plain.backdrop, plain.version === feed.version]).toEqual([null, false]);
+
+    // The copy: same template, new name, no screens; the original keeps its screen.
+    expect(await duplicatePlaylist(viewer, pid, "nusxa")).toEqual({ ok: false, errors: { _form: "forbidden" } });
+    const copy = await duplicatePlaylist(editor, pid, "nusxa");
+    const cid = copy.ok ? copy.id : "";
+    expect(await getPlaylist(editor, cid)).toMatchObject({
+      name: `Shablon ${run} (nusxa)`,
+      background: "#102030",
+      backgroundAdId: clip,
+      slots: [
+        { adId: pic, durationS: 6, fromMin: 480, toMin: 720, days: 31 },
+        { adId: pic, durationS: null, fromMin: 1320, toMin: 120, days: 16 },
+      ],
+    });
+    const screens = (await getPlaylist(editor, cid))!.screens;
+    expect(screens.find((s) => s.id === kiosk.id)?.playlistId).toBe(pid);
   });
 });

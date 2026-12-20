@@ -6,11 +6,12 @@ import { useActionState, useMemo, useRef, useState, useTransition } from "react"
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { Field, FormMessage, inputClass, useErrorText } from "@/components/admin/fields";
-import { MAX_PLAYLIST_ITEMS } from "@/lib/ads";
+import { AD_DURATION, ALL_DAYS, MAX_PLAYLIST_ITEMS, parsePlaylistInput, timeText, WEEK_DAYS } from "@/lib/ads";
 import {
   createPlaylistAction,
   deleteAdAction,
   deletePlaylistAction,
+  duplicatePlaylistAction,
   savePlaylistAction,
   setPlaylistScreensAction,
   updateAdAction,
@@ -196,15 +197,52 @@ export function PlaylistCreateForm() {
 export type AdOption = { id: string; title: string; kind: "image" | "video"; url: string; orientation: "portrait" | "landscape"; phase: string; durationS: number };
 export type ScreenOption = { id: string; name: string; orientation: "portrait" | "landscape"; active: boolean; otherPlaylist: boolean };
 
-/** The play order (add, move, remove) and the name; saved together. */
-export function PlaylistEditor({ id, name, adIds, ads, canEdit }: { id: string; name: string; adIds: string[]; ads: AdOption[]; canEdit: boolean }) {
+/** A slot while it is being edited (form values, not yet checked). */
+type SlotDraft = { key: number; adId: string; durationS: string; from: string; to: string; days: number };
+export type SlotValue = { adId: string; durationS: number | null; fromMin: number | null; toMin: number | null; days: number };
+
+let draftKey = 0;
+const draftOf = (s: SlotValue): SlotDraft => ({
+  key: ++draftKey,
+  adId: s.adId,
+  durationS: s.durationS === null ? "" : String(s.durationS),
+  from: s.fromMin === null ? "" : timeText(s.fromMin),
+  to: s.toMin === null ? "" : timeText(s.toMin),
+  days: s.days,
+});
+
+/**
+ * The playlist template (Stage 5 B; B2 F49): name, background, and the play
+ * order; each slot may have its own seconds, hours and week days. Saved together.
+ */
+export function PlaylistEditor({
+  id,
+  name,
+  slots,
+  background,
+  backgroundAdId,
+  ads,
+  canEdit,
+}: {
+  id: string;
+  name: string;
+  slots: SlotValue[];
+  background: string;
+  backgroundAdId: string | null;
+  ads: AdOption[];
+  canEdit: boolean;
+}) {
   const t = useTranslations("ads");
   const byId = useMemo(() => new Map(ads.map((a) => [a.id, a])), [ads]);
   const [title, setTitle] = useState(name);
-  const [order, setOrder] = useState(() => adIds.filter((a) => byId.has(a)));
+  const [color, setColor] = useState(background);
+  const [backdrop, setBackdrop] = useState(backgroundAdId ?? "");
+  const [order, setOrder] = useState(() => slots.filter((s) => byId.has(s.adId)).map(draftOf));
+  const [open, setOpen] = useState<number | null>(null);
   const [pick, setPick] = useState("");
   const [busy, start] = useTransition();
   const [message, setMessage] = useState<{ ok: boolean; text: string } | null>(null);
+  const [bad, setBad] = useState<number | null>(null);
   const errorText = useErrorText();
   const move = (i: number, d: -1 | 1) =>
     setOrder((o) => {
@@ -212,38 +250,147 @@ export function PlaylistEditor({ id, name, adIds, ads, canEdit }: { id: string; 
       [n[i], n[i + d]] = [n[i + d], n[i]];
       return n;
     });
-  const total = order.reduce((s, a) => s + (byId.get(a)?.kind === "image" ? (byId.get(a)?.durationS ?? 0) : 0), 0);
+  const patch = (key: number, change: Partial<SlotDraft>) => setOrder((o) => o.map((s) => (s.key === key ? { ...s, ...change } : s)));
+  const seconds = (s: SlotDraft) => (byId.get(s.adId)?.kind === "image" ? Number(s.durationS) || (byId.get(s.adId)?.durationS ?? 0) : 0);
+  const total = order.reduce((sum, s) => sum + seconds(s), 0);
+  const dayNames = WEEK_DAYS.map((d) => t(`days.${d}`));
+  const scheduleText = (s: SlotDraft) => {
+    const parts: string[] = [];
+    if (s.from && s.to) parts.push(`${s.from}–${s.to}`);
+    if (s.days !== ALL_DAYS) parts.push(WEEK_DAYS.filter((d) => s.days & (1 << d)).map((d) => dayNames[d]).join(", ") || t("noDays"));
+    return parts.length ? parts.join(" · ") : t("allDay");
+  };
+
+  function save() {
+    const payload = {
+      name: title,
+      background: color,
+      backgroundAdId: backdrop || null,
+      slots: order.map((s) => ({ adId: s.adId, durationS: s.durationS.trim() === "" ? null : Number(s.durationS), from: s.from, to: s.to, days: s.days })),
+    };
+    // The same check as the server, so the editor can point at the row.
+    const checked = parsePlaylistInput(payload);
+    if (!checked.ok) {
+      const [field, code] = Object.entries(checked.errors)[0];
+      const row = field.startsWith("slots.") ? Number(field.slice(6)) : null;
+      setBad(row);
+      if (row !== null) setOpen(order[row]?.key ?? null);
+      setMessage({ ok: false, text: row !== null ? t("slotError", { n: row + 1, error: errorText(code) ?? "" }) : (errorText(code) ?? "") });
+      return;
+    }
+    setBad(null);
+    start(async () => {
+      const r = await savePlaylistAction(id, payload);
+      setMessage(r.ok ? { ok: true, text: t("saved") } : { ok: false, text: errorText(r.error) ?? "" });
+    });
+  }
+
   return (
     <div className="grid gap-4">
       <label className="grid gap-1 text-sm font-semibold">
         {t("field.playlistName")}
         <input value={title} onChange={(e) => setTitle(e.target.value)} maxLength={80} disabled={!canEdit} className={inputClass} />
       </label>
+      <div className="grid gap-3 sm:grid-cols-[auto_1fr]">
+        <label className="grid gap-1 text-sm font-semibold">
+          {t("field.background")}
+          <input type="color" value={color} onChange={(e) => setColor(e.target.value)} disabled={!canEdit} className="h-10 w-20 cursor-pointer rounded-lg border border-line bg-surface p-1" data-background-color />
+        </label>
+        <label className="grid gap-1 text-sm font-semibold">
+          {t("field.backgroundAd")}
+          <select value={backdrop} onChange={(e) => setBackdrop(e.target.value)} disabled={!canEdit} className={`${inputClass} mt-0`} data-background-ad>
+            <option value="">{t("field.noBackgroundAd")}</option>
+            {ads.map((a) => (
+              <option key={a.id} value={a.id}>
+                {a.title} · {t(`kind.${a.kind}`)} · {t(`phase.${a.phase}`)}
+              </option>
+            ))}
+          </select>
+        </label>
+        <p className="text-xs text-ink-3 sm:col-span-2">{t("field.backgroundHint")}</p>
+      </div>
       <ol className="grid gap-2" data-playlist-order>
-        {order.map((adId, i) => {
-          const ad = byId.get(adId)!;
+        {order.map((slot, i) => {
+          const ad = byId.get(slot.adId)!;
+          const expanded = open === slot.key;
           return (
-            <li key={`${adId}-${i}`} className="flex items-center gap-3 rounded-[10px] border border-line bg-surface p-2" data-ad={adId}>
-              <span className="w-6 text-right text-sm text-ink-3 tabular-nums">{i + 1}</span>
-              <Thumb ad={ad} />
-              <span className="min-w-0 flex-1">
-                <span className="block truncate font-semibold">{ad.title}</span>
-                <span className="text-xs text-ink-2">
-                  {t(`kind.${ad.kind}`)} · {t(`orientation.${ad.orientation}`)} · {ad.kind === "image" ? t("seconds", { n: ad.durationS }) : t("toEnd")} · {t(`phase.${ad.phase}`)}
+            <li key={slot.key} className={`rounded-[10px] border bg-surface p-2 ${bad === i ? "border-coral" : "border-line"}`} data-ad={slot.adId} data-slot={i}>
+              <div className="flex items-center gap-3">
+                <span className="w-6 text-right text-sm text-ink-3 tabular-nums">{i + 1}</span>
+                <Thumb ad={ad} />
+                <span className="min-w-0 flex-1">
+                  <span className="block truncate font-semibold">{ad.title}</span>
+                  <span className="text-xs text-ink-2">
+                    {t(`kind.${ad.kind}`)} · {t(`orientation.${ad.orientation}`)} · {ad.kind === "image" ? t("seconds", { n: seconds(slot) }) : t("toEnd")} · {t(`phase.${ad.phase}`)}
+                  </span>
+                  <span className="block text-xs text-ink-2" data-slot-schedule>
+                    {scheduleText(slot)}
+                  </span>
                 </span>
-              </span>
-              {canEdit && (
-                <span className="flex gap-1">
-                  <button type="button" className="btn btn-sm" disabled={i === 0} onClick={() => move(i, -1)} aria-label={t("up")}>
-                    ↑
-                  </button>
-                  <button type="button" className="btn btn-sm" disabled={i === order.length - 1} onClick={() => move(i, 1)} aria-label={t("down")}>
-                    ↓
-                  </button>
-                  <button type="button" className="btn btn-sm" onClick={() => setOrder((o) => o.filter((_, k) => k !== i))} aria-label={t("remove")}>
-                    ✕
-                  </button>
-                </span>
+                {canEdit && (
+                  <span className="flex gap-1">
+                    <button type="button" className="btn btn-sm" aria-expanded={expanded} onClick={() => setOpen(expanded ? null : slot.key)} data-slot-settings>
+                      {t("schedule")}
+                    </button>
+                    <button type="button" className="btn btn-sm" disabled={i === 0} onClick={() => move(i, -1)} aria-label={t("up")}>
+                      ↑
+                    </button>
+                    <button type="button" className="btn btn-sm" disabled={i === order.length - 1} onClick={() => move(i, 1)} aria-label={t("down")}>
+                      ↓
+                    </button>
+                    <button type="button" className="btn btn-sm" onClick={() => setOrder((o) => o.filter((s) => s.key !== slot.key))} aria-label={t("remove")}>
+                      ✕
+                    </button>
+                  </span>
+                )}
+              </div>
+              {canEdit && expanded && (
+                <div className="mt-3 grid gap-3 border-t border-line pt-3 sm:grid-cols-3">
+                  {ad.kind === "image" && (
+                    <label className="grid gap-1 text-sm font-semibold">
+                      {t("field.slotDuration")}
+                      <input
+                        type="number"
+                        min={AD_DURATION.min}
+                        max={AD_DURATION.max}
+                        value={slot.durationS}
+                        placeholder={String(ad.durationS)}
+                        onChange={(e) => patch(slot.key, { durationS: e.target.value })}
+                        className={`${inputClass} mt-0`}
+                        data-slot-duration
+                      />
+                    </label>
+                  )}
+                  <label className="grid gap-1 text-sm font-semibold">
+                    {t("field.fromTime")}
+                    <input type="time" value={slot.from} onChange={(e) => patch(slot.key, { from: e.target.value })} className={`${inputClass} mt-0`} data-slot-from />
+                  </label>
+                  <label className="grid gap-1 text-sm font-semibold">
+                    {t("field.toTime")}
+                    <input type="time" value={slot.to} onChange={(e) => patch(slot.key, { to: e.target.value })} className={`${inputClass} mt-0`} data-slot-to />
+                  </label>
+                  <fieldset className="sm:col-span-3">
+                    <legend className="mb-1 text-sm font-semibold">{t("field.days")}</legend>
+                    <div className="flex flex-wrap gap-1">
+                      {WEEK_DAYS.map((d) => {
+                        const on = (slot.days & (1 << d)) !== 0;
+                        return (
+                          <button
+                            key={d}
+                            type="button"
+                            aria-pressed={on}
+                            onClick={() => patch(slot.key, { days: slot.days ^ (1 << d) })}
+                            className={`rounded-full border px-3 py-1 text-xs font-bold ${on ? "border-ink bg-ink text-white" : "border-line text-ink-2"}`}
+                            data-slot-day={d}
+                          >
+                            {dayNames[d]}
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </fieldset>
+                  <p className="text-xs text-ink-3 sm:col-span-3">{t("field.slotHint")}</p>
+                </div>
               )}
             </li>
           );
@@ -266,25 +413,14 @@ export function PlaylistEditor({ id, name, adIds, ads, canEdit }: { id: string; 
             className="btn btn-sm"
             disabled={!pick || order.length >= MAX_PLAYLIST_ITEMS}
             onClick={() => {
-              setOrder((o) => [...o, pick]);
+              setOrder((o) => [...o, draftOf({ adId: pick, durationS: null, fromMin: null, toMin: null, days: ALL_DAYS })]);
               setPick("");
             }}
           >
             {t("addAd")}
           </button>
           <span className="flex-1" />
-          <button
-            type="button"
-            className="btn btn-primary"
-            disabled={busy}
-            data-save-playlist
-            onClick={() =>
-              start(async () => {
-                const r = await savePlaylistAction(id, title, order);
-                setMessage(r.ok ? { ok: true, text: t("saved") } : { ok: false, text: errorText(r.error) ?? "" });
-              })
-            }
-          >
+          <button type="button" className="btn btn-primary" disabled={busy} data-save-playlist onClick={save}>
             {t("save")}
           </button>
         </div>
@@ -296,6 +432,29 @@ export function PlaylistEditor({ id, name, adIds, ads, canEdit }: { id: string; 
         </p>
       )}
     </div>
+  );
+}
+
+/** "Nusxa olish": the same template under a new name, for another screen group. */
+export function DuplicatePlaylistButton({ id, hrefBase }: { id: string; hrefBase: string }) {
+  const t = useTranslations("ads");
+  const router = useRouter();
+  const [busy, start] = useTransition();
+  return (
+    <button
+      type="button"
+      className="btn btn-sm"
+      disabled={busy}
+      data-duplicate-playlist
+      onClick={() =>
+        start(async () => {
+          const r = await duplicatePlaylistAction(id);
+          if (r.ok && r.id) router.push(`${hrefBase}/${r.id}`);
+        })
+      }
+    >
+      {t("duplicate")}
+    </button>
   );
 }
 

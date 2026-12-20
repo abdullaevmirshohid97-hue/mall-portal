@@ -20,8 +20,10 @@ import {
   sniffVideo,
   type AdKind,
   type AdPhase,
+  type Backdrop,
   type Feed,
   type FeedItem,
+  type PlaylistSlot,
 } from "@/lib/ads";
 import { pickText, type FieldErrors, type LocalizedText, type TextLocale } from "@/lib/catalog";
 import { canScreens } from "@/lib/permissions";
@@ -225,8 +227,10 @@ export async function listPlaylists(a: Actor): Promise<PlaylistSummary[] | null>
 export type PlaylistDetail = {
   id: string;
   name: string;
-  /** Ad ids in play order. */
-  adIds: string[];
+  /** The slots in play order. */
+  slots: PlaylistSlot[];
+  background: string;
+  backgroundAdId: string | null;
   /** Every screen of the mall and whether it plays this playlist. */
   screens: { id: string; name: string; orientation: Orientation; active: boolean; playlistId: string | null }[];
 };
@@ -234,17 +238,31 @@ export type PlaylistDetail = {
 export async function getPlaylist(a: Actor, id: unknown): Promise<PlaylistDetail | null> {
   if (!canScreens(a.access, "view") || !isId(id)) return null;
   return withDbContext(staffCtx(a), async (tx) => {
-    const p = await tx.playlist.findUnique({ where: { id }, include: { items: { orderBy: { position: "asc" }, select: { adItemId: true } } } });
+    const p = await tx.playlist.findUnique({ where: { id }, include: { items: { orderBy: { position: "asc" } } } });
     if (!p) return null;
     const screens = await tx.screen.findMany({ orderBy: [{ active: "desc" }, { name: "asc" }], select: { id: true, name: true, orientation: true, active: true, playlistId: true } });
     return {
       id: p.id,
       name: p.name,
-      adIds: p.items.map((i) => i.adItemId),
+      slots: p.items.map(slotOf),
+      background: p.background,
+      backgroundAdId: p.backgroundAdId,
       screens: screens.map((s) => ({ ...s, orientation: s.orientation as Orientation })),
     };
   });
 }
+
+type SlotRow = { adItemId: string; durationS: number | null; fromMinute: number | null; toMinute: number | null; days: number };
+const slotOf = (i: SlotRow): PlaylistSlot => ({ adId: i.adItemId, durationS: i.durationS, fromMin: i.fromMinute, toMin: i.toMinute, days: i.days });
+const slotRow = (playlistId: string, s: PlaylistSlot, position: number) => ({
+  playlistId,
+  adItemId: s.adId,
+  position,
+  durationS: s.durationS,
+  fromMinute: s.fromMin,
+  toMinute: s.toMin,
+  days: s.days,
+});
 
 export async function createPlaylist(a: Actor, raw: unknown): Promise<AdResult> {
   if (!canScreens(a.access, "edit")) return FORBIDDEN;
@@ -257,23 +275,54 @@ export async function createPlaylist(a: Actor, raw: unknown): Promise<AdResult> 
   });
 }
 
-/** Saves the name and the whole play order at once (replaces the old order). */
+/** Saves the name, background and the whole play order at once (replaces the old order). */
 export async function savePlaylist(a: Actor, id: unknown, raw: unknown): Promise<AdResult> {
   if (!canScreens(a.access, "edit")) return FORBIDDEN;
   if (!isId(id)) return NOT_FOUND;
   const parsed = parsePlaylistInput(raw);
   if (!parsed.ok) return fail(parsed.errors);
-  const { name, adIds } = parsed.value;
+  const { name, slots, background, backgroundAdId } = parsed.value;
   return withDbContext(staffCtx(a), async (tx) => {
-    const before = await tx.playlist.findUnique({ where: { id }, include: { items: { orderBy: { position: "asc" }, select: { adItemId: true } } } });
+    const before = await tx.playlist.findUnique({ where: { id }, include: { items: { orderBy: { position: "asc" } } } });
     if (!before) return NOT_FOUND;
-    const distinct = [...new Set(adIds)];
-    if (distinct.length && (await tx.adItem.count({ where: { id: { in: distinct } } })) !== distinct.length) return fail({ adIds: "invalid" });
-    await tx.playlist.update({ where: { id }, data: { name }, select: { id: true } });
+    const distinct = [...new Set(slots.map((s) => s.adId))];
+    if (distinct.length && (await tx.adItem.count({ where: { id: { in: distinct } } })) !== distinct.length) return fail({ slots: "invalid" });
+    if (backgroundAdId && !(await tx.adItem.count({ where: { id: backgroundAdId } }))) return fail({ backgroundAdId: "invalid" });
+    await tx.playlist.update({ where: { id }, data: { name, background, backgroundAdId }, select: { id: true } });
     await tx.playlistItem.deleteMany({ where: { playlistId: id } });
-    if (adIds.length) await tx.playlistItem.createMany({ data: adIds.map((adItemId, position) => ({ playlistId: id, adItemId, position })) });
-    await audit(tx, a.userId, "playlist.update", "playlist", id, { name: before.name, adIds: before.items.map((i) => i.adItemId) }, { name, adIds });
+    if (slots.length) await tx.playlistItem.createMany({ data: slots.map((s, position) => slotRow(id, s, position)) });
+    await audit(
+      tx,
+      a.userId,
+      "playlist.update",
+      "playlist",
+      id,
+      { name: before.name, background: before.background, backgroundAdId: before.backgroundAdId, slots: before.items.map(slotOf) },
+      { name, background, backgroundAdId, slots },
+    );
     return { ok: true as const, id };
+  });
+}
+
+/**
+ * A ready template for another screen group: the same slots and background
+ * under a new name ("… (copy)"), with no screens yet.
+ */
+export async function duplicatePlaylist(a: Actor, id: unknown, suffix: string): Promise<AdResult> {
+  if (!canScreens(a.access, "edit")) return FORBIDDEN;
+  if (!isId(id)) return NOT_FOUND;
+  return withDbContext(staffCtx(a), async (tx) => {
+    const p = await tx.playlist.findUnique({ where: { id }, include: { items: { orderBy: { position: "asc" } } } });
+    if (!p) return NOT_FOUND;
+    const tail = ` (${suffix.trim().slice(0, 20)})`;
+    const name = p.name.slice(0, 80 - tail.length).trimEnd() + tail;
+    const row = await tx.playlist.create({
+      data: { name, background: p.background, backgroundAdId: p.backgroundAdId, createdById: a.userId },
+      select: { id: true },
+    });
+    if (p.items.length) await tx.playlistItem.createMany({ data: p.items.map((i, position) => slotRow(row.id, slotOf(i), position)) });
+    await audit(tx, a.userId, "playlist.duplicate", "playlist", row.id, null, { from: id, name });
+    return { ok: true as const, id: row.id };
   });
 }
 
@@ -328,14 +377,19 @@ async function storeFloors(locale: TextLocale): Promise<Map<string, string>> {
  * device starts it on time, even offline). RLS shows the device nothing else.
  */
 export async function deviceFeed(screen: DeviceScreen, locale: TextLocale, now = new Date()): Promise<Feed> {
-  const rows = await withScreenDb(screen.id, async (tx) => {
+  const { rows, playlist } = await withScreenDb(screen.id, async (tx) => {
     const s = await tx.screen.findUnique({ where: { id: screen.id }, select: { playlistId: true } });
-    if (!s?.playlistId) return [];
-    return tx.playlistItem.findMany({
+    if (!s?.playlistId) return { rows: [], playlist: null };
+    const playlist = await tx.playlist.findUnique({
+      where: { id: s.playlistId },
+      select: { background: true, backgroundAd: { select: { mediaKind: true, mediaFile: true, active: true, startsAt: true, endsAt: true } } },
+    });
+    const rows = await tx.playlistItem.findMany({
       where: { playlistId: s.playlistId },
       orderBy: { position: "asc" },
       include: { adItem: { include: { store: { select: { name: true, unit: true } } } } },
     });
+    return { rows, playlist };
   });
   const floors = rows.some((r) => r.adItem.storeId) ? await storeFloors(locale) : new Map<string, string>();
   const items: FeedItem[] = rows
@@ -347,15 +401,23 @@ export async function deviceFeed(screen: DeviceScreen, locale: TextLocale, now =
         adId: ad.id,
         kind: ad.mediaKind as AdKind,
         url: adMediaUrl(ad.mediaFile),
-        durationS: ad.durationS,
+        durationS: r.durationS ?? ad.durationS,
+        fromMin: r.fromMinute,
+        toMin: r.toMinute,
+        days: r.days,
         startsAt: ad.startsAt?.toISOString() ?? null,
         endsAt: ad.endsAt?.toISOString() ?? null,
         // RLS shows the device only published stores: a draft store gives no caption.
         caption: ad.store && ad.storeId ? { store: pickText(ad.store.name, locale), unit: ad.store.unit, floor: floors.get(ad.storeId) ?? null } : null,
       };
     });
-  const version = createHash("sha256").update(JSON.stringify(items)).digest("hex").slice(0, 16);
-  return { version, items };
+  // The background ad fills the screen whatever its shape; a switched-off or
+  // ended one is left out (it has no window of its own, so it is checked here).
+  const bg = playlist?.backgroundAd;
+  const backdrop: Backdrop | null = bg && adPhase(bg, now) === "running" ? { kind: bg.mediaKind as AdKind, url: adMediaUrl(bg.mediaFile) } : null;
+  const background = playlist?.background ?? "#000000";
+  const version = createHash("sha256").update(JSON.stringify({ items, background, backdrop })).digest("hex").slice(0, 16);
+  return { version, items, background, backdrop };
 }
 
 /** Stores an ad can name (any status: an ad may be prepared before the store opens). */

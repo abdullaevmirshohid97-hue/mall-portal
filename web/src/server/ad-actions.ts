@@ -2,6 +2,7 @@
 // Form actions for screen ads and playlists (Stage 5 B). Each reads the staff
 // session; the ads service checks the "screens" section and audits.
 import { refresh } from "next/cache";
+import { getTranslations } from "next-intl/server";
 import type { FieldErrors } from "@/lib/catalog";
 import * as ads from "./ads";
 import { getStaffSession } from "./auth";
@@ -63,10 +64,18 @@ export async function createPlaylistAction(prev: AdFormState, fd: FormData): Pro
   return { saved: true, attempt: prev.attempt + 1 };
 }
 
-export async function savePlaylistAction(id: unknown, name: unknown, adIds: unknown): Promise<Simple> {
+/** `payload`: { name, background, backgroundAdId, slots } (checked by the service). */
+export async function savePlaylistAction(id: unknown, payload: unknown): Promise<Simple> {
   const a = await staff();
   if (!a) return { ok: false, error: "unauthorized" };
-  return simple(await ads.savePlaylist(a, id, { name, adIds }));
+  return simple(await ads.savePlaylist(a, id, payload));
+}
+
+export async function duplicatePlaylistAction(id: unknown): Promise<Simple> {
+  const a = await staff();
+  if (!a) return { ok: false, error: "unauthorized" };
+  const t = await getTranslations("ads");
+  return simple(await ads.duplicatePlaylist(a, id, t("copySuffix")));
 }
 
 export async function setPlaylistScreensAction(id: unknown, screenIds: unknown): Promise<Simple> {

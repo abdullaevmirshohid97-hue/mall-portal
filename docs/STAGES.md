@@ -79,7 +79,7 @@ Talab qaysi F-raqamdan kelgani qavsda (`docs/PRD.md` v0.4).
 **Tayyor deb hisoblanadi:**
 - [x] bekor qilingan qurilma tokeni bilan pleylist ochilmaydi (test bilan)
 - [x] internet o'chirilganda ekran keshdagi pleylistni davom ettiradi
-- [ ] kioskda rasm almashishi ≤ 20 ms, video almashishida qora kadr yo'q (o'lchov bilan)
+- [x] kioskda rasm almashishi ≤ 20 ms, video almashishida qora kadr yo'q (o'lchov bilan: production build, Chromium, `screen-swap` median 0.4 ms, max 7.4 ms; video readyState 4 bilan ko'rinadi. Haqiqiy kiosk qurilmada B3 da qayta o'lchanadi)
 - [ ] VERSION = 0.5.0, CHANGELOG, `git tag -a v0.5.0`
 
 ### Stage 6 — Telegram bot · 0.6.0 · 2 kun

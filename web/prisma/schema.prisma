@@ -715,9 +715,11 @@ model AdItem {
   createdAt   DateTime  @default(now()) @map("created_at")
   updatedAt   DateTime  @default(now()) @updatedAt @map("updated_at")
 
-  store     Store?         @relation(fields: [storeId], references: [id], onDelete: SetNull)
-  createdBy User?          @relation("AdCreatedBy", fields: [createdById], references: [id], onDelete: SetNull)
-  items     PlaylistItem[]
+  store        Store?         @relation(fields: [storeId], references: [id], onDelete: SetNull)
+  createdBy    User?          @relation("AdCreatedBy", fields: [createdById], references: [id], onDelete: SetNull)
+  items        PlaylistItem[]
+  /// Playlists that show this ad as their background.
+  backgroundOf Playlist[]     @relation("PlaylistBackground")
 
   @@index([storeId])
   @@map("ad_items")
@@ -725,16 +727,22 @@ model AdItem {
 
 /// An ordered list of ads; every screen pointing to it plays it.
 model Playlist {
-  id          String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  name        String
-  createdById String?  @map("created_by_id")
-  createdAt   DateTime @default(now()) @map("created_at")
-  updatedAt   DateTime @default(now()) @updatedAt @map("updated_at")
+  id             String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  name           String
+  /// "#rrggbb" behind ads that do not fill the screen.
+  background     String   @default("#000000")
+  /// A picture or video shown full-screen behind the ads (Stage 5 B2).
+  backgroundAdId String?  @map("background_ad_id") @db.Uuid
+  createdById    String?  @map("created_by_id")
+  createdAt      DateTime @default(now()) @map("created_at")
+  updatedAt      DateTime @default(now()) @updatedAt @map("updated_at")
 
-  createdBy User?          @relation("PlaylistCreatedBy", fields: [createdById], references: [id], onDelete: SetNull)
-  items     PlaylistItem[]
-  screens   Screen[]
+  createdBy    User?          @relation("PlaylistCreatedBy", fields: [createdById], references: [id], onDelete: SetNull)
+  backgroundAd AdItem?        @relation("PlaylistBackground", fields: [backgroundAdId], references: [id], onDelete: SetNull)
+  items        PlaylistItem[]
+  screens      Screen[]
 
+  @@index([backgroundAdId])
   @@map("playlists")
 }
 
@@ -743,6 +751,13 @@ model PlaylistItem {
   playlistId String @map("playlist_id") @db.Uuid
   adItemId   String @map("ad_item_id") @db.Uuid
   position   Int
+  /// Seconds for a picture in this slot (null = the ad's own).
+  durationS  Int?   @map("duration_s")
+  /// Time-of-day window, minutes after midnight in Tashkent (both null = all day).
+  fromMinute Int?   @map("from_minute") @db.SmallInt
+  toMinute   Int?   @map("to_minute") @db.SmallInt
+  /// Week days, bit 0 = Monday … bit 6 = Sunday.
+  days       Int    @default(127) @db.SmallInt
 
   playlist Playlist @relation(fields: [playlistId], references: [id], onDelete: Cascade)
   adItem   AdItem   @relation(fields: [adItemId], references: [id], onDelete: Cascade)

@@ -396,3 +396,11 @@
 - **Muqobil:** Faqat brauzerning oddiy HTTP keshi (offline qayta yuklashda sahifa ochilmaydi) yoki maxsus kiosk ilova (Stage 5 B3 da, #59).
 - **Tekshiruv savoli:** Nega reklama fayllari uchun "kesh-birinchi", pleylist uchun esa "tarmoq-birinchi" tanladik? Teskarisi bo'lsa nima bo'lardi?
 - **Holat:** needs review
+
+## 2026-12-20 — Kun jadvali: vaqt zonasi va hafta kunlari bitmask
+- **Faza / stage:** 4 (Stage 5 B2)
+- **Qaror / vaziyat:** Pleylistning har bir joyiga soat oralig'i (masalan 08:00–12:00) va hafta kunlari beriladi. Kunlar bitta sonda saqlanadi: har kun bitta bit (dushanba = 1, seshanba = 2, … yakshanba = 64; hammasi = 127). Ekran jadvalni o'zi, har almashishda, Toshkent soati (UTC+5) bo'yicha tekshiradi; 22:00–02:00 kabi oraliq boshlangan kuniga tegishli.
+- **Nega:** Jadval qurilmada tekshirilsa, internet uzilganda ham to'g'ri ishlaydi. Qurilmaning "vaqt zonasi" sozlamasiga emas, faqat UTC soatiga tayanamiz: noto'g'ri zonaga qo'yilgan kiosk kechki reklamani ertalab ko'rsatmaydi. O'zbekistonda yozgi vaqt yo'q, shuning uchun doimiy +5 soat yetarli. Almashish tezligi `performance.measure` bilan o'lchanadi (median 0.4 ms).
+- **Muqobil:** Har kun uchun alohida ustun (7 ta boolean) — o'qish oson, lekin ko'proq ustun; brauzerning `Intl` vaqt zonasi — qurilma sozlamasiga bog'liq.
+- **Tekshiruv savoli:** `days = 0b0011111` (31) qaysi kunlarni bildiradi? Juma kuni 23:00 dagi 22:00–02:00 oralig'i qaysi kunning belgisi bilan tekshiriladi, shanba 01:00 dagisi-chi?
+- **Holat:** needs review

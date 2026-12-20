@@ -1,8 +1,9 @@
 ## Now
-Phase 4 (Build). PRs #3 and #4 merged into main (0.4.0). Stage 5 (screens and kiosk, 0.5.0) in progress on branch stage-5: A (device pairing) and B (ads, playlists, offline playback) done.
-Next: Stage 5 B2 (playlist templates, day schedule), then B3, C, D and release 0.5.0; then Stage 6 (bot), Stage 7 (DEPLOY.md only).
+Phase 4 (Build). Stage 5 (screens and kiosk, 0.5.0) in progress on branch stage-5: A (device pairing), B (ads, playlists, offline playback) and B2 (playlist templates, day schedule, background) done.
+Next: Stage 5 B3 (kiosk shell), C (kiosk flow), D (statistics, day/night theme), independent review and release 0.5.0; then Stage 6 (bot), Stage 7 (DEPLOY.md only).
 
 ## Open
+- [ ] Re-measure the screen swap (≤ 20 ms, no black frame) on the real kiosk hardware once B3 picks the shell (#59/#61)
 - [ ] Ask the customer #44/#63 again: app limits are wider (100 MB, 3–120 s) than the assumptions (50 MB, 5–60 s); confirm or narrow
 - [ ] Set TELEGRAM_BOT_USERNAME when the mall creates the bot (#80); the bot must answer /start store-<slug> (Stage 6 B)
 - [ ] Fix scripts/secrets_patterns.py public-prefix pattern: add a word boundary so names with the prefix inside a word are not flagged; add a hook test
@@ -34,6 +35,7 @@ Next: Stage 5 B2 (playlist templates, day schedule), then B3, C, D and release 0
 - [ ] 6. Reflect: PORTFOLIO.md, ai-log/PROGRESS.md
 
 ## Done
+- [x] Stage 5 B2: playlist templates — per-slot seconds, time window and week days (checked on the device, Tashkent clock), background colour and background ad, "Nusxa olish"; swaps measured (median 0.4 ms, max 7.4 ms) (stage-5)
 - [x] Stage 5 B: screen ads (picture/video upload, store caption, dates), playlists as screen groups, device player with Service Worker — keeps playing and reloads with the server down (stage-5)
 - [x] Stage 5 A: ekran. device area — screens registered in admin, one-time 8-digit pairing code (15 min), hashed revocable device token in a __Host- cookie, heartbeat, "screens" role section (stage-5)
 - [x] Release 0.4.0: roles builder, invitations, promotions, promo codes, QR points (0.4.0)

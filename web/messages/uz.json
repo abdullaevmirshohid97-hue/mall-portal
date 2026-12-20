@@ -232,7 +232,7 @@
       "slugTaken": "Bu manzil band, boshqasini yozing",
       "phoneInvalid": "O'zbekiston raqami: +998 90 123 45 67",
       "telegramInvalid": "Format: @username (5–32 belgi)",
-      "timeInvalid": "Vaqt formati: 10:00",
+      "timeInvalid": "Vaqt noto'g'ri (SS:DD).",
       "publishMissing": "Nashr qilish uchun to'ldiring: {fields}",
       "forbidden": "Bu amal uchun huquqingiz yo'q",
       "notFound": "Topilmadi yoki o'chirilgan",
@@ -262,7 +262,11 @@
       "amountRange": "Summa 1 000 dan 100 000 000 so'mgacha",
       "qrCodeFormat": "Kod: lotin kichik harf, raqam va \"-\", 3–32 belgi",
       "qrCodeTaken": "Bunday QR kod allaqachon bor",
-      "durationRange": "3 dan 120 soniyagacha."
+      "durationRange": "3 dan 120 soniyagacha.",
+      "timeBoth": "Ikkala vaqtni ham kiriting yoki ikkalasini bo'sh qoldiring.",
+      "timeSame": "Boshlanish va tugash vaqti bir xil bo'lmasin.",
+      "daysNone": "Kamida bitta kunni tanlang.",
+      "colorInvalid": "Rang noto'g'ri."
     },
     "homeIntro": "Markaz kontentini boshqarish",
     "storesCount": "{count} ta do'kon",
@@ -1152,7 +1156,16 @@
       "to": "Oxirgi kuni",
       "datesHint": "Sanalar ixtiyoriy: bo'sh bo'lsa reklama o'chirilguncha aylanadi.",
       "playlistName": "Pleylist nomi",
-      "playlistNameHint": "Masalan: 1-qavat kiosklari, kunduzgi"
+      "playlistNameHint": "Masalan: 1-qavat kiosklari, kunduzgi",
+      "background": "Fon rangi",
+      "backgroundAd": "Orqa fon (rasm yoki video)",
+      "noBackgroundAd": "Orqa fonsiz",
+      "backgroundHint": "Ekranni to'liq to'ldirmagan reklama atrofida shu fon ko'rinadi; reklama yo'q paytda ham fon turadi.",
+      "slotDuration": "Shu joyda necha soniya",
+      "fromTime": "Soatdan",
+      "toTime": "Soatgacha",
+      "days": "Hafta kunlari",
+      "slotHint": "Soatlar Toshkent vaqti bilan. Bo'sh bo'lsa kun bo'yi. 22:00–02:00 kabi oraliq yarim tundan o'tadi va boshlangan kunga tegishli."
     },
     "playlistsTitle": "Pleylistlar",
     "playlistsIntro": "Pleylist — reklamalar navbati. Uni bir nechta ekranga biriktiring: ular bitta guruh bo'lib bir xil navbatni ko'rsatadi.",
@@ -1191,6 +1204,21 @@
       "unauthorized": "Qayta kiring.",
       "network": "Internet bilan muammo. Qayta urining.",
       "unknown": "Yuklab bo'lmadi. Qayta urining."
-    }
+    },
+    "days": {
+      "0": "Du",
+      "1": "Se",
+      "2": "Ch",
+      "3": "Pa",
+      "4": "Ju",
+      "5": "Sh",
+      "6": "Ya"
+    },
+    "noDays": "kun tanlanmagan",
+    "allDay": "har kuni, kun bo'yi",
+    "schedule": "Jadval",
+    "slotError": "{n}-joy: {error}",
+    "duplicate": "Nusxa olish",
+    "copySuffix": "nusxa"
   }
 }

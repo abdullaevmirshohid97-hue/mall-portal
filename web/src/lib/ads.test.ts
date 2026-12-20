@@ -4,7 +4,7 @@
 //   * ad dates are whole Tashkent days, optional, and in order;
 //   * the device drops an ad on time even when it is offline.
 import { describe, expect, it } from "vitest";
-import { adPhase, orientationOf, parseAdInput, parseAdMediaPath, parsePlaylistInput, playable, sniffVideo, type FeedItem } from "./ads";
+import { ALL_DAYS, adPhase, inWindow, mallClock, orientationOf, parseAdInput, parseAdMediaPath, parsePlaylistInput, parseTime, playable, sniffVideo, timeText, type FeedItem } from "./ads";
 
 const bytes = (head: number[] | string, size = 32) => {
   const b = new Uint8Array(size);
@@ -64,8 +64,71 @@ describe("playlists and schedule", () => {
   it("a playlist keeps order and repeats, and needs a name", () => {
     const a = "0b7c3a8e-1f2d-4c5b-9a6e-7d8f9a0b1c2d";
     const b = "1b7c3a8e-1f2d-4c5b-9a6e-7d8f9a0b1c2d";
-    expect(parsePlaylistInput({ name: "Kunduzgi", adIds: [b, a, b] })).toEqual({ ok: true, value: { name: "Kunduzgi", adIds: [b, a, b] } });
+    const plain = (adId: string) => ({ adId, durationS: null, fromMin: null, toMin: null, days: ALL_DAYS });
+    expect(parsePlaylistInput({ name: "Kunduzgi", adIds: [b, a, b] })).toEqual({
+      ok: true,
+      value: { name: "Kunduzgi", slots: [plain(b), plain(a), plain(b)], background: "#000000", backgroundAdId: null },
+    });
     expect(parsePlaylistInput({ name: "", adIds: [] })).toEqual({ ok: false, errors: { name: "required" } });
+  });
+  it("a template slot has its own seconds, hours and days; mistakes point at the row", () => {
+    const a = "0b7c3a8e-1f2d-4c5b-9a6e-7d8f9a0b1c2d";
+    const ok = parsePlaylistInput({
+      name: "Kun jadvali",
+      background: "#1A2B3C",
+      backgroundAdId: a.toUpperCase(),
+      slots: [
+        { adId: a, durationS: 7, from: "08:00", to: "12:30", days: 0b0011111 },
+        { adId: a, durationS: null, from: "22:00", to: "02:00" },
+        { adId: a },
+      ],
+    });
+    expect(ok).toEqual({
+      ok: true,
+      value: {
+        name: "Kun jadvali",
+        background: "#1a2b3c",
+        backgroundAdId: a,
+        slots: [
+          { adId: a, durationS: 7, fromMin: 480, toMin: 750, days: 31 },
+          { adId: a, durationS: null, fromMin: 1320, toMin: 120, days: ALL_DAYS },
+          { adId: a, durationS: null, fromMin: null, toMin: null, days: ALL_DAYS },
+        ],
+      },
+    });
+    const bad = (slot: object) => parsePlaylistInput({ name: "X", slots: [{ adId: a }, { adId: a, ...slot }] });
+    expect(bad({ durationS: 2 })).toEqual({ ok: false, errors: { "slots.1": "durationRange" } });
+    expect(bad({ from: "24:00", to: "01:00" })).toEqual({ ok: false, errors: { "slots.1": "timeInvalid" } });
+    expect(bad({ from: "08:00" })).toEqual({ ok: false, errors: { "slots.1": "timeBoth" } });
+    expect(bad({ from: "08:00", to: "08:00" })).toEqual({ ok: false, errors: { "slots.1": "timeSame" } });
+    expect(bad({ days: 0 })).toEqual({ ok: false, errors: { "slots.1": "daysNone" } });
+    expect(bad({ adId: "nope" })).toEqual({ ok: false, errors: { "slots.1": "invalid" } });
+    expect(parsePlaylistInput({ name: "X", background: "red" })).toEqual({ ok: false, errors: { background: "colorInvalid" } });
+  });
+  it("time helpers and the Tashkent clock", () => {
+    expect(parseTime("08:30")).toBe(510);
+    expect(parseTime("8:30")).toBeNull();
+    expect(timeText(510)).toBe("08:30");
+    expect(timeText(0)).toBe("00:00");
+    // 2026-12-20 is a Sunday; 19:30 UTC is 00:30 on Monday in Tashkent.
+    expect(mallClock(new Date("2026-12-20T12:00:00Z"))).toEqual({ minute: 17 * 60, day: 6 });
+    expect(mallClock(new Date("2026-12-20T19:30:00Z"))).toEqual({ minute: 30, day: 0 });
+  });
+  it("a slot plays only in its hours and on its days (an overnight window belongs to its first day)", () => {
+    const at = (iso: string) => new Date(iso);
+    const morning = { fromMin: 480, toMin: 720, days: ALL_DAYS }; // 08:00–12:00
+    expect(inWindow(morning, at("2026-12-21T03:00:00Z"))).toBe(true); // Mon 08:00
+    expect(inWindow(morning, at("2026-12-21T07:00:00Z"))).toBe(false); // Mon 12:00, the end is not included
+    expect(inWindow(morning, at("2026-12-21T02:59:00Z"))).toBe(false); // Mon 07:59
+    const weekdays = { fromMin: null, toMin: null, days: 0b0011111 };
+    expect(inWindow(weekdays, at("2026-12-25T10:00:00Z"))).toBe(true); // Friday
+    expect(inWindow(weekdays, at("2026-12-26T10:00:00Z"))).toBe(false); // Saturday
+    const fridayNight = { fromMin: 1320, toMin: 120, days: 1 << 4 }; // Fri 22:00–02:00
+    expect(inWindow(fridayNight, at("2026-12-25T17:30:00Z"))).toBe(true); // Fri 22:30
+    expect(inWindow(fridayNight, at("2026-12-25T20:30:00Z"))).toBe(true); // Sat 01:30, still Friday's night
+    expect(inWindow(fridayNight, at("2026-12-25T21:00:00Z"))).toBe(false); // Sat 02:00
+    expect(inWindow(fridayNight, at("2026-12-26T17:30:00Z"))).toBe(false); // Sat 22:30
+    expect(inWindow(fridayNight, at("2026-12-25T10:00:00Z"))).toBe(false); // Fri 15:00
   });
   it("adPhase and playable", () => {
     const now = new Date("2026-12-20T12:00:00Z");
@@ -73,9 +136,28 @@ describe("playlists and schedule", () => {
     expect(adPhase({ active: true, startsAt: new Date("2026-12-21T00:00:00Z"), endsAt: null }, now)).toBe("scheduled");
     expect(adPhase({ active: true, startsAt: null, endsAt: now }, now)).toBe("ended");
     expect(adPhase({ active: true, startsAt: null, endsAt: null }, now)).toBe("running");
-    const item = (key: string, startsAt: string | null, endsAt: string | null): FeedItem => ({ key, adId: key, kind: "image", url: "", durationS: 5, startsAt, endsAt, caption: null });
-    const list = [item("a", null, null), item("b", "2026-12-21T00:00:00Z", null), item("c", null, "2026-12-20T12:00:00Z"), item("d", "2026-12-20T00:00:00Z", "2026-12-21T00:00:00Z")];
-    expect(playable(list, now).map((i) => i.key)).toEqual(["a", "d"]);
+    const item = (key: string, startsAt: string | null, endsAt: string | null, fromMin: number | null = null, toMin: number | null = null): FeedItem => ({
+      key,
+      adId: key,
+      kind: "image",
+      url: "",
+      durationS: 5,
+      fromMin,
+      toMin,
+      days: ALL_DAYS,
+      startsAt,
+      endsAt,
+      caption: null,
+    });
+    const list = [
+      item("a", null, null),
+      item("b", "2026-12-21T00:00:00Z", null),
+      item("c", null, "2026-12-20T12:00:00Z"),
+      item("d", "2026-12-20T00:00:00Z", "2026-12-21T00:00:00Z"),
+      item("e", null, null, 16 * 60, 18 * 60), // 16:00–18:00, now is 17:00 in Tashkent
+      item("f", null, null, 8 * 60, 12 * 60),
+    ];
+    expect(playable(list, now).map((i) => i.key)).toEqual(["a", "d", "e"]);
   });
   it("orientation of a picture comes from its pixels", () => {
     expect(orientationOf(1920, 1080)).toBe("landscape");

@@ -10,7 +10,7 @@ import { lastDay, tashkentDay } from "@/lib/promotions";
 import { HTML_LANG, type Locale } from "@/lib/routing";
 import { setAdActiveAction } from "@/server/ad-actions";
 import { adStoreOptions, getPlaylist, listAds, listPlaylists, type AdRecord } from "@/server/ads";
-import { AdForm, AdUpload, DeleteAdButton, DeletePlaylistButton, PlaylistCreateForm, PlaylistEditor, PlaylistScreens, Thumb, type ScreenOption } from "./AdForms";
+import { AdForm, AdUpload, DeleteAdButton, DeletePlaylistButton, DuplicatePlaylistButton, PlaylistCreateForm, PlaylistEditor, PlaylistScreens, Thumb, type ScreenOption } from "./AdForms";
 
 const PHASE_TONE: Record<AdRecord["phase"], string> = {
   running: "bg-mint/15 text-ink",
@@ -171,8 +171,8 @@ export async function AdminPlaylistBody({ locale, id }: { locale: Locale; id: st
   const byId = new Map(ads.map((a) => [a.id, a]));
   // How many slots a screen of each orientation will skip (the ad is for the other shape).
   const mismatch = { portrait: 0, landscape: 0 };
-  for (const adId of playlist.adIds) {
-    const o = byId.get(adId)?.orientation;
+  for (const slot of playlist.slots) {
+    const o = byId.get(slot.adId)?.orientation;
     if (o === "portrait") mismatch.landscape++;
     if (o === "landscape") mismatch.portrait++;
   }
@@ -180,11 +180,29 @@ export async function AdminPlaylistBody({ locale, id }: { locale: Locale; id: st
   return (
     <section className="mx-auto max-w-6xl px-6 py-10">
       <ScreensTabs locale={locale} active="playlists" />
-      <PageHead title={playlist.name} action={edit && <DeletePlaylistButton id={playlist.id} listHref={`/${locale}/screens/playlists`} />} />
+      <PageHead
+        title={playlist.name}
+        action={
+          edit && (
+            <span className="flex gap-2">
+              <DuplicatePlaylistButton id={playlist.id} hrefBase={`/${locale}/screens/playlists`} />
+              <DeletePlaylistButton id={playlist.id} listHref={`/${locale}/screens/playlists`} />
+            </span>
+          )
+        }
+      />
       <div className="mt-6 grid gap-6 lg:grid-cols-[3fr_2fr]">
         <div className="rounded-[12px] border border-line bg-surface p-5">
           <h2 className="mb-3 text-lg font-bold">{t("order")}</h2>
-          <PlaylistEditor id={playlist.id} name={playlist.name} adIds={playlist.adIds} ads={options} canEdit={edit} />
+          <PlaylistEditor
+            id={playlist.id}
+            name={playlist.name}
+            slots={playlist.slots}
+            background={playlist.background}
+            backgroundAdId={playlist.backgroundAdId}
+            ads={options}
+            canEdit={edit}
+          />
         </div>
         <div className="rounded-[12px] border border-line bg-surface p-5">
           <h2 className="mb-1 text-lg font-bold">{t("screensTitle")}</h2>
