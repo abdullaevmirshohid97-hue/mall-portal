@@ -17,6 +17,22 @@ Source: <who asked>, <date> (<their words or the reason>)
 Then: git tag -a vX.Y.Z -m "Short description" && git push --tags
 -->
 
+## 2026-12-20 — Stage 6: Telegram bot (0.6.0)
+Source: developer, 2026-12-20 ("6 — Telegram bot · 7 — analitika, audit, ishga tushirish … Shu ishlarni qil")
+
+### Added
+- Telegram bot (F7) in `bot/` (Node, grammY): Uzbek Latin, Uzbek Cyrillic and Russian; store search by name, number or category in any script; store card with hours, phone, the route on the site map, the store page and the store's Telegram; current promotions; mall address, hours and contacts; "open the site".
+- `/start store-<slug>` from the site's "Open in Telegram" button opens that store's card; `/start qr-<code>` from a sticker shows "you are here" on the map without counting the scan twice (F19).
+- Tenant mode (F8, F29): the cabinet's Security page gives a one-time link (15 minutes) that connects the store account to the bot; `/mystore` shows the store's status, completeness and promotions with their review state; `/unlink` and the cabinet button disconnect it.
+- Internal API for the bot (`/api/internal/bot/*`): service token, per-Telegram-user rate limit, rights read fresh on every call.
+- Bot webhook server with Telegram's secret header check and `/health`; polling mode for development; Dockerfile; CI job for the bot.
+
+### Fixed
+- Independent review fixes: tenant commands only in private chats; the cabinet shows which Telegram id is linked; linking from two codes at once no longer errors; internal API body read with a byte cap and a global rate limit.
+
+### Changed
+- STAGES: the bot is Node + grammY (decided in #34), not Python.
+
 ## 2026-12-20 — Stage 5: screens, ads, kiosk and the kiosk shell (0.5.0)
 Source: developer, 2026-12-16 (P3 "0.4.0 0.5.0 0.6.0 0.7.0") and 2026-12-20 (kiosk security requirements, #61)
 

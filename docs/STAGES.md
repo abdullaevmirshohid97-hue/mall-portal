@@ -86,14 +86,16 @@ Talab qaysi F-raqamdan kelgani qavsda (`docs/PRD.md` v0.4).
 
 ### Stage 6 — Telegram bot · 0.6.0 · 2 kun
 **Maqsad:** bot sayt bilan bitta bazadan ishlaydi.
-- **A.** Python bot skeleti, webhook, til tanlash (F7).
+- **A.** Bot skeleti, webhook, til tanlash (F7). (Node + grammY, #34 qarori; Python emas.)
 - **B.** Do'kon qidirish, aksiyalar, manzil/ish vaqti, aloqa, "Saytni ochish" (F7); `/start store-<slug>` — saytdagi "Telegramda ochish" tugmasidan kelgan foydalanuvchiga shu do'kon kartasi (Stage 3 da qo'shilgan tugma).
 - **C.** `/start qr-…` orqali kirish va QR analitikasi (F19).
 - **D.** Ijarachi rejimi: o'z do'koni ma'lumoti va aksiyasi (ruxsatlar bo'yicha) (F8, F29).
 
 **Tayyor deb hisoblanadi:**
-- [ ] bot token faqat `.env` da; webhook so'rovi tekshiriladi
-- [ ] botda `DATABASE_URL` yo'q; ruxsati olingan ijarachining bot orqali keyingi so'rovi rad etiladi (S20, S24)
+- [x] bot token faqat `.env` da; webhook so'rovi tekshiriladi (maxfiy sarlavhasiz yoki noto'g'ri bilan 401 — test)
+- [x] botda `DATABASE_URL` yo'q; ruxsati olingan ijarachining bot orqali keyingi so'rovi rad etiladi (S20, S24) — DB test: akkaunt o'chirilsa yoki do'kondan olinsa keyingi `me` "noAccess"
+- [x] mustaqil xavfsizlik review (2026-12-20): kritik/yuqori yo'q; 1 o'rta va 5 past topilma tuzatildi (decisions.md)
+- [x] VERSION = 0.6.0, CHANGELOG, `git tag -a v0.6.0`
 - [x] kiosk qobig'i (B3): Ubuntu 24.04 + cage + Chromium kiosk + systemd, `infra/kiosk`; shellcheck toza, toza `ubuntu:24.04` konteynerida o'rnatish va `systemd-analyze verify` o'tdi. Haqiqiy qurilmadagi tekshiruv ro'yxati `infra/kiosk/README.md` da (qurilma hali yo'q)
 - [x] mustaqil xavfsizlik review (2026-12-20): kritik/yuqori yo'q; 2 o'rta va 5 past topilma tuzatildi (decisions.md)
 - [ ] VERSION = 0.5.0, CHANGELOG, `git tag -a v0.5.0`

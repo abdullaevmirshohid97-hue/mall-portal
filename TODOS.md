@@ -1,14 +1,14 @@
 ## Now
-Phase 4 (Build). Stage 5 released as 0.5.0 (screens, ads, kiosk, kiosk shell, review fixes); PR stage-5 → main open, merged after R1 (Stage 7).
-Next: Stage 6 (Telegram bot, 0.6.0) on branch stage-6, then Stage 7 (analytics, audit, SEO, DEPLOY.md only, 0.7.0).
+Phase 4 (Build). Stage 6 (Telegram bot) released as 0.6.0 on branch stage-6; PR #5 (stage-5) and the stage-6 PR wait for the R1 merge.
+Next: Stage 7 (analytics events, audit log page, sitemap/SEO, DEPLOY.md and smoke tests; no real deploy), release 0.7.0 = R1, then merge R1 into main.
 
 ## Open
 - [ ] Ask the customer #85 (mall hours: when screens go dark and come back)
 - [ ] Run the infra/kiosk/README.md checklist on the first real kiosk (Ubuntu 24.04): lock keys, crash/watchdog restart, offline, block from admin, Chromium policy, and re-measure the swap (≤ 20 ms)
 - [ ] Ask the customer #44/#63 again: app limits are wider (100 MB, 3–120 s) than the assumptions (50 MB, 5–60 s); confirm or narrow
-- [ ] Set TELEGRAM_BOT_USERNAME when the mall creates the bot (#80); the bot must answer /start store-<slug> (Stage 6 B)
+- [ ] When the mall creates the bot (#80): set TELEGRAM_BOT_USERNAME (web) and BOT_TOKEN/BOT_WEBHOOK_SECRET (bot), run setWebhook (DEPLOY.md), try /start, a store card and the cabinet link on a real phone
+- [ ] Ask the customer #86 (may tenants edit through the bot, or only read?) and the mall address/hours/phone for the bot (MALL_ADDRESS, MALL_HOURS, MALL_PHONE)
 - [ ] Fix scripts/secrets_patterns.py public-prefix pattern: add a word boundary so names with the prefix inside a word are not flagged; add a hook test
-- [ ] Stage 6 bot: answer /start qr-<code> with the map link but do not count the scan again (the /q/ redirect already counted it)
 - [ ] Ask the customer #83 (do store promotions go through mall review?) and #84 (promo code uniqueness, public or not, per-customer limit)
 - [ ] Tune route timings after the pilot (#81: lift wait, escalator/stairs per floor, one-way escalators)
 - [ ] Map editor: refactor its pan/zoom onto the shared useViewport hook
@@ -36,6 +36,8 @@ Next: Stage 6 (Telegram bot, 0.6.0) on branch stage-6, then Stage 7 (analytics, 
 - [ ] 6. Reflect: PORTFOLIO.md, ai-log/PROGRESS.md
 
 ## Done
+- [x] Independent review of Stage 6: 0 critical/high, 1 medium + 5 low fixed (proxy rule committed, private-chat tenant commands, linked id shown, claim upsert, body cap, global limit) (0.6.0)
+- [x] Release 0.6.0: Telegram bot — visitors (search, store card, promotions, address, site, /start store-/qr-), tenants (cabinet link, /mystore, /unlink), internal API with service token (0.6.0)
 - [x] Release 0.5.0: screens, ads, playlist templates, kiosk flow, statistics, night hours, kiosk shell (0.5.0)
 - [x] Independent review of Stage 5: 0 critical/high, 2 medium + 5 low fixed (statistics bounds, limit order, limiter eviction, client IP, switch-off revokes tokens, function grants, upload concurrency) (0.5.0)
 - [x] Stage 5 B3: kiosk shell infra/kiosk — Ubuntu 24.04 + cage + Chromium kiosk via systemd, watchdog, locked policy, hardened OS; pairing keypad and DeviceGuard (0.5.0)

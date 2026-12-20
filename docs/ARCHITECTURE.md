@@ -255,6 +255,9 @@ sequenceDiagram
 ```
 
 ### 4.4 Bot so'rovi (F7)
+**Stage 6 da qilindi (2026-12-20):** bot Node 20 + grammY (`bot/`, #34 qarori: Python/aiogram o'rniga), webhook `X-Telegram-Bot-Api-Secret-Token` bilan tekshiriladi. Ichki API bitta yo'l: `/api/internal/bot/{stores,stores/<slug>,promotions,qr/<code>,me}` (GET) va `link`, `unlink` (POST) — `Authorization: Bearer BOT_SERVICE_TOKEN`, har so'rovda `tg` (Telegram id) va u bo'yicha limit (40/daqiqa). Ijarachi: kabinet → Xavfsizlik → "Telegram bot" bir martalik havola (`t.me/<bot>?start=link-<24 belgi>`, 15 daqiqa, faqat SHA-256 saqlanadi) → `telegram_links` (`telegram_link_claim()`, SECURITY DEFINER). Ruxsat bog'lanishda saqlanmaydi: `me` har safar foydalanuvchi, a'zolik va `store_permissions` ni o'qiydi (S20). R1 da ijarachi bot orqali faqat o'qiydi (do'kon holati, aksiyalari); yozish kabinetda (#86). Til tanlovi bot xotirasida (qayta ishga tushsa Telegram tili). Quyidagi asl reja tarix uchun qoldirildi.
+
+
 Telegram → Caddy → `bot` (`X-Telegram-Bot-Api-Secret-Token` tekshiruvi) → Next.js `GET /api/internal/stores?q=…`
 (servis tokeni, faqat o'qish va hodisa yozish huquqi) → javob → bot xabari va "Saytni ochish" tugmasi.
 Bot har so'rovda foydalanuvchining `telegram_id` sini yuboradi; ruxsat Next.js da **har safar bazadan** tekshiriladi, bot o'zida ruxsat saqlamaydi.
