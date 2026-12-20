@@ -25,3 +25,7 @@ Thumbs.db
 
 # uploaded product photos (local dev)
 web/.media/
+
+# Production stack settings (infra/prod): real values only on the server
+infra/prod/.env
+infra/prod/*.env

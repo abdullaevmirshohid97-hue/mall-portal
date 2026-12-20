@@ -97,9 +97,9 @@ Taklif qilingan jadvallar (R1): `screens` (nom, tur, zona/qavat, holat, oxirgi a
 | Telegram bot | Python 3.12, `aiogram` 3, webhook | Dasturchi Python tanladi; async, faol hamjamiyat | python-telegram-bot | decisions 2026-12-13 (kutubxona **TAKLIF**) |
 | Media | Rasm fayllari VPS volume da, `sharp` bilan siqish (WebP, o'lchamlar), saqlash interfeysi orqali | Pilot uchun oddiy; keyin S3-mos saqlashga ko'chirish oson | Darhol S3-mos (MinIO / bulut) | **TAKLIF** |
 | Xarita | Bazadagi poligonlardan SVG chizish; muharrir — brauzerda SVG ustida o'z komponent | Qavat va zona — ma'lumot (decisions 2026-12-14) | Indoor-map SaaS | decisions 2026-12-14 (kutubxona RESEARCH 2-qismda) |
-| Analitika | O'z `events` jadvali (server tomonda yoziladi) | QR va kanal bo'yicha aniq hisob, shaxsiy ma'lumot bizda | Google Analytics (QR atributsiyasi qiyin) | tasdiqlandi (#34) |
+| Analitika | O'z `events` jadvali (server tomonda yoziladi) | QR va kanal bo'yicha aniq hisob, shaxsiy ma'lumot bizda | Google Analytics (QR atributsiyasi qiyin) | tasdiqlandi (#34); Stage 7 A da `events` o'rniga soatlik `site_stats`, shaxsiy ma'lumotsiz (decisions 2026-12-20) |
 | To'lov (R2) | Provayder adapteri: Payme Merchant API, Click Shop API | Har do'kon o'z kalitlari bilan | Agregator + split | decisions 2026-12-14 |
-| Hosting | Alohida server (VPS) faqat mall portal uchun; bitta Docker Compose stack, Caddy | Boshqa loyiha bilan resurs va nosozlik bo'lishmaydi | Boshqa loyiha bilan umumiy VPS | decisions 2026-12-14 (#35) |
+| Hosting | Alohida server (VPS) faqat mall portal uchun; bitta Docker Compose stack, Caddy | Boshqa loyiha bilan resurs va nosozlik bo'lishmaydi | Boshqa loyiha bilan umumiy VPS | decisions 2026-12-14 (#35); Stage 7 D: `infra/prod` (compose, Caddyfile, zaxira), `web/Dockerfile` — server hali yo'q |
 | Monitoring | `/health`, tashqi uptime tekshiruvi, xatolar logi; Sentry (ixtiyoriy) | 99.5% maqsadini kuzatish | — | **TAKLIF** |
 
 ## 3. Ma'lumotlar modeli
@@ -253,6 +253,8 @@ sequenceDiagram
     B-->>U: Menyu + "Siz shu yerdasiz"
   end
 ```
+
+**Stage 7 A da qilindi (2026-12-20):** asl rejadagi `events` jadvali va `/api/internal/events` o'rniga soatlik hisoblagich `site_stats` (kun, soat, tur, manba, do'kon, qidiruv so'zi, son) — shaxsiy ma'lumotsiz (decisions 2026-12-20). Sayt: brauzer `POST /api/e` (`sendBeacon`, faqat o'z `Origin`, ≤ 1 KB, manzil va umumiy limit) → `site_stat_add()` (SECURITY DEFINER: tur va manba yopiq ro'yxatdan, do'kon faqat nashr qilingan, soatlik shift, kuniga 3000 ta yangi so'z). Manba bir marta aniqlanadi: `?src=qr-…|kiosk|bot`, keyin `utm_source`, keyin referrer. Bot: ichki API qidiruv, do'kon kartochkasi va aksiyalar ro'yxatini `source = bot` bilan sanaydi. QR skanlari avvalgidek `qr_scans` da, ekran/kiosk — `screen_stats` da. Admin "Analitika" (`analytics` bo'limi) hammasini 7/30/90 kun, kun/hafta/oy bo'yicha ko'rsatadi.
 
 ### 4.4 Bot so'rovi (F7)
 **Stage 6 da qilindi (2026-12-20):** bot Node 20 + grammY (`bot/`, #34 qarori: Python/aiogram o'rniga), webhook `X-Telegram-Bot-Api-Secret-Token` bilan tekshiriladi. Ichki API bitta yo'l: `/api/internal/bot/{stores,stores/<slug>,promotions,qr/<code>,me}` (GET) va `link`, `unlink` (POST) — `Authorization: Bearer BOT_SERVICE_TOKEN`, har so'rovda `tg` (Telegram id) va u bo'yicha limit (40/daqiqa). Ijarachi: kabinet → Xavfsizlik → "Telegram bot" bir martalik havola (`t.me/<bot>?start=link-<24 belgi>`, 15 daqiqa, faqat SHA-256 saqlanadi) → `telegram_links` (`telegram_link_claim()`, SECURITY DEFINER). Ruxsat bog'lanishda saqlanmaydi: `me` har safar foydalanuvchi, a'zolik va `store_permissions` ni o'qiydi (S20). R1 da ijarachi bot orqali faqat o'qiydi (do'kon holati, aksiyalari); yozish kabinetda (#86). Til tanlovi bot xotirasida (qayta ishga tushsa Telegram tili). Quyidagi asl reja tarix uchun qoldirildi.

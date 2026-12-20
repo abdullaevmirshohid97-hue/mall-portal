@@ -38,13 +38,14 @@ export function tashkentDate(iso: string): string {
 }
 
 export type Links = ReturnType<typeof linksFor>;
+// ?src=bot: the site counts a visit from these links as coming from the bot (Stage 7 A, F12).
 export function linksFor(site: string, lang: Lang) {
   return {
-    home: `${site}/${lang}`,
-    map: `${site}/${lang}/map`,
-    promotions: `${site}/${lang}/promotions`,
-    store: (slug: string) => `${site}/${lang}/stores/${slug}`,
-    route: (slug: string) => `${site}/${lang}/map?${new URLSearchParams({ store: slug })}`,
+    home: `${site}/${lang}?src=bot`,
+    map: `${site}/${lang}/map?src=bot`,
+    promotions: `${site}/${lang}/promotions?src=bot`,
+    store: (slug: string) => `${site}/${lang}/stores/${slug}?src=bot`,
+    route: (slug: string) => `${site}/${lang}/map?${new URLSearchParams({ store: slug, src: "bot" })}`,
     here: (zoneKey: string | null, code: string) => {
       const q = new URLSearchParams();
       if (zoneKey) q.set("from", zoneKey);

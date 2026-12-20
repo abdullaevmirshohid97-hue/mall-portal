@@ -2,7 +2,7 @@
 
 <p align="center">
   «Poytaxt» savdo majmuasi (Toshkent) uchun raqamli portal: xaridorlarga sayt, markaz xodimlariga superadmin paneli, do'konlarga kabinet.<br>
-  <sub>Versiya 0.6.0 · web · Next.js 16, PostgreSQL 16, Prisma 7, Better Auth</sub>
+  <sub>Versiya 0.7.0 · web · Next.js 16, PostgreSQL 16, Prisma 7, Better Auth</sub>
 </p>
 
 <p align="center"><a href="#2-qism-dasturchilar-uchun">Dasturchilar uchun</a> · Live demo: hali yo'q (Faza 5)</p>
@@ -15,7 +15,56 @@
 
 Savdo majmuasiga kelgan odam kerakli do'kon qaysi qavatda ekanini bilmaydi va qidirib vaqt yo'qotadi. Majmuada aksiyalarni e'lon qiladigan raqamli vitrina yo'q, ijarachilar o'z ma'lumotlarini o'zlari yangilay olmaydi, ma'muriyat esa qaysi do'kon va aksiya qiziqish uyg'otayotganini bilmaydi.
 
-Portal buni uch qismda hal qiladi: xaridor uchun sayt (do'konlar, xarita, aksiyalar), markaz uchun superadmin paneli va har do'kon uchun kabinet. Hozir (0.1.0) poydevor tayyor: uchta kirish nuqtasi, uch til, himoyalangan baza va xodimlar kirishi. Katalog, xarita va bot keyingi bosqichlarda (`docs/STAGES.md`).
+Portal buni uch qismda hal qiladi: xaridor uchun sayt (do'konlar, xarita, aksiyalar), markaz uchun superadmin paneli va har do'kon uchun kabinet. Hozir (0.7.0) R1 ning 7 bosqichi ham kod sifatida tayyor: sayt, kabinet, admin panel, xarita, aksiyalar, ekranlar/kiosk, Telegram bot, analitika, audit jurnali, SEO va production stack. Qolgani — haqiqiy serverga qo'yish (server joyi buyurtmachi bilan hal bo'lgach, #88); quyidagi "Hozirgi holat" bo'limiga qarang.
+
+## Hozirgi holat (0.7.0, 2026-12-20)
+
+### Hozirgacha qilingan ishlar
+
+| Versiya | Sana | Nima qo'shildi |
+|---|---|---|
+| 0.1.0 | 2026-12-14 | Poydevor: uchta kirish nuqtasi (sayt, admin, kabinet), uch til (uz, cy, ru), PostgreSQL RLS, xodimlar faqat taklif + 2FA bilan kiradi, audit jurnali (xesh zanjiri) |
+| 0.2.0 | 2026-12-14 | Do'konlar, kategoriyalar, tovar katalogi va katta rasmlar, markaz tekshiruvi (moderatsiya), do'kon ruxsatlari, ochiq do'kon sahifalari va qidiruv |
+| 0.3.0 | 2026-12-15 | Xarita muharriri, sayt xaritasi, do'kongacha marshrut, telefon uchun QR, do'kon ichki rasmlari |
+| 0.4.0 | 2026-12-20 | Rollar konstruktori, takliflar, aksiyalar, promokodlar, QR nuqtalar |
+| 0.5.0 | 2026-12-20 | Raqamli ekranlar va kiosk: pleylistlar, qurilmani ulash va bloklash, offline kesh, statistika; kiosk qobig'i (Ubuntu 24.04 + cage + Chromium, systemd, watchdog) |
+| 0.6.0 | 2026-12-20 | Telegram bot (`bot/`): do'kon qidiruvi, aksiyalar, QR, ijarachi uchun "Mening do'konim"; kabinetdan bir martalik havola bilan bog'lash |
+| 0.7.0 | 2026-12-20 | Analitika (manbalar, do'konlar, qidiruvlar), audit jurnali sahifasi, SEO (robots, sitemap, JSON-LD) va markaz kanallari, production stack (Docker, Caddy, shifrlangan zaxira) — lokal sinovdan o'tgan |
+
+Testlar (0.7.0): web unit 247, baza (RLS va funksiyalar) 161, bot 12, deploydan keyingi `scripts/smoke.sh` — hammasi o'tadi; CI har push da `web` va `bot` ishlarini tekshiradi. Server deploy hali qilinmagan: faqat [docs/DEPLOY.md](docs/DEPLOY.md) yuritiladi (dasturchi qarori).
+
+### Talablar bajarilishi (PRD)
+
+| Holat | Talablar |
+|---|---|
+| Tayyor (R1) | F1–F12, F14, F15, F15a, F18–F20, F27–F29, F32, F34–F36, F38, F39, F47–F51 |
+| Qisman | F7/F8 — botda ijarachi R1 da faqat o'qiydi, yozish kabinetda (#86); F21 — katalog tayyor, buyurtma R2 da; F37 — dizayn tizimi qo'llangan, v4 tasdiq kutmoqda |
+| R2 / R3 | F22–F26, F30, F31, F33 (to'lov, buyurtma, qaytarish, reyting, fiskal chek, mijozlar bazasi), F40–F46 (ombor, kassa, oylik, xaridlar tarixi, do'kon xodimlari, gift karta, desktop ilova) |
+| Keyinroq | F13 CSV import (Should), F16 Mini App va tadbirlar (Could) |
+
+Batafsil: [docs/PRD.md](docs/PRD.md), bosqichlar: [docs/STAGES.md](docs/STAGES.md).
+
+### Xavfsizlik natijalari
+
+Xavfsizlik ro'yxati ([docs/ARCHITECTURE.md](docs/ARCHITECTURE.md), S1–S30) bo'yicha R1 holati:
+
+| Holat | Bandlar |
+|---|---|
+| Bajarilgan, test bilan | S1 sirlar faqat `.env` da · S2 `__Host-` cookie lar · S3 admin 2FA · S4 rate limiting (login, takliflar, QR, kiosk, bot API) · S5/S19/S22 ruxsat serverda har so'rovda · S6 kiritilgan ma'lumot va rasm tekshiruvi · S8 bot webhook maxfiy tokeni · S20 ruxsat olinsa keyingi so'rov rad etiladi (web va bot) · S23 RLS, `db_app` da `BYPASSRLS` yo'q · S24 botda baza paroli yo'q, faqat ichki API · S25 audit log faqat INSERT + xesh zanjiri · S26 Better Auth testlari · S28 uch host cookie ajratilgan · S29 xodim faqat taklif bilan · S7 audit sahifasi (faqat superadmin, zanjir tekshiruvi) |
+| Lokal sinovdan o'tgan, serverda emas | S17 shifrlangan zaxira va tiklash mashqi, S27 server (firewall, ichki tarmoq, nomli volume, resurs limitlari) — `infra/prod`, [docs/DEPLOY.md](docs/DEPLOY.md) |
+| R2 da | S9–S16, S30 (to'lov kalitlari, webhook imzosi, shaxsiy ma'lumot, mijozlar bazasi) |
+
+Mustaqil review lar (yangi sessiya, faqat kod berilgan; AGENTS.md 7-band):
+
+| Sana | Nima tekshirildi | Topildi | Natija |
+|---|---|---|---|
+| 2026-12-14 | Auth (kirish, 2FA, sessiya, rate limit) | rate limit chetlab o'tilishi, ochiq Better Auth endpointlari, umumiy kalit, "qurilmaga ishonish" | Hammasi tuzatildi: 6 ta endpoint ruxsat ro'yxati, har hudud o'z kaliti, real-IP sarlavha, rol o'zgarsa sessiyalar tugaydi |
+| 2026-12-20 | Stage 4 (rollar, takliflar, aksiyalar, promokod, QR) | 2 o'rta, 7 past | 8 tasi tuzatildi, 1 tasi qaror bo'yicha qoldirildi (#83) |
+| 2026-12-20 | Stage 5 (ekranlar, kiosk, statistika) | 2 o'rta, 5 past | Hammasi tuzatildi: statistika chegaralari, limit tartibi, ekran o'chsa tokenlar bekor, `PUBLIC` huquqi olindi |
+| 2026-12-20 | Stage 6 (bot, ichki API, bog'lash) | 1 o'rta, 5 past | Hammasi tuzatildi: ijarachi buyruqlari faqat shaxsiy chatda, poyga holati (upsert), so'rov hajmi chegarasi, umumiy limit |
+| 2026-12-20 | Stage 7 (analitika, audit, SEO, production stack) | 2 yuqori, 3 o'rta, 4 past | Hammasi tuzatildi: migratsiya paroli faqat `tools` konteynerida, zaxira xatoda hech narsani o'chirmaydi, qidiruv limiti alohida jadvalda, IPv6 /64, HSTS, audit sahifasida xeshlar yashirin |
+
+Kritik topilma hech bir review da chiqmadi; Stage 7 dagi 2 ta yuqori topilma (server konfiguratsiyasi) reliz oldidan tuzatildi va sinab ko'rildi. Ochiq qolganlar: reverse proxy da `X-Real-IP` sozlash (deploy da), kiosk qurilmasida haqiqiy tekshiruv ro'yxati ([infra/kiosk/README.md](infra/kiosk/README.md)). Har review ning to'liq matni: [docs/decisions.md](docs/decisions.md).
 
 ## Dizayn konsepti (kunduzgi)
 
@@ -97,6 +146,17 @@ Dasturchi bergan namunalar asosida: sensorli kassa (chapda menyu, o'rtada rasmli
 </table>
 
 Yana: variant oynasi (`design-v4-variant.png`), tovar kartasining 4 holati (`design-v4-card.png`). Konsept fayli: `docs/design/concept-v4-store.html`.
+
+## Analitika, audit jurnali, SEO va deploy rejasi (Stage 7)
+
+Admin "Analitika" sahifasi markazga qaysi do'kon va aksiya qiziqish uyg'otayotganini ko'rsatadi: sahifa ochilishi, do'kon kartochkalari, qidiruvlar (va topilmaganlari — yangi ijarachi uchun ishora), aloqa bosishlar va tashrif manbasi (QR stiker, kiosk, bot, Instagram, Telegram, qidiruv tizimi). Shaxsiy ma'lumot saqlanmaydi: faqat soatlik hisoblagichlar. "Audit jurnali" superadminga kim, qachon, nimani o'zgartirganini ko'rsatadi va xesh zanjiri butunligini tekshiradi. Sayt qidiruv tizimlari uchun `robots.txt`, `sitemap.xml` (3 til) va do'kon sahifalarida JSON-LD beradi. Production stack (`infra/prod`: Docker, Caddy, shifrlangan zaxira) lokal sinovdan o'tgan; serverga qo'yish tartibi va orqaga qaytarish — [docs/DEPLOY.md](docs/DEPLOY.md).
+
+<table>
+<tr>
+<td width="50%"><img src="docs/screenshots/stage7-analytics-uz.png" alt="Admin: Analitika sahifasi — tashriflar, manbalar va qidiruvlar"></td>
+<td width="50%"><img src="docs/screenshots/stage7-audit-uz.png" alt="Admin: Audit jurnali — filtrlar va xesh zanjiri tekshiruvi"></td>
+</tr>
+</table>
 
 ## Telegram bot (Stage 6)
 
@@ -315,7 +375,7 @@ Batafsil: [web/README.md](web/README.md).
 
 ## Deploy
 
-Hali yo'q. Faza 5 da [docs/DEPLOY.md](docs/DEPLOY.md) to'ldiriladi (rollback bilan).
+Server hali yo'q (dasturchi qarori). Production stack `infra/prod` da tayyor va lokal sinovdan o'tgan; to'liq tartib, deploydan keyingi tekshiruv (`scripts/smoke.sh`) va orqaga qaytarish: [docs/DEPLOY.md](docs/DEPLOY.md).
 
 ## Hujjatlar
 

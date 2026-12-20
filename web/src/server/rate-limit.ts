@@ -47,5 +47,24 @@ export function takeToken(key: string, limit: number, windowMs: number, now = Da
  */
 export function clientIp(headers: Headers): string {
   const raw = headers.get(process.env.AUTH_IP_HEADER?.trim() || "x-real-ip") ?? "";
-  return raw.split(",")[0].trim().slice(0, 64) || "unknown";
+  const ip = raw.split(",")[0].trim().slice(0, 64);
+  return ip ? limitKeyOf(ip) : "unknown";
+}
+
+/**
+ * IPv6 visitors get a whole /64 from their provider and can rotate inside it,
+ * so a limit per /128 is no limit (review 2026-12-20): IPv6 counts per /64.
+ * IPv4 and IPv4-mapped IPv6 ("::ffff:1.2.3.4") stay per address.
+ */
+export function limitKeyOf(ip: string): string {
+  const v = ip.replace(/^\[|\]$/g, "").split("%")[0].toLowerCase();
+  if (!v.includes(":")) return v;
+  const mapped = /^::ffff:(\d{1,3}(?:\.\d{1,3}){3})$/.exec(v);
+  if (mapped) return mapped[1];
+  const [head, tail] = v.split("::", 2);
+  const left = head ? head.split(":") : [];
+  const right = tail ? tail.split(":") : [];
+  const groups = v.includes("::") ? [...left, ...Array(Math.max(0, 8 - left.length - right.length)).fill("0"), ...right] : left;
+  if (groups.length !== 8 || !groups.every((g) => /^[0-9a-f]{1,4}$/.test(g))) return v; // not IPv6: keep as it came
+  return `${groups.slice(0, 4).map((g) => g.replace(/^0+(?=.)/, "")).join(":")}::/64`;
 }

@@ -444,3 +444,36 @@
 - **Muqobil:** Bot to'g'ridan-to'g'ri Postgres ga (tez, lekin parol botda); bog'lanishda ruxsatlarni saqlash (tez, lekin olib tashlangan ijarachi botda ishlashda davom etadi).
 - **Tekshiruv savoli:** Webhook so'rovi haqiqatan Telegramdan kelganini bot qanday biladi? Nega ulash kodi 8 raqam emas, 24 belgili tasodifiy satr?
 - **Holat:** needs review
+
+## 2026-12-20 — Analitika: "kim" emas, "nechta" ni saqlaymiz
+- **Faza / stage:** 4 (Stage 7 A)
+- **Qaror / vaziyat:** Saytda hodisalar (sahifa, qidiruv, do'kon kartochkasi, aloqa bosish) soatlik hisoblagichlarga yoziladi: `site_stats` qatori "shu soatda, shu manbadan, shu do'kon uchun N marta" degani. Brauzer `/api/e` ga kichik JSON yuboradi (`sendBeacon`), server faqat `site_stat_add()` (SECURITY DEFINER) orqali yozadi.
+- **Nega:** Shaxsiy ma'lumot saqlanmasa, uni o'g'irlab ham, sotib ham bo'lmaydi; cookie banneri ham kerak emas. Hisoblagich jadvali kichik qoladi (bir yilda yuz minglab qator, millionlab emas). Brauzerdan yuborish — chunki sahifalar keshlanadi va oldindan yuklanadi (prefetch), server render sonini sanash odamlarni emas, robot va prefetch ni sanaydi. Manba yopiq ro'yxat: har xil `utm_source` yangi qator qo'sha olmaydi ("cardinality" hujumi).
+- **Muqobil:** Google Analytics / Yandex Metrica (tez, lekin ma'lumot uchinchi tomonga ketadi, reklama bloklovchilar to'sadi); har hodisa uchun bitta qator (aniqroq, lekin katta va shaxsiy ma'lumotga yaqin).
+- **Tekshiruv savoli:** Nega qidiruv so'zida 5 ta raqam bo'lsa u saqlanmaydi? Nega `/api/e` har doim 204 qaytaradi, hatto hodisa sanalmagan bo'lsa ham?
+- **Holat:** needs review
+
+## 2026-12-20 — SEO asoslari: robots.txt, sitemap, hreflang, JSON-LD
+- **Faza / stage:** 4 (Stage 7 C)
+- **Qaror / vaziyat:** `robots.txt` qidiruv robotiga qayerga kirish mumkinligini aytadi (sayt — ha; admin, kabinet, ekran — yo'q). `sitemap.xml` — saytdagi barcha muhim sahifalar ro'yxati (3 til). `hreflang` — "bu sahifaning ruscha nusxasi mana bu" degan belgi. JSON-LD — sahifadagi ma'lumotni (do'kon nomi, telefon, ish vaqti) mashina o'qiydigan shaklda beradi, Google uni qidiruv natijasida ko'rsatishi mumkin.
+- **Nega:** Bitta ilova 4 ta hostga xizmat qiladi, shuning uchun robots.txt host ga qarab javob beradi. Kanal havolalari (Instagram va h.k.) `.env` dan so'rov paytida o'qiladi — bitta Docker image har xil sozlama bilan ishlaydi.
+- **Muqobil:** Next ning `robots.ts`/`sitemap.ts` fayllari (oddiyroq, lekin hamma host uchun bitta javob va build paytida qotadi).
+- **Tekshiruv savoli:** Nega admin.<domen>/robots.txt `Disallow: /` qaytaradi, axir admin baribir parol bilan himoyalangan? JSON-LD da nega `<` belgisi `\u003c` ga almashtiriladi?
+- **Holat:** needs review
+
+## 2026-12-20 — Deploy rejasi: "yozib qo'yish" emas, "lokal sinab ko'rish"
+- **Faza / stage:** 4 (Stage 7 D)
+- **Qaror / vaziyat:** Server yo'q, lekin deploy qismlari lokal ishga tushirib tekshirildi: Docker image (standalone Next), Caddy (HTTPS proxy), zaxira (`pg_dump` + `age` shifrlash) va tiklash mashqi (`restore-check.sh`).
+- **Nega:** Hech kim ishga tushirib ko'rmagan yo'riqnoma — taxmin. Zaxira ochiq kalit bilan shifrlanadi: serverda faqat ochiq kalit, shaxsiy kalit oflayn — server o'g'irlansa ham zaxiralar ochilmaydi. "Tiklab ko'rilmagan zaxira — zaxira emas": oyiga bir marta tiklash mashqi. Docker ochiq portlarni `ufw` dan chetlab o'tadi, shuning uchun baza umuman port ochmaydi va internetga chiqmaydigan ichki tarmoqda turadi.
+- **Muqobil:** nginx + certbot; shifrsiz zaxira; boshqariladigan (managed) baza.
+- **Tekshiruv savoli:** Nega serverda zaxiraning shaxsiy kaliti saqlanmaydi? Migratsiyani nega web konteyner ishga tushganda emas, alohida `tools` bilan yuritamiz?
+- **Holat:** needs review
+
+## 2026-12-20 — Mustaqil review: "eng kam huquq" va "xato bo'lsa hech narsani buzma"
+- **Faza / stage:** 4 (Stage 7 E)
+- **Qaror / vaziyat:** Yangi agent Stage 7 kodini ko'rib chiqdi va 2 ta jiddiy xato topdi: (1) sxema egasining paroli doimiy ishlaydigan web konteynerda turgan edi; (2) zaxira skriptida `pipefail` yo'q edi — `pg_dump` yiqilsa ham bo'sh "zaxira" yozilib, eskilarini o'chirib yuborishi mumkin edi. Ikkalasi tuzatildi va sinab ko'rildi.
+- **Nega:** "Eng kam huquq" (least privilege): har konteyner faqat o'ziga kerak bo'lgan sirni oladi — sayt buzilsa ham, hujumchi sxemani o'zgartira olmaydi. Zaxirada: shell da `a | b` qatorining natijasi faqat oxirgi buyruqniki; `pipefail` bo'lmasa birinchisining xatosi yo'qoladi. Shuning uchun: o'lchamni tekshir, faqat muvaffaqiyatdan keyin o'chir, oxirgi 7 tasini doim qoldir.
+- **Muqobil:** Hammasini bitta `.env` da saqlash (oddiy, lekin bitta xato hammasini ochadi); zaxirani tekshirmasdan o'chirish (oddiy, lekin bir hafta jim xato = zaxirasiz qolish).
+- **Tekshiruv savoli:** `false | cat` buyrug'i `pipefail` siz va bilan qanday exit kod qaytaradi va bu zaxira uchun nega muhim?
+- **Holat:** needs review
+

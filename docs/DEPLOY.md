@@ -1,19 +1,71 @@
 # Deploy
 
 > Faza 5. Boshqa odam shu fayl bo'yicha loyihani noldan ishga tushira olishi kerak.
+> **Holat (2026-12-20):** server hali yo'q — dasturchi qarori: "deploy qilmagunimcha faqat DEPLOY.md ga yozib borasan". Quyidagi hamma narsa lokal sinovdan o'tgan (image build, Caddy, zaxira va tiklash), lekin haqiqiy serverga qo'yilmagan.
 
-- **Jonli havola:**
-- **Hosting:**
-- **Kerakli environment o'zgaruvchilar:** (`.env.example` ga qarang, haqiqiy qiymatlarni yozmang)
+- **Jonli havola:** hali yo'q
+- **Hosting:** bitta VPS (Linux, Docker). Tavsiya: 2 vCPU, 4 GB RAM, 60 GB SSD, Ubuntu 24.04 LTS. **ASSUMPTION / ochiq savol #88:** server qayerda (O'zbekistondagi data-markaz yoki xorij) — O'zbekiston fuqarolarining shaxsiy ma'lumoti (xodimlar e-pochtasi, keyin mijozlar) mamlakat ichidagi serverda saqlanishi talab qilinishi mumkin; buyurtmachi bilan va yurist bilan tekshiring.
+- **Tarkib:** `infra/prod/docker-compose.yml` — `proxy` (Caddy, HTTPS ni o'zi oladi), `web` (Next.js), `bot`, `db` (PostgreSQL 16), `backup` (har kecha shifrlangan zaxira), `tools` (bir martalik: migratsiya, birinchi superadmin).
+- **Kerakli environment o'zgaruvchilar:** `infra/prod/.env.example` (stack), `web/.env.example` → serverda `infra/prod/web.env`, `bot/.env.example` → `infra/prod/bot.env`. Haqiqiy qiymatlar faqat serverda; repoga hech qachon.
 
-## Qadamlar
-1.
+## Server tayyorlash (bir marta)
+
+1. Ubuntu 24.04 LTS, yangilanishlar: `sudo apt update && sudo apt -y upgrade && sudo apt -y install unattended-upgrades ufw`.
+2. Faqat kalit bilan SSH: `PasswordAuthentication no`, `PermitRootLogin no` (`/etc/ssh/sshd_config.d/poytaxt.conf`), alohida `deploy` foydalanuvchisi `docker` guruhida.
+3. **Firewall (S27):** `sudo ufw default deny incoming && sudo ufw allow OpenSSH && sudo ufw allow 80/tcp && sudo ufw allow 443/tcp && sudo ufw allow 443/udp && sudo ufw enable`. Diqqat: Docker e'lon qilingan portlarni ufw dan chetlab o'tadi — shuning uchun compose da port faqat `proxy` da bor; `db`, `web`, `bot` hech qanday port e'lon qilmaydi (`data` tarmog'i `internal: true`, internetga chiqmaydi ham). Tekshiruv: boshqa kompyuterdan `nc -zv <server> 5432` → ulanmasligi kerak.
+4. Docker Engine + compose plugin (rasmiy apt repo). `docker info` da `Logging Driver: json-file` bo'lsa, `/etc/docker/daemon.json` ga `{"log-opts": {"max-size": "20m", "max-file": "5"}}` — loglar diskni to'ldirmasin.
+5. DNS: `<domen>`, `www`, `admin`, `kabinet`, `ekran`, `bot` — hammasi server IP siga (A yozuv). Caddy sertifikatni birinchi so'rovda oladi (80 va 443 ochiq bo'lishi shart). **AAAA (IPv6) yozuv qo'ymang**, agar Docker da IPv6 (`"ipv6": true`, `"ip6tables": true` daemon.json da) yoqilmagan bo'lsa: aks holda IPv6 mijozlar docker-proxy orqali bitta ichki manzil bo'lib ko'rinadi va hamma bitta limitni bo'lishadi (review 2026-12-20, M2). Ilova IPv6 manzillarni /64 tarmoq bo'yicha hisoblaydi.
+6. Zaxira kaliti: **o'z kompyuteringizda** `age-keygen -o poytaxt-backup.key` (ochiq kalit `age1...` ekranga chiqadi). Shaxsiy kalitni parol menejeri / seyfda saqlang; serverga faqat ochiq kalit (`BACKUP_AGE_RECIPIENT`). Kalit yo'qolsa, zaxiralarni ochib bo'lmaydi.
+
+## Birinchi ishga tushirish
+
+1. Repo ni serverga oling (`git clone`, `git checkout v<versiya>`).
+2. Image lar (repo ildizidan): `docker build -f web/Dockerfile --target run -t poytaxt-web:<versiya> .`, `docker build -f web/Dockerfile --target tools -t poytaxt-web-tools:<versiya> .`, `docker build -t poytaxt-bot:<versiya> bot`, `docker build -t poytaxt-backup:<versiya> infra/prod/backup`.
+3. `infra/prod/.env` (`.env.example` dan), `web.env`, `tools.env`, `bot.env` ni to'ldiring. `web.env` da baza manzili ichki host bilan: `DATABASE_URL=postgresql://db_app:<DB_APP_PASSWORD>@db:5432/mall`. **`MIGRATION_DATABASE_URL=postgresql://db_migrator:<DB_MIGRATOR_PASSWORD>@db:5432/mall` faqat `tools.env` da** — uni faqat bir martalik `tools` konteyneri oladi; `web.env` ga qo'yilsa web konteyneri ishlamaydi (bazaga har murojaat va `/health` xato beradi, konteyner `unhealthy`) (ataylab: sxema egasining paroli doimiy ishlovchi saytda turmasin; review 2026-12-20, H1). Originlar `https://<domen>`, `https://admin.<domen>`, `https://kabinet.<domen>`, `https://ekran.<domen>`; `BETTER_AUTH_SECRET` va `BOT_SERVICE_TOKEN` — `openssl rand -hex 32`. `chmod 600 .env *.env`.
+4. Baza va migratsiya: `cd infra/prod && docker compose --env-file .env up -d db && docker compose --env-file .env run --rm tools` (`prisma migrate deploy`; birinchi marta `infra/postgres/init` rollarni yaratadi).
+5. Birinchi superadmin: `docker compose --env-file .env run --rm tools npm run staff:create -- --email <email> --name "<ism>" --role superadmin` (parol ekranda bir marta chiqadi; birinchi kirishda 2FA yoqiladi).
+6. Hammasi: `docker compose --env-file .env up -d`. Keyin "Deploydan keyingi tekshiruv".
+
+## Har reliz (yangi versiya)
+
+1. CI yashil va `git tag vX.Y.Z` bor bo'lsin (testlar o'tmasa reliz chiqmaydi).
+2. Serverda: `git fetch --tags && git checkout vX.Y.Z`, 4 ta image ni yangi teg bilan build qiling (yuqoridagi 2-qadam).
+3. **Migratsiyadan oldin zaxira:** `docker compose --env-file .env exec backup backup.sh`.
+4. `.env` da `TAG=X.Y.Z`, so'ng `docker compose --env-file .env run --rm tools` (migratsiya), `docker compose --env-file .env up -d`.
+5. "Deploydan keyingi tekshiruv" ni bajaring. Biror band o'tmasa — "Orqaga qaytarish".
+
+## Deploydan keyingi tekshiruv
+
+- `curl -s https://<domen>/health` → `{"status":"ok","version":"X.Y.Z","db":"ok"}` (versiya yangi teg bilan bir xil).
+- `docker compose ps` — `web`, `bot`, `db` `healthy`.
+- Quyidagi "Reverse proxy talablari"dagi har bir **Tekshiruv** bandi (X-Forwarded-Host, ekran 401, `/api/internal` 404, `/api/e` 403, robots/sitemap).
+- Brauzerda: sayt bosh sahifasi, bitta do'kon, admin ga kirish (2FA), kabinetga kirish, botga `/start`.
+
+## Orqaga qaytarish (rollback)
+
+- **Ilova (eng ko'p holat):** `.env` da `TAG` ni oldingi versiyaga qaytaring → `docker compose --env-file .env up -d web bot`. Eski image lar serverda turadi (oxirgi 3 tasini o'chirmang). Tekshiruv: `/health` dagi `version` eski raqamni ko'rsatadi.
+- **Migratsiyalar faqat oldinga:** bizning migratsiyalar qo'shuvchi (yangi jadval, ustun, funksiya), shuning uchun eski ilova yangi sxema bilan ishlaydi — odatda bazani qaytarish kerak emas.
+- **Baza buzilsa (oxirgi chora):** `docker compose stop web bot`; reliz oldidan olingan zaxirani tiklang: shaxsiy kalitni vaqtincha olib keling, `age -d -i key.txt db-<vaqt>.dump.age > restore.dump`, yangi bo'sh bazaga `pg_restore --exit-on-error -d mall restore.dump` (rollar init skript bilan yaratilgan bo'lsin), `TAG` ni eski versiyaga qo'yib `up -d`. Zaxira va undan keyingi o'zgarishlar oralig'i yo'qoladi — buni buyurtmachiga ayting.
+- **Kiosk va bot:** kiosklar ilova versiyasini serverdan oladi (≤ 60 s); bot alohida tegi bilan qaytariladi.
+
+## Zaxira va tiklash (S17, S25)
+
+- `backup` konteyneri har kuni `BACKUP_AT` da (Toshkent vaqti) `pg_dump` (custom format) va media fayllarni `age` bilan ochiq kalitga shifrlaydi: `backups` volume da `db-<UTC vaqt>.dump.age`, `media-<vaqt>.tar.age`; `BACKUP_KEEP_DAYS` (14) kundan eskisi o'chadi — lekin faqat o'sha kechadagi zaxira muvaffaqiyatli bo'lsa, va eng yangi 7 ta baza zaxirasi doim qoladi. `pg_dump` xato bersa yoki shifrlangan fayl 4 KB dan kichik bo'lsa, skript xato bilan tugaydi va hech narsa o'chirilmaydi (review 2026-12-20, H2; lokal sinov: noto'g'ri parol → exit 1, eski fayllar joyida). Audit jurnali dump ichida — har kecha uning nusxasi ham bor.
+- **Serverdan tashqariga nusxa:** server diski bilan birga yo'qolmasin — kuniga bir marta `backups` volume ni boshqa joyga (masalan, `rclone` bilan S3-mos saqlash yoki boshqa server) ko'chiring. Fayllar shifrlangan, shuning uchun tashqi joyga ishonish shart emas.
+- **Tiklash mashqi (oyiga bir marta va har katta relizdan oldin):** `docker compose --env-file .env run --rm -v /yo'l/poytaxt-backup.key:/key.txt:ro backup restore-check.sh /key.txt` — eng yangi zaxirani vaqtinchalik bazaga tiklaydi, do'konlar/foydalanuvchilar/audit sonini va audit xesh zanjirini tekshiradi, bazani o'chiradi. `restore-check: ok` chiqmasa — zaxira yaroqsiz, darhol tuzating. Kalitni mashqdan keyin serverdan olib tashlang. (Lokal sinov 2026-12-20: dev baza 720 KB dump, 57 do'kon, 5320 audit yozuvi, zanjir butun.)
+
+## Monitoring
+
+- `GET /health` (ilova va baza) — tashqi tekshiruvchiga (UptimeRobot va h.k.) har 1–5 daqiqada; 2 marta xato bo'lsa xabar.
+- `docker compose logs -f web` — xatolar; `backup` logida har kecha `backup: ok`.
+- Disk: `df -h` 80% dan oshsa — eski image lar (`docker image prune`) va zaxiralar.
+- **Analitika jadvalini tozalash (oyiga bir marta):** `docker compose --env-file .env exec db psql -U postgres -d mall -c "SELECT site_stats_prune(400)"` — 400 kundan eski kunlik hisoblar o'chadi (funksiya 90 kundan kamini qabul qilmaydi; faqat egasi chaqira oladi, ilova emas). Yillik taqqoslash uchun 400 kun yetadi.
 
 ## Reverse proxy talablari (yozilib boriladi; server hali yo'q — dasturchi 2026-12-16)
 
 - **`X-Forwarded-Host` ni proxy o'zi yozsin:** `proxy_set_header X-Forwarded-Host $host;` (nginx). Ilova hududni (sayt / admin / kabinet) shu sarlavhadan aniqlaydi (`src/lib/routing.ts` `requestHost`), chunki Next server action redirect'ini ichki so'rov bilan chizadi va unda `Host` = Node serverning o'zi bo'ladi. Proxy bu sarlavhani ustidan yozmasa, mijoz uni o'zi tanlay oladi.
 - **Tekshiruv (har deploydan keyin):** `curl -s -H 'X-Forwarded-Host: admin.<domen>' https://<domen>/uz | grep -c 'Do'"'"'konlar'` sayt sahifasini qaytarishi kerak (admin emas). Admin chiqsa — proxy sarlavhani ustidan yozmayapti, deployni to'xtating.
-- **`X-Real-IP`:** rate limit va sessiya IP si shundan o'qiladi (`proxy_set_header X-Real-IP $remote_addr;`).
+- **`X-Real-IP`:** rate limit va sessiya IP si shundan o'qiladi (`proxy_set_header X-Real-IP $remote_addr;`). **Tekshiruv (deploydan keyin):** telefon (mobil internet) dan admin ga kiring, so'ng `docker compose --env-file .env exec db psql -U postgres -d mall -c "SELECT ip_address FROM sessions ORDER BY created_at DESC LIMIT 1"` — sizning haqiqiy manzilingiz bo'lsin, `172.x` (docker ichki manzili) emas. Ichki manzil chiqsa — hamma bitta limitni bo'lishadi, deployni to'xtating.
 - **`SCREEN_ORIGIN`:** ekran va kiosklar manzili (`https://ekran.<domen>`); bo'sh bo'lsa `ADMIN_ORIGIN` dagi `admin.` o'rniga `ekran.` qo'yiladi. `ekran.<domen>` ham boshqa hostlar kabi shu ilovaga proxy qilinadi va `X-Forwarded-Host` ni proxy o'zi yozadi: ilova faqat ma'lum hostlarni (sayt, admin, kabinet, ekran) qabul qiladi, aks holda juftlashdan keyingi redirect sayt sahifasini chizadi. Ekran cookie si `__Host-` prefiksli, shuning uchun ekran hosti faqat HTTPS da ishlaydi.
 - **Tekshiruv (ekran):** `curl -s -o /dev/null -w '%{http_code}' https://ekran.<domen>/api/screen/state` → `401` (cookie siz). `200` chiqsa — nimadir noto'g'ri, deployni to'xtating.
 - **Ekran reklamalari (Stage 5 B):** proxy `POST /api/admin/ads` uchun tana chegarasini 100 MB ga qo'ysin (nginx: `location /api/admin/ads { client_max_body_size 100m; }`), qolgan joylarda kichik qoldirilsin. `/media/a/*` fayllarini proxy o'zi bersa, `Range` so'rovlarini qo'llab-quvvatlasin (nginx statik fayllarda buni o'zi qiladi). `/screen-sw.js` uzoq keshlanmasin: `Cache-Control: no-cache` (aks holda ekranlar Service Worker yangilanishini kech oladi).
@@ -27,4 +79,7 @@
   - **Tekshiruv (deploydan keyin):** `curl -s -o /dev/null -w '%{http_code}' https://<domen>/api/internal/bot/promotions?tg=1` → `404` (proxy yopgan); bot konteyneri ichidan `wget -qO- http://web:3000/api/internal/bot/promotions?tg=1` → `401` (tokensiz). Botga `/start` yozing — menyu chiqadi.
   - **Orqaga qaytarish:** bot ilovadan alohida: oldingi image tegi bilan qayta ishga tushiriladi (`docker compose up -d bot` eski teg bilan). Ichki API o'zgarsa web va bot bir xil reliz tegidan bo'lsin.
   - `TELEGRAM_BOT_USERNAME` (web) to'ldirilgach saytda "Telegramda ochish", QR "bot" nishoni va kabinetdagi "Telegram bot" ulash tugmasi yoqiladi.
-- **Media:** `MEDIA_ROOT/public` ni proxy to'g'ridan-to'g'ri `/media/` sifatida bersin; `originals/` hech qachon tashqariga chiqmasin.
+- **Analitika (Stage 7 A):** sayt `POST /api/e` ga kichik hodisa yuboradi (tana ≤ 1 KB). Proxy bu yo'lni **sayt domenida** o'tkazsin (admin/kabinet uchun kerak emas). Ilova `Origin` ni `SITE_ORIGIN` bilan solishtiradi: `SITE_ORIGIN` noto'g'ri bo'lsa, barcha hodisalar 403 oladi va hisobot bo'sh qoladi. Limitlar `X-Real-IP` ga tayanadi (yuqoriga qarang). Tekshiruv: `curl -s -o /dev/null -w '%{http_code}' -X POST -H 'Origin: https://boshqa.example' https://<domen>/api/e` → `403`; saytda bir do'konni oching — admin "Analitika" da "Do'kon kartochkasi" 1 ga oshadi.
+- **SEO va kanallar (Stage 7 C):** `/robots.txt` va `/sitemap.xml` ilovaning o'zi beradi (proxy ularni statik fayl deb ushlab qolmasin). `SITE_ORIGIN` to'g'ri bo'lishi shart: sitemap, canonical va JSON-LD dagi barcha manzillar shundan. Markaz sahifalari: `MALL_INSTAGRAM_URL`, `MALL_TELEGRAM_CHANNEL_URL`, `MALL_GOOGLE_BUSINESS_URL`, `MALL_YANDEX_MAPS_URL` (faqat https; o'zgarsa ilovani qayta ishga tushirish yetadi). Profillardagi saytga havolani UTM bilan qo'ying, aks holda analitikada "To'g'ridan-to'g'ri" bo'lib ko'rinadi: Instagram — `https://<domen>/uz?utm_source=instagram`, Telegram kanal — `?utm_source=telegram`, Google Business — `?utm_source=google_business`, Yandex — `?utm_source=yandex_maps`. Tekshiruv: `curl -s https://<domen>/robots.txt` da `Sitemap:` bor; `curl -s https://admin.<domen>/robots.txt` → `Disallow: /`; `curl -s -o /dev/null -w '%{http_code}' https://admin.<domen>/sitemap.xml` → `404`. Ishga tushgach sitemap ni Google Search Console va Yandex Webmaster ga yuboring.
+- **Media:** R1 da (bitta server) `/media/*` ni ilovaning o'zi beradi (`src/app/media`: qat'iy yo'l tekshiruvi, `Range`, 30 kunlik kesh) — Caddy uni oddiy proxy qiladi. `originals/` hech qachon tashqariga chiqmaydi (ilova faqat WebP nusxalarni beradi). Keyin CDN qo'shilsa, `/media/` ni u keshlaydi.
+- **Caddy (Stage 7 D):** yuqoridagi talablar `infra/prod/Caddyfile` da bajarilgan: `X-Real-IP` va `X-Forwarded-Host` ni Caddy o'zi yozadi (mijozniki qabul qilinmaydi), `/api/internal/*` → 404, tana chegaralari (reklama 100 MB, rasm 32 MB, qolgani 2 MB), `/screen-sw.js` keshlanmaydi, `bot.<domen>` da faqat `/telegram/webhook`, `Strict-Transport-Security: max-age=31536000; includeSubDomains` (brauzer bir yil davomida faqat HTTPS bilan ochadi; `preload` hozircha yo'q — undan chiqish qiyin, ishga tushgandan keyin hal qilinadi). Lokal sinov (2026-12-20, `localhost` sertifikati bilan): soxta `X-Forwarded-Host: admin...` sayt javobini qaytardi, `/api/internal/...` 404, `/api/e` ga 3 MB → 413, `/api/admin/ads` ga 3 MB → ilovaning 403 i (chegara o'tkazdi).

@@ -1,0 +1,15 @@
+# Build context is the repo root (web/Dockerfile, bot/Dockerfile from bot/).
+**/node_modules
+**/.next
+**/.env
+**/.env.*
+!**/.env.example
+web/src/generated
+web/media
+web/coverage
+ai-log
+docs
+infra/kiosk
+.git
+web/.media
+web/tsconfig.tsbuildinfo

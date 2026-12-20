@@ -8,6 +8,11 @@ export type { DbContext } from "./db-context";
 
 // Connects as db_app (DATABASE_URL): not the owner, RLS applies (ARCHITECTURE 5.0).
 function createClient() {
+  // The running site must never hold the schema owner's password: if a web
+  // container gets it by mistake (a wrong env file), fail every database call (and so /health).
+  if (process.env.POYTAXT_CONTAINER === "web" && process.env.MIGRATION_DATABASE_URL) {
+    throw new Error("MIGRATION_DATABASE_URL must not be set in the web container (put it in tools.env)");
+  }
   const connectionString = process.env.DATABASE_URL;
   if (!connectionString) throw new Error("DATABASE_URL is not set");
   return new PrismaClient({ adapter: new PrismaPg({ connectionString }) });

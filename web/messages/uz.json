@@ -108,6 +108,16 @@
         "title": "Telegram botda ochish",
         "hint": "Skanerlang: do'kon kartasi botda ochiladi."
       }
+    },
+    "footer": {
+      "tagline": "Toshkentdagi savdo markazi",
+      "channels": "Bizning sahifalarimiz",
+      "channel": {
+        "instagram": "Instagram",
+        "telegram": "Telegram kanal",
+        "google": "Google xaritada",
+        "yandex": "Yandex Xaritada"
+      }
     }
   },
   "admin": {
@@ -332,7 +342,9 @@
       "photos": "Do'kon rasmlari",
       "promoCodes": "Promokodlar",
       "qr": "QR nuqtalar",
-      "screens": "Ekranlar"
+      "screens": "Ekranlar",
+      "analytics": "Analitika",
+      "audit": "Audit jurnali"
     },
     "quick": {
       "product": "Tovar",
@@ -769,14 +781,16 @@
       "moderation": "Moderatsiya (tovar va rasmlarni tekshirish)",
       "map": "Xarita muharriri va QR nuqtalar",
       "promotions": "Aksiyalar va promokodlar (markaz kampaniyalari)",
-      "screens": "Ekranlar (reklama va pleylistlar)"
+      "screens": "Ekranlar (reklama va pleylistlar)",
+      "analytics": "Analitika (sayt va bot hisoboti, faqat ko'rish)"
     },
     "sectionShort": {
       "catalog": "Katalog",
       "moderation": "Moderatsiya",
       "map": "Xarita",
       "promotions": "Aksiyalar",
-      "screens": "Ekranlar"
+      "screens": "Ekranlar",
+      "analytics": "Analitika"
     },
     "level": {
       "none": "Yo'q",
@@ -1283,5 +1297,97 @@
       "kiosk": "kiosk",
       "display": "ekran"
     }
+  },
+  "analytics": {
+    "title": "Analitika",
+    "period": "Davr",
+    "days": "{n} kun",
+    "groupBy": "Guruhlash",
+    "group": {
+      "day": "Kun",
+      "week": "Hafta",
+      "month": "Oy"
+    },
+    "byGroup": {
+      "day": "Kunlar bo'yicha",
+      "week": "Haftalar bo'yicha",
+      "month": "Oylar bo'yicha"
+    },
+    "weekOf": "{day} haftasi",
+    "intro": "Sayt va Telegram bot: sahifa ochilishi, do'kon kartochkalari, qidiruvlar, aloqa bosishlar va tashrif manbasi. Toshkent vaqti bilan soatlik hisoblagichlar; ekran va kiosk statistikasi \"Ekranlar\" bo'limida.",
+    "tile": {
+      "page_view": "Sahifa ochilishi",
+      "store_view": "Do'kon kartochkasi",
+      "searches": "Qidiruvlar",
+      "contacts": "Aloqa bosishlar",
+      "promo_view": "Aksiya ko'rishlar"
+    },
+    "kind": {
+      "contact_phone": "Telefon",
+      "contact_telegram": "Telegram",
+      "contact_route": "Xaritada",
+      "contact_bot": "Botda"
+    },
+    "chart": "Sahifa ochilishi",
+    "chartLabel": "Sahifa ochilishi, {from} — {to}",
+    "empty": "Bu davrda hali hodisa yo'q. Saytga kirilgach, sonlar shu yerda paydo bo'ladi.",
+    "none": "Ma'lumot yo'q",
+    "sources": "Manbalar",
+    "sourcesHint": "Tashrif qayerdan keldi: QR stiker, kiosk, bot, qidiruv tizimi yoki ijtimoiy tarmoq. Reklama havolalariga utm_source qo'shing (instagram, telegram, google_business, yandex_maps).",
+    "source": "Manba",
+    "allEvents": "Barcha hodisalar",
+    "src": {
+      "direct": "To'g'ridan-to'g'ri",
+      "qr": "QR stiker",
+      "kiosk": "Kiosk",
+      "bot": "Telegram bot",
+      "search": "Qidiruv tizimi",
+      "instagram": "Instagram",
+      "telegram": "Telegram",
+      "facebook": "Facebook",
+      "maps": "Xaritalar (Google, Yandex, 2GIS)",
+      "other": "Boshqa sayt"
+    },
+    "stores": "Do'konlar",
+    "storesHint": "Eng ko'p ochilgan 20 ta do'kon: kartochka (sayt va bot) va aloqa tugmalari.",
+    "store": "Do'kon",
+    "terms": "Qidiruvlar",
+    "termsHint": "Natija bergan so'rovlar (sayt va bot).",
+    "emptyTerms": "Topilmagan qidiruvlar",
+    "emptyTermsHint": "Odamlar izlagan, lekin markazda topilmagan narsa — yangi ijarachi yoki kalit so'z uchun ishora.",
+    "term": "So'rov",
+    "times": "Marta",
+    "otherTerms": "boshqa so'rovlar",
+    "privacy": "Shaxsiy ma'lumot saqlanmaydi: IP, qurilma va foydalanuvchi yozilmaydi; telefon raqami yoki e-pochtaga o'xshash so'rov hisobga olinmaydi. Sonlar tasdiqlanmagan: brauzer yuborgan hodisa sanaladi, shuning uchun ularni taxminiy ko'rsatkich deb qabul qiling (ijarachi bilan hisob-kitob uchun emas)."
+  },
+  "audit": {
+    "title": "Audit jurnali",
+    "intro": "Kim, qachon va nimani o'zgartirgani — yangisi tepada. Jurnalga faqat yoziladi: hech kim (superadmin ham) qatorni o'zgartira yoki o'chira olmaydi; har qator oldingisining xeshini saqlaydi, shuning uchun bazada yashirincha o'zgartirish \"Zanjirni tekshirish\" da ko'rinadi.",
+    "verify": "Zanjirni tekshirish",
+    "chainOk": "Zanjir butun: {n} ta yozuv tekshirildi.",
+    "chainBroken": "Zanjir #{id} yozuvda uzilgan: shu yozuv yoki undan oldingisi bazada o'zgartirilgan. Zaxira nusxa bilan solishtiring.",
+    "entity": "Obyekt turi",
+    "action": "Amal",
+    "who": "Kim",
+    "store": "Do'kon",
+    "from": "Dan",
+    "to": "Gacha",
+    "all": "Hammasi",
+    "apply": "Ko'rsatish",
+    "reset": "Tozalash",
+    "when": "Qachon (Toshkent)",
+    "object": "Obyekt",
+    "details": "O'zgarish",
+    "before": "Oldin",
+    "after": "Keyin",
+    "empty": "Bu filtrga mos yozuv yo'q.",
+    "older": "Eskiroqlar →",
+    "newest": "← Eng yangilari",
+    "deletedUser": "o'chirilgan akkaunt",
+    "kind": {
+      "system": "tizim",
+      "other": "noma'lum"
+    },
+    "chainBusy": "Zanjir yaqinda tekshirildi. Bir daqiqadan keyin qayta urinib ko'ring."
   }
 }

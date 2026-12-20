@@ -1,8 +1,13 @@
 ## Now
-Phase 4 (Build). Stage 6 (Telegram bot) released as 0.6.0 on branch stage-6; PR #5 (stage-5) and the stage-6 PR wait for the R1 merge.
-Next: Stage 7 (analytics events, audit log page, sitemap/SEO, DEPLOY.md and smoke tests; no real deploy), release 0.7.0 = R1, then merge R1 into main.
+Phase 4 (Build). Stage 7 (analytics, audit log, SEO, production stack) released as 0.7.0 on branch stage-7: R1 is complete as code, tested locally, not deployed.
+Next: the developer merges the R1 PR chain (#5 stage-5, #6 stage-6, stage-7) into main; the real server waits for #88; then R2 (Stage 8).
 
 ## Open
+- [ ] Developer: merge the R1 PR chain into main (#5 → #6 → stage-7 PR)
+- [ ] Ask the customer #88 (server location / personal data in Uzbekistan), then deploy R1 by docs/DEPLOY.md and run scripts/smoke.sh with PROXY=1
+- [ ] On the real server: check X-Real-IP shows real client addresses; add an AAAA record only with Docker IPv6 enabled
+- [ ] Ask the customer #87 (analytics: which numbers the mall wants to see and share with tenants)
+- [ ] Monthly on the server: site_stats_prune(400) and the restore drill (docs/DEPLOY.md)
 - [ ] Ask the customer #85 (mall hours: when screens go dark and come back)
 - [ ] Run the infra/kiosk/README.md checklist on the first real kiosk (Ubuntu 24.04): lock keys, crash/watchdog restart, offline, block from admin, Chromium policy, and re-measure the swap (≤ 20 ms)
 - [ ] Ask the customer #44/#63 again: app limits are wider (100 MB, 3–120 s) than the assumptions (50 MB, 5–60 s); confirm or narrow
@@ -24,7 +29,6 @@ Next: Stage 7 (analytics events, audit log page, sitemap/SEO, DEPLOY.md and smok
 - [ ] Decide customer signup method (#37: phone SMS code or Telegram)
 - [ ] Decide remaining stack proposals: Tailwind UI, aiogram, media on volume, monitoring (OPEN_QUESTIONS #34)
 - [ ] RESEARCH part 2: map editor approach, bot library, similar products
-- [ ] Configure the reverse proxy to set X-Real-IP to the real client IP (rate limit and session IP depend on it)
 - [ ] Public store page: pagination or "load more" (now capped at 240 products per page)
 - [ ] Ask the customer #65 (what mall review covers; price edits live; keep the old version visible while pending?)
 - [ ] Retake the cabinet product screenshots with the review states for the README
@@ -36,6 +40,8 @@ Next: Stage 7 (analytics events, audit log page, sitemap/SEO, DEPLOY.md and smok
 - [ ] 6. Reflect: PORTFOLIO.md, ai-log/PROGRESS.md
 
 ## Done
+- [x] Release 0.7.0: analytics (sources, stores, searches), audit log page with chain check, robots/sitemap/JSON-LD and mall channels, production stack (Docker, Caddy, encrypted backups, restore drill), smoke test (0.7.0)
+- [x] Independent review of Stage 7: 0 critical, 2 high + 3 medium + 4 low fixed (secrets per container, safe backup pruning, term cap table, IPv6 /64, HSTS, audit redaction, verify limit) (0.7.0)
 - [x] Independent review of Stage 6: 0 critical/high, 1 medium + 5 low fixed (proxy rule committed, private-chat tenant commands, linked id shown, claim upsert, body cap, global limit) (0.6.0)
 - [x] Release 0.6.0: Telegram bot — visitors (search, store card, promotions, address, site, /start store-/qr-), tenants (cabinet link, /mystore, /unlink), internal API with service token (0.6.0)
 - [x] Release 0.5.0: screens, ads, playlist templates, kiosk flow, statistics, night hours, kiosk shell (0.5.0)

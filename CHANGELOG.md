@@ -17,6 +17,28 @@ Source: <who asked>, <date> (<their words or the reason>)
 Then: git tag -a vX.Y.Z -m "Short description" && git push --tags
 -->
 
+## 2026-12-20 — Stage 7: analytics, audit log, SEO, production stack (0.7.0)
+Source: developer, 2026-12-20 ("analitikadan boshla, a,b,c,d,e, tartib bilan qil va xar bir qismdan song commit push qil")
+
+### Added
+- Site and bot analytics (F12): hourly counters without personal data for page views, store cards, searches (and searches with no result), promotion views and contact clicks (phone, Telegram, route, bot), with the visit source (QR, kiosk, bot, search engine, Instagram, Telegram, Facebook, maps).
+- Admin "Analitika" page: 7/30/90 days, by day/week/month, sources, top stores, top and not-found searches; an "analytics" section in the roles builder (the analyst role sees it).
+- Admin "Audit jurnali" page for the superadmin (F11, S7): filters by action, object, person and date, 50 per page, and a hash-chain check of the whole log.
+- SEO and the mall's channels (F28): robots.txt and sitemap.xml per host (3 languages with hreflang), canonical, Open Graph and JSON-LD on store pages, the mall's Instagram, Telegram, Google and Yandex links in the site footer (`MALL_*_URL`).
+- Production stack (S17, S27), tested locally, not deployed: `web/Dockerfile` (standalone, user node), `infra/prod` compose with Caddy (HTTPS, header and body-size rules), Postgres on an internal network, encrypted nightly backups with `age` and a restore drill.
+- `scripts/smoke.sh`: read-only checks to run after a deploy.
+
+### Changed
+- `docs/DEPLOY.md` rewritten as a full runbook: server setup, firewall, first start, releases, post-deploy checks, rollback, backups and restore drill, monitoring.
+- Bot links carry `?src=bot` and kiosk QR links `src=kiosk`, so visits are attributed.
+
+### Fixed
+- Independent review of Stage 7 (0 critical, 2 high, 3 medium, 4 low): the schema owner's database URL is only in the one-off tools container, and the web container refuses it.
+- Backups fail loudly on a broken dump, never prune after a failure and always keep the newest 7.
+- The not-found-search cap is counted in its own table; a visitor is limited per store and per search, and IPv6 visitors per /64.
+- Top searches are ranked in the database; old counters can be pruned (`site_stats_prune`).
+- HSTS on every host; the audit page hides hash/token/secret fields; the chain check is rate-limited.
+
 ## 2026-12-20 — Stage 6: Telegram bot (0.6.0)
 Source: developer, 2026-12-20 ("6 — Telegram bot · 7 — analitika, audit, ishga tushirish … Shu ishlarni qil")
 

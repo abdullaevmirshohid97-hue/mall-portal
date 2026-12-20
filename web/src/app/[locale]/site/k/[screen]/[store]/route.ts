@@ -32,6 +32,7 @@ export async function GET(request: Request, { params }: RouteContext<"/[locale]/
   const from = q.get("from");
   if (from && ZONE.test(from)) target.set("from", from);
   if (q.get("lift") === "1") target.set("lift", "1");
+  target.set("src", "kiosk"); // analytics source (Stage 7 A)
   const location = `/${locale}/map?${target}`;
 
   const cookie = `ks_${screen.replace(/-/g, "").slice(0, 12)}_${store.slice(0, 24)}`;
