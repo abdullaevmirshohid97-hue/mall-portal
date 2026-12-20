@@ -2,7 +2,8 @@
 // Pure functions only: shared by the proxy, the auth config and tests.
 import type { Area } from "./routing";
 
-export type StaffArea = Exclude<Area, "site">;
+// "screen" (ekran.) is a device area: no people sign in there (Stage 5, server/screens.ts).
+export type StaffArea = Exclude<Area, "site" | "screen">;
 /** The account kind in users.role; a "staff" member's rights come from their role row (F48). */
 export type StaffRole = "superadmin" | "staff" | "tenant";
 

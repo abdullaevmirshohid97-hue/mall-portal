@@ -17,6 +17,27 @@ Source: <who asked>, <date> (<their words or the reason>)
 Then: git tag -a vX.Y.Z -m "Short description" && git push --tags
 -->
 
+## 2026-12-20 — Stage 5: screens, ads, kiosk and the kiosk shell (0.5.0)
+Source: developer, 2026-12-16 (P3 "0.4.0 0.5.0 0.6.0 0.7.0") and 2026-12-20 (kiosk security requirements, #61)
+
+### Added
+- Screens (F34): the ekran. device area; screens are added in the admin panel and paired with a one-time 8-digit code; each device gets its own revocable token; "last seen" for monitoring.
+- Screen ads (F34, F36): picture and video upload with the store's name and floor, dates, switch-off; playlists as screen groups.
+- Playlist templates (F49): seconds per slot, time window and week days on the Tashkent clock, background colour or background ad, copy a template.
+- Offline playback: a Service Worker keeps ads, the page and the playlist; a screen keeps playing and reloads with the server down.
+- Kiosk flow (F35): "Qayerga borasiz?" over the ads, on-screen keyboard (Latin and Cyrillic) and categories, the route on the public map from the kiosk's own spot, a QR to continue on the phone (and the bot when set); back to the ads after 60 s.
+- Screen statistics (F34, F36): ads shown, kiosk opens, routes per ad and kiosk QR scans per day, ad, screen and store (7, 30, 90 days).
+- Night hours (`SCREEN_SLEEP_HOURS`, default 23:00–08:00) and a day/night theme on the Tashkent clock (F37).
+- Kiosk shell (F47): `infra/kiosk` sets up Ubuntu 24.04 LTS as a locked kiosk — Chromium in kiosk mode under cage, started by systemd, restarted on crash, watchdog, only the screen site allowed, no terminal or settings, automatic security updates.
+- On-screen keypad for the pairing code; screen pages block long-press menus, selection and zoom.
+
+### Changed
+- Switching a screen off in the admin panel also disconnects its devices; it is paired again with a new code.
+
+### Fixed
+- Light text on the light map panel in the night theme.
+- Independent review fixes: a device counts only the ads of its own playlist, kiosk events only from a kiosk, and no hourly counter can pass what a screen can show; QR links check the per-address limit first; a flood of new keys no longer resets other rate limits; at most two ad uploads are read at once.
+
 ## 2026-12-20 — Stage 4: roles builder, invitations, promotions, promo codes, QR points (0.4.0)
 Source: developer, 2026-12-16 ("Stage 4 B (promokod), keyin C va D, mustaqil review va 0.4.0 relizi (tag bilan)")
 

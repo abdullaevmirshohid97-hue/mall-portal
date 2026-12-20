@@ -4,6 +4,8 @@ import {
   localeFromPath,
   pickLocale,
   knownHosts,
+  screenOrigin,
+  siteOrigin,
   requestHost,
   resolveArea,
 } from "./routing";
@@ -83,5 +85,21 @@ describe("requestHost", () => {
     expect(known).toEqual(new Set(["admin.localhost:3000", "kabinet.localhost:3000"]));
     expect(requestHost(h({ host: "localhost:3000", "x-forwarded-host": "ADMIN.localhost:3000" }), known)).toBe("ADMIN.localhost:3000");
     expect(requestHost(h({ host: "localhost:3000", "x-forwarded-host": "admin.evil.example" }), known)).toBe("localhost:3000");
+  });
+});
+
+describe("screenOrigin", () => {
+  it("uses SCREEN_ORIGIN, else the admin origin with ekran.", () => {
+    expect(screenOrigin("https://tv.example.uz/", "https://admin.example.uz")).toBe("https://tv.example.uz");
+    expect(screenOrigin(undefined, "https://admin.example.uz")).toBe("https://ekran.example.uz");
+    expect(screenOrigin("", undefined)).toBe("http://ekran.localhost:3000");
+  });
+});
+
+describe("siteOrigin", () => {
+  it("uses SITE_ORIGIN, else the admin origin without admin.", () => {
+    expect(siteOrigin("https://poytaxt.uz/", "https://admin.example.uz")).toBe("https://poytaxt.uz");
+    expect(siteOrigin(undefined, "https://admin.example.uz")).toBe("https://example.uz");
+    expect(siteOrigin("", undefined)).toBe("http://localhost:3000");
   });
 });

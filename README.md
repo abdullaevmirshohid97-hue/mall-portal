@@ -2,7 +2,7 @@
 
 <p align="center">
   «Poytaxt» savdo majmuasi (Toshkent) uchun raqamli portal: xaridorlarga sayt, markaz xodimlariga superadmin paneli, do'konlarga kabinet.<br>
-  <sub>Versiya 0.4.0 · web · Next.js 16, PostgreSQL 16, Prisma 7, Better Auth</sub>
+  <sub>Versiya 0.5.0 · web · Next.js 16, PostgreSQL 16, Prisma 7, Better Auth</sub>
 </p>
 
 <p align="center"><a href="#2-qism-dasturchilar-uchun">Dasturchilar uchun</a> · Live demo: hali yo'q (Faza 5)</p>
@@ -97,6 +97,27 @@ Dasturchi bergan namunalar asosida: sensorli kassa (chapda menyu, o'rtada rasmli
 </table>
 
 Yana: variant oynasi (`design-v4-variant.png`), tovar kartasining 4 holati (`design-v4-card.png`). Konsept fayli: `docs/design/concept-v4-store.html`.
+
+## Ekranlar va kiosk (Stage 5)
+
+Savdo markazidagi **reklama ekranlari** va **kiosklar** `ekran.<domen>` sahifasini ochadi. Admin panelda ekran qo'shiladi va bir martalik 8 xonali kod olinadi; qurilmada kod kiritiladi (kioskda ekrandagi raqam tugmalari bilan) — qurilma o'z tokenini oladi, admin uni istalgan payt uzadi. Marketing reklama (rasm yoki video, do'kon nomi va qavati bilan) yuklaydi va **pleylist-shablon** tuzadi: har joy uchun soniya, soat oralig'i va hafta kunlari, fon rangi yoki fon reklamasi. Internet uzilsa ekran keshdagi pleylistni davom ettiradi.
+
+<table>
+<tr>
+<td width="50%"><img src="docs/screenshots/stage5-b2-admin-template-uz.png" alt="Admin: pleylist-shablon, har joy uchun soniya, soat va hafta kunlari" width="100%"></td>
+<td width="50%"><img src="docs/screenshots/stage5-d-admin-stats-uz.png" alt="Admin: ekran statistikasi, ko'rsatishlar, kiosk ochilishi, marshrutlar va QR" width="100%"></td>
+</tr>
+</table>
+
+**Kiosk:** reklama ustida "Qayerga borasiz?" → ekrandagi klaviatura (lotin/kirill) va kategoriyalar → do'kon → xaritada "Siz shu yerdasiz"dan yo'l → telefonga QR. 60 soniya tegilmasa reklamaga qaytadi; server o'chsa ham qidiruv va marshrut ishlaydi. Kechasi ekranlar qora, mavzu Toshkent soati bo'yicha kunduzgi/tungi. Kiosk qurilmasi Ubuntu 24.04 + Chromium kiosk rejimida, systemd bilan o'zi yonadi va yiqilsa qayta ochiladi: `infra/kiosk`.
+
+<table>
+<tr>
+<td width="34%"><img src="docs/screenshots/stage5-c-kiosk-ads-uz.png" alt="Kiosk: reklama va pastda Qayerga borasiz tugmasi" width="100%"></td>
+<td width="33%"><img src="docs/screenshots/stage5-c-kiosk-search-uz.png" alt="Kiosk: ekrandagi klaviatura, kategoriyalar va do'konlar" width="100%"></td>
+<td width="33%"><img src="docs/screenshots/stage5-c-kiosk-route-uz.png" alt="Kiosk: marshrut va telefonga QR" width="100%"></td>
+</tr>
+</table>
 
 ## Aksiyalar, promokodlar, QR nuqtalar va rollar (Stage 4)
 

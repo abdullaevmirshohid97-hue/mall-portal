@@ -103,7 +103,11 @@
         "ride": "{side, select, north {Shimoliy} east {Sharqiy} south {Janubiy} center {Markaziy} other {G'arbiy}} {via, select, lift {lift} escalator {eskalator} other {zina}} orqali {to}-qavatga {up, select, yes {chiqing} other {tushing}}",
         "arrive": "Manzil: {name} · {unit}"
       },
-      "interior": "Do'kon ichi"
+      "interior": "Do'kon ichi",
+      "botQr": {
+        "title": "Telegram botda ochish",
+        "hint": "Skanerlang: do'kon kartasi botda ochiladi."
+      }
     }
   },
   "admin": {
@@ -232,7 +236,7 @@
       "slugTaken": "Bu manzil band, boshqasini yozing",
       "phoneInvalid": "O'zbekiston raqami: +998 90 123 45 67",
       "telegramInvalid": "Format: @username (5–32 belgi)",
-      "timeInvalid": "Vaqt formati: 10:00",
+      "timeInvalid": "Vaqt noto'g'ri (SS:DD).",
       "publishMissing": "Nashr qilish uchun to'ldiring: {fields}",
       "forbidden": "Bu amal uchun huquqingiz yo'q",
       "notFound": "Topilmadi yoki o'chirilgan",
@@ -261,7 +265,12 @@
       "percentRange": "Foiz 1 dan 90 gacha",
       "amountRange": "Summa 1 000 dan 100 000 000 so'mgacha",
       "qrCodeFormat": "Kod: lotin kichik harf, raqam va \"-\", 3–32 belgi",
-      "qrCodeTaken": "Bunday QR kod allaqachon bor"
+      "qrCodeTaken": "Bunday QR kod allaqachon bor",
+      "durationRange": "3 dan 120 soniyagacha.",
+      "timeBoth": "Ikkala vaqtni ham kiriting yoki ikkalasini bo'sh qoldiring.",
+      "timeSame": "Boshlanish va tugash vaqti bir xil bo'lmasin.",
+      "daysNone": "Kamida bitta kunni tanlang.",
+      "colorInvalid": "Rang noto'g'ri."
     },
     "homeIntro": "Markaz kontentini boshqarish",
     "storesCount": "{count} ta do'kon",
@@ -307,7 +316,8 @@
       "moderation": "Moderatsiya",
       "photos": "Do'kon rasmlari",
       "promoCodes": "Promokodlar",
-      "qr": "QR nuqtalar"
+      "qr": "QR nuqtalar",
+      "screens": "Ekranlar"
     },
     "quick": {
       "product": "Tovar",
@@ -743,13 +753,15 @@
       "catalog": "Do'konlar va kategoriyalar",
       "moderation": "Moderatsiya (tovar va rasmlarni tekshirish)",
       "map": "Xarita muharriri va QR nuqtalar",
-      "promotions": "Aksiyalar va promokodlar (markaz kampaniyalari)"
+      "promotions": "Aksiyalar va promokodlar (markaz kampaniyalari)",
+      "screens": "Ekranlar (reklama va pleylistlar)"
     },
     "sectionShort": {
       "catalog": "Katalog",
       "moderation": "Moderatsiya",
       "map": "Xarita",
-      "promotions": "Aksiyalar"
+      "promotions": "Aksiyalar",
+      "screens": "Ekranlar"
     },
     "level": {
       "none": "Yo'q",
@@ -1027,6 +1039,234 @@
       "site": "Xaritani ochish",
       "bot": "Telegram botda ochish",
       "gone": "Bu QR endi ishlamaydi"
+    }
+  },
+  "screens": {
+    "title": "Ekranlar va kiosklar",
+    "intro": "Savdo markazidagi ekranlar. Yangi ekran qo'shing, \"Juftlash\" ni bosing va qurilmada {url} manzilini ochib, 8 xonali kodni kiriting (15 daqiqa amal qiladi). Qurilma parol bilan emas, o'z kaliti bilan kiradi; \"Uzish\" uni darhol o'chiradi.",
+    "summary": "{online} / {total} onlayn",
+    "new": "Yangi ekran",
+    "empty": "Hali ekran qo'shilmagan.",
+    "created": "Ekran qo'shildi.",
+    "saved": "Saqlandi.",
+    "create": "Qo'shish",
+    "save": "Saqlash",
+    "edit": "Tahrirlash",
+    "pair": "Juftlash",
+    "newCode": "Yangi kod",
+    "codeLeft": "{m}:{s} qoldi",
+    "codeExpired": "Kod muddati tugadi",
+    "revoke": "Uzish",
+    "revokeConfirm": "Bu ekranning barcha qurilmalari uziladi va qayta juftlash kerak bo'ladi. Davom etasizmi?",
+    "lastSeen": "oxirgi aloqa {at}",
+    "neverSeen": "hali ulanmagan",
+    "devices": "{n} ta qurilma",
+    "zoneGone": "zona xaritada yo'q",
+    "state": {
+      "online": "Onlayn",
+      "offline": "Aloqa yo'q",
+      "unpaired": "Juftlanmagan",
+      "off": "O'chirilgan"
+    },
+    "kind": {
+      "kiosk": "Kiosk (sensorli)",
+      "display": "Reklama ekrani"
+    },
+    "orientation": {
+      "portrait": "Vertikal",
+      "landscape": "Gorizontal"
+    },
+    "zoneType": {
+      "qr": "QR zona",
+      "entrance": "Kirish"
+    },
+    "field": {
+      "name": "Nomi",
+      "nameHint": "Masalan: 1-qavat, janubiy kirish kioski",
+      "kind": "Turi",
+      "orientation": "Yo'nalishi",
+      "zone": "Xaritadagi joyi",
+      "zoneHint": "Kioskda \"Siz shu yerdasiz\" shu zonadan ko'rsatiladi",
+      "noZone": "Tanlanmagan"
+    },
+    "device": {
+      "title": "Ekranni ulash",
+      "lead": "Admin panelidagi \"Ekranlar\" bo'limida berilgan 8 xonali kodni kiriting.",
+      "code": "Juftlash kodi",
+      "pair": "Ulash",
+      "paired": "Ulandi · {kind}",
+      "waiting": "Reklama pleylisti hali biriktirilmagan.",
+      "kind": {
+        "kiosk": "kiosk",
+        "display": "reklama ekrani"
+      },
+      "errors": {
+        "codeInvalid": "Kod noto'g'ri yoki muddati tugagan. Admin panelida yangi kod oling.",
+        "tooMany": "Juda ko'p urinish. 10 daqiqadan keyin qayta urining."
+      },
+      "unit": "Do'kon {unit}",
+      "erase": "O'chirish"
+    },
+    "playlist": "pleylist: {name}",
+    "noPlaylist": "pleylist yo'q"
+  },
+  "ads": {
+    "tabs": {
+      "label": "Ekranlar bo'limlari",
+      "screens": "Ekranlar",
+      "ads": "Reklamalar",
+      "playlists": "Pleylistlar",
+      "stats": "Statistika"
+    },
+    "title": "Reklamalar",
+    "summary": "{running} / {total} efirda",
+    "intro": "Rasm yoki video yuklang, kerak bo'lsa do'kon va sanalarni belgilang, so'ng uni pleylistga qo'shing. Ekran faqat o'z yo'nalishidagi (vertikal yoki gorizontal) reklamani ko'rsatadi.",
+    "new": "Yangi reklama",
+    "upload": "Fayl tanlash va yuklash",
+    "uploading": "Yuklanmoqda…",
+    "uploadHint": "Rasm: JPEG, PNG yoki WebP, 20 MB gacha, uzun tomoni kamida 720 px (yo'nalish rasmning o'zidan olinadi). Video: MP4 yoki WebM, 100 MB gacha, ovozsiz ko'rsatiladi.",
+    "videoOrientation": "Video yo'nalishi",
+    "empty": "Hali reklama yuklanmagan.",
+    "edit": "Tahrirlash",
+    "save": "Saqlash",
+    "saved": "Saqlandi.",
+    "delete": "Yo'q qilish",
+    "deleteConfirm": "Reklama va uning fayli o'chiriladi. Davom etasizmi?",
+    "deleteUsedConfirm": "Bu reklama {n} ta pleylistda bor va ulardan ham olib tashlanadi. O'chirasizmi?",
+    "seconds": "{n} s",
+    "toEnd": "oxirigacha",
+    "inPlaylists": "{n} ta pleylistda",
+    "kind": {
+      "image": "Rasm",
+      "video": "Video"
+    },
+    "orientation": {
+      "portrait": "Vertikal",
+      "landscape": "Gorizontal"
+    },
+    "phase": {
+      "running": "Efirda",
+      "scheduled": "Rejada",
+      "ended": "Tugagan",
+      "off": "O'chirilgan"
+    },
+    "field": {
+      "title": "Nomi",
+      "store": "Do'kon",
+      "storeHint": "Ekranda do'kon nomi, raqami va qavati chiqadi",
+      "noStore": "Do'konsiz (markaz reklamasi)",
+      "orientation": "Yo'nalishi",
+      "duration": "Davomiyligi (soniya)",
+      "durationHint": "3–120 soniya",
+      "from": "Boshlanishi",
+      "to": "Oxirgi kuni",
+      "datesHint": "Sanalar ixtiyoriy: bo'sh bo'lsa reklama o'chirilguncha aylanadi.",
+      "playlistName": "Pleylist nomi",
+      "playlistNameHint": "Masalan: 1-qavat kiosklari, kunduzgi",
+      "background": "Fon rangi",
+      "backgroundAd": "Orqa fon (rasm yoki video)",
+      "noBackgroundAd": "Orqa fonsiz",
+      "backgroundHint": "Ekranni to'liq to'ldirmagan reklama atrofida shu fon ko'rinadi; reklama yo'q paytda ham fon turadi.",
+      "slotDuration": "Shu joyda necha soniya",
+      "fromTime": "Soatdan",
+      "toTime": "Soatgacha",
+      "days": "Hafta kunlari",
+      "slotHint": "Soatlar Toshkent vaqti bilan. Bo'sh bo'lsa kun bo'yi. 22:00–02:00 kabi oraliq yarim tundan o'tadi va boshlangan kunga tegishli."
+    },
+    "playlistsTitle": "Pleylistlar",
+    "playlistsIntro": "Pleylist — reklamalar navbati. Uni bir nechta ekranga biriktiring: ular bitta guruh bo'lib bir xil navbatni ko'rsatadi.",
+    "playlistsEmpty": "Hali pleylist yo'q.",
+    "createPlaylist": "Pleylist yaratish",
+    "playlistCreated": "Pleylist yaratildi.",
+    "items": "{n} ta reklama",
+    "noScreensYet": "ekranga biriktirilmagan",
+    "order": "Navbat",
+    "playlistEmpty": "Navbat bo'sh. Pastdan reklama qo'shing.",
+    "playlistTotal": "{n} ta joy · rasmlar {s} s (videolar oxirigacha)",
+    "addAd": "Qo'shish",
+    "chooseAd": "Reklamani tanlang…",
+    "up": "Yuqoriga",
+    "down": "Pastga",
+    "remove": "Olib tashlash",
+    "screensTitle": "Ekranlar",
+    "screensHint": "Belgilangan ekranlar shu pleylistni ko'rsatadi. Boshqa pleylistdagi ekran bu yerga o'tadi.",
+    "noScreens": "Hali ekran qo'shilmagan.",
+    "screenOff": "o'chirilgan",
+    "otherPlaylist": "boshqa pleylistda",
+    "mismatch": "{n} ta reklama bu ekran yo'nalishiga mos emas, o'tkazib yuboriladi",
+    "saveScreens": "Ekranlarni saqlash",
+    "screensSaved": "Ekranlar saqlandi.",
+    "deletePlaylist": "Pleylistni o'chirish",
+    "deletePlaylistConfirm": "Pleylist o'chiriladi; uni ko'rsatayotgan ekranlar bo'sh qoladi. Davom etasizmi?",
+    "errors": {
+      "mediaFormat": "Fayl turi mos emas. Rasm (JPEG, PNG, WebP) yoki video (MP4, WebM) yuklang.",
+      "videoTooBig": "Fayl juda katta (video 100 MB gacha).",
+      "imageTooBig": "Rasm juda katta (20 MB gacha).",
+      "imageTooSmall": "Rasm juda kichik: uzun tomoni kamida 720 px bo'lsin.",
+      "imageShape": "Rasm shakli g'alati (juda uzun yoki tor).",
+      "imageBusy": "Server band, bir daqiqadan keyin qayta urining.",
+      "tooMany": "Juda ko'p yuklash. Bir oz kuting.",
+      "forbidden": "Bu amal uchun huquq yo'q.",
+      "unauthorized": "Qayta kiring.",
+      "network": "Internet bilan muammo. Qayta urining.",
+      "unknown": "Yuklab bo'lmadi. Qayta urining."
+    },
+    "days": {
+      "0": "Du",
+      "1": "Se",
+      "2": "Ch",
+      "3": "Pa",
+      "4": "Ju",
+      "5": "Sh",
+      "6": "Ya"
+    },
+    "noDays": "kun tanlanmagan",
+    "allDay": "har kuni, kun bo'yi",
+    "schedule": "Jadval",
+    "slotError": "{n}-joy: {error}",
+    "duplicate": "Nusxa olish",
+    "copySuffix": "nusxa"
+  },
+  "kiosk": {
+    "where": "Qayerga borasiz?",
+    "touch": "Do'konni toping va yo'lni ko'ring — ekranga teging",
+    "toAds": "Bosh ekran",
+    "typeHint": "Do'kon, brend yoki raqam…",
+    "all": "Hammasi",
+    "noResults": "Hech narsa topilmadi. Boshqacha yozib ko'ring.",
+    "unit": "Do'kon {unit}",
+    "space": "Bo'sh joy",
+    "clear": "Tozalash",
+    "backspace": "O'chirish",
+    "otherStore": "Boshqa do'kon"
+  },
+  "screenStats": {
+    "title": "Ekranlar statistikasi",
+    "period": "Davr",
+    "days": "{n} kun",
+    "intro": "Raqamlar soatlik hisoblagichlardan (Toshkent vaqti). Ekran internetsiz qolsa, hisobini keyin yuboradi (7 kungacha). QR skanerlash bitta telefondan 10 daqiqada bir marta sanaladi.",
+    "kind": {
+      "ad_shown": "Ko'rsatildi",
+      "kiosk_open": "Kiosk ochildi",
+      "route": "Yo'l so'raldi",
+      "qr_scan": "QR skanerlandi"
+    },
+    "byDay": "Kunlar bo'yicha",
+    "day": "Kun",
+    "ads": "Reklamalar",
+    "adsHint": "\"Kiosk ochildi\" — reklama ekranda turganda kioskka tegildi; \"Do'koniga yo'l\" — shundan keyin aynan shu reklamaning do'koniga yo'l so'raldi.",
+    "ad": "Reklama",
+    "routesToStore": "Do'koniga yo'l",
+    "noStore": "do'konsiz",
+    "screens": "Ekranlar",
+    "screen": "Ekran",
+    "lastSeen": "Oxirgi aloqa",
+    "stores": "Do'konlar (kioskdan)",
+    "store": "Do'kon",
+    "empty": "Bu davrda hali ma'lumot yo'q.",
+    "screenKind": {
+      "kiosk": "kiosk",
+      "display": "ekran"
     }
   }
 }

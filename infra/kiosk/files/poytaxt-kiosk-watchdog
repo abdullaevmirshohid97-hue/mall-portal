@@ -1,0 +1,31 @@
+#!/usr/bin/env bash
+# Runs every minute (poytaxt-kiosk-watchdog.timer) as root.
+# systemd already restarts the kiosk when the browser exits; this catches the
+# cases where it is still "running" but useless.
+set -u
+
+unit=poytaxt-kiosk.service
+min_free_mb=${KIOSK_MIN_FREE_MB:-200}
+
+log() { logger -t poytaxt-watchdog -- "$*"; }
+
+if ! systemctl is-active --quiet "$unit"; then
+  log "$unit is not active: starting it"
+  systemctl restart "$unit"
+  exit 0
+fi
+
+# cage is alive but the browser is gone (cage waits for its only client).
+if ! pgrep -u kiosk -f 'chrom(e|ium)' >/dev/null; then
+  log "browser process missing: restarting $unit"
+  systemctl restart "$unit"
+  exit 0
+fi
+
+# A leaking tab slowly eats the RAM; restart before the kernel OOM killer
+# picks something at random.
+free_mb=$(awk '/^MemAvailable:/ {print int($2 / 1024)}' /proc/meminfo)
+if [ "${free_mb:-0}" -lt "$min_free_mb" ]; then
+  log "low memory (${free_mb} MB available): restarting $unit"
+  systemctl restart "$unit"
+fi

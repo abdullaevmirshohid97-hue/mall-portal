@@ -381,3 +381,59 @@
 - **Tekshiruv savoli:** Nega `current_setting('app.promo_redeeming')` ni tekshirish xavfsizlik uchun yetarli emas edi?
 - **Holat:** needs review
 
+## 2026-12-20 — Qurilma (ekran) qanday "kiradi": juftlash kodi va token
+- **Faza / stage:** 4 (Stage 5 A)
+- **Qaror / vaziyat:** Kiosk odam emas, parol yoki 2FA kiritadigan hech kim yo'q. Admin "Juftlash" ni bosadi, 15 daqiqalik 8 raqamli kod chiqadi; qurilmada `ekran.` sahifasiga kod yoziladi va qurilma tasodifiy token oladi (httpOnly cookie). Bazada kod ham, token ham faqat xesh (SHA-256) bo'lib saqlanadi. "Uzish" tokenni darhol bekor qiladi.
+- **Nega:** Token = kalit. Uni bazada ochiq saqlasak, baza nusxasi tarqalsa har kim ekran bo'lib kira oladi; xesh bilan esa kalitni qayta tiklab bo'lmaydi. Kod qisqa (8 raqam) bo'lgani uchun u faqat 15 daqiqa va bir marta ishlaydi va urinishlar soni cheklangan (rate limit) — 10^8 variantni shu vaqtda tanlab bo'lmaydi.
+- **Muqobil:** Har qurilmaga xodim akkaunti va parol (jamoat joyidagi ekranda parol; 2FA mumkin emas) yoki uzoq muddatli imzolangan JWT (bekor qilib bo'lmaydi, buning uchun baribir jadval kerak).
+- **Tekshiruv savoli:** Nega tokenning o'zini emas, faqat uning xeshini bazada saqlaymiz, va nega parol uchun ishlatadigan sekin xesh (argon2) bu yerda shart emas?
+- **Holat:** needs review
+
+## 2026-12-20 — Service Worker: internet uzilganda ham ishlaydigan ekran
+- **Faza / stage:** 4 (Stage 5 B)
+- **Qaror / vaziyat:** Ekran sahifasi `screen-sw.js` Service Worker ni o'rnatadi. U brauzer va server orasida turadi va har so'rov uchun qoida tanlaydi: reklama fayllari "kesh-birinchi" (fayl hech qachon o'zgarmaydi), sahifa va pleylist "tarmoq-birinchi" (yangisi bo'lsa yangisi, uzilsa oxirgi saqlangani). Pleyer keyingi reklamani oldindan yuklab, joriysining ustiga qo'yadi, shuning uchun almashishda qora kadr yo'q.
+- **Nega:** Savdo markazi Wi-Fi uzilishi mumkin, lekin ekran qorayib qolmasligi kerak (F36). Production build da tekshirildi: server o'chirilganda reklama aylanaverdi, sahifani qayta yuklaganda ham keshdan ochildi.
+- **Muqobil:** Faqat brauzerning oddiy HTTP keshi (offline qayta yuklashda sahifa ochilmaydi) yoki maxsus kiosk ilova (Stage 5 B3 da, #59).
+- **Tekshiruv savoli:** Nega reklama fayllari uchun "kesh-birinchi", pleylist uchun esa "tarmoq-birinchi" tanladik? Teskarisi bo'lsa nima bo'lardi?
+- **Holat:** needs review
+
+## 2026-12-20 — Kun jadvali: vaqt zonasi va hafta kunlari bitmask
+- **Faza / stage:** 4 (Stage 5 B2)
+- **Qaror / vaziyat:** Pleylistning har bir joyiga soat oralig'i (masalan 08:00–12:00) va hafta kunlari beriladi. Kunlar bitta sonda saqlanadi: har kun bitta bit (dushanba = 1, seshanba = 2, … yakshanba = 64; hammasi = 127). Ekran jadvalni o'zi, har almashishda, Toshkent soati (UTC+5) bo'yicha tekshiradi; 22:00–02:00 kabi oraliq boshlangan kuniga tegishli.
+- **Nega:** Jadval qurilmada tekshirilsa, internet uzilganda ham to'g'ri ishlaydi. Qurilmaning "vaqt zonasi" sozlamasiga emas, faqat UTC soatiga tayanamiz: noto'g'ri zonaga qo'yilgan kiosk kechki reklamani ertalab ko'rsatmaydi. O'zbekistonda yozgi vaqt yo'q, shuning uchun doimiy +5 soat yetarli. Almashish tezligi `performance.measure` bilan o'lchanadi (median 0.4 ms).
+- **Muqobil:** Har kun uchun alohida ustun (7 ta boolean) — o'qish oson, lekin ko'proq ustun; brauzerning `Intl` vaqt zonasi — qurilma sozlamasiga bog'liq.
+- **Tekshiruv savoli:** `days = 0b0011111` (31) qaysi kunlarni bildiradi? Juma kuni 23:00 dagi 22:00–02:00 oralig'i qaysi kunning belgisi bilan tekshiriladi, shanba 01:00 dagisi-chi?
+- **Holat:** needs review
+
+## 2026-12-20 — Kiosk: ekrandagi klaviatura va "tegilmasa qaytish" taymeri
+- **Faza / stage:** 4 (Stage 5 C)
+- **Qaror / vaziyat:** Kiosk qulflangan sensorli ekran: unda jismoniy klaviatura yo'q, OS klaviaturasi esa kiosk rejimida chiqmasligi mumkin. Shuning uchun qidiruvga o'zimizning tugmali klaviaturamiz (lotin va kirill) qo'yildi. Qidiruv kaliti kirillni lotinga o'giradi, shuning uchun "шарқ" ham, "sharq" ham bir do'konni topadi. 60 soniya tegilmasa kiosk reklamaga qaytadi: har `pointerdown`/`keydown` da taymer qaytadan boshlanadi. Tinglovchi `capture: true` bilan qo'yilgan, shuning uchun xarita ichidagi tegishlar ham hisobga olinadi (ular o'zi `stopPropagation` qilsa ham).
+- **Nega:** Kioskdan keyingi odam oldingisining qidiruvini ko'rmasligi va ekran reklamaga qaytishi kerak (#78, buyurtmachi: 60 s). Xarita va marshrut kodi sayt bilan bitta (`PublicMap` + `kiosk` prop), ikki nusxa yo'q.
+- **Muqobil:** OS klaviaturasi (har OS da har xil, #61 javobsiz); kiosk uchun alohida xarita sahifasi (kod ikki marta yoziladi).
+- **Tekshiruv savoli:** Nega taymer tinglovchisi `capture: true` bilan qo'yilgan? Kiosk QR kodi nega `ekran.` emas, sayt manziliga olib boradi?
+- **Holat:** needs review
+
+## 2026-12-20 — Statistika: hodisalar emas, soatlik hisoblagichlar; yozish faqat SQL funksiya orqali
+- **Faza / stage:** 4 (Stage 5 D)
+- **Qaror / vaziyat:** Har reklama ko'rsatilishini alohida qator qilib yozmaymiz, (kun, soat, ekran, tur, reklama, do'kon) bo'yicha hisoblagichni oshiramiz: `INSERT … ON CONFLICT DO UPDATE SET count = count + n`. Qurilma hisobni localStorage da yig'ib, minutiga bir marta yuboradi. Jadvalga ilova roli to'g'ridan-to'g'ri yoza olmaydi (RLS da yozish siyosati yo'q); yozish faqat `SECURITY DEFINER` funksiyalar orqali, ular o'zi tekshiradi (qurilma faqat o'zi uchun, QR faqat faol kiosk va e'lon qilingan do'kon uchun).
+- **Nega:** 30 ekran × ~9 000 ko'rsatish = kuniga ~270 000 qator bo'lardi; soatlik hisoblagich bir necha ming qator. Hisobot savollari (kun, reklama, ekran, do'kon) baribir yig'indi so'raydi. Funksiya orqali yozish — "kim nima yoza oladi" qoidasini bazaning o'zida ushlaydi.
+- **Muqobil:** Har hodisa alohida qator (oddiy, lekin katta va sekin hisobot); ochiq INSERT siyosati (istalgan qurilma boshqa ekran nomidan yoza olardi).
+- **Tekshiruv savoli:** Nega qurilma hisobini darhol emas, minutiga bir marta va localStorage orqali yuboradi? `screen_stat_add()` ga ekran id si nega parametr qilib berilmaydi?
+- **Holat:** needs review
+
+## 2026-12-20 — Mustaqil review: "qurilma tokeni o'g'irlansa nima bo'ladi?"
+- **Faza / stage:** 4 (Stage 5, reliz oldidan)
+- **Qaror / vaziyat:** Releasedan oldin kodni yangi agent ko'rib chiqdi (unga xulosamiz emas, kod berildi). Kritik xato topilmadi, lekin ikki o'rta xato bor edi: (1) QR havolada umumiy limit (kiosk) manzil limitidan oldin tekshirilgani uchun bitta manzil butun kiosk limitini yeb qo'yardi; (2) ulangan qurilma istalgan reklamaga millionlab "ko'rsatish" yozishi mumkin edi. Tuzatish: avval tor limit (manzil), keyin umumiy; bazada qurilma faqat o'z pleylistidagi reklamani hisoblaydi va bir soatlik hisob jismonan mumkin bo'lgandan (har 3 s da bitta = 1200) oshmaydi.
+- **Nega:** Xavfsizlikda "kim kira oladi"dan tashqari "kirgan odam qancha zarar qila oladi" ham so'raladi. Token o'g'irlanishi mumkin (kiosk ommaviy joyda turadi), shuning uchun zarar chegarasi bazaning o'zida bo'lishi kerak.
+- **Muqobil:** QR havolani HMAC bilan imzolash — QR ochiq ekranda turadi, nusxa olingan havola baribir qayta ishlaydi; foydasi kam.
+- **Tekshiruv savoli:** Ikki limit `&&` bilan birlashtirilganda nega tor limit birinchi turishi kerak? Ekranni o'chirib-yoqish nega eski tokenlarni qaytarmasligi kerak?
+- **Holat:** needs review
+
+## 2026-12-20 — Kiosk qobig'i: "bloklash" emas, "yo'q qilish"
+- **Faza / stage:** 4 (Stage 5 B3)
+- **Qaror / vaziyat:** Kiosk Ubuntu 24.04 **Server** ustida: ish stoli umuman o'rnatilmaydi, systemd `cage` (bitta oynali kompozitor) ichida Chromium `--kiosk` ni ishga tushiradi. Ctrl+Alt+T va sozlamalar bloklanmaydi — ular yo'q. Chromium siyosati faqat ekran domenini ochadi; brauzer yiqilsa systemd 3 s da qayta ochadi, qotib qolsa watchdog, butun tizim qotsa apparat watchdog qayta yuklaydi.
+- **Nega:** Bloklash ro'yxati hech qachon to'liq bo'lmaydi (har yangilanishda yangi tugma chiqishi mumkin); o'rnatilmagan dastur ochilmaydi. Bu "hujum yuzasini kamaytirish" (attack surface reduction) deyiladi.
+- **Muqobil:** Ubuntu Desktop + GNOME sozlamalarini birma-bir o'chirish; Porteus Kiosk (tayyor, lekin sozlamasi bizning repoda emas, masofaviy boshqaruvi pullik); Tauri 2 qobig'i (periferiya yo'q, foydasi yo'q).
+- **Tekshiruv savoli:** Nega Chromium `--incognito` bilan ishga tushirilmaydi? `Restart=always` va watchdog timer qanday holatlarni alohida ushlaydi?
+- **Holat:** needs review
+

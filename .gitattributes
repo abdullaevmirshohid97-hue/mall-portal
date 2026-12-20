@@ -3,3 +3,5 @@
 *.sql text eol=lf
 # Git hooks run in sh on every OS: a CRLF shebang line would break them
 scripts/git-hooks/* text eol=lf
+# Kiosk shell files are copied onto Ubuntu as they are: keep LF
+infra/kiosk/files/* text eol=lf

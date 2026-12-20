@@ -5,7 +5,10 @@
    (src/lib/theme.ts sets <html data-theme> before the first paint). */
 @custom-variant night (&:where([data-theme=night], [data-theme=night] *));
 
-:root {
+/* [data-theme="day"] also on an inner element: a "day island" inside a night
+   page (the paper map keeps its light look at night, Stage 5 D). */
+:root,
+[data-theme="day"] {
   color-scheme: light;
   --canvas: #f6f4f0;
   --surface: #ffffff;

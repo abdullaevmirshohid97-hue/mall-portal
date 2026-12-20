@@ -12,7 +12,7 @@ import { isLocale } from "@/lib/routing";
 import { isPreviewBot, mapPathFor, scanChannel, scanCookieName, SCAN_WINDOW_S, type QrChannel } from "@/lib/qr";
 import { botUsername, telegramQrLink } from "@/lib/telegram";
 import { recordScan, resolveQr } from "@/server/qr";
-import { takeToken } from "@/server/rate-limit";
+import { clientIp, takeToken } from "@/server/rate-limit";
 
 const WINDOW_MS = SCAN_WINDOW_S * 1000;
 /** Counted scans per sticker in the window: ~1 a second, far above a real queue. */
@@ -43,8 +43,9 @@ export async function GET(request: Request, { params }: RouteContext<"/[locale]/
 
   const cookie = scanCookieName(point.id);
   if (isPreviewBot(request.headers.get("user-agent")) || (await cookies()).has(cookie)) return go(target);
-  const ip = (process.env.AUTH_IP_HEADER && request.headers.get(process.env.AUTH_IP_HEADER)) || request.headers.get("x-real-ip") || "unknown";
-  if (takeToken(`qr:${point.id}`, PER_STICKER, WINDOW_MS) && takeToken(`qr:${point.id}:${ip}`, PER_ADDRESS, WINDOW_MS)) {
+  const ip = clientIp(request.headers);
+  // The address first, so one address cannot use up the sticker's budget.
+  if (takeToken(`qr:${point.id}:${ip}`, PER_ADDRESS, WINDOW_MS) && takeToken(`qr:${point.id}`, PER_STICKER, WINDOW_MS)) {
     await recordScan(point.id, channel);
   }
   return go(target, `${cookie}=1; Max-Age=${SCAN_WINDOW_S}; Path=/; HttpOnly; SameSite=Lax`);

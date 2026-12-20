@@ -10,9 +10,10 @@
 /**
  * Admin sections a role can open. "promotions" (Stage 4) covers mall campaigns and
  * promo codes (a mall-wide code is real money, so it is not part of "catalog");
- * QR points belong to "map" (a sticker is a place on the map).
+ * QR points belong to "map" (a sticker is a place on the map). "screens" (Stage 5):
+ * ads, playlists and screen status; registering and pairing a device is the superadmin's.
  */
-export const SECTIONS = ["catalog", "moderation", "map", "promotions"] as const;
+export const SECTIONS = ["catalog", "moderation", "map", "promotions", "screens"] as const;
 export type Section = (typeof SECTIONS)[number];
 
 export const LEVELS = ["none", "view", "edit"] as const;
@@ -36,8 +37,8 @@ export const SUPERADMIN_ACCESS: Access = Object.freeze({ superadmin: true, secti
  * The analyst does not see the review queue: deciding there was always an edit.
  */
 export const BUILTIN_ROLES: Readonly<Record<"content_manager" | "analyst", SectionLevels>> = {
-  content_manager: { catalog: "edit", moderation: "edit", map: "edit", promotions: "edit" },
-  analyst: { catalog: "view", moderation: "none", map: "view", promotions: "view" },
+  content_manager: { catalog: "edit", moderation: "edit", map: "edit", promotions: "edit", screens: "none" },
+  analyst: { catalog: "view", moderation: "none", map: "view", promotions: "view", screens: "none" },
 };
 
 const isLevel = (v: unknown): v is Level => typeof v === "string" && (LEVELS as readonly string[]).includes(v);
@@ -102,6 +103,14 @@ export function canMap(a: Access, action: MapAction): boolean {
 export function canPromotions(a: Access, action: CatalogAction): boolean {
   if (action === "delete" || action === "permissions") return a.superadmin;
   return canSection(a, "promotions", action);
+}
+
+/** Screens (F34): view/edit for ads and playlists; adding, pairing and unpairing devices is the superadmin's. */
+export type ScreenAction = "view" | "edit" | "devices";
+
+export function canScreens(a: Access, action: ScreenAction): boolean {
+  if (action === "devices") return a.superadmin;
+  return canSection(a, "screens", action);
 }
 
 /** Staff accounts, roles and invitations (F48). */

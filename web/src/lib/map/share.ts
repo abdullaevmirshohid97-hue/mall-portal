@@ -16,3 +16,14 @@ export function phoneRouteUrl(opts: {
   if (opts.onlyLift) u.searchParams.set("lift", "1");
   return u.toString();
 }
+
+/**
+ * The same route through a kiosk's counting link (Stage 5 D):
+ * /<locale>/k/<screen>/<store>?from=…[&lift=1] counts the scan, then opens the map.
+ */
+export function kioskRouteUrl(opts: { origin: string; locale: string; screenId: string; storeSlug: string; fromZoneId: string; onlyLift?: boolean }): string {
+  const u = new URL(`/${opts.locale}/k/${opts.screenId}/${opts.storeSlug}`, opts.origin);
+  u.searchParams.set("from", opts.fromZoneId);
+  if (opts.onlyLift) u.searchParams.set("lift", "1");
+  return u.toString();
+}

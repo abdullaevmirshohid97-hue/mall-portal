@@ -6,6 +6,8 @@ export type DbContext = {
   storeIds: string[];
   /** Mall staff (superadmin and staff of any role) see all stores. */
   isMallStaff: boolean;
+  /** A paired screen device (Stage 5), only after its token was checked. */
+  screenId?: string | null;
 };
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -16,4 +18,10 @@ export function toPgUuidArray(ids: string[]): string {
     if (!UUID.test(id)) throw new Error(`Not a UUID: ${id}`);
   }
   return `{${ids.join(",")}}`;
+}
+
+/** One UUID for a set_config value; throws on anything else. */
+export function toPgUuid(id: string): string {
+  if (!UUID.test(id)) throw new Error(`Not a UUID: ${id}`);
+  return id;
 }
