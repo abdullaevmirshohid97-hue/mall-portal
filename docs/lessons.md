@@ -8,6 +8,8 @@ that prevents it next time. Newest first.
   e.g. 2026-12-20 — Deploy failed because .env was missing on the server → Rule: every new env var goes into .env.example in the same commit.
 -->
 
+- 2026-12-21 — Active buttons used `text-paper`, a Tailwind colour the theme never defined, so their text was invisible and no build or test noticed → Rule: use only colour tokens from `globals.css` `@theme`; look at a screenshot of every new screen before release.
+- 2026-12-21 — DB tests left their stores and customers in the dev database and they showed up in the screenshots → Rule: every DB test that creates rows deletes them in `afterAll` (`dropTestStore`).
 - 2026-12-21 — "Read the counts, then insert" for OTP limits let N parallel requests all pass the per-phone limit → Rule: a limit read and the write it guards go in one transaction under a lock (advisory lock on the key being limited).
 - 2026-12-21 — A rate-limit bucket keyed on a raw UUID from the form was beaten by changing its letter case → Rule: normalize and validate an id before using it as a key.
 - 2026-12-21 — The till and the owner's admin pages shared one session, so whoever stood at the till could change pay → Rule: when a session is shared by several people, every sensitive write needs a second factor of the person who owns it.

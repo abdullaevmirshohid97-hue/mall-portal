@@ -1,9 +1,8 @@
 ## Now
-Phase 4 (Build): R2 is done — 1.0.0 (payments, stock, orders, fiscal receipts, returns, till and staff, reports; S18 review fixed). R2 merged into main.
-Next: ask the customer and stores the open R2 questions (#89–#94), take R2 screenshots, then Phase 5 (deploy, #88) or R3 (desktop app).
+Phase 4 (Build): R2 is done — 1.0.1 (payments, stock, orders, fiscal receipts, returns, till and staff, reports; S18 review fixed). R2 merged into main.
+Next: ask the customer and stores the open R2 questions (#89–#94) then Phase 5 (deploy, #88) or R3 (desktop app).
 
 ## Open
-- [ ] Take R2 screenshots for the README (till, staff, journal, customers, mall sales overview, returns)
 - [ ] Customer consent at the till (#94): link a sale to a customer by the bot QR or an SMS code
 - [ ] Ask the stores #94 (staff logins or PIN at the owner's till, refunds of card and QR till sales, customer by bot QR, when cost/receive/count rights take effect)
 - [ ] Ask the customer and stores #93 (mall minimum return days, partial refunds of online orders, Click reversal API, refund receipts, review moderation)
@@ -49,6 +48,7 @@ Next: ask the customer and stores the open R2 questions (#89–#94), take R2 scr
 - [ ] 6. Reflect: PORTFOLIO.md, ai-log/PROGRESS.md
 
 ## Done
+- [x] R2 screenshots in the README (till, return, staff, journal, customers, mall sales, mobile); invisible active-button text fixed (1.0.1)
 - [x] Stage 14: sales journal and CSV, store customer base with permitted and audited export, mall sales overview, S18 review fixes (1.0.0)
 - [x] Stage 13: till with PIN, idempotent sales and KPI, counter returns, store roles and staff, monthly pay report (0.13.0)
 - [x] Stage 12: return rules, return requests with photo, store decision with cash or provider refund, database over-refund guard, store reviews with moderation and replies (0.12.0)
