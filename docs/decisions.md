@@ -11,6 +11,21 @@ Rejected: <alternatives and why not>
 Revisit when: <the condition that would change it>
 -->
 
+## 2026-12-21 — Return money rules live in the database (deferred constraint trigger), not only in the service
+Why: a refund is money leaving the store; the service computes the amount, but two requests at once or a bug could pass more than was paid. A deferred trigger checks at commit that each return equals the sum of its lines, no line goes back more than bought, and all live returns of an order stay within its sale total; an advisory lock per order makes two requests queue so the second sees the first. Tests insert an over-refund straight into the table and it is refused.
+Rejected: service-only checks (one bug = money lost); a CHECK constraint (cannot look at other rows); SERIALIZABLE isolation for every request (retries everywhere for one rare case).
+Revisit when: returns also come from the till (Stage 13) — the same tables and checks must be used there.
+
+## 2026-12-21 — A part of an online order is refunded in cash; only a whole online order goes back through the provider
+Why: Payme's merchant API cancels a whole transaction (CancelTransaction), and the Click reversal we know of is for the whole payment too; a partial refund through them is not documented for our integration. The store's "provider" option appears only when the return is the whole paid amount and the only live return of the order. ASSUMPTION #93.
+Rejected: partial provider refunds (not in the APIs we use); refusing partial returns of online orders (customers lose a right the law gives them).
+Revisit when: Payme/Click confirm partial refunds for merchants, or the mall prefers card transfers for parts.
+
+## 2026-12-21 — Reviews: one per collected order, stars publish at once, words wait for the mall
+Why: F25 says only buyers rate. Tying the review to a picked-up order (unique order_id, trigger checks owner and status) makes fake reviews need a real purchase. Words can insult or advertise, so they wait for moderation; stars carry no text risk. The store may only reply (the trigger blocks it from changing status or stars). ASSUMPTION #93.
+Rejected: reviews by any signed-in customer (fakes); moderating stars too (slow, nothing to check); letting the store hide reviews (conflict of interest).
+Revisit when: the mall wants edits of a review, or review volume makes manual moderation too slow.
+
 ## 2026-12-21 — Fiscal receipts go through an outbox table written in the payment's transaction; a worker sends them with retries
 Why: the tax receipt must not be lost when the provider's fiscal API is slow or down, and the payment webhook must answer the provider within seconds. The row is written together with "paid" (same transaction), so a paid order without a receipt row cannot exist; the worker claims a row before sending, so two runs do not send twice. Waits grow 1, 2, 4 … minutes up to 6 h; after 8 tries the row is "failed" and shows on the mall's list.
 Rejected: calling Click inside the webhook (a timeout there would make Click repeat the payment request); a message queue service (one more server for a few hundred receipts a day).

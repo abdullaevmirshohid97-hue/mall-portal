@@ -525,3 +525,12 @@
 - **Muqobil:** webhook ichida darhol yuborish (oddiy, lekin ishonchsiz); alohida navbat xizmati (RabbitMQ va h.k. — kichik hajm uchun ortiqcha).
 - **Tekshiruv savoli:** Chegirma uch qatorga taqsimlanganda nega "eng katta qoldiq" usuli kerak va oddiy yaxlitlash nimani buzadi?
 - **Holat:** needs review
+
+## 2026-12-21 — Kechiktirilgan (deferred) tekshiruv: pul to'langandan ko'p qaytmasligi
+- **Faza / stage:** 4 (Stage 12)
+- **Qaror / vaziyat:** Qaytarish summasini server hisoblaydi (chegirma qatorlarga taqsimlanadi, qism-qism qaytarishda "yig'ma jami" usuli). Baza esa tranzaksiya oxirida (COMMIT da) yana tekshiradi: qaytarish = qatorlari yig'indisi, har qator sotib olinganidan ko'p qaytmaydi, buyurtmaning barcha qaytarishlari savdo summasidan oshmaydi. Bir buyurtmaga ikki so'rov bir vaqtda kelsa, `pg_advisory_xact_lock` ularni navbatga qo'yadi.
+- **Nega:** Qaytarish qatori va uning tovar qatorlari ikki alohida INSERT — oddiy trigger birinchi INSERT da hali qatorlarni ko'rmaydi. `DEFERRABLE INITIALLY DEFERRED` trigger hamma narsa yozilgandan keyin, commit oldidan ishlaydi.
+- **Muqobil:** faqat serverda tekshirish (bitta xato — pul yo'qoladi); SERIALIZABLE izolyatsiya (hamma joyda qayta urinish kerak bo'ladi).
+- **Tekshiruv savoli:** 100 000 so'mlik 3 dona tovar birma-bir qaytarilsa, nega har biriga `floor(100000/3)` emas, "yig'ma jami" farqi beriladi?
+- **Holat:** needs review
+

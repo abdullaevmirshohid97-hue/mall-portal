@@ -17,6 +17,19 @@ Source: <who asked>, <date> (<their words or the reason>)
 Then: git tag -a vX.Y.Z -m "Short description" && git push --tags
 -->
 
+## 2026-12-21 — Stage 12: returns and store rating (0.12.0)
+Source: developer, 2026-12-21 ("8,9,10,11,12,13,14,larni avtomatik ravishda bajar")
+
+### Added
+- Return rules (F24): the mall sets the minimum days and general terms (superadmin, admin "Qaytarishlar"); a store may only make the period longer and add its own terms (cabinet "Qaytarishlar"). The store page shows the rule.
+- Return requests: on a collected order the customer picks the lines and pieces, a reason (did not like it, wrong size, defect, other), a description and an optional photo (made smaller in the browser, stored privately without EXIF); a request can be withdrawn while the store has not decided.
+- Cabinet "Qaytarishlar": the store sees the requests, accepts the goods (back on the shelf or not) and gives the money back in cash at once, or through the provider for a whole online order (Click: reversal call; Payme: cancel in the Payme cabinet, the webhook closes the return); or rejects with a reason.
+- The refund is computed from what was actually paid (discount spread over the lines); the database checks at commit that no line goes back more than it was bought and no order gives back more than its sale total.
+- Store rating and reviews (F25): only the customer who collected an order rates it, once; stars alone go live at once, words wait for the mall (admin "Moderatsiya" → "Sharhlar"); the store replies in the cabinet "Sharhlar"; the store page shows the average and the latest reviews.
+
+### Changed
+- A Payme cancellation of a collected order is refused unless the store accepted a whole return for it.
+
 ## 2026-12-21 — Stage 11: automatic fiscal receipts (0.11.0)
 Source: developer, 2026-12-21 ("8,9,10,11,12,13,14,larni avtomatik ravishda bajar")
 

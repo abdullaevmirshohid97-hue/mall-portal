@@ -293,6 +293,14 @@ Xaridor buyurtmadan qaytarish so'rovi yuboradi (sabab, tavsif, rasm) → server 
 (do'kon qoidasi yoki markaz minimumi) bo'yicha muddatni tekshiradi → do'kon ko'rib chiqadi → tasdiqlansa
 pul **do'konning o'sha provayder hisobi** orqali qaytariladi (cancel/refund) → teskari chek → savdo jurnalida ko'rinadi.
 
+**Amalda (Stage 12, 0.12.0):**
+- Jadvallar: `return_policies` (markaz qatori `store_id` NULL + do'kon qatori; `return_days()` kattasini oladi; do'kon minimumdan kam qo'ya olmaydi — trigger), `returns` (requested → approved → refunded; requested → rejected | withdrawn), `return_items`, `reviews`.
+- Summa: `paidPerLine` (chegirma qatorlarga) va `refundForLine` (yig'ma jami) — `src/lib/returns.ts`; baza commit da qayta tekshiradi (`returns_money_check`, deferred), bir buyurtmaga so'rovlar advisory lock bilan navbatda.
+- Pul: naqd — do'kon "qabul qilindi" bosganda darhol `refunded`; butun onlayn buyurtma — Click reversal (server chaqiradi, xato bo'lsa "qayta urinish"), Payme — do'kon Payme kabinetidan bekor qiladi, `CancelTransaction` → `orderRefunded` qaytarishni yopadi. Olib ketilgan buyurtmani Payme bekor qilishi faqat qabul qilingan to'liq qaytarish bo'lsa ruxsat (`orderRefundable`).
+- Ombor: "sotuvga qaytadi" belgilansa `stock_movements` ga `return` harakati (faqat hisobi yuritiladigan tovar).
+- Rasm: brauzerda kichraytiriladi (≤950 KB), serverda sharp bilan tekshirilib EXIF siz WebP qilib `MEDIA_ROOT/private/returns/` ga yoziladi; `/api/returns/{id}/photo` faqat xaridor, do'kon yoki markaz (moderatsiya huquqi) uchun, RLS orqali.
+- Sharh: bitta buyurtmaga bitta, faqat olib ketgan xaridor (trigger); faqat yulduz darhol, matn — admin "Moderatsiya" da; do'kon faqat javob yozadi.
+
 ### 4.7 Fon vazifalari (worker)
 | Vazifa | Qachon |
 |---|---|

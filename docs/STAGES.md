@@ -191,7 +191,7 @@ Talab qaysi F-raqamdan kelgani qavsda (`docs/PRD.md` v0.4).
 - **B.** Qaytarish so'rovi (sabab, tavsif, rasm), do'kon ko'rib chiqadi; pul provayder orqali (Payme: CancelTransaction / kabinet; Click: reversal) yoki naqd; qoldiq qaytadi; qaytarish summasi to'langandan oshmaydi (baza).
 - **C.** Reyting va sharh faqat olib ketilgan buyurtma egasidan (F25); moderatsiya; do'kon javobi.
 
-**Tayyor:** [ ] ortiqcha qaytarish va begona buyurtmaga sharh testlari · [ ] VERSION = 0.12.0, CHANGELOG, tag
+**Tayyor:** [x] ortiqcha qaytarish va begona buyurtmaga sharh testlari · [x] VERSION = 0.12.0, CHANGELOG, tag
 
 ### Stage 13 — Kassa (POS), do'kon xodimlari va KPI · 0.13.0 · 4 kun
 - **A.** Do'kon xodimlari va rollari (F44): sotuvchi, kassir, omborchi, menejer + o'z rollari; ruxsatlar (sotish, chegirma chegarasi, qaytarish, tannarx ko'rish).
