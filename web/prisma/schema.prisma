@@ -107,6 +107,7 @@ model User {
   paymentKeysAdded   PaymentCredential[] @relation("PaymentKeyCreatedBy")
   paymentKeysRevoked PaymentCredential[] @relation("PaymentKeyRevokedBy")
   paymentsCreated    Payment[]           @relation("PaymentCreatedBy")
+  stockMovements     StockMovement[]
   telegramLinkCode  TelegramLinkCode?
   sessions          Session[]
   accounts          Account[]
@@ -271,6 +272,9 @@ model Store {
   paymentCredentials PaymentCredential[]
   paymentEvents      PaymentCredentialEvent[]
   payments           Payment[]
+  productVariants    ProductVariant[]
+  stockLevels        StockLevel[]
+  stockMovements     StockMovement[]
 
   @@map("stores")
 }
@@ -475,8 +479,7 @@ model AuditLog {
   @@map("audit_log")
 }
 
-/// Store catalog item (Stage 2B; PRD F21, F38, F39). Variants and stock quantity
-/// come with the stock ledger in Stage 12 (F40); until then only "in stock" yes/no.
+/// Store catalog item (Stage 2B; PRD F21, F38, F39). Variants and stock: Stage 9 (F40).
 model Product {
   id           String        @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
   storeId      String        @map("store_id") @db.Uuid
@@ -491,6 +494,8 @@ model Product {
   /// MXIK (IKPU) code for fiscal receipts (F30); validated as 17 digits.
   mxik         String?
   inStock      Boolean       @default(true) @map("in_stock")
+  /// Set by the first stock movement (Stage 9); from then on in_stock follows the ledger.
+  trackStock   Boolean       @default(false) @map("track_stock")
   status       PublishStatus @default(draft)
   /// Manual order set by dragging cards in the cabinet (F39); smaller = first.
   position     Int           @default(0)
@@ -504,6 +509,7 @@ model Product {
   category   Category?          @relation(fields: [categoryId], references: [id], onDelete: SetNull)
   images     ProductImage[]
   promotions PromotionProduct[]
+  variants   ProductVariant[]
 
   @@index([storeId, position])
   @@index([status, updatedAt], map: "products_status_updated_idx")
@@ -994,4 +1000,78 @@ model PaymentTransaction {
   @@unique([provider, providerTxnId])
   @@index([storeId, createTime])
   @@map("payment_transactions")
+}
+
+/// A sellable version of a product: size, colour, SKU, barcode (Stage 9, F40).
+/// Every product has one default variant (made by a trigger).
+model ProductVariant {
+  id         String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  productId  String   @map("product_id") @db.Uuid
+  storeId    String   @map("store_id") @db.Uuid
+  isDefault  Boolean  @default(false) @map("is_default")
+  size       String?
+  color      String?
+  sku        String?
+  barcode    String?
+  /// Own price in whole so'm; null = the product's price.
+  priceUzs   Int?     @map("price_uzs")
+  /// At or below this many available, the site says "few left".
+  lowStockAt Int      @default(2) @map("low_stock_at")
+  position   Int      @default(0)
+  archived   Boolean  @default(false)
+  createdAt  DateTime @default(now()) @map("created_at")
+  updatedAt  DateTime @default(now()) @map("updated_at")
+
+  product   Product         @relation(fields: [productId], references: [id], onDelete: Cascade)
+  store     Store           @relation(fields: [storeId], references: [id], onDelete: Cascade)
+  level     StockLevel?
+  movements StockMovement[]
+
+  @@index([productId])
+  @@map("product_variants")
+}
+
+/// Running total per variant, kept by the ledger trigger; read-only for the app.
+model StockLevel {
+  variantId String   @id @map("variant_id") @db.Uuid
+  storeId   String   @map("store_id") @db.Uuid
+  onHand    Int      @default(0) @map("on_hand")
+  reserved  Int      @default(0)
+  updatedAt DateTime @default(now()) @map("updated_at")
+
+  variant ProductVariant @relation(fields: [variantId], references: [id], onDelete: Cascade)
+  store   Store          @relation(fields: [storeId], references: [id], onDelete: Cascade)
+
+  @@index([storeId])
+  @@map("stock_levels")
+}
+
+/// The stock ledger (append-only). qty is signed: receipts add, sales subtract.
+model StockMovement {
+  id          String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  seq         BigInt    @unique @default(autoincrement())
+  storeId     String    @map("store_id") @db.Uuid
+  variantId   String    @map("variant_id") @db.Uuid
+  /// receipt | sale | return | adjust | count | reserve | release | fulfil
+  kind        String
+  qty         Int
+  batchNo     String?   @map("batch_no")
+  /// Purchase price per item (receipts only); not for cashiers (F41).
+  unitCostUzs Int?      @map("unit_cost_uzs")
+  receivedOn  DateTime? @map("received_on") @db.Date
+  reason      String?
+  refType     String?   @map("ref_type")
+  refId       String?   @map("ref_id") @db.Uuid
+  idemKey     String?   @map("idem_key")
+  actorId     String?   @map("actor_id")
+  createdAt   DateTime  @default(now()) @map("created_at")
+
+  store   Store          @relation(fields: [storeId], references: [id], onDelete: Restrict)
+  variant ProductVariant @relation(fields: [variantId], references: [id], onDelete: Restrict)
+  actor   User?          @relation(fields: [actorId], references: [id], onDelete: SetNull)
+
+  @@index([storeId, createdAt])
+  @@index([variantId])
+  @@index([refType, refId], map: "stock_movements_ref_idx")
+  @@map("stock_movements")
 }
