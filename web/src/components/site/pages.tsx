@@ -15,6 +15,7 @@ import { storeOrderInfo } from "@/server/orders";
 import { botUsername } from "@/lib/telegram";
 import { TelegramLink } from "./TelegramLink";
 import { StorePromotionsStrip } from "@/components/promotions/pages";
+import { StoreReviewsSection } from "@/components/returns/pages";
 import { TrackEvent } from "./Tracker";
 import { jsonLd, storeJsonLd } from "@/lib/seo";
 import { publicOrigin } from "@/server/seo";
@@ -319,6 +320,9 @@ export async function StoreBody({ locale, slug, q }: { locale: Locale; slug: str
           ))}
         </ul>
       )}
+
+      {/* Stage 12: rating, reviews and the return rule (F24, F25). */}
+      <StoreReviewsSection locale={locale} storeId={store.id} />
     </div>
   );
 }

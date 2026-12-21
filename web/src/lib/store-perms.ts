@@ -57,7 +57,7 @@ export function infoEditable(p: StorePerms): boolean {
 }
 
 /** Cabinet menu sections a permission can hide. Sections not listed are always shown. */
-export type GatedSection = "sales" | "stock" | "promotions" | "promoCodes" | "orders" | "payments";
+export type GatedSection = "sales" | "stock" | "promotions" | "promoCodes" | "orders" | "returns" | "payments";
 
 /** Which gated cabinet sections this store may see (F29: "ruxsat berilgan bo'limlar"). */
 export function visibleSections(p: StorePerms): Set<GatedSection> {
@@ -66,7 +66,11 @@ export function visibleSections(p: StorePerms): Set<GatedSection> {
   if (catalogEditable(p)) out.add("stock");
   if (p.canPromote) out.add("promotions");
   if (p.canPromoCode) out.add("promoCodes");
-  if (p.pickupEnabled || p.deliveryEnabled) out.add("orders");
+  if (p.pickupEnabled || p.deliveryEnabled) {
+    out.add("orders");
+    // Returns follow orders: a store that sells online also takes goods back (Stage 12).
+    out.add("returns");
+  }
   if (p.canManagePayments) out.add("payments");
   return out;
 }

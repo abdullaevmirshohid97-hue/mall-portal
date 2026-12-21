@@ -439,6 +439,14 @@ export function prismaRepo(tx: Tx, storeId: string, provider: Provider): Payment
   };
 }
 
+/** A refund we started ourselves (Click reversal): the performed transaction is cancelled as the webhook would. */
+export async function refundPerformedPayment(tx: Tx, storeId: string, provider: Provider, paymentId: string, reason: number): Promise<boolean> {
+  const t = await tx.paymentTransaction.findFirst({ where: { paymentId, storeId, state: 2 }, select: TXN_SELECT });
+  if (!t) return false;
+  await prismaRepo(tx, storeId, provider).cancelTxn(t, BigInt(Date.now()), reason);
+  return true;
+}
+
 type SignerKey = { id: string; status: string; graceUntil: Date | null; secretCiphertext: string; masterKeyId: string; storeId: string; provider: string; publicConfig: unknown };
 
 async function signerKeys(tx: Tx, storeId: string, provider: Provider): Promise<SignerKey[]> {

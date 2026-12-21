@@ -281,6 +281,10 @@ model Store {
   sales              Sale[]
   saleItems          SaleItem[]
   fiscalReceipts     FiscalReceipt[]
+  returnPolicy       ReturnPolicy?
+  returns            Return[]
+  returnItems        ReturnItem[]
+  reviews            Review[]
 
   @@map("stores")
 }
@@ -1107,6 +1111,8 @@ model Customer {
   sessions CustomerSession[]
   orders   Order[]
   sales    Sale[]
+  returns  Return[]
+  reviews  Review[]
 
   @@map("customers")
 }
@@ -1180,6 +1186,8 @@ model Order {
   payments  Payment[]
   receipts  FiscalReceipt[]
   sale      Sale?
+  returns   Return[]
+  review    Review?
 
   @@index([storeId, status, createdAt])
   @@index([customerId, createdAt])
@@ -1209,6 +1217,7 @@ model OrderItem {
   store   Store          @relation(fields: [storeId], references: [id], onDelete: Restrict)
   product Product        @relation(fields: [productId], references: [id], onDelete: Restrict)
   variant ProductVariant @relation(fields: [variantId], references: [id], onDelete: Restrict)
+  returns ReturnItem[]
 
   @@unique([orderId, variantId], map: "order_items_order_variant")
   @@index([orderId])
@@ -1294,4 +1303,102 @@ model FiscalReceipt {
 
   @@index([storeId, createdAt], map: "fiscal_receipts_store_created")
   @@map("fiscal_receipts")
+}
+
+/// Return rule (Stage 12; F24): one mall row (storeId null) = the minimum;
+/// a store row may only be longer (trigger). Effective days: return_days().
+model ReturnPolicy {
+  id        String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  storeId   String?  @unique @map("store_id") @db.Uuid
+  days      Int      @db.SmallInt
+  /// Extra conditions, LocalizedText.
+  terms     Json     @default("{}")
+  updatedBy String?  @map("updated_by")
+  updatedAt DateTime @default(now()) @map("updated_at")
+
+  store Store? @relation(fields: [storeId], references: [id], onDelete: Cascade)
+
+  @@map("return_policies")
+}
+
+/// A customer's return of a collected order (Stage 12; F24).
+/// status: requested | approved | rejected | refunded | withdrawn.
+model Return {
+  id           String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  storeId      String    @map("store_id") @db.Uuid
+  orderId      String    @map("order_id") @db.Uuid
+  customerId   String    @map("customer_id") @db.Uuid
+  status       String    @default("requested")
+  /// disliked | size | defect | other
+  reason       String
+  description  String
+  photoId      String?   @map("photo_id") @db.Uuid
+  refundUzs    Int       @map("refund_uzs")
+  /// cash | provider (set when accepted)
+  refundMethod String?   @map("refund_method")
+  restock      Boolean?
+  decisionNote String?   @map("decision_note")
+  /// users.id (no foreign key: the audit log keeps who)
+  decidedBy    String?   @map("decided_by")
+  decidedAt    DateTime? @map("decided_at")
+  refundedAt   DateTime? @map("refunded_at")
+  createdAt    DateTime  @default(now()) @map("created_at")
+  updatedAt    DateTime  @default(now()) @map("updated_at")
+
+  store    Store        @relation(fields: [storeId], references: [id], onDelete: Restrict)
+  order    Order        @relation(fields: [orderId], references: [id], onDelete: Restrict)
+  customer Customer     @relation(fields: [customerId], references: [id], onDelete: Restrict)
+  items    ReturnItem[]
+
+  @@index([storeId, status, createdAt])
+  @@index([orderId])
+  @@index([customerId, createdAt])
+  @@map("returns")
+}
+
+model ReturnItem {
+  id          String @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  returnId    String @map("return_id") @db.Uuid
+  storeId     String @map("store_id") @db.Uuid
+  orderItemId String @map("order_item_id") @db.Uuid
+  qty         Int
+  amountUzs   Int    @map("amount_uzs")
+
+  ret       Return    @relation(fields: [returnId], references: [id], onDelete: Restrict)
+  store     Store     @relation(fields: [storeId], references: [id], onDelete: Restrict)
+  orderItem OrderItem @relation(fields: [orderItemId], references: [id], onDelete: Restrict)
+
+  @@unique([returnId, orderItemId], map: "return_items_return_line")
+  @@index([orderItemId])
+  @@map("return_items")
+}
+
+/// Store rating and review (Stage 12; F25): one per collected order.
+/// status: pending | published | hidden.
+model Review {
+  id          String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  storeId     String    @map("store_id") @db.Uuid
+  orderId     String    @unique @map("order_id") @db.Uuid
+  customerId  String    @map("customer_id") @db.Uuid
+  /// First name only, from the order contact.
+  authorName  String    @map("author_name")
+  rating      Int       @db.SmallInt
+  body        String?
+  status      String    @default("pending")
+  hideReason  String?   @map("hide_reason")
+  moderatedBy String?   @map("moderated_by")
+  moderatedAt DateTime? @map("moderated_at")
+  reply       String?
+  repliedBy   String?   @map("replied_by")
+  repliedAt   DateTime? @map("replied_at")
+  createdAt   DateTime  @default(now()) @map("created_at")
+  updatedAt   DateTime  @default(now()) @map("updated_at")
+
+  store    Store    @relation(fields: [storeId], references: [id], onDelete: Cascade)
+  order    Order    @relation(fields: [orderId], references: [id], onDelete: Restrict)
+  customer Customer @relation(fields: [customerId], references: [id], onDelete: Restrict)
+
+  @@index([storeId, status, createdAt])
+  @@index([status, createdAt])
+  @@map("reviews")
 }

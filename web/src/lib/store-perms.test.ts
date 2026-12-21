@@ -12,7 +12,7 @@ describe("catalogEditable", () => {
 
 describe("visibleSections (a store sees only the sections it is allowed)", () => {
   it("defaults: stock, promotions and pickup orders; no sales journal", () => {
-    expect([...visibleSections(DEFAULT_STORE_PERMS)].sort()).toEqual(["orders", "promotions", "stock"]);
+    expect([...visibleSections(DEFAULT_STORE_PERMS)].sort()).toEqual(["orders", "promotions", "returns", "stock"]);
   });
   it("everything off hides every gated section", () => {
     const off = { ...DEFAULT_STORE_PERMS, canEditCatalog: false, canPromote: false, pickupEnabled: false, deliveryEnabled: false };

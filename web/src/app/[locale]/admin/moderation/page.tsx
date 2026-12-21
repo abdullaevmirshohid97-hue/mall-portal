@@ -2,6 +2,7 @@ import { setRequestLocale } from "next-intl/server";
 import { notFound } from "next/navigation";
 import { AdminFrame, ReviewQueueBody } from "@/components/admin/pages";
 import { PromotionQueueSection } from "@/components/promotions/pages";
+import { ReviewModerationSection } from "@/components/returns/pages";
 import { isLocale } from "@/lib/routing";
 
 export default async function AdminModeration({ params }: PageProps<"/[locale]/admin/moderation">) {
@@ -14,6 +15,8 @@ export default async function AdminModeration({ params }: PageProps<"/[locale]/a
       {/* Store promotions (F6) wait in the same queue page, below products and photos. */}
       <div className="mx-auto max-w-6xl px-6 pb-12">
         <PromotionQueueSection locale={locale} />
+        {/* Store reviews with words (F25, Stage 12). */}
+        <ReviewModerationSection locale={locale} />
       </div>
     </AdminFrame>
   );

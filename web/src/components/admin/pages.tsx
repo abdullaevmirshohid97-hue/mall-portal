@@ -20,14 +20,16 @@ import { DeleteForm } from "./DeleteForm";
 import { StoreForm, type StoreFormValues } from "./StoreForm";
 import { StorePermsForm } from "./StorePermsForm";
 
-type Section = "home" | "moderation" | "stores" | "categories" | "map" | "qr" | "promotions" | "promoCodes" | "screens" | "analytics" | "payments" | "audit" | "staff" | "security";
+type Section = "home" | "returns" | "moderation" | "stores" | "categories" | "map" | "qr" | "promotions" | "promoCodes" | "screens" | "analytics" | "payments" | "audit" | "staff" | "security";
 
 /** Menu items a role may not open are left out (F48); the server refuses them anyway. */
-const GATED = ["moderation", "stores", "categories", "map", "qr", "promotions", "promoCodes", "screens", "analytics", "payments", "audit", "staff"] as const satisfies readonly NavKey[];
+const GATED = ["moderation", "returns", "stores", "categories", "map", "qr", "promotions", "promoCodes", "screens", "analytics", "payments", "audit", "staff"] as const satisfies readonly NavKey[];
 
 function hiddenFor(a: Access): NavKey[] {
   const open: Record<(typeof GATED)[number], boolean> = {
     moderation: canReview(a),
+    // Customer returns and reviews are watched by whoever moderates (Stage 12).
+    returns: canReview(a),
     stores: canCatalog(a, "view"),
     categories: canCatalog(a, "view"),
     map: canMap(a, "view"),

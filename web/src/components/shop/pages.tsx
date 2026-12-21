@@ -14,6 +14,7 @@ import * as orders from "@/server/orders";
 import { CartView } from "./CartView";
 import { LoginForm } from "./LoginForm";
 import { CancelMyOrder, ClearCart, PayButton, PickupQr } from "./OrderButtons";
+import { AfterSaleSection } from "@/components/returns/pages";
 
 const TONE: Record<string, string> = {
   pending_payment: "bg-warning-soft text-warning",
@@ -183,6 +184,7 @@ export async function OrderBody({ locale, number }: { locale: Locale; number: st
               <CancelMyOrder locale={locale} number={o.number} />
             </div>
           )}
+          {o.status === "picked_up" && <AfterSaleSection locale={locale} customer={c} number={o.number} />}
           <Link href={`/${locale}/orders`} className="px-2 text-sm font-semibold text-sky underline-offset-4 hover:underline">
             ← {t("myOrders")}
           </Link>

@@ -28,16 +28,28 @@ export async function orderPaid(tx: Tx, orderId: string, at: Date) {
   if (r.count === 0) throw new OrderClosedError();
 }
 
-/** The provider returned the money: an order not yet handed over is cancelled and its stock freed. */
+/**
+ * The provider returned the money: an order not yet handed over is cancelled and
+ * its stock freed; for a collected order the accepted return closes (Stage 12).
+ */
 export async function orderRefunded(tx: Tx, orderId: string, at: Date) {
   const o = await tx.order.findUnique({ where: { id: orderId }, select: { id: true, storeId: true, status: true } });
-  if (!o || o.status === "cancelled" || o.status === "picked_up") return;
+  if (o?.status === "picked_up") {
+    await tx.return.updateMany({ where: { orderId, status: "approved", refundMethod: "provider" }, data: { status: "refunded", refundedAt: at } });
+    return;
+  }
+  if (!o || o.status === "cancelled") return;
   await tx.order.update({ where: { id: o.id }, data: { status: "cancelled", cancelledAt: at, cancelReason: "refunded" } });
   await releaseOrderStock(tx, o);
 }
 
-/** A paid order may be refunded through the provider only until it is handed over (returns: Stage 12). */
+/**
+ * A paid order may be refunded through the provider until it is handed over;
+ * after that only when the store accepted a whole return for it (Stage 12).
+ */
 export async function orderRefundable(tx: Tx, orderId: string): Promise<boolean> {
   const o = await tx.order.findUnique({ where: { id: orderId }, select: { status: true } });
-  return !!o && o.status !== "picked_up";
+  if (!o) return false;
+  if (o.status !== "picked_up") return true;
+  return (await tx.return.count({ where: { orderId, status: "approved", refundMethod: "provider" } })) > 0;
 }
