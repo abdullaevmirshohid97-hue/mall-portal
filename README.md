@@ -40,7 +40,7 @@ Portal buni uch qismda hal qiladi: xaridor uchun sayt (do'konlar, xarita, aksiya
 | 1.0.2 | 2026-12-21 | To'rt yo'nalishli tekshiruv: savatda promokod kaliti va o'lcham chegarasi, Click bilan to'langan buyurtmani qaytarish, osilib qolgan Click to'lovlari yopiladi, baza himoyalari (begona mijoz, summa, kalit), ruxsat kalitlariga 2FA, hujjatlar kod bilan moslandi, `stay-on-plan` skill |
 | 1.0.1 | 2026-12-21 | R2 skrinshotlari README da; tanlangan tugma va filtr matni ko'rinmay qolgan xato tuzatildi; jurnal va mijozlar jadvalida ustunlar orasi ochildi |
 
-Testlar (1.0.2): web unit 339, baza (RLS va funksiyalar) 236, bot 12, hook testlari 36, deploydan keyingi `scripts/smoke.sh` — hammasi o'tadi; CI har push da `web` va `bot` ishlarini tekshiradi. Server deploy hali qilinmagan: faqat [docs/DEPLOY.md](docs/DEPLOY.md) yuritiladi (dasturchi qarori).
+Testlar (1.0.2): web unit 339, baza (RLS va funksiyalar) 237, bot 12, hook testlari 36, deploydan keyingi `scripts/smoke.sh` — hammasi o'tadi; CI har push da `web` va `bot` ishlarini tekshiradi. Server deploy hali qilinmagan: faqat [docs/DEPLOY.md](docs/DEPLOY.md) yuritiladi (dasturchi qarori).
 
 ### Talablar bajarilishi (PRD)
 

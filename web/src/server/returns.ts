@@ -506,8 +506,12 @@ export async function refundUnfulfilledOrder(a: OrderActor, orderId: string, rea
       await audit(tx, { id: a.userId, kind: "staff" }, a.storeId, "order.refundFailed", "order", orderId, { note: call.note });
       return fail({ _form: "providerFailed" });
     }
+    // Click already returned the money. If the order was handed over meanwhile
+    // (the HTTP call cannot hold a lock), say so in the audit log for the store.
+    const now = await tx.$queryRaw<{ status: string }[]>`SELECT status FROM orders WHERE id = ${orderId}::uuid FOR UPDATE`;
     await refundPerformedPayment(tx, a.storeId, "click", found.paymentId, 5);
-    await audit(tx, { id: a.userId, kind: "staff" }, a.storeId, "order.refundCancel", "order", orderId, { number: found.number, reason });
+    const action = now[0]?.status === "picked_up" ? "order.refundAfterHandover" : "order.refundCancel";
+    await audit(tx, { id: a.userId, kind: "staff" }, a.storeId, action, "order", orderId, { number: found.number, reason });
     return { ok: true, id: orderId } as ReturnResult;
   });
 }

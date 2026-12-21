@@ -40,6 +40,7 @@ Source: developer, 2026-12-21 ("loyiha ni shuyergacha qilingan ishlarini kamchil
 - A hand-over did not take stock for a product that started being counted after the order was placed.
 - An online order whose Click payment was prepared but never completed never expired and kept its stock; such payments close an hour after they expire, and the expiry job takes the oldest orders first.
 - ATMOS: an answer "paid" without an amount was accepted; the amount must now match.
+- A Payme refund arriving while the store hands the order over could both pass; the refund check now locks the order, so one of them waits and the other is refused (Codex review of PR #9).
 - Database: an order is written only for the signed-in customer, a till sale cannot carry a customer (until #94), an order payment must equal the order total, a receipt must match its payment, `product_sync_stock()` is closed to the app role, a key cannot be activated without the store's switch, key events cannot be updated or name another author.
 - Secret hook: names with a public prefix inside a word are no longer flagged, NotebookEdit and `.envrc` are checked, unquoted `PASSWORD=` lines are redacted in the prompt log.
 - Backup loop and kiosk watchdog fail clearly or back off instead of restarting in a loop; mentor commands point at AGENTS.md section 8.

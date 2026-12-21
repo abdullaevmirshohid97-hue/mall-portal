@@ -7,6 +7,7 @@
 //   * an unpaid online order expires after its hold (15 min), not only pickups (72 h);
 //   * a Click-paid order that cannot be fulfilled is refunded through Click and cancelled;
 //   * a Click payment prepared but never completed is closed, so its order can expire;
+//   * a Payme refund and a hand-over of the same order cannot both pass (row lock);
 //   * the database refuses foreign customers on orders and till sales, a payment
 //     for another total, key activation without the switch, forged key events,
 //     and db_app cannot call product_sync_stock().
@@ -29,7 +30,7 @@ import { customerSecret, requestOtp, verifyOtp, type SiteCustomer } from "./cust
 import { prisma, withDbContext } from "./db";
 import { expireOrders, handOver, markReady, placeOrder, quoteCart, startOrderPayment, type OrderActor } from "./orders";
 import { keyringFromEnv, sealSecret, secretAad } from "./payment-crypto";
-import { clickWebhook, reconcilePayments } from "./payments";
+import { clickWebhook, paymeWebhook, reconcilePayments } from "./payments";
 import { refundUnfulfilledOrder } from "./returns";
 import { moveStock } from "./stock";
 import { dropTestStore } from "./test-cleanup";
@@ -45,6 +46,7 @@ const B = randomUUID();
 const staff = `rf-${run}`;
 const actor: OrderActor = { userId: staff, storeId: A, enabled: true };
 const CLICK_SECRET = `click-secret-${run}`;
+const PAYME_SECRET = `payme-secret-${run}-xxxx`;
 const SERVICE_ID = "7702";
 const phone = `+99893${String(Math.floor(Math.random() * 1e7)).padStart(7, "0")}`;
 const phone2 = `+99895${String(Math.floor(Math.random() * 1e7)).padStart(7, "0")}`;
@@ -125,6 +127,12 @@ beforeAll(async () => {
     )
   ).rows[0].id;
   await owner.query("UPDATE payment_credentials SET tested_at = now(), status = 'active', activated_at = now() WHERE id = $1", [clickKey]);
+  const paymeSealed = sealSecret(PAYME_SECRET, secretAad(A, "payme"), keyringFromEnv());
+  await owner.query(
+    `INSERT INTO payment_credentials (store_id, provider, version, public_config, secret_ciphertext, fingerprint, master_key_id) VALUES ($1, 'payme', 0, $2, $3, '…test', $4)`,
+    [A, { merchantId: "b".repeat(24) }, paymeSealed.ciphertext, paymeSealed.masterKeyId],
+  );
+  await owner.query("UPDATE payment_credentials SET tested_at = now(), status = 'active', activated_at = now() WHERE store_id = $1 AND provider = 'payme'", [A]);
   await owner.query(
     `INSERT INTO promo_codes (store_id, code, kind, value, starts_at, ends_at, updated_at) VALUES ($1, $2, 'percent', 10, now() - interval '1 hour', now() + interval '1 day', now())`,
     [A, CODE],
@@ -249,6 +257,39 @@ describe("Click", () => {
     expect(r.clickClosed).toBeGreaterThanOrEqual(1);
     await expireOrders(undefined, [A]);
     expect(await orderRow(o.number)).toMatchObject({ status: "cancelled", cancel_reason: "expired" });
+  });
+});
+
+describe("Payme refund against hand-over", () => {
+  it("a refund that arrives while the order is being handed over is refused", async () => {
+    const r = await placeOrder(c, [{ variantId: fiscalVariant, qty: 1 }], { name: "Ali", phone: c.phone, fulfilment: "pickup", payMode: "online", provider: "payme" });
+    expect(r.ok).toBe(true);
+    const number = r.ok ? r.number : "";
+    expect((await startOrderPayment(c, number, "uz")).ok).toBe(true);
+    const o = await orderRow(number);
+    const pid = (await owner.query("SELECT id FROM payments WHERE order_id = $1 ORDER BY created_at DESC LIMIT 1", [o.id])).rows[0].id;
+    const auth = `Basic ${Buffer.from(`Paycom:${PAYME_SECRET}`).toString("base64")}`;
+    const rpc = (method: string, params: Record<string, unknown>) => ({ jsonrpc: "2.0", id: 1, method, params });
+    const amount = o.total_uzs * 100;
+    const txn = `pm${run}r`;
+    expect((await paymeWebhook(A, auth, rpc("CreateTransaction", { id: txn, time: Date.now(), amount, account: { payment_id: pid } }))).error).toBeUndefined();
+    expect((await paymeWebhook(A, auth, rpc("PerformTransaction", { id: txn }))).error).toBeUndefined();
+    expect((await markReady(actor, o.id)).ok).toBe(true);
+
+    // The store's hand-over holds the order row; Payme's cancel arrives meanwhile.
+    const counter = new Client({ connectionString: process.env.MIGRATION_DATABASE_URL });
+    await counter.connect();
+    await counter.query("BEGIN");
+    await counter.query("SELECT id FROM orders WHERE id = $1 FOR UPDATE", [o.id]);
+    const cancel = paymeWebhook(A, auth, rpc("CancelTransaction", { id: txn, reason: 5 }));
+    await new Promise((res) => setTimeout(res, 300));
+    await counter.query("UPDATE orders SET status = 'picked_up', picked_up_at = now() WHERE id = $1", [o.id]);
+    await counter.query("COMMIT");
+    await counter.end();
+
+    expect((await cancel).error?.code).toBe(-31007);
+    expect(await orderRow(number)).toMatchObject({ status: "picked_up" });
+    expect((await owner.query("SELECT status FROM payments WHERE id = $1", [pid])).rows[0].status).toBe("paid");
   });
 });
 
