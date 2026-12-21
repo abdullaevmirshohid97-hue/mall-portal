@@ -27,6 +27,8 @@ const productShape = z.object({
   price: text(20).optional(),
   salePrice: text(20).optional(),
   mxik: text(30).optional(),
+  packageCode: text(30).optional(),
+  vatPercent: text(5).optional(),
   categoryId: text(64).optional(),
   inStock: z.boolean().default(true),
   status: z.enum(PRODUCT_STATUSES).default("draft"),
@@ -38,6 +40,8 @@ export type ProductInput = {
   priceUzs: number;
   salePriceUzs: number | null;
   mxik: string | null;
+  packageCode: string | null;
+  vatPercent: number | null;
   categoryId: string | null;
   inStock: boolean;
   status: ProductStatus;
@@ -67,6 +71,11 @@ export function parseProductInput(raw: unknown): Parsed<ProductInput> {
 
   const mxik = v.mxik?.replace(/\s/g, "") ?? null;
   if (mxik !== null && !/^\d{17}$/.test(mxik)) errors.mxik = "mxikInvalid";
+  // Receipt fields (Stage 11): optional for the catalogue, required for online payment.
+  const packageCode = v.packageCode?.replace(/\s/g, "") || null;
+  if (packageCode !== null && !/^\d{1,20}$/.test(packageCode)) errors.packageCode = "packageCodeInvalid";
+  const vatPercent = v.vatPercent === undefined || v.vatPercent === "" ? null : Number(v.vatPercent);
+  if (vatPercent !== null && !(Number.isInteger(vatPercent) && vatPercent >= 0 && vatPercent <= 30)) errors.vatPercent = "vatInvalid";
   // Checked here, not in the zod shape, so one bad field never hides the others.
   if (v.categoryId !== undefined && !UUID.test(v.categoryId)) errors.categoryId = "invalid";
 
@@ -79,6 +88,8 @@ export function parseProductInput(raw: unknown): Parsed<ProductInput> {
       priceUzs: price!,
       salePriceUzs: sale,
       mxik,
+      packageCode,
+      vatPercent,
       categoryId: v.categoryId ?? null,
       inStock: v.inStock,
       status: v.status,

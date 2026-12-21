@@ -7,6 +7,7 @@ import { randomBytes, timingSafeEqual } from "node:crypto";
 import { Prisma } from "@/generated/prisma/client";
 import type { FieldErrors, LocalizedText } from "@/lib/catalog";
 import { HANDOVER_METHODS, type PublicVariant } from "@/lib/cart";
+import { fiscalReady } from "@/lib/fiscal";
 import { ONLINE_HOLD_MIN, PICKUP_HOLD_HOURS, orderNumber, parseCart, parseCheckout, pickupCode, unitPrice, type CartLine, type OrderStatus } from "@/lib/orders";
 import { PROVIDERS, type Provider } from "@/lib/payments";
 import { discountFor } from "@/lib/promo-codes";
@@ -16,6 +17,7 @@ import type { StorePerms } from "@/lib/store-perms";
 import { customerSecret, type SiteCustomer } from "./customer-auth";
 import { withDbContext, withPublicDb } from "./db";
 import { releaseOrderStock } from "./order-hooks";
+import { paymeReceiptFor, receiptLinkFor } from "./fiscal";
 import { createCheckout } from "./payments";
 import { isNotEnough, moveStock } from "./stock";
 import type { TenantContext } from "./tenant";
@@ -44,6 +46,10 @@ export type QuoteLine = {
   lineUzs: number;
   state: "in" | "low" | "out";
   tracked: boolean;
+  /** Receipt fields copied to the order line (Stage 11). */
+  mxik: string | null;
+  packageCode: string | null;
+  vatPercent: number | null;
 };
 
 export type Quote = {
@@ -58,6 +64,8 @@ export type Quote = {
   canPickup: boolean;
   canDelivery: boolean;
   providers: Provider[];
+  /** Every line has MXIK, package code and VAT: online payment is possible (Stage 11, F30). */
+  fiscalOk: boolean;
 };
 
 export type QuoteError = "empty" | "oneStore" | "unavailable";
@@ -77,7 +85,7 @@ export async function quoteCart(rawLines: unknown, rawPromo?: unknown, now = new
         sku: true,
         priceUzs: true,
         storeId: true,
-        product: { select: { id: true, name: true, priceUzs: true, salePriceUzs: true, trackStock: true, inStock: true } },
+        product: { select: { id: true, name: true, priceUzs: true, salePriceUzs: true, trackStock: true, inStock: true, mxik: true, packageCode: true, vatPercent: true } },
         store: { select: { slug: true, name: true } },
       },
     }),
@@ -110,6 +118,9 @@ export async function quoteCart(rawLines: unknown, rawPromo?: unknown, now = new
       lineUzs: price * l.qty,
       state: states.get(v.id) ?? "out",
       tracked: v.product.trackStock,
+      mxik: v.product.mxik,
+      packageCode: v.product.packageCode,
+      vatPercent: v.product.vatPercent,
     };
   });
   const subtotal = quoteLines.reduce((s, l) => s + l.lineUzs, 0);
@@ -144,6 +155,7 @@ export async function quoteCart(rawLines: unknown, rawPromo?: unknown, now = new
       canPickup: effective ? effective.pickupEnabled : true,
       canDelivery: effective ? effective.deliveryEnabled : false,
       providers: onlineOk ? PROVIDERS.filter((p) => providers.includes(p)) : [],
+      fiscalOk: quoteLines.every(fiscalReady),
     },
   };
 }
@@ -186,6 +198,8 @@ export async function placeOrder(c: SiteCustomer, rawLines: unknown, raw: Record
   if (input.fulfilment === "delivery" && input.payMode !== "online") return fail({ payMode: "deliveryOnline" });
   if (input.payMode === "online" && (!input.provider || !quote.providers.includes(input.provider))) return fail({ provider: "notOffered" });
   if (input.payMode === "online" && quote.totalUzs < MIN_ONLINE_UZS) return fail({ _form: "tooSmall" });
+  // F30: an online payment needs a fiscal receipt, and a receipt needs MXIK, package code and VAT.
+  if (input.payMode === "online" && !quote.fiscalOk) return fail({ payMode: "fiscalMissing" });
 
   const holdUntil = new Date(now.getTime() + (input.payMode === "online" ? ONLINE_HOLD_MIN * 60_000 : PICKUP_HOLD_HOURS * 3_600_000));
   const open = await withDbContext(asCustomer(c), (tx) => tx.order.count({ where: { customerId: c.id, status: { in: ["pending_payment", "new", "ready"] } } }));
@@ -228,6 +242,9 @@ export async function placeOrder(c: SiteCustomer, rawLines: unknown, raw: Record
               qty: l.qty,
               lineUzs: l.lineUzs,
               reserved: l.tracked,
+              mxik: l.mxik,
+              packageCode: l.packageCode,
+              vatPercent: l.vatPercent,
             },
           });
           if (l.tracked) await moveStock(tx, { storeId: quote.storeId, variantId: l.variantId, kind: "reserve", qty: l.qty, refType: "order", refId: order.id });
@@ -271,8 +288,10 @@ export async function startOrderPayment(c: SiteCustomer, rawNumber: unknown, loc
       select: { id: true, checkoutUrl: true },
     });
     if (earlier) return { key, payment: { id: earlier.id }, url: earlier.checkoutUrl };
+    // Payme makes the fiscal receipt from this "detail" (Stage 11).
+    const receipt = order.provider === "payme" ? await paymeReceiptFor(tx, order.id) : null;
     const payment = await tx.payment.create({
-      data: { storeId: order.storeId, provider: order.provider!, credentialId: key.id, purpose: "order", orderId: order.id, amountUzs: order.totalUzs, expiresAt: order.reservedUntil },
+      data: { storeId: order.storeId, provider: order.provider!, credentialId: key.id, purpose: "order", orderId: order.id, amountUzs: order.totalUzs, expiresAt: order.reservedUntil, ...(receipt ? { receipt } : {}) },
       select: { id: true },
     });
     return { key, payment, url: null as string | null };
@@ -312,7 +331,7 @@ const orderView = {
   items: { select: { id: true, title: true, variantLabel: true, unitPriceUzs: true, qty: true, lineUzs: true, productId: true, variantId: true }, orderBy: { id: "asc" } },
 } satisfies Prisma.OrderSelect;
 
-export type CustomerOrder = Prisma.OrderGetPayload<{ select: typeof orderView }> & { pickupCode: string | null };
+export type CustomerOrder = Prisma.OrderGetPayload<{ select: typeof orderView }> & { pickupCode: string | null; receiptUrl: string | null };
 
 export async function listCustomerOrders(c: SiteCustomer) {
   return withDbContext(asCustomer(c), (tx) =>
@@ -328,10 +347,14 @@ export async function listCustomerOrders(c: SiteCustomer) {
 /** One of the customer's own orders; the pickup code only once the order is confirmed. */
 export async function getCustomerOrder(c: SiteCustomer, rawNumber: unknown): Promise<CustomerOrder | null> {
   if (typeof rawNumber !== "string" || !NUMBER.test(rawNumber)) return null;
-  const o = await withDbContext(asCustomer(c), (tx) => tx.order.findFirst({ where: { number: rawNumber, customerId: c.id }, select: orderView }));
-  if (!o) return null;
+  const found = await withDbContext(asCustomer(c), async (tx) => {
+    const o = await tx.order.findFirst({ where: { number: rawNumber, customerId: c.id }, select: orderView });
+    return o ? { o, receiptUrl: await receiptLinkFor(tx, o.id) } : null;
+  });
+  if (!found) return null;
+  const { o, receiptUrl } = found;
   const showCode = o.status === "new" || o.status === "ready";
-  return { ...o, pickupCode: showCode ? pickupCode(customerSecret("pickup"), o.id) : null };
+  return { ...o, pickupCode: showCode ? pickupCode(customerSecret("pickup"), o.id) : null, receiptUrl };
 }
 
 /** The customer gives up an order that was not paid online. */

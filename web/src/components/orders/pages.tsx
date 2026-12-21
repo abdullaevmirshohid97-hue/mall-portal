@@ -7,6 +7,7 @@ import { pickText, type LocalizedText } from "@/lib/catalog";
 import { formatPhone } from "@/lib/orders";
 import { formatUzs } from "@/lib/products";
 import { HTML_LANG, type Locale } from "@/lib/routing";
+import { storeFiscalProblems } from "@/server/fiscal";
 import * as orders from "@/server/orders";
 import { NoStore, requireTenant } from "@/components/cabinet/pages";
 import { PageHead } from "@/components/admin/pages";
@@ -27,7 +28,7 @@ export async function CabinetOrdersBody({ locale, filter }: { locale: Locale; fi
   const a = orders.orderActor(tenant);
   if (!a) return <NoStore text={w("noStore")} />;
   if (!a.enabled) return <NoStore text={t("switchedOff")} />;
-  const [list, pulse] = await Promise.all([orders.listStoreOrders(a, filter), orders.storeOrderPulse(a)]);
+  const [list, pulse, receipts] = await Promise.all([orders.listStoreOrders(a, filter), orders.storeOrderPulse(a), storeFiscalProblems(a.storeId)]);
   const time = new Intl.DateTimeFormat(HTML_LANG[locale], { dateStyle: "short", timeStyle: "short", timeZone: "Asia/Tashkent" });
   const sum = (n: number) => `${formatUzs(n)} ${t("sum")}`;
 
@@ -35,6 +36,19 @@ export async function CabinetOrdersBody({ locale, filter }: { locale: Locale; fi
     <section className="mx-auto max-w-6xl px-4 py-6 lg:px-6" data-orders-page>
       <PageHead title={t("title")} />
       <p className="mt-1 max-w-3xl text-sm text-ink-2">{t("intro")}</p>
+      {receipts.length > 0 && (
+        <div role="alert" className="mt-4 rounded-[10px] border border-warning/40 bg-warning-soft p-4 text-sm" data-fiscal-problems={receipts.length}>
+          <p className="font-bold">{t("fiscalProblems", { n: receipts.length })}</p>
+          <p className="mt-1 text-ink-2">{t("fiscalProblemsHint")}</p>
+          <ul className="mt-2 font-mono text-xs">
+            {receipts.slice(0, 10).map((r) => (
+              <li key={r.id}>
+                {r.order.number} · {t(`fiscalStatus.${r.status}`)}
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
       <div className="mt-4 flex flex-wrap items-center gap-3">
         {(["open", "done"] as const).map((f) => (
           <Link

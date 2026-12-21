@@ -6,6 +6,7 @@ import { redirect } from "next/navigation";
 import { refresh } from "next/cache";
 import type { FieldErrors } from "@/lib/catalog";
 import { getStaffSession } from "./auth";
+import { markManualIssued, retryReceipt } from "./fiscal";
 import * as pay from "./payments";
 import { clientIp, takeToken } from "./rate-limit";
 import { getTenant } from "./tenant";
@@ -71,4 +72,16 @@ export async function mallRevokeKeyAction(prev: PayFormState, fd: FormData): Pro
   if (!s) return { attempt: prev.attempt + 1, errors: { _form: "unauthorized" } };
   const r = await pay.mallRevokeKey({ userId: s.userId, isSuperadmin: s.role === "superadmin" }, str(fd, "id"), str(fd, "reason"), str(fd, "code"), await ip());
   return answer(prev, r, { reason: str(fd, "reason") });
+}
+
+/** Mall: send a failed Click receipt again, or record that the store printed it itself (Stage 11). */
+export async function fiscalAction(prev: PayFormState, fd: FormData): Promise<PayFormState> {
+  const s = await getStaffSession("admin");
+  if (!s) return { attempt: prev.attempt + 1, errors: { _form: "unauthorized" } };
+  if (!takeToken(`fiscal:${s.userId}`, 30, 60_000)) return { attempt: prev.attempt + 1, errors: { _form: "tooManyRequests" } };
+  const staff = { userId: s.userId, isSuperadmin: s.role === "superadmin" };
+  const ok = str(fd, "op") === "manual" ? await markManualIssued(staff, str(fd, "id")) : await retryReceipt(staff, str(fd, "id"));
+  if (!ok) return { attempt: prev.attempt + 1, errors: { _form: "notFound" } };
+  refresh();
+  return { attempt: prev.attempt + 1, saved: true };
 }

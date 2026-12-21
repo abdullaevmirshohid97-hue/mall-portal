@@ -14,6 +14,8 @@ export type ProductFormValues = {
   price: string;
   salePrice: string;
   mxik: string;
+  packageCode: string;
+  vatPercent: string;
   categoryId: string;
   inStock: boolean;
   /** Stock is counted in "Ombor": in stock follows the ledger (Stage 9). */
@@ -133,6 +135,18 @@ export function ProductForm({
             </Field>
             <Field name="mxik" label={t("field.mxik")} hint={t("field.mxikHint")} error={errorText(e.mxik)}>
               {(p) => <input {...p} name="mxik" inputMode="numeric" defaultValue={v.mxik} maxLength={30} className={`${inputClass} font-mono`} />}
+            </Field>
+            <Field name="packageCode" label={t("field.packageCode")} hint={t("field.packageCodeHint")} error={errorText(e.packageCode)}>
+              {(p) => <input {...p} name="packageCode" inputMode="numeric" defaultValue={v.packageCode} maxLength={30} className={`${inputClass} font-mono`} />}
+            </Field>
+            <Field name="vatPercent" label={t("field.vatPercent")} hint={t("field.vatHint")} error={errorText(e.vatPercent)}>
+              {(p) => (
+                <select {...p} name="vatPercent" defaultValue={v.vatPercent} className={inputClass}>
+                  <option value="">{t("field.vatNone")}</option>
+                  <option value="12">12%</option>
+                  <option value="0">0% ({t("field.vatExempt")})</option>
+                </select>
+              )}
             </Field>
           </div>
         </Section>

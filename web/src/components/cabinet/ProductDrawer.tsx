@@ -13,7 +13,7 @@ import { ProductDeleteButton } from "./ProductDeleteButton";
 import { ProductForm, type ProductFormValues } from "./ProductForm";
 import { ProductPhotos } from "./ProductPhotos";
 
-const EMPTY: ProductFormValues = { name: {}, description: {}, price: "", salePrice: "", mxik: "", categoryId: "", inStock: true, status: "draft" };
+const EMPTY: ProductFormValues = { name: {}, description: {}, price: "", salePrice: "", mxik: "", packageCode: "", vatPercent: "", categoryId: "", inStock: true, status: "draft" };
 
 export async function ProductDrawer({
   locale,
@@ -46,6 +46,8 @@ export async function ProductDrawer({
         price: String(product.priceUzs),
         salePrice: product.salePriceUzs ? String(product.salePriceUzs) : "",
         mxik: product.mxik ?? "",
+        packageCode: product.packageCode ?? "",
+        vatPercent: product.vatPercent === null ? "" : String(product.vatPercent),
         categoryId: product.categoryId ?? "",
         inStock: product.inStock,
         trackStock: product.trackStock,

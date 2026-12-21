@@ -5,6 +5,7 @@
 import { useActionState, useState } from "react";
 import { useTranslations } from "next-intl";
 import {
+  fiscalAction,
   activateKeyAction,
   addKeyAction,
   mallRevokeKeyAction,
@@ -192,5 +193,26 @@ export function CopyField({ value, label }: { value: string; label: string }) {
         </button>
       </div>
     </div>
+  );
+}
+
+/** Mall: a stuck receipt — "send again" (Click) or "the store printed it" (manual). */
+export function FiscalRowActions({ id, canRetry }: { id: string; canRetry: boolean }) {
+  const t = useTranslations("payments");
+  const [s, act, busy] = useActionState(fiscalAction, { attempt: 0 } as PayFormState);
+  return (
+    <form action={act} className="flex flex-wrap gap-2" data-fiscal-actions>
+      <input type="hidden" name="id" value={id} />
+      {canRetry && (
+        <button name="op" value="retry" disabled={busy} className="rounded-full bg-ink px-3 py-1 text-xs font-bold text-paper disabled:opacity-50">
+          {t("fiscal.retry")}
+        </button>
+      )}
+      <button name="op" value="manual" disabled={busy} className="rounded-full bg-ink/8 px-3 py-1 text-xs font-bold disabled:opacity-50">
+        {t("fiscal.manual")}
+      </button>
+      {s.saved && <span className="text-xs text-success">✓</span>}
+      {s.errors?._form && <span className="text-xs text-coral-ink">{t("fiscal.failed")}</span>}
+    </form>
   );
 }

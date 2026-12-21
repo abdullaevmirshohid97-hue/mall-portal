@@ -10,7 +10,8 @@ import { HTML_LANG, siteOrigin, type Locale } from "@/lib/routing";
 import * as pay from "@/server/payments";
 import { NoStore, requireTenant } from "@/components/cabinet/pages";
 import { PageHead, session } from "@/components/admin/pages";
-import { ActivateKeyForm, AddKeyForm, CopyField, RevokeKeyForm, TestPaymentButton } from "./PaymentForms";
+import { mallFiscalProblems } from "@/server/fiscal";
+import { ActivateKeyForm, AddKeyForm, CopyField, FiscalRowActions, RevokeKeyForm, TestPaymentButton } from "./PaymentForms";
 
 const STATUS_TONE: Record<string, string> = {
   pending: "bg-lapis-soft text-lapis",
@@ -195,6 +196,7 @@ export async function AdminPaymentsBody({ locale }: { locale: Locale }) {
   const c = await getTranslations("catalog");
   if (!canPayments(access)) return <p className="mx-auto max-w-6xl px-6 py-10">{c("errors.forbidden")}</p>;
   const keys = (await pay.listAllKeys({ userId: actor.userId, isSuperadmin: true })) ?? [];
+  const receipts = (await mallFiscalProblems({ userId: actor.userId, isSuperadmin: true })) ?? [];
   const time = new Intl.DateTimeFormat(HTML_LANG[locale], { dateStyle: "short", timeStyle: "short", timeZone: "Asia/Tashkent" });
   return (
     <section className="mx-auto max-w-6xl px-6 py-10" data-admin-payments>
@@ -235,6 +237,48 @@ export async function AdminPaymentsBody({ locale }: { locale: Locale }) {
                   <td className="px-4 py-2.5 text-xs text-ink-3 tabular-nums">{time.format(k.activatedAt ?? k.createdAt)}</td>
                   <td className="px-4 py-2.5 min-w-[260px]">
                     <RevokeKeyForm id={k.id} area="admin" />
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
+
+      <h2 className="mt-10 text-lg font-bold">{t("fiscal.title")}</h2>
+      <p className="mt-1 max-w-3xl text-sm text-ink-2">{t("fiscal.intro")}</p>
+      {receipts.length === 0 ? (
+        <p className="mt-4 rounded-[10px] border border-line bg-surface p-6 text-ink-2" data-fiscal-empty>
+          {t("fiscal.empty")}
+        </p>
+      ) : (
+        <div className="mt-4 overflow-x-auto rounded-[10px] border border-line bg-surface">
+          <table className="w-full min-w-[820px] text-sm" data-fiscal-list>
+            <thead className="bg-subtle text-left text-xs tracking-wide text-ink-3 uppercase">
+              <tr>
+                <th className="px-4 py-2.5">{t("col.store")}</th>
+                <th className="px-4 py-2.5">{t("fiscal.order")}</th>
+                <th className="px-4 py-2.5">{t("col.provider")}</th>
+                <th className="px-4 py-2.5">{t("col.status")}</th>
+                <th className="px-4 py-2.5">{t("fiscal.sum")}</th>
+                <th className="px-4 py-2.5">{t("col.since")}</th>
+                <th className="px-4 py-2.5" />
+              </tr>
+            </thead>
+            <tbody>
+              {receipts.map((r) => (
+                <tr key={r.id} className="border-t border-line align-top">
+                  <td className="px-4 py-2.5">{pickText(r.store.name as LocalizedText, locale)}</td>
+                  <td className="px-4 py-2.5 font-mono">{r.order.number}</td>
+                  <td className="px-4 py-2.5">{t(`provider.${r.provider}`)}</td>
+                  <td className="px-4 py-2.5">
+                    <Chip tone="bg-warning-soft text-warning">{t(`fiscal.status.${r.status}`)}</Chip>
+                    {r.lastError && <p className="mt-1 max-w-[280px] text-xs break-words text-ink-3">{r.lastError}</p>}
+                  </td>
+                  <td className="px-4 py-2.5 tabular-nums">{(Number(r.totalTiyin) / 100).toLocaleString("ru-RU")}</td>
+                  <td className="px-4 py-2.5 text-xs text-ink-3 tabular-nums">{time.format(r.createdAt)}</td>
+                  <td className="px-4 py-2.5">
+                    <FiscalRowActions id={r.id} canRetry={r.provider === "click" && r.status === "failed"} />
                   </td>
                 </tr>
               ))}

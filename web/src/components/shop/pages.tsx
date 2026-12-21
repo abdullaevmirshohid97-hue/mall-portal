@@ -153,6 +153,11 @@ export async function OrderBody({ locale, number }: { locale: Locale; number: st
             {o.store.unit && <> · {o.store.unit}</>}
             {o.store.phone && <> · {o.store.phone}</>}
           </p>
+          {o.receiptUrl && (
+            <a href={o.receiptUrl} target="_blank" rel="noopener noreferrer" className="text-sm font-semibold text-sky underline-offset-4 hover:underline" data-receipt>
+              {t("receipt")}
+            </a>
+          )}
           {o.cancelReason && <p className="text-sm text-coral-ink">{t("cancelReason", { reason: t.has(`cancelReasons.${o.cancelReason}`) ? t(`cancelReasons.${o.cancelReason}`) : o.cancelReason })}</p>}
         </section>
 

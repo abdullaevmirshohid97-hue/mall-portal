@@ -26,6 +26,7 @@ import {
 } from "@/lib/payments";
 import { atmosCreateInvoice, atmosInvoiceState, type AtmosKeys } from "./atmos";
 import { withDbContext } from "./db";
+import { queueReceipt } from "./fiscal";
 import { OrderClosedError, orderPaid, orderRefundable, orderRefunded } from "./order-hooks";
 import { keyringFromEnv, openSecret, sealSecret, secretAad } from "./payment-crypto";
 import { verifyStepUp, type StepUpResult } from "./step-up";
@@ -201,7 +202,8 @@ function originOf(name: "CABINET_ORIGIN" | "SITE_ORIGIN"): string {
   return name === "CABINET_ORIGIN" ? admin.replace("://admin.", "://kabinet.") : admin.replace("://admin.", "://");
 }
 
-function decryptKey(k: { storeId: string; provider: string; secretCiphertext: string; masterKeyId: string }): string {
+/** The plain merchant secret of a key (server only; never logged or sent to a browser). */
+export function decryptKey(k: { storeId: string; provider: string; secretCiphertext: string; masterKeyId: string }): string {
   return openSecret(k.secretCiphertext, k.masterKeyId, secretAad(k.storeId, k.provider), keyringFromEnv());
 }
 
@@ -398,7 +400,11 @@ export function prismaRepo(tx: Tx, storeId: string, provider: Provider): Payment
         select: { id: true, purpose: true, credentialId: true, amountUzs: true, orderId: true },
       });
       // An order that was cancelled or expired meanwhile refuses the money (the provider cancels).
-      if (p.purpose === "order" && p.orderId) await orderPaid(tx, p.orderId, new Date(Number(time)));
+      if (p.purpose === "order" && p.orderId) {
+        await orderPaid(tx, p.orderId, new Date(Number(time)));
+        // Stage 11: the receipt goes into the outbox in the same transaction as the money.
+        await queueReceipt(tx, { id: p.id, storeId, orderId: p.orderId, provider, amountUzs: p.amountUzs });
+      }
       if (p.purpose === "test") {
         const key = await tx.paymentCredential.findUnique({ where: { id: p.credentialId }, select: { testedAt: true } });
         if (key && !key.testedAt) {

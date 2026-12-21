@@ -43,6 +43,8 @@ function productFields(fd: FormData) {
     price: str(fd, "price"),
     salePrice: str(fd, "salePrice"),
     mxik: str(fd, "mxik"),
+    packageCode: str(fd, "packageCode"),
+    vatPercent: str(fd, "vatPercent"),
     categoryId: str(fd, "categoryId"),
     inStock: fd.get("inStock") === "on",
     status: str(fd, "status"),

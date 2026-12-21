@@ -163,7 +163,8 @@ function Checkout({ locale, cart, promo, quote, customer, blocked }: { locale: s
   const t = useTranslations("shop");
   const [s, act, busy] = useActionState(placeOrderAction, { attempt: 0 } as SiteFormState);
   const [fulfilment, setFulfilment] = useState<"pickup" | "delivery">(quote.canPickup ? "pickup" : "delivery");
-  const online = quote.providers.length > 0;
+  // No online payment without full receipt data on every line (Stage 11, F30).
+  const online = quote.providers.length > 0 && quote.fiscalOk;
   const [payMode, setPayMode] = useState<"online" | "on_pickup">(online ? "online" : "on_pickup");
   const mode = fulfilment === "delivery" ? "online" : payMode;
   const err = (code?: string) => (code ? (t.has(`errors.${code}`) ? t(`errors.${code}`) : t("errors.invalid")) : undefined);
@@ -235,6 +236,7 @@ function Checkout({ locale, cart, promo, quote, customer, blocked }: { locale: s
         </fieldset>
       )}
       {mode === "on_pickup" && <p className="text-xs text-ink-3">{t("onPickupHint")}</p>}
+      {quote.providers.length > 0 && !quote.fiscalOk && <p className="text-xs text-ink-3">{t("noOnlineFiscal")}</p>}
 
       <Field name="note" label={t("note")} error={err(s.errors?.note)}>
         {(p) => <textarea {...p} name="note" maxLength={500} rows={2} defaultValue={v.note} className={inputClass} />}

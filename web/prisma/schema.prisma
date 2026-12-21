@@ -280,6 +280,7 @@ model Store {
   orderItems         OrderItem[]
   sales              Sale[]
   saleItems          SaleItem[]
+  fiscalReceipts     FiscalReceipt[]
 
   @@map("stores")
 }
@@ -498,6 +499,10 @@ model Product {
   salePriceUzs Int?          @map("sale_price_uzs")
   /// MXIK (IKPU) code for fiscal receipts (F30); validated as 17 digits.
   mxik         String?
+  /// Package (unit) code from the MXIK catalogue, needed on receipts (Stage 11).
+  packageCode  String?       @map("package_code")
+  /// VAT rate in percent for receipts (0, 12, ...); null = not set (Stage 11).
+  vatPercent   Int?          @map("vat_percent") @db.SmallInt
   inStock      Boolean       @default(true) @map("in_stock")
   /// Set by the first stock movement (Stage 9); from then on in_stock follows the ledger.
   trackStock   Boolean       @default(false) @map("track_stock")
@@ -977,6 +982,7 @@ model Payment {
   order        Order?               @relation(fields: [orderId], references: [id], onDelete: Restrict)
   createdBy    User?                @relation("PaymentCreatedBy", fields: [createdById], references: [id], onDelete: SetNull)
   transactions PaymentTransaction[]
+  fiscal       FiscalReceipt?
 
   @@index([storeId, createdAt])
   @@index([status, createdAt])
@@ -1172,6 +1178,7 @@ model Order {
   promoCode PromoCode?  @relation(fields: [promoCodeId], references: [id], onDelete: SetNull)
   items     OrderItem[]
   payments  Payment[]
+  receipts  FiscalReceipt[]
   sale      Sale?
 
   @@index([storeId, status, createdAt])
@@ -1193,6 +1200,10 @@ model OrderItem {
   lineUzs      Int     @map("line_uzs")
   /// True while this line holds stock (tracked products only).
   reserved     Boolean @default(false)
+  /// Copies of the product's receipt fields at order time (Stage 11).
+  mxik         String?
+  packageCode  String? @map("package_code")
+  vatPercent   Int?    @map("vat_percent") @db.SmallInt
 
   order   Order          @relation(fields: [orderId], references: [id], onDelete: Cascade)
   store   Store          @relation(fields: [storeId], references: [id], onDelete: Restrict)
@@ -1256,4 +1267,31 @@ model SaleItem {
   @@index([storeId])
   @@index([variantId])
   @@map("sale_items")
+}
+
+/// Fiscal receipt outbox (Stage 11; F30): one per paid order payment.
+/// status: provider (Payme makes it) | queued | sent | issued | failed | manual.
+model FiscalReceipt {
+  id            String          @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  storeId       String          @map("store_id") @db.Uuid
+  paymentId     String          @unique @map("payment_id") @db.Uuid
+  orderId       String          @map("order_id") @db.Uuid
+  provider      PaymentProvider
+  status        String
+  /// The receipt lines exactly as sent (never changed).
+  items         Json
+  totalTiyin    BigInt          @map("total_tiyin")
+  attempts      Int             @default(0)
+  nextAttemptAt DateTime        @default(now()) @map("next_attempt_at") @db.Timestamptz(3)
+  lastError     String?         @map("last_error")
+  receiptUrl    String?         @map("receipt_url")
+  createdAt     DateTime        @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt     DateTime        @default(now()) @map("updated_at") @db.Timestamptz(3)
+
+  store   Store   @relation(fields: [storeId], references: [id], onDelete: Restrict)
+  payment Payment @relation(fields: [paymentId], references: [id], onDelete: Restrict)
+  order   Order   @relation(fields: [orderId], references: [id], onDelete: Restrict)
+
+  @@index([storeId, createdAt], map: "fiscal_receipts_store_created")
+  @@map("fiscal_receipts")
 }

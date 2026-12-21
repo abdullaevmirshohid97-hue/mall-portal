@@ -417,7 +417,13 @@
       "inStock": "Do'konda bor",
       "status": "Holati",
       "inStockTracked": "Omborda bor (\"Ombor\" bo'yicha)",
-      "outOfStockTracked": "Tugagan (\"Ombor\" bo'yicha)"
+      "outOfStockTracked": "Tugagan (\"Ombor\" bo'yicha)",
+      "packageCode": "Qadoq kodi (package code)",
+      "packageCodeHint": "MXIK katalogidagi o'lchov/qadoq kodi — chek uchun.",
+      "vatPercent": "QQS stavkasi",
+      "vatHint": "Onlayn to'lov uchun MXIK, qadoq kodi va QQS majburiy (fiskal chek).",
+      "vatNone": "Ko'rsatilmagan",
+      "vatExempt": "QQS siz"
     },
     "save": "Saqlash",
     "create": "Yaratish",
@@ -459,7 +465,9 @@
       "forbidden": "Bu amal uchun huquqingiz yo'q",
       "notFound": "Topilmadi yoki o'chirilgan",
       "reviewChanged": "Markaz tekshiruv sozlamasini hozirgina o'zgartirdi. Sahifani yangilang va qayta urinib ko'ring",
-      "hasStock": "Bu tovarning ombor tarixi bor: uni o'chirib bo'lmaydi. Qoralamaga o'tkazing."
+      "hasStock": "Bu tovarning ombor tarixi bor: uni o'chirib bo'lmaydi. Qoralamaga o'tkazing.",
+      "packageCodeInvalid": "Faqat raqamlar, 20 tagacha.",
+      "vatInvalid": "Stavkani ro'yxatdan tanlang."
     },
     "gap": {
       "name": "lotincha nomi",
@@ -1523,7 +1531,25 @@
       "on": "yoqilgan",
       "off": "o'chiq"
     },
-    "sum": "so'm"
+    "sum": "so'm",
+    "fiscal": {
+      "title": "Fiskal cheklar",
+      "intro": "Oxirgi 30 kundagi chiqmagan yoki 30 daqiqadan ko'p kutib qolgan cheklar. Payme chekni o'zi chiqaradi; Click chekini server yuboradi va qayta urinadi; karta oynasi (ATMOS) cheki hozircha do'kon kassasida (#92).",
+      "empty": "Muammoli chek yo'q.",
+      "order": "Buyurtma",
+      "sum": "Summa, so'm",
+      "retry": "Qayta yuborish",
+      "manual": "Do'kon chiqardi",
+      "failed": "Bajarilmadi",
+      "status": {
+        "provider": "Payme chiqardi",
+        "queued": "navbatda",
+        "sent": "yuborildi, havola kutilmoqda",
+        "issued": "chiqarildi",
+        "failed": "chiqmadi",
+        "manual": "do'kon kassasida chiqarilsin"
+      }
+    }
   },
   "stock": {
     "title": "Ombor",
@@ -1769,8 +1795,11 @@
       "notCancellable": "Bu buyurtmani endi bekor qilib bo'lmaydi.",
       "paymentInProgress": "To'lov jarayonda. Bir daqiqadan keyin urining.",
       "address": "Manzilni to'liq yozing.",
-      "tooLong": "Juda uzun."
-    }
+      "tooLong": "Juda uzun.",
+      "fiscalMissing": "Bu do'kon tovarlarini hozircha faqat olishda to'lash mumkin."
+    },
+    "noOnlineFiscal": "Onlayn to'lov bu tovarlar uchun hali yoqilmagan (chek ma'lumotlari to'ldirilmagan).",
+    "receipt": "Fiskal chekni ochish"
   },
   "orders": {
     "status": {
@@ -1838,6 +1867,16 @@
       "paidOnline": "Onlayn to'langan buyurtma bekor qilinmaydi.",
       "notCancellable": "Endi bekor qilib bo'lmaydi.",
       "paymentInProgress": "Mijoz hozir to'layapti. Bir daqiqadan keyin urining."
+    },
+    "fiscalProblems": "{n} ta onlayn to'lov uchun fiskal chek hali chiqmagan",
+    "fiscalProblemsHint": "Chekni o'z kassangizda chiqaring yoki savdo markaziga yozing. Ro'yxat chek chiqqach yo'qoladi.",
+    "fiscalStatus": {
+      "provider": "Payme chiqardi",
+      "queued": "navbatda",
+      "sent": "yuborildi, havola kutilmoqda",
+      "issued": "chiqarildi",
+      "failed": "chiqmadi",
+      "manual": "do'kon kassasida chiqarilsin"
     }
   }
 }
