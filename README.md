@@ -2,7 +2,7 @@
 
 <p align="center">
   «Poytaxt» savdo majmuasi (Toshkent) uchun raqamli portal: xaridorlarga sayt, markaz xodimlariga superadmin paneli, do'konlarga kabinet.<br>
-  <sub>Versiya 0.12.0 · web · Next.js 16, PostgreSQL 16, Prisma 7, Better Auth</sub>
+  <sub>Versiya 0.13.0 · web · Next.js 16, PostgreSQL 16, Prisma 7, Better Auth</sub>
 </p>
 
 <p align="center"><a href="#2-qism-dasturchilar-uchun">Dasturchilar uchun</a> · Live demo: hali yo'q (Faza 5)</p>
@@ -17,7 +17,7 @@ Savdo majmuasiga kelgan odam kerakli do'kon qaysi qavatda ekanini bilmaydi va qi
 
 Portal buni uch qismda hal qiladi: xaridor uchun sayt (do'konlar, xarita, aksiyalar), markaz uchun superadmin paneli va har do'kon uchun kabinet. Hozir (0.7.0) R1 ning 7 bosqichi ham kod sifatida tayyor: sayt, kabinet, admin panel, xarita, aksiyalar, ekranlar/kiosk, Telegram bot, analitika, audit jurnali, SEO va production stack. Qolgani — haqiqiy serverga qo'yish (server joyi buyurtmachi bilan hal bo'lgach, #88); quyidagi "Hozirgi holat" bo'limiga qarang.
 
-## Hozirgi holat (0.12.0, 2026-12-21)
+## Hozirgi holat (0.13.0, 2026-12-21)
 
 ### Hozirgacha qilingan ishlar
 
@@ -35,17 +35,18 @@ Portal buni uch qismda hal qiladi: xaridor uchun sayt (do'konlar, xarita, aksiya
 | 0.10.0 | 2026-12-21 | Xarid: telefon + SMS kod bilan kirish, savat (bitta do'kon), promokod, buyurtma (olib ketish yoki yetkazib berish; onlayn yoki olishda to'lash), mahsulot bron qilinadi, olish kodi + QR, kabinetda "Buyurtmalar" (ovozli xabar), yagona savdo jurnali |
 | 0.11.0 | 2026-12-21 | Fiskal chek: tovarda MXIK, qadoq kodi, QQS; Payme chekni o'zi chiqaradi, Click cheki navbat orqali qayta urinish bilan yuboriladi; chek havolasi xaridorga, chiqmagan cheklar markaz va do'konga ko'rinadi |
 | 0.12.0 | 2026-12-21 | Qaytarish va reyting: markaz minimal qoidasi + do'kon uzaytiradi; xaridor so'rovi (sabab, tavsif, rasm), do'kon qabul qiladi — naqd yoki butun onlayn buyurtma provayder orqali; summa to'langandan oshmaydi (baza tekshiradi); faqat olib ketgan xaridor baho qo'yadi, matn moderatsiyadan o'tadi, do'kon javob yozadi |
+| 0.13.0 | 2026-12-21 | Kassa va xodimlar: skaner/qidiruv, savat, chegirma (rol chegarasi), to'lov usuli (naqd, Uzcard, Humo, Visa, Mastercard, Click/Payme QR), sotuvchi PIN i bilan "To'landi" — ikki marta bosish bitta sotuv; chek raqami bo'yicha qaytarish; rollar, xodimlar, oylik (oklad, KPI, reja bonusi) hisoboti |
 
-Testlar (0.12.0): web unit 315, baza (RLS va funksiyalar) 205, bot 12, deploydan keyingi `scripts/smoke.sh` — hammasi o'tadi; CI har push da `web` va `bot` ishlarini tekshiradi. Server deploy hali qilinmagan: faqat [docs/DEPLOY.md](docs/DEPLOY.md) yuritiladi (dasturchi qarori).
+Testlar (0.13.0): web unit 325, baza (RLS va funksiyalar) 215, bot 12, deploydan keyingi `scripts/smoke.sh` — hammasi o'tadi; CI har push da `web` va `bot` ishlarini tekshiradi. Server deploy hali qilinmagan: faqat [docs/DEPLOY.md](docs/DEPLOY.md) yuritiladi (dasturchi qarori).
 
 ### Talablar bajarilishi (PRD)
 
 | Holat | Talablar |
 |---|---|
 | Tayyor (R1) | F1–F12, F14, F15, F15a, F18–F20, F27–F29, F32, F34–F36, F38, F39, F47–F51 |
-| Tayyor (R2, 0.8.0–0.12.0, `stage-*` branchlarda; 1.0.0 da `main` ga) | F21–F25, F30, F31, F40 (katalog va variantlar, to'lov ulanishlari, buyurtma, qaytarish, reyting, fiskal chek, kalit hayot sikli, ombor) |
+| Tayyor (R2, 0.8.0–0.13.0, `stage-*` branchlarda; 1.0.0 da `main` ga) | F21–F25, F30, F31, F40–F42, F44 (katalog va variantlar, to'lov ulanishlari, buyurtma, qaytarish, reyting, fiskal chek, kalit hayot sikli, ombor, kassa, oylik va KPI, do'kon xodimlari) |
 | Qisman | F7/F8 — botda ijarachi R1 da faqat o'qiydi, yozish kabinetda (#86); F26 — yagona savdo jurnali bor, hisobot va eksport Stage 14 da; F37 — dizayn tizimi qo'llangan, v4 tasdiq kutmoqda |
-| R2 / R3 | F33, F41–F44 (mijozlar bazasi, kassa, oylik va KPI, xaridlar tarixi, do'kon xodimlari) — Stage 13–14; F45, F46 (gift karta, desktop ilova) — R3 |
+| R2 / R3 | F33, F43 (mijozlar bazasi, xaridlar tarixi; kassada mijoz hozir telefon bilan, bot QR keyin — #94) — Stage 14; F45, F46 (gift karta, desktop ilova) — R3 |
 | Keyinroq | F13 CSV import (Should), F16 Mini App va tadbirlar (Could) |
 
 Batafsil: [docs/PRD.md](docs/PRD.md), bosqichlar: [docs/STAGES.md](docs/STAGES.md).
@@ -152,6 +153,10 @@ Dasturchi bergan namunalar asosida: sensorli kassa (chapda menyu, o'rtada rasmli
 </table>
 
 Yana: variant oynasi (`design-v4-variant.png`), tovar kartasining 4 holati (`design-v4-card.png`). Konsept fayli: `docs/design/concept-v4-store.html`.
+
+## Kassa, xodimlar va oylik (Stage 13)
+
+Kabinetdagi "Sotuv (kassa)" sahifasida sotuvchi shtrix-kodni skanerlaydi (yoki SKU, nom bilan qidiradi), savatga soni bilan qo'shadi, kerak bo'lsa chegirma foizini (rolidagi chegaradan oshmaydi) va xaridor telefonini kiritadi, to'lov usulini tanlaydi (naqd, Uzcard, Humo, Visa, Mastercard — terminal; Click yoki Payme QR), o'zini tanlab PIN kodini teradi va "To'landi" bosadi. Sotuv, ombordan ayirish va sotuvchining KPI si bitta amalda yoziladi; tugma ikki marta bosilsa ham sotuv bitta bo'ladi, ikki kassa oxirgi donani bir vaqtda sotsa biri "yetarli emas" deb javob oladi. "Qaytarish" bo'limida chek raqami bo'yicha qaytadigan tovar va soni belgilanadi; karta bilan to'langan bo'lsa pul terminal orqali, aks holda naqd qaytariladi. "Xodimlar" sahifasida do'kon egasi rollar (sotish, chegirma va chegarasi, qaytarish va boshqalar), xodimlar (rol, PIN, oylik turi, oklad, KPI foizi, oylik reja va bonus) va oylik hisobotini ko'radi: sotuv − qaytarish, KPI, oklad, reja bajarilsa bonus. Xodimlar hozircha kabinetga o'z logini bilan kirmaydi — har amal ularning PIN i bilan tasdiqlanadi (#94).
 
 ## Qaytarish va reyting (Stage 12)
 

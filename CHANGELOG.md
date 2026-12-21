@@ -17,6 +17,20 @@ Source: <who asked>, <date> (<their words or the reason>)
 Then: git tag -a vX.Y.Z -m "Short description" && git push --tags
 -->
 
+## 2026-12-21 — Stage 13: till, store staff and KPI (0.13.0)
+Source: developer, 2026-12-21 ("8,9,10,11,12,13,14,larni avtomatik ravishda bajar")
+
+### Added
+- Cabinet "Sotuv (kassa)" (F41): scan a barcode or search by SKU or name, a cart with quantities, a whole-percent discount, an optional customer phone, the payment method (cash, Uzcard, Humo, Visa, Mastercard on the terminal, Click QR, Payme QR), the seller and their PIN, then "To'landi".
+- "To'landi" writes the sale, its lines, the stock going out and the seller's KPI in one transaction; the same idempotency key (a double click, a retried request) returns the first sale instead of making a second one; two tills selling the last piece get one sale and one "not enough".
+- Returns at the counter by receipt number: pick the pieces, a reason, back on the shelf or not, the person's PIN with the "returns" right; card sales are refunded through the terminal, cash and QR sales in cash; the same database over-refund guard as online returns.
+- Cabinet "Xodimlar" (F42, F44): four starting roles (seller, cashier, stockkeeper, manager) plus the store's own, with switches (sell, discount and its limit, change price, see cost, receive, count, return, reports, payroll); people with a role, a PIN, pay type (fixed, KPI, both), base salary, KPI percent, monthly plan and bonus; deactivate and PIN reset.
+- Monthly pay report: till sales after discount minus that month's returns, the KPI fixed on each sale minus the KPI share of returns, the base salary and the plan bonus; months in Tashkent time.
+
+### Changed
+- Returns now point at the sale and its lines (online and till alike); the database money check counts per sale line and sale total.
+- A PIN is stored as a salted scrypt hash; 5 wrong tries lock the person for 15 minutes (audited).
+
 ## 2026-12-21 — Stage 12: returns and store rating (0.12.0)
 Source: developer, 2026-12-21 ("8,9,10,11,12,13,14,larni avtomatik ravishda bajar")
 

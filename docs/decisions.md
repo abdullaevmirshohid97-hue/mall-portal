@@ -11,6 +11,21 @@ Rejected: <alternatives and why not>
 Revisit when: <the condition that would change it>
 -->
 
+## 2026-12-21 — Store staff have no web login yet; the till runs in the owner's cabinet session and every sale or return needs the person's PIN
+Why: F44 asks for sellers with permissions, but a second kind of web account (invites, 2FA, sessions per seller) doubles the auth surface right before the S18 review. A PIN per person (salted scrypt, 5 tries then 15 minutes locked) still tells who sold what, which KPI needs, and the till never shows cost or pay. ASSUMPTION #94.
+Rejected: one shared till login (no per-seller KPI); full staff accounts now (more auth code to review; the desktop app in R3 is the natural place for it).
+Revisit when: stores want sellers to work on their own devices, or the desktop app (Stage 15) brings device login.
+
+## 2026-12-21 — A till sale is made idempotent by a client key with a unique index; KPI is fixed on the sale row
+Why: a slow network makes cashiers press "To'landi" twice; the till sends one random key per cart, a partial unique index on (store_id, idem_key) lets only one sale exist, the loser answers with the first sale. KPI percent and amount are written on the sale (a CHECK keeps `kpi_uzs = floor(total × pct / 100)`), so changing a seller's percent later does not rewrite past months; returns take back the KPI share at the sale's percent.
+Rejected: disabling the button only (a retry after a timeout still doubles); computing KPI at report time from the current percent (history changes).
+Revisit when: offline sales arrive (#62) — the key then comes from the device queue.
+
+## 2026-12-21 — Returns point at sales (supersedes part of "Return money rules live in the database")
+Why: the till has no order; making `returns.sale_id` and `return_items.sale_item_id` the anchor lets online and till returns share one deferred money check (per sale line, per sale total) and one advisory lock per sale. `order_id` stays for online returns.
+Rejected: a second returns table for the till (two guards to keep in step).
+Revisit when: exchanges (swap one size for another) are added as one operation.
+
 ## 2026-12-21 — Return money rules live in the database (deferred constraint trigger), not only in the service
 Why: a refund is money leaving the store; the service computes the amount, but two requests at once or a bug could pass more than was paid. A deferred trigger checks at commit that each return equals the sum of its lines, no line goes back more than bought, and all live returns of an order stay within its sale total; an advisory lock per order makes two requests queue so the second sees the first. Tests insert an over-refund straight into the table and it is refused.
 Rejected: service-only checks (one bug = money lost); a CHECK constraint (cannot look at other rows); SERIALIZABLE isolation for every request (retries everywhere for one rare case).

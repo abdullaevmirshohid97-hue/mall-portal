@@ -301,6 +301,15 @@ pul **do'konning o'sha provayder hisobi** orqali qaytariladi (cancel/refund) →
 - Rasm: brauzerda kichraytiriladi (≤950 KB), serverda sharp bilan tekshirilib EXIF siz WebP qilib `MEDIA_ROOT/private/returns/` ga yoziladi; `/api/returns/{id}/photo` faqat xaridor, do'kon yoki markaz (moderatsiya huquqi) uchun, RLS orqali.
 - Sharh: bitta buyurtmaga bitta, faqat olib ketgan xaridor (trigger); faqat yulduz darhol, matn — admin "Moderatsiya" da; do'kon faqat javob yozadi.
 
+### 4.6a Kassa va xodimlar (R2: F41, F42, F44)
+**Amalda (Stage 13, 0.13.0):**
+- Jadvallar: `store_roles` (4 boshlang'ich rol + do'konning o'zi; ruxsat bayroqlari, chegirma chegarasi 0–90 %), `store_staff` (rol, PIN xeshi `scrypt$…`, xato urinishlar, blok vaqti, oylik turi, oklad, KPI %, reja, bonus). `sales` ga `staff_id`, `kpi_percent`, `kpi_uzs`: kassa sotuvida uchalasi va `idem_key` majburiy (CHECK `sales_till`), `kpi_uzs = floor(total × % / 100)` (CHECK `sales_kpi`).
+- "To'landi" (`tillSell`): PIN (alohida tranzaksiyada, `FOR UPDATE`, 5 xato → 15 daqiqa blok) → rol va chegirma chegarasi → bitta tranzaksiyada `sales` + `sale_items` + `moveStock(sale)` + audit. Bir xil `idem_key` → birinchi sotuv qaytadi (P2002 ushlanadi). Qoldiq yetmasa `notEnough`.
+- Mijoz: telefon `customer_by_phone()` (SECURITY DEFINER) orqali; topilmasa sotuv mijozsiz.
+- Qaytarish kassada: chek raqami → `planReturnLines` (onlayn bilan bir xil) → `returns` darhol `refunded`, `refund_method` = `terminal` (karta) yoki `cash`; `returns.sale_id`/`return_items.sale_item_id` orqali bitta pul tekshiruvi.
+- Oylik (`payrollReport`): oy Toshkent vaqtida; sotuv (chegirmadan keyin) − shu oyda qaytarilganlar; KPI = sotuvlardagi `kpi_uzs` − qaytarishlarning KPI ulushi; oklad (`fixed`/`both`), reja bajarilsa bonus.
+- Xodimlarning veb logini yo'q (#94); kassa javobida tannarx yo'q.
+
 ### 4.7 Fon vazifalari (worker)
 | Vazifa | Qachon |
 |---|---|

@@ -8,6 +8,8 @@ that prevents it next time. Newest first.
   e.g. 2026-12-20 — Deploy failed because .env was missing on the server → Rule: every new env var goes into .env.example in the same commit.
 -->
 
+- 2026-12-21 — The returns page called `pickText()` on `sale_items.title`, which is plain text, not a `{uz, cy, ru}` object, so the till lines would show empty names → Rule: before reusing a field in a new place, check its column type in schema.prisma, not only its name.
+- 2026-12-21 — Cyrillic transliteration turned "PIN" and "KPI" into "ПИН", "КПИ" → Rule: in message scripts wrap Latin abbreviations and brand names in `[[…]]`.
 - 2026-12-21 — `SELECT … FOR UPDATE` on `stock_levels` failed for the app role: a row lock needs UPDATE rights, which the app deliberately does not have → Rule: when a read-then-write must be atomic on a table the app may not write, do it in one SECURITY DEFINER function (here `stock_count`).
 - 2026-12-21 — A "never delete" trigger on payment history also blocked the store's cascading delete, and the first migration had a CHECK that was always true → Rule: before adding a "never delete" rule, list every foreign key that cascades into the table; test each CHECK with one row it must refuse.
 - 2026-12-21 — Payme transaction ids are letters and digits only; our test used `pm-xxx` and got "invalid request" → Rule: test ids follow the provider's real format.

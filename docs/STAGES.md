@@ -200,7 +200,9 @@ Talab qaysi F-raqamdan kelgani qavsda (`docs/PRD.md` v0.4).
 - **D.** Oylik turlari va KPI (F42): sotuvchi foizi chegirmadan keyingi summadan; oy hisoboti.
 - **Xavfsizlik:** PIN xeshlanadi va urinishlar cheklanadi; kassir tannarx va foizni ko'rmaydi; chegirma chegarasi serverda.
 
-**Tayyor:** [ ] ikki marta "To'landi" va oxirgi donani ikki kassa testlari · [ ] VERSION = 0.13.0, CHANGELOG, tag
+**Amalda:** xodimlarning veb logini yo'q — kassa egasining kabinetida, har sotuv va qaytarish xodim PIN i bilan (#94); mijoz telefon bilan, bot QR (F43) keyin; rollarning tannarx/kirim/reviziya ruxsatlari saqlanadi, xodim logini bilan kuchga kiradi (#94).
+
+**Tayyor:** [x] ikki marta "To'landi" va oxirgi donani ikki kassa testlari · [x] VERSION = 0.13.0, CHANGELOG, tag
 
 ### Stage 14 — Hisobotlar, mijozlar bazasi va markaz nazorati · 1.0.0 (R2) · 3 kun
 - **A.** Do'kon savdo jurnali: vaqt, tovar, summa, to'lov usuli, promokod, kanal (sayt/kassa), qaytarish; CSV/Excel (F26).

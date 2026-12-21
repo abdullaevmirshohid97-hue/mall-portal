@@ -534,3 +534,11 @@
 - **Tekshiruv savoli:** 100 000 so'mlik 3 dona tovar birma-bir qaytarilsa, nega har biriga `floor(100000/3)` emas, "yig'ma jami" farqi beriladi?
 - **Holat:** needs review
 
+
+## 2026-12-21 — Idempotentlik kaliti va PIN xeshi (kassa)
+- **Faza / stage:** 4 (Stage 13)
+- **Qaror / vaziyat:** Kassa ekrani har savat uchun bitta tasodifiy kalit (`crypto.randomUUID()`) yaratadi va "To'landi" bilan yuboradi. Bazada `(store_id, idem_key)` noyob indeksi bor: shu kalit bilan ikkinchi so'rov yangi sotuv yarata olmaydi — server birinchi sotuvni qaytaradi. Sotuvdan keyin kalit yangilanadi. Sotuvchi PIN i ochiq saqlanmaydi: tasodifiy "tuz" (salt) + scrypt xeshi; 5 xato — 15 daqiqa blok.
+- **Nega:** Internet sekin bo'lsa kassir tugmani ikki marta bosadi yoki brauzer so'rovni qayta yuboradi — ikki sotuv, ombordan ikki marta ayiriladi. Tugmani o'chirish yetmaydi (kutish vaqti tugab qayta urinish bo'ladi). 4 xonali PIN atigi 10 000 variant — shuning uchun sekin xesh va urinish cheklovi ikkalasi ham kerak.
+- **Muqobil:** faqat tugmani o'chirish; PIN ni oddiy SHA-256 bilan xeshlash (10 000 variantni bir zumda sinab chiqadi).
+- **Tekshiruv savoli:** Agar kalitni har bosishda yangidan yaratsak (savat uchun emas), ikki marta bosish nima bo'lardi?
+- **Holat:** needs review

@@ -1,8 +1,9 @@
 ## Now
-Phase 4 (Build), R2. Stages 8–12 are done (payments 0.8.0, stock 0.9.0, orders 0.10.0, fiscal receipts 0.11.0, returns and rating 0.12.0) on branches stage-8 … stage-12.
-Next: Stage 13 (till, store staff and KPI, 0.13.0), then 14; merge into main after 1.0.0.
+Phase 4 (Build), R2. Stages 8–13 are done (payments 0.8.0, stock 0.9.0, orders 0.10.0, fiscal receipts 0.11.0, returns and rating 0.12.0, till and staff 0.13.0) on branches stage-8 … stage-13.
+Next: Stage 14 (reports, customer base, mall overview, S18 review, 1.0.0), then merge into main.
 
 ## Open
+- [ ] Ask the stores #94 (staff logins or PIN at the owner's till, refunds of card and QR till sales, customer by bot QR, when cost/receive/count rights take effect)
 - [ ] Ask the customer and stores #93 (mall minimum return days, partial refunds of online orders, Click reversal API, refund receipts, review moderation)
 - [ ] Check #92 in the Click sandbox (submit_items fields, payment_id) and how ATMOS issues receipts; until then card-window receipts go to the store's cash register
 - [ ] Ask the customer #91 (pay-at-pickup hold 72 h, no cash on delivery, promo code kept on cancel, order status in the bot)
@@ -46,6 +47,7 @@ Next: Stage 13 (till, store staff and KPI, 0.13.0), then 14; merge into main aft
 - [ ] 6. Reflect: PORTFOLIO.md, ai-log/PROGRESS.md
 
 ## Done
+- [x] Stage 13: till with PIN, idempotent sales and KPI, counter returns, store roles and staff, monthly pay report (0.13.0)
 - [x] Stage 12: return rules, return requests with photo, store decision with cash or provider refund, database over-refund guard, store reviews with moderation and replies (0.12.0)
 - [x] Stage 9: product variants, stock ledger, cabinet "Ombor" with barcode scanner (0.9.0)
 - [x] Stage 8: store payment connections — key vault, Payme, Click, ATMOS, cabinet and admin pages, reconcile script (0.8.0)
