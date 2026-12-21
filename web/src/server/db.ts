@@ -43,7 +43,8 @@ export async function withDbContext<T>(ctx: DbContext, work: (tx: Tx) => Promise
       SELECT set_config('app.user_id', ${ctx.userId ?? ""}, true),
              set_config('app.store_ids', ${toPgUuidArray(ctx.storeIds)}, true),
              set_config('app.is_mall_staff', ${ctx.isMallStaff ? "true" : "false"}, true),
-             set_config('app.screen_id', ${ctx.screenId ? toPgUuid(ctx.screenId) : ""}, true)`;
+             set_config('app.screen_id', ${ctx.screenId ? toPgUuid(ctx.screenId) : ""}, true),
+             set_config('app.customer_id', ${ctx.customerId ? toPgUuid(ctx.customerId) : ""}, true)`;
     return work(tx);
   });
 }

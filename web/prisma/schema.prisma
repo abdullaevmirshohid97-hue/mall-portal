@@ -108,6 +108,7 @@ model User {
   paymentKeysRevoked PaymentCredential[] @relation("PaymentKeyRevokedBy")
   paymentsCreated    Payment[]           @relation("PaymentCreatedBy")
   stockMovements     StockMovement[]
+  salesMade          Sale[]
   telegramLinkCode  TelegramLinkCode?
   sessions          Session[]
   accounts          Account[]
@@ -275,6 +276,10 @@ model Store {
   productVariants    ProductVariant[]
   stockLevels        StockLevel[]
   stockMovements     StockMovement[]
+  orders             Order[]
+  orderItems         OrderItem[]
+  sales              Sale[]
+  saleItems          SaleItem[]
 
   @@map("stores")
 }
@@ -510,6 +515,8 @@ model Product {
   images     ProductImage[]
   promotions PromotionProduct[]
   variants   ProductVariant[]
+  orderItems OrderItem[]
+  saleItems  SaleItem[]
 
   @@index([storeId, position])
   @@index([status, updatedAt], map: "products_status_updated_idx")
@@ -596,6 +603,8 @@ model PromoCode {
   promotion   Promotion?        @relation(fields: [promotionId], references: [id], onDelete: SetNull)
   createdBy   User?             @relation("PromoCodesCreated", fields: [createdById], references: [id], onDelete: SetNull)
   redemptions PromoRedemption[]
+  orders      Order[]
+  sales       Sale[]
 
   @@index([storeId])
   @@index([promotionId])
@@ -965,6 +974,7 @@ model Payment {
 
   store        Store                @relation(fields: [storeId], references: [id], onDelete: Restrict)
   credential   PaymentCredential    @relation(fields: [credentialId], references: [id], onDelete: Restrict)
+  order        Order?               @relation(fields: [orderId], references: [id], onDelete: Restrict)
   createdBy    User?                @relation("PaymentCreatedBy", fields: [createdById], references: [id], onDelete: SetNull)
   transactions PaymentTransaction[]
 
@@ -1024,8 +1034,10 @@ model ProductVariant {
 
   product   Product         @relation(fields: [productId], references: [id], onDelete: Cascade)
   store     Store           @relation(fields: [storeId], references: [id], onDelete: Cascade)
-  level     StockLevel?
-  movements StockMovement[]
+  level      StockLevel?
+  movements  StockMovement[]
+  orderItems OrderItem[]
+  saleItems  SaleItem[]
 
   @@index([productId])
   @@map("product_variants")
@@ -1074,4 +1086,174 @@ model StockMovement {
   @@index([variantId])
   @@index([refType, refId], map: "stock_movements_ref_idx")
   @@map("stock_movements")
+}
+
+/// A shopper on the site: phone number + one-time code (Stage 10; F32, #37).
+model Customer {
+  id          String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  phone       String    @unique
+  name        String?
+  consentAt   DateTime  @map("consent_at")
+  createdAt   DateTime  @default(now()) @map("created_at")
+  lastLoginAt DateTime? @map("last_login_at")
+  disabledAt  DateTime? @map("disabled_at")
+
+  sessions CustomerSession[]
+  orders   Order[]
+  sales    Sale[]
+
+  @@map("customers")
+}
+
+/// A one-time sign-in code; only its HMAC is stored.
+model CustomerOtp {
+  id         String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  phone      String
+  codeHash   String    @map("code_hash")
+  expiresAt  DateTime  @map("expires_at")
+  attempts   Int       @default(0)
+  consumedAt DateTime? @map("consumed_at")
+  ip         String?
+  createdAt  DateTime  @default(now()) @map("created_at")
+
+  @@index([phone, createdAt])
+  @@index([ip, createdAt])
+  @@map("customer_otps")
+}
+
+/// A site session; the cookie holds a random token, the table only its hash.
+model CustomerSession {
+  id         String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  customerId String   @map("customer_id") @db.Uuid
+  tokenHash  String   @unique @map("token_hash")
+  expiresAt  DateTime @map("expires_at")
+  ip         String?
+  userAgent  String?  @map("user_agent")
+  createdAt  DateTime @default(now()) @map("created_at")
+
+  customer Customer @relation(fields: [customerId], references: [id], onDelete: Cascade)
+
+  @@index([customerId])
+  @@map("customer_sessions")
+}
+
+/// One store, one customer (F23). Stock is reserved while the order is open.
+model Order {
+  id              String           @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  number          String           @unique
+  storeId         String           @map("store_id") @db.Uuid
+  customerId      String           @map("customer_id") @db.Uuid
+  /// pending_payment | new | ready | picked_up | cancelled
+  status          String
+  /// pickup | delivery
+  fulfilment      String           @default("pickup")
+  /// online | on_pickup
+  payMode         String           @map("pay_mode")
+  provider        PaymentProvider?
+  contactName     String           @map("contact_name")
+  contactPhone    String           @map("contact_phone")
+  deliveryAddress String?          @map("delivery_address")
+  note            String?
+  subtotalUzs     Int              @map("subtotal_uzs")
+  discountUzs     Int              @default(0) @map("discount_uzs")
+  totalUzs        Int              @map("total_uzs")
+  promoCodeId     String?          @map("promo_code_id") @db.Uuid
+  reservedUntil   DateTime         @map("reserved_until")
+  paidAt          DateTime?        @map("paid_at")
+  readyAt         DateTime?        @map("ready_at")
+  pickedUpAt      DateTime?        @map("picked_up_at")
+  cancelledAt     DateTime?        @map("cancelled_at")
+  cancelReason    String?          @map("cancel_reason")
+  createdAt       DateTime         @default(now()) @map("created_at")
+  updatedAt       DateTime         @default(now()) @map("updated_at")
+
+  store     Store       @relation(fields: [storeId], references: [id], onDelete: Restrict)
+  customer  Customer    @relation(fields: [customerId], references: [id], onDelete: Restrict)
+  promoCode PromoCode?  @relation(fields: [promoCodeId], references: [id], onDelete: SetNull)
+  items     OrderItem[]
+  payments  Payment[]
+  sale      Sale?
+
+  @@index([storeId, status, createdAt])
+  @@index([customerId, createdAt])
+  @@index([status, reservedUntil])
+  @@map("orders")
+}
+
+model OrderItem {
+  id           String  @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  orderId      String  @map("order_id") @db.Uuid
+  storeId      String  @map("store_id") @db.Uuid
+  productId    String  @map("product_id") @db.Uuid
+  variantId    String  @map("variant_id") @db.Uuid
+  title        String
+  variantLabel String? @map("variant_label")
+  unitPriceUzs Int     @map("unit_price_uzs")
+  qty          Int
+  lineUzs      Int     @map("line_uzs")
+  /// True while this line holds stock (tracked products only).
+  reserved     Boolean @default(false)
+
+  order   Order          @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  store   Store          @relation(fields: [storeId], references: [id], onDelete: Restrict)
+  product Product        @relation(fields: [productId], references: [id], onDelete: Restrict)
+  variant ProductVariant @relation(fields: [variantId], references: [id], onDelete: Restrict)
+
+  @@unique([orderId, variantId], map: "order_items_order_variant")
+  @@index([orderId])
+  @@map("order_items")
+}
+
+/// The one sales ledger (F26): online orders when handed over, the till (Stage 13).
+model Sale {
+  id            String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  seq           BigInt   @unique @default(autoincrement())
+  storeId       String   @map("store_id") @db.Uuid
+  /// online | till
+  channel       String
+  orderId       String?  @unique @map("order_id") @db.Uuid
+  customerId    String?  @map("customer_id") @db.Uuid
+  sellerId      String?  @map("seller_id")
+  /// payme | click | atmos | cash | uzcard | humo | visa | mastercard | click_qr | payme_qr
+  paymentMethod String   @map("payment_method")
+  subtotalUzs   Int      @map("subtotal_uzs")
+  discountUzs   Int      @default(0) @map("discount_uzs")
+  totalUzs      Int      @map("total_uzs")
+  promoCodeId   String?  @map("promo_code_id") @db.Uuid
+  idemKey       String?  @map("idem_key")
+  createdAt     DateTime @default(now()) @map("created_at")
+
+  store     Store      @relation(fields: [storeId], references: [id], onDelete: Restrict)
+  order     Order?     @relation(fields: [orderId], references: [id], onDelete: Restrict)
+  customer  Customer?  @relation(fields: [customerId], references: [id], onDelete: SetNull)
+  seller    User?      @relation(fields: [sellerId], references: [id], onDelete: SetNull)
+  promoCode PromoCode? @relation(fields: [promoCodeId], references: [id], onDelete: SetNull)
+  items     SaleItem[]
+
+  @@index([storeId, createdAt])
+  @@index([customerId])
+  @@map("sales")
+}
+
+model SaleItem {
+  id           String  @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  saleId       String  @map("sale_id") @db.Uuid
+  storeId      String  @map("store_id") @db.Uuid
+  productId    String  @map("product_id") @db.Uuid
+  variantId    String  @map("variant_id") @db.Uuid
+  title        String
+  variantLabel String? @map("variant_label")
+  unitPriceUzs Int     @map("unit_price_uzs")
+  qty          Int
+  lineUzs      Int     @map("line_uzs")
+
+  sale    Sale           @relation(fields: [saleId], references: [id], onDelete: Restrict)
+  store   Store          @relation(fields: [storeId], references: [id], onDelete: Restrict)
+  product Product        @relation(fields: [productId], references: [id], onDelete: Restrict)
+  variant ProductVariant @relation(fields: [variantId], references: [id], onDelete: Restrict)
+
+  @@index([saleId])
+  @@index([storeId])
+  @@index([variantId])
+  @@map("sale_items")
 }

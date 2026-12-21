@@ -1,0 +1,43 @@
+import "server-only";
+// What a payment does to its order (Stage 10). Called inside the webhook's
+// transaction (payments.ts prismaRepo), so the payment and the order change together.
+import type { Prisma } from "@/generated/prisma/client";
+import { moveStock } from "./stock";
+
+type Tx = Prisma.TransactionClient;
+
+/** The order is no longer waiting for money (cancelled or expired): refuse to take it. */
+export class OrderClosedError extends Error {
+  constructor() {
+    super("order is not waiting for payment");
+  }
+}
+
+/** Gives back the stock an order holds. Safe to call twice. */
+export async function releaseOrderStock(tx: Tx, order: { id: string; storeId: string }) {
+  const held = await tx.orderItem.findMany({ where: { orderId: order.id, reserved: true }, select: { id: true, variantId: true, qty: true } });
+  for (const line of held) {
+    await moveStock(tx, { storeId: order.storeId, variantId: line.variantId, kind: "release", qty: line.qty, refType: "order", refId: order.id });
+    await tx.orderItem.update({ where: { id: line.id }, data: { reserved: false } });
+  }
+}
+
+/** Money arrived: the store may start preparing the order. */
+export async function orderPaid(tx: Tx, orderId: string, at: Date) {
+  const r = await tx.order.updateMany({ where: { id: orderId, status: "pending_payment" }, data: { status: "new", paidAt: at } });
+  if (r.count === 0) throw new OrderClosedError();
+}
+
+/** The provider returned the money: an order not yet handed over is cancelled and its stock freed. */
+export async function orderRefunded(tx: Tx, orderId: string, at: Date) {
+  const o = await tx.order.findUnique({ where: { id: orderId }, select: { id: true, storeId: true, status: true } });
+  if (!o || o.status === "cancelled" || o.status === "picked_up") return;
+  await tx.order.update({ where: { id: o.id }, data: { status: "cancelled", cancelledAt: at, cancelReason: "refunded" } });
+  await releaseOrderStock(tx, o);
+}
+
+/** A paid order may be refunded through the provider only until it is handed over (returns: Stage 12). */
+export async function orderRefundable(tx: Tx, orderId: string): Promise<boolean> {
+  const o = await tx.order.findUnique({ where: { id: orderId }, select: { status: true } });
+  return !!o && o.status !== "picked_up";
+}

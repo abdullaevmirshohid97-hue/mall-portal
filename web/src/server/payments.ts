@@ -26,6 +26,7 @@ import {
 } from "@/lib/payments";
 import { atmosCreateInvoice, atmosInvoiceState, type AtmosKeys } from "./atmos";
 import { withDbContext } from "./db";
+import { OrderClosedError, orderPaid, orderRefundable, orderRefunded } from "./order-hooks";
 import { keyringFromEnv, openSecret, sealSecret, secretAad } from "./payment-crypto";
 import { verifyStepUp, type StepUpResult } from "./step-up";
 import type { TenantContext } from "./tenant";
@@ -231,26 +232,38 @@ export async function startTestPayment(a: PayActor, provider: unknown, locale: s
   if (!created) return fail("noKey", "provider");
   const { key, payment } = created;
   const returnUrl = `${originOf("CABINET_ORIGIN")}/${locale}/payments?p=${payment.id}`;
+  const url = await createCheckout(a.storeId, key, { id: payment.id, amountUzs: TEST_AMOUNT_UZS }, returnUrl, lang, "POYTAXT test");
+  if (!url) return fail("providerDown");
+  return { ok: true, id: payment.id, url };
+}
+
+type CheckoutKey = { id: string; provider: Provider; storeId: string; publicConfig: unknown; secretCiphertext: string; masterKeyId: string };
+
+/**
+ * The provider page for one payment row: a Payme or Click link, or an ATMOS
+ * invoice (with its transaction row). Saves the link on the payment. null = provider down.
+ */
+export async function createCheckout(storeId: string, key: CheckoutKey, payment: { id: string; amountUzs: number }, returnUrl: string, lang: "uz" | "ru", title: string): Promise<string | null> {
   const cfg = key.publicConfig as Record<string, string>;
   let url: string;
-  if (provider === "payme") {
-    url = paymeCheckoutUrl({ host: process.env.PAYME_CHECKOUT_URL || "https://checkout.paycom.uz", merchantId: cfg.merchantId, paymentId: payment.id, amountUzs: TEST_AMOUNT_UZS, lang, returnUrl });
-  } else if (provider === "click") {
-    url = clickCheckoutUrl({ host: process.env.CLICK_CHECKOUT_URL || "https://my.click.uz", serviceId: cfg.serviceId, merchantId: cfg.merchantId, paymentId: payment.id, amountUzs: TEST_AMOUNT_UZS, returnUrl });
+  if (key.provider === "payme") {
+    url = paymeCheckoutUrl({ host: process.env.PAYME_CHECKOUT_URL || "https://checkout.paycom.uz", merchantId: cfg.merchantId, paymentId: payment.id, amountUzs: payment.amountUzs, lang, returnUrl });
+  } else if (key.provider === "click") {
+    url = clickCheckoutUrl({ host: process.env.CLICK_CHECKOUT_URL || "https://my.click.uz", serviceId: cfg.serviceId, merchantId: cfg.merchantId, paymentId: payment.id, amountUzs: payment.amountUzs, returnUrl });
   } else {
     const secret = JSON.parse(decryptKey(key)) as { consumerKey: string; consumerSecret: string };
     const keys: AtmosKeys = { ...secret, storeId: cfg.storeId };
     let inv: { paymentId: string; url: string };
     try {
-      inv = await atmosCreateInvoice(key.id, keys, { requestId: payment.id, account: payment.id, amountTiyin: toTiyin(TEST_AMOUNT_UZS), successUrl: returnUrl, title: "POYTAXT test", ttlMin: PAYMENT_TTL_MIN });
+      inv = await atmosCreateInvoice(key.id, keys, { requestId: payment.id, account: payment.id, amountTiyin: toTiyin(payment.amountUzs), successUrl: returnUrl, title, ttlMin: PAYMENT_TTL_MIN });
     } catch {
-      return fail("providerDown");
+      return null;
     }
-    await withDbContext(asStore(a.storeId), (tx) => atmosRecordInvoice(tx, payment.id, key.id, a.storeId, inv));
+    await withDbContext(asStore(storeId), (tx) => atmosRecordInvoice(tx, payment.id, key.id, storeId, inv));
     url = inv.url;
   }
-  await withDbContext(asPerson(a), (tx) => tx.payment.update({ where: { id: payment.id }, data: { checkoutUrl: url } }));
-  return { ok: true, id: payment.id, url };
+  await withDbContext(asStore(storeId), (tx) => tx.payment.update({ where: { id: payment.id }, data: { checkoutUrl: url } }));
+  return url;
 }
 
 async function atmosRecordInvoice(tx: Tx, paymentId: string, credentialId: string, storeId: string, inv: { paymentId: string; url: string }) {
@@ -382,8 +395,10 @@ export function prismaRepo(tx: Tx, storeId: string, provider: Provider): Payment
       const p = await tx.payment.update({
         where: { id: t.paymentId },
         data: { status: "paid", paidAt: new Date(Number(time)) },
-        select: { id: true, purpose: true, credentialId: true, amountUzs: true },
+        select: { id: true, purpose: true, credentialId: true, amountUzs: true, orderId: true },
       });
+      // An order that was cancelled or expired meanwhile refuses the money (the provider cancels).
+      if (p.purpose === "order" && p.orderId) await orderPaid(tx, p.orderId, new Date(Number(time)));
       if (p.purpose === "test") {
         const key = await tx.paymentCredential.findUnique({ where: { id: p.credentialId }, select: { testedAt: true } });
         if (key && !key.testedAt) {
@@ -398,7 +413,8 @@ export function prismaRepo(tx: Tx, storeId: string, provider: Provider): Payment
       const performed = t.state === 2;
       const done = await tx.paymentTransaction.update({ where: { id: t.id }, data: { state: performed ? -2 : -1, cancelTime: time, reason }, select: TXN_SELECT });
       if (performed) {
-        await tx.payment.update({ where: { id: t.paymentId }, data: { status: "refunded", cancelledAt: new Date(Number(time)) } });
+        const p = await tx.payment.update({ where: { id: t.paymentId }, data: { status: "refunded", cancelledAt: new Date(Number(time)) }, select: { orderId: true } });
+        if (p.orderId) await orderRefunded(tx, p.orderId, new Date(Number(time)));
         await audit(tx, null, storeId, "payment.refunded", "payment", t.paymentId, { provider, reason, txn: t.providerTxnId });
       } else {
         // Not paid: the payment can be tried again until it expires.
@@ -406,9 +422,10 @@ export function prismaRepo(tx: Tx, storeId: string, provider: Provider): Payment
       }
       return done;
     },
-    async canCancelPerformed() {
-      // Test payments may always be returned; orders (Stage 10) check the hand-over.
-      return true;
+    async canCancelPerformed(paymentId) {
+      // Test payments may always be returned; an order only until it is handed over.
+      const p = await tx.payment.findUnique({ where: { id: paymentId }, select: { orderId: true } });
+      return p?.orderId ? orderRefundable(tx, p.orderId) : true;
     },
     async txnsBetween(from, to) {
       return tx.paymentTransaction.findMany({ where: { storeId, provider, createTime: { gte: from, lte: to } }, select: TXN_SELECT, orderBy: { createTime: "asc" } });
@@ -450,7 +467,7 @@ export async function paymeWebhook(storeId: string, authorization: string | null
     });
   } catch (e) {
     // Two calls raced for one payment: the database refused the second.
-    if (isUniqueViolation(e)) return { jsonrpc: "2.0", id, error: { code: -31008, message: { uz: "Amalni bajarib bo'lmaydi", ru: "Невозможно выполнить операцию", en: "Unable to perform operation" } } };
+    if (isUniqueViolation(e) || e instanceof OrderClosedError) return { jsonrpc: "2.0", id, error: { code: -31008, message: { uz: "Amalni bajarib bo'lmaydi", ru: "Невозможно выполнить операцию", en: "Unable to perform operation" } } };
     console.error("payme webhook failed", e instanceof Error ? e.message : e);
     return paymeSystemError(id);
   }
@@ -468,7 +485,7 @@ export async function clickWebhook(storeId: string, params: ClickParams): Promis
       return handleClick(params, prismaRepo(tx, storeId, "click"), signer);
     });
   } catch (e) {
-    if (isUniqueViolation(e)) return clickError(params, -9);
+    if (isUniqueViolation(e) || e instanceof OrderClosedError) return clickError(params, -9);
     console.error("click webhook failed", e instanceof Error ? e.message : e);
     return clickError(params, -7);
   }
