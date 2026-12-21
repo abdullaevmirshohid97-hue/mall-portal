@@ -7,6 +7,8 @@
 //     are refused, a term is stored lower-case and cut;
 //   * an hourly bucket stops at its ceiling, and past the daily number of
 //     distinct terms a new term is counted without its text;
+//   * past the daily number of new buckets (review of PR #7), an event that
+//     would open one is counted in a coarse bucket, so the table stays bounded;
 //   * the report needs the "analytics" section and adds up per store, term, source.
 import "dotenv/config";
 import { randomUUID } from "node:crypto";
@@ -105,6 +107,41 @@ describe("site analytics", () => {
       [d],
     );
     await owner.query("DELETE FROM site_stats WHERE count = 0 AND term IS NULL");
+  });
+
+  it("past the daily bucket budget, a new bucket is folded into a coarse one (PR #7 review)", async () => {
+    const d = today();
+    const before = await owner.query("SELECT buckets FROM site_stat_days WHERE day = $1::date", [d]);
+    const cap = (await owner.query("SELECT site_stat_bucket_cap() AS n")).rows[0].n as number;
+    await owner.query("INSERT INTO site_stat_days (day, buckets) VALUES ($1::date, $2) ON CONFLICT (day) DO UPDATE SET buckets = $2", [d, cap]);
+    const rowsToday = async () => (await owner.query("SELECT count(*)::int AS n FROM site_stats WHERE day = $1::date", [d])).rows[0].n as number;
+    try {
+      // A bucket that already exists keeps counting by name.
+      expect(await recordSiteEvent({ kind: "search", source: "direct", store: null, term })).toBe(true);
+      expect((await owner.query("SELECT sum(count)::int AS n FROM site_stats WHERE term = $1", [term])).rows[0].n).toBe(4);
+      // New terms, sources and stores open no new rows: they land in "other" for the hour and kind.
+      const start = await rowsToday();
+      for (let i = 0; i < 20; i++) {
+        expect(await recordSiteEvent({ kind: "search", source: "instagram", store: null, term: `flood ${run} ${i}` })).toBe(true);
+      }
+      expect(await recordSiteEvent({ kind: "store_view", source: "maps", store: store.slug, term: null })).toBe(true);
+      expect((await rowsToday()) - start).toBeLessThanOrEqual(2); // at most the two coarse rows
+      const coarse = await owner.query(
+        "SELECT kind, sum(count)::int AS n FROM site_stats WHERE day = $1::date AND source = 'other' AND term IS NULL AND store_id IS NULL AND kind IN ('search', 'store_view') GROUP BY kind ORDER BY kind",
+        [d],
+      );
+      expect(coarse.rows.find((r) => r.kind === "search")!.n).toBeGreaterThanOrEqual(20);
+      expect(coarse.rows.find((r) => r.kind === "store_view")!.n).toBeGreaterThanOrEqual(1);
+      expect((await owner.query("SELECT count(*)::int AS n FROM site_stats WHERE term LIKE $1", [`flood ${run}%`])).rows[0].n).toBe(0);
+      // The app role cannot read or reset the budget.
+      await expect(withPublicDb((tx) => tx.$executeRaw`UPDATE site_stat_days SET buckets = 0`)).rejects.toThrow();
+    } finally {
+      // Take back what this test added (the dev report stays true).
+      await owner.query("DELETE FROM site_stats WHERE day = $1::date AND source = 'other' AND term IS NULL AND store_id IS NULL AND kind IN ('search', 'store_view')", [d]);
+      await owner.query("UPDATE site_stats SET count = count - 1 WHERE term = $1 AND kind = 'search' AND count > 1", [term]);
+      if (before.rows.length) await owner.query("UPDATE site_stat_days SET buckets = $2 WHERE day = $1::date", [d, before.rows[0].buckets]);
+      else await owner.query("DELETE FROM site_stat_days WHERE day = $1::date", [d]);
+    }
   });
 
   it("a session DateStyle cannot split a bucket (review N1)", async () => {

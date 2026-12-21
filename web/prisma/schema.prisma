@@ -836,6 +836,15 @@ model SiteStatTerm {
   @@map("site_stat_terms")
 }
 
+/// New site_stats buckets opened per Tashkent day: the daily budget
+/// (site_stat_bucket_cap()). Written only by site_stat_add().
+model SiteStatDay {
+  day     DateTime @id @db.Date
+  buckets Int      @default(0)
+
+  @@map("site_stat_days")
+}
+
 /// A store account linked to a Telegram user (Stage 6 D). Written only through
 /// telegram_link_claim(); permissions are read live on every bot request.
 model TelegramLink {
