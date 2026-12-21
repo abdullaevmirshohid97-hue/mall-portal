@@ -206,6 +206,8 @@ export async function deleteStore(actor: Actor, id: string): Promise<ActionResul
     if (!(await lockStore(tx, id))) return NOT_FOUND;
     const before = await tx.store.findUnique({ where: { id }, select: storeSelect });
     if (!before) return NOT_FOUND;
+    // Payment keys and payments are money history (Stage 8): such a store is hidden, never deleted.
+    if ((await tx.paymentCredential.count({ where: { storeId: id } })) > 0) return { ok: false, errors: { _form: "hasPayments" } } as const;
     await tx.store.delete({ where: { id } });
     await audit(tx, actor, "store.delete", "store", id, before, null);
     return { ok: true, id, logoId: LOGO_URL.exec(before.logoUrl ?? "")?.[1] ?? null } as const;

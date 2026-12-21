@@ -295,7 +295,8 @@
       "timeBoth": "Ikkala vaqtni ham kiriting yoki ikkalasini bo'sh qoldiring.",
       "timeSame": "Boshlanish va tugash vaqti bir xil bo'lmasin.",
       "daysNone": "Kamida bitta kunni tanlang.",
-      "colorInvalid": "Rang noto'g'ri."
+      "colorInvalid": "Rang noto'g'ri.",
+      "hasPayments": "Bu do'konda to'lov tarixi bor: uni o'chirib bo'lmaydi, yashiring."
     },
     "homeIntro": "Markaz kontentini boshqarish",
     "storesCount": "{count} ta do'kon",
@@ -344,7 +345,8 @@
       "qr": "QR nuqtalar",
       "screens": "Ekranlar",
       "analytics": "Analitika",
-      "audit": "Audit jurnali"
+      "audit": "Audit jurnali",
+      "payments": "To'lovlar"
     },
     "quick": {
       "product": "Tovar",
@@ -558,7 +560,8 @@
       "canManagePayments": "To'lovlarni boshqarish",
       "canExportCustomers": "Mijozlar ro'yxatini yuklab olish",
       "pickupEnabled": "Olib ketish (pickup)",
-      "deliveryEnabled": "Yetkazib berish"
+      "deliveryEnabled": "Yetkazib berish",
+      "paymentsEnabled": "Onlayn to'lov yoqilgan (buyurtmalar)"
     },
     "reviewHint": "O'chirilsa, do'kon tovarlari darhol saytga chiqadi",
     "save": "Ruxsatlarni saqlash",
@@ -1389,5 +1392,133 @@
       "other": "noma'lum"
     },
     "chainBusy": "Zanjir yaqinda tekshirildi. Bir daqiqadan keyin qayta urinib ko'ring."
+  },
+  "payments": {
+    "title": "To'lovlar",
+    "intro": "Do'koningiz o'z merchant hisobi bilan ulanadi: pul to'g'ridan-to'g'ri do'kon hisobiga tushadi, markaz uni ushlamaydi. Kalitlar shifrlangan holda saqlanadi va hech qachon qayta ko'rsatilmaydi.",
+    "switchedOff": "Markaz bu do'kon uchun to'lov sozlamalarini hali yoqmagan. Markaz ma'muriyatiga murojaat qiling.",
+    "liveOn": "Onlayn to'lov yoqilgan: xaridorlar buyurtmani to'lay oladi.",
+    "liveOff": "Onlayn to'lov hali yoqilmagan (markaz qarori). Kalitlarni hozir ulab, sinov to'lovi bilan tekshirib qo'yishingiz mumkin.",
+    "need2fa": "Kalitlarni qo'shish, yoqish va bekor qilish uchun ikki bosqichli himoya (2FA) kerak.",
+    "to2fa": "2FA ni yoqish →",
+    "return": {
+      "paid": "Sinov to'lovi muvaffaqiyatli: {sum} so'm. Endi kalitni faollashtiring.",
+      "pending": "To'lov hali tasdiqlanmadi. Bir daqiqadan keyin sahifani yangilang.",
+      "failed": "To'lov amalga oshmadi. Kalit va webhook manzilini tekshirib, qayta urinib ko'ring."
+    },
+    "provider": {
+      "payme": "Payme",
+      "click": "Click",
+      "atmos": "ATMOS (Visa, Mastercard)"
+    },
+    "card": {
+      "uzcard": "Uzcard",
+      "humo": "Humo",
+      "visa": "Visa",
+      "mastercard": "Mastercard"
+    },
+    "notConnected": "Ulanmagan",
+    "status": {
+      "pending": "Sinovda",
+      "active": "Faol",
+      "retired": "Almashtirilgan",
+      "revoked": "Bekor qilingan"
+    },
+    "pstatus": {
+      "created": "Yaratilgan",
+      "pending": "Kutilmoqda",
+      "paid": "To'langan",
+      "cancelled": "Bekor",
+      "refunded": "Qaytarilgan"
+    },
+    "purpose": {
+      "test": "sinov",
+      "order": "buyurtma"
+    },
+    "step": {
+      "key": "Kalitni kiriting",
+      "hook": "Webhook manzilini provayder kabinetiga qo'ying",
+      "test": "1 000 so'mlik sinov to'lovi",
+      "activate": "Kalitni faollashtiring"
+    },
+    "hookUrl": "Webhook manzili (provayder kabinetiga nusxa oling)",
+    "copy": "Nusxa",
+    "copied": "Olindi ✓",
+    "tested": "Sinov o'tdi: {at}",
+    "notTestedHint": "Faollashtirishdan oldin sinov to'lovi o'tishi kerak (o'z kartangiz bilan 1 000 so'm).",
+    "testPay": "Sinov to'lovi (1 000 so'm)",
+    "opening": "Ochilmoqda…",
+    "activate": "Faollashtirish",
+    "activated": "Kalit faollashtirildi",
+    "revoke": "Kalitni bekor qilish",
+    "revokeNow": "Darhol bekor qilish",
+    "revoked": "Kalit bekor qilindi",
+    "revokeHint": "Kalit sizib chiqqan yoki shubha bo'lsa: shu zahoti ishlashdan to'xtaydi. Keyin provayder kabinetida kalitni yangilang va yangisini shu yerga kiriting.",
+    "newKey": "Yangi kalit (yoki yangi versiya)",
+    "newKeyHint": "Provayder kabinetidagi ma'lumotlarni kiriting. Yangi versiya avval \"sinovda\" bo'ladi; faollashtirilgach, eskisi 72 soat davomida faqat eski to'lovlarni tekshiradi.",
+    "add": "Kalitni saqlash",
+    "added": "Kalit saqlandi. Endi sinov to'lovini o'tkazing.",
+    "saving": "Saqlanmoqda…",
+    "payments": "So'nggi to'lovlar",
+    "noPayments": "Hali to'lov yo'q.",
+    "history": "Kalitlar tarixi",
+    "noHistory": "Hali hodisa yo'q.",
+    "event": {
+      "created": "qo'shildi",
+      "tested": "sinov o'tdi",
+      "activated": "faollashtirildi",
+      "retired": "almashtirildi",
+      "revoked": "bekor qilindi",
+      "grace_expired": "muddati tugadi"
+    },
+    "field": {
+      "provider": "To'lov tizimi",
+      "code": "2FA kodi",
+      "codeHint": "Ilovadagi 6 xonali kod",
+      "paymeMerchant": "Kassa ID (merchant)",
+      "paymeMerchantHint": "24 belgi, Payme Business kabinetida",
+      "paymeKey": "Kassa kaliti",
+      "secretHint": "Saqlangandan keyin ko'rsatilmaydi",
+      "clickService": "Service ID",
+      "clickMerchant": "Merchant ID",
+      "clickMerchantUser": "Merchant user ID",
+      "clickSecret": "Secret key",
+      "clickVisa": "Shartnomamda Visa/Mastercard ham bor",
+      "atmosStore": "Store ID",
+      "atmosKey": "Consumer key",
+      "atmosSecret": "Consumer secret",
+      "reason": "Sabab"
+    },
+    "errors": {
+      "invalid": "Qiymat noto'g'ri",
+      "forbidden": "Ruxsat yo'q",
+      "unauthorized": "Qayta kiring",
+      "twoFactorRequired": "Avval 2FA ni yoqing",
+      "badCode": "Kod noto'g'ri yoki eskirgan",
+      "tooManyAttempts": "Juda ko'p urinish. Bir daqiqadan keyin qayta urinib ko'ring",
+      "notFound": "Kalit topilmadi",
+      "notPending": "Faqat sinovdagi kalit faollashtiriladi",
+      "notTested": "Avval sinov to'lovini o'tkazing",
+      "reasonRequired": "Sababni yozing (kamida 3 belgi)",
+      "alreadyRevoked": "Kalit allaqachon bekor qilingan",
+      "noKey": "Avval bu tizim uchun kalit qo'shing",
+      "providerDown": "To'lov tizimi javob bermadi. Keyinroq urinib ko'ring"
+    },
+    "adminTitle": "Do'konlar to'lov kalitlari",
+    "adminIntro": "Har do'konning ulangan to'lov tizimlari (faqat metadata — kalitning o'zi hech kimga ko'rinmaydi). Shubha bo'lsa kalitni shu yerdan bekor qiling. Onlayn to'lovni do'kon ruxsatlarida \"Onlayn to'lov yoqilgan\" bilan yoqing.",
+    "adminEmpty": "Hali birorta do'kon kalit ulamagan.",
+    "col": {
+      "store": "Do'kon",
+      "provider": "Tizim",
+      "key": "Kalit",
+      "status": "Holati",
+      "live": "Onlayn to'lov",
+      "since": "Sana"
+    },
+    "live": {
+      "on": "yoqilgan",
+      "off": "o'chiq"
+    },
+    "sum": "so'm"
   }
 }

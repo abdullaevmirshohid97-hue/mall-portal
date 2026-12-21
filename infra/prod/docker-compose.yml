@@ -96,6 +96,19 @@ services:
       db:
         condition: service_healthy
 
+  # Payment reconciliation (Stage 8): the host's cron starts it every 5 minutes
+  # (docs/DEPLOY.md). Runtime role only (web.env, no tools.env); it needs the
+  # internet (edge) to ask ATMOS, and the database (data).
+  payments:
+    image: poytaxt-web-tools:${TAG}
+    profiles: [tools]
+    env_file: [web.env]
+    networks: [edge, data]
+    command: ["npm", "run", "payments:reconcile"]
+    depends_on:
+      db:
+        condition: service_healthy
+
   # Encrypted nightly backups of the database and the media files (S17, S25).
   backup:
     image: poytaxt-backup:${TAG}

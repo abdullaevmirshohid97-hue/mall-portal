@@ -44,7 +44,7 @@ const ALLOWED_PATHS = new Set([
  * A separate signing/encryption key per area, derived from one env secret.
  * A cabinet session cookie therefore has an invalid signature on admin.
  */
-function areaSecret(secret: string, area: StaffArea): string {
+export function areaSecret(secret: string, area: StaffArea): string {
   return createHmac("sha256", secret).update(`poytaxt-auth:${area}`).digest("base64url");
 }
 

@@ -20,6 +20,7 @@ export type NavKey =
   | "promotions"
   | "promoCodes"
   | "orders"
+  | "payments"
   | "staff"
   | "stores"
   | "categories"
@@ -52,7 +53,14 @@ function navFor(area: StaffArea, locale: Locale): NavGroup[] {
           { key: "orders", icon: "cart" },
         ],
       },
-      { title: "team", items: [{ key: "staff", icon: "people" }, { key: "security", href: `${p}/security`, icon: "shield" }] },
+      {
+        title: "team",
+        items: [
+          { key: "payments", href: `${p}/payments`, icon: "card" },
+          { key: "staff", icon: "people" },
+          { key: "security", href: `${p}/security`, icon: "shield" },
+        ],
+      },
     ];
   }
   return [
@@ -74,6 +82,7 @@ function navFor(area: StaffArea, locale: Locale): NavGroup[] {
       items: [
         { key: "screens", href: `${p}/screens`, icon: "screen" },
         { key: "analytics", href: `${p}/analytics`, icon: "chart" },
+        { key: "payments", href: `${p}/payments`, icon: "card" },
         { key: "staff", href: `${p}/staff`, icon: "people" },
         { key: "audit", href: `${p}/audit`, icon: "history" },
         { key: "security", href: `${p}/security`, icon: "shield" },

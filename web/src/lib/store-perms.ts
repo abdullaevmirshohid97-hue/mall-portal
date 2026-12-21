@@ -15,6 +15,7 @@ export const PERM_FLAGS = [
   "canViewSales",
   "canViewAnalytics",
   "canManagePayments",
+  "paymentsEnabled",
   "canExportCustomers",
   "pickupEnabled",
   "deliveryEnabled",
@@ -33,6 +34,7 @@ export const DEFAULT_STORE_PERMS: StorePerms = {
   canViewSales: false,
   canViewAnalytics: false,
   canManagePayments: false,
+  paymentsEnabled: false,
   canExportCustomers: false,
   pickupEnabled: true,
   deliveryEnabled: false,
@@ -55,7 +57,7 @@ export function infoEditable(p: StorePerms): boolean {
 }
 
 /** Cabinet menu sections a permission can hide. Sections not listed are always shown. */
-export type GatedSection = "sales" | "stock" | "promotions" | "promoCodes" | "orders";
+export type GatedSection = "sales" | "stock" | "promotions" | "promoCodes" | "orders" | "payments";
 
 /** Which gated cabinet sections this store may see (F29: "ruxsat berilgan bo'limlar"). */
 export function visibleSections(p: StorePerms): Set<GatedSection> {
@@ -65,6 +67,7 @@ export function visibleSections(p: StorePerms): Set<GatedSection> {
   if (p.canPromote) out.add("promotions");
   if (p.canPromoCode) out.add("promoCodes");
   if (p.pickupEnabled || p.deliveryEnabled) out.add("orders");
+  if (p.canManagePayments) out.add("payments");
   return out;
 }
 
