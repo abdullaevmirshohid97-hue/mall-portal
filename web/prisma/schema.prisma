@@ -282,6 +282,8 @@ model Store {
   saleItems          SaleItem[]
   fiscalReceipts     FiscalReceipt[]
   returnPolicy       ReturnPolicy?
+  roles              StoreRole[]
+  staffMembers       StoreStaff[]
   returns            Return[]
   returnItems        ReturnItem[]
   reviews            Review[]
@@ -1241,9 +1243,16 @@ model Sale {
   totalUzs      Int      @map("total_uzs")
   promoCodeId   String?  @map("promo_code_id") @db.Uuid
   idemKey       String?  @map("idem_key")
+  /// Till seller (Stage 13); online sales have none.
+  staffId       String?  @map("staff_id") @db.Uuid
+  /// The seller's KPI percent and amount, fixed when the sale is made.
+  kpiPercent    Decimal? @map("kpi_percent") @db.Decimal(5, 2)
+  kpiUzs        Int?     @map("kpi_uzs")
   createdAt     DateTime @default(now()) @map("created_at")
 
-  store     Store      @relation(fields: [storeId], references: [id], onDelete: Restrict)
+  store     Store       @relation(fields: [storeId], references: [id], onDelete: Restrict)
+  staff     StoreStaff? @relation(fields: [staffId], references: [id], onDelete: Restrict)
+  returns   Return[]
   order     Order?     @relation(fields: [orderId], references: [id], onDelete: Restrict)
   customer  Customer?  @relation(fields: [customerId], references: [id], onDelete: SetNull)
   seller    User?      @relation(fields: [sellerId], references: [id], onDelete: SetNull)
@@ -1252,6 +1261,7 @@ model Sale {
 
   @@index([storeId, createdAt])
   @@index([customerId])
+  @@index([staffId, createdAt])
   @@map("sales")
 }
 
@@ -1271,6 +1281,7 @@ model SaleItem {
   store   Store          @relation(fields: [storeId], references: [id], onDelete: Restrict)
   product Product        @relation(fields: [productId], references: [id], onDelete: Restrict)
   variant ProductVariant @relation(fields: [variantId], references: [id], onDelete: Restrict)
+  returns ReturnItem[]
 
   @@index([saleId])
   @@index([storeId])
@@ -1326,15 +1337,20 @@ model ReturnPolicy {
 model Return {
   id           String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
   storeId      String    @map("store_id") @db.Uuid
-  orderId      String    @map("order_id") @db.Uuid
-  customerId   String    @map("customer_id") @db.Uuid
+  /// Online returns: the order and its customer. Till returns: null (staffId set).
+  orderId      String?   @map("order_id") @db.Uuid
+  customerId   String?   @map("customer_id") @db.Uuid
+  /// The sale being returned (online or till), Stage 13.
+  saleId       String    @map("sale_id") @db.Uuid
+  /// Till returns: who took the goods back.
+  staffId      String?   @map("staff_id") @db.Uuid
   status       String    @default("requested")
   /// disliked | size | defect | other
   reason       String
   description  String
   photoId      String?   @map("photo_id") @db.Uuid
   refundUzs    Int       @map("refund_uzs")
-  /// cash | provider (set when accepted)
+  /// cash | provider | terminal (set when accepted)
   refundMethod String?   @map("refund_method")
   restock      Boolean?
   decisionNote String?   @map("decision_note")
@@ -1346,12 +1362,15 @@ model Return {
   updatedAt    DateTime  @default(now()) @map("updated_at")
 
   store    Store        @relation(fields: [storeId], references: [id], onDelete: Restrict)
-  order    Order        @relation(fields: [orderId], references: [id], onDelete: Restrict)
-  customer Customer     @relation(fields: [customerId], references: [id], onDelete: Restrict)
+  order    Order?       @relation(fields: [orderId], references: [id], onDelete: Restrict)
+  customer Customer?    @relation(fields: [customerId], references: [id], onDelete: Restrict)
+  sale     Sale         @relation(fields: [saleId], references: [id], onDelete: Restrict)
+  staff    StoreStaff?  @relation(fields: [staffId], references: [id], onDelete: Restrict)
   items    ReturnItem[]
 
   @@index([storeId, status, createdAt])
   @@index([orderId])
+  @@index([saleId])
   @@index([customerId, createdAt])
   @@map("returns")
 }
@@ -1360,16 +1379,20 @@ model ReturnItem {
   id          String @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
   returnId    String @map("return_id") @db.Uuid
   storeId     String @map("store_id") @db.Uuid
-  orderItemId String @map("order_item_id") @db.Uuid
+  orderItemId String? @map("order_item_id") @db.Uuid
+  saleItemId  String  @map("sale_item_id") @db.Uuid
   qty         Int
-  amountUzs   Int    @map("amount_uzs")
+  amountUzs   Int     @map("amount_uzs")
 
-  ret       Return    @relation(fields: [returnId], references: [id], onDelete: Restrict)
-  store     Store     @relation(fields: [storeId], references: [id], onDelete: Restrict)
-  orderItem OrderItem @relation(fields: [orderItemId], references: [id], onDelete: Restrict)
+  ret       Return     @relation(fields: [returnId], references: [id], onDelete: Restrict)
+  store     Store      @relation(fields: [storeId], references: [id], onDelete: Restrict)
+  orderItem OrderItem? @relation(fields: [orderItemId], references: [id], onDelete: Restrict)
+  saleItem  SaleItem   @relation(fields: [saleItemId], references: [id], onDelete: Restrict)
 
   @@unique([returnId, orderItemId], map: "return_items_return_line")
+  @@unique([returnId, saleItemId], map: "return_items_return_sale_line")
   @@index([orderItemId])
+  @@index([saleItemId])
   @@map("return_items")
 }
 
@@ -1401,4 +1424,62 @@ model Review {
   @@index([storeId, status, createdAt])
   @@index([status, createdAt])
   @@map("reviews")
+}
+
+/// A store's role for its own staff (Stage 13; F44). key: seller | cashier |
+/// stockkeeper | manager for the built-in ones, null for the owner's own roles.
+model StoreRole {
+  id               String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  storeId          String   @map("store_id") @db.Uuid
+  key              String?
+  name             String
+  canSell          Boolean  @default(false) @map("can_sell")
+  canDiscount      Boolean  @default(false) @map("can_discount")
+  discountLimitPct Int      @default(0) @map("discount_limit_pct") @db.SmallInt
+  canChangePrice   Boolean  @default(false) @map("can_change_price")
+  canSeeCost       Boolean  @default(false) @map("can_see_cost")
+  canReceive       Boolean  @default(false) @map("can_receive")
+  canCount         Boolean  @default(false) @map("can_count")
+  canReturn        Boolean  @default(false) @map("can_return")
+  canViewReports   Boolean  @default(false) @map("can_view_reports")
+  canManagePayroll Boolean  @default(false) @map("can_manage_payroll")
+  archived         Boolean  @default(false)
+  createdAt        DateTime @default(now()) @map("created_at")
+  updatedAt        DateTime @default(now()) @map("updated_at")
+
+  store Store        @relation(fields: [storeId], references: [id], onDelete: Cascade)
+  staff StoreStaff[]
+
+  @@unique([storeId, name], map: "store_roles_store_name")
+  @@map("store_roles")
+}
+
+/// A person working in a store (Stage 13; F41, F42, F44): the till asks for their PIN.
+/// pay_type: fixed | kpi | both. Only the store sees this table (salaries).
+model StoreStaff {
+  id            String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  storeId       String    @map("store_id") @db.Uuid
+  roleId        String    @map("role_id") @db.Uuid
+  name          String
+  phone         String?
+  /// scrypt$<salt>$<hash>; the PIN itself is never stored.
+  pinHash       String    @map("pin_hash")
+  pinFailed     Int       @default(0) @map("pin_failed") @db.SmallInt
+  lockedUntil   DateTime? @map("locked_until")
+  active        Boolean   @default(true)
+  payType       String    @default("fixed") @map("pay_type")
+  baseSalaryUzs Int       @default(0) @map("base_salary_uzs")
+  kpiPercent    Decimal   @default(0) @map("kpi_percent") @db.Decimal(5, 2)
+  planUzs       BigInt?   @map("plan_uzs")
+  bonusUzs      Int       @default(0) @map("bonus_uzs")
+  createdAt     DateTime  @default(now()) @map("created_at")
+  updatedAt     DateTime  @default(now()) @map("updated_at")
+
+  store   Store     @relation(fields: [storeId], references: [id], onDelete: Cascade)
+  role    StoreRole @relation(fields: [roleId], references: [id], onDelete: Restrict)
+  sales   Sale[]
+  returns Return[]
+
+  @@index([storeId])
+  @@map("store_staff")
 }

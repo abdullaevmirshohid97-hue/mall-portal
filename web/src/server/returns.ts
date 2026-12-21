@@ -118,6 +118,39 @@ export async function saveMallPolicy(staff: { userId: string; isSuperadmin: bool
   });
 }
 
+// ------------------------------------------------------------------ amounts
+
+type SaleLine = { id: string; qty: number; lineUzs: number; variantId: string };
+export type PlannedLine = { saleItemId: string; orderItemId: string | null; qty: number; amountUzs: number };
+
+/**
+ * Money back for the wanted pieces of a sale, from what was paid (the sale's
+ * discount spread over its lines) minus what live returns already took.
+ * Shared by online returns and the till (Stage 13); the database checks it again.
+ */
+export async function planReturnLines(
+  tx: Tx,
+  sale: { id: string; discountUzs: number; items: SaleLine[] },
+  wants: { saleItemId: string; orderItemId?: string | null; qty: number }[],
+): Promise<{ ok: true; lines: PlannedLine[]; refundUzs: number } | { ok: false; errors: FieldErrors }> {
+  const items = [...sale.items].sort((a, b) => (a.id < b.id ? -1 : 1));
+  const paid = paidPerLine(items, sale.discountUzs);
+  const before = await tx.returnItem.groupBy({ by: ["saleItemId"], where: { ret: { saleId: sale.id, status: LIVE } }, _sum: { qty: true } });
+  const done = new Map(before.map((b) => [b.saleItemId, b._sum.qty ?? 0]));
+  const lines: PlannedLine[] = [];
+  for (const want of wants) {
+    const idx = items.findIndex((i) => i.id === want.saleItemId);
+    if (idx < 0 || lines.some((l) => l.saleItemId === want.saleItemId)) return { ok: false, errors: { lines: "invalid" } };
+    const item = items[idx]!;
+    const already = done.get(item.id) ?? 0;
+    if (already + want.qty > item.qty) return { ok: false, errors: { lines: "tooManyPieces" } };
+    lines.push({ saleItemId: item.id, orderItemId: want.orderItemId ?? null, qty: want.qty, amountUzs: refundForLine(paid[idx]!, item.qty, already, want.qty) });
+  }
+  const refundUzs = lines.reduce((s, l) => s + l.amountUzs, 0);
+  if (refundUzs <= 0) return { ok: false, errors: { lines: "invalid" } };
+  return { ok: true, lines, refundUzs };
+}
+
 // ------------------------------------------------------------------ the customer
 
 export type AfterSaleLine = { itemId: string; title: unknown; variantLabel: string | null; qty: number; returnable: number };
@@ -126,7 +159,7 @@ export type AfterSale = {
   open: boolean;
   days: number;
   lines: AfterSaleLine[];
-  returns: { id: string; status: string; reason: string; refundUzs: number; refundMethod: string | null; decisionNote: string | null; createdAt: Date; hasPhoto: boolean; items: { orderItemId: string; qty: number }[] }[];
+  returns: { id: string; status: string; reason: string; refundUzs: number; refundMethod: string | null; decisionNote: string | null; createdAt: Date; hasPhoto: boolean; items: { orderItemId: string | null; qty: number }[] }[];
   review: { rating: number; body: string | null; status: string; reply: string | null } | null;
 };
 
@@ -146,7 +179,7 @@ export async function customerAfterSale(c: SiteCustomer, number: string, now = n
       orderBy: { createdAt: "desc" },
     });
     const back = new Map<string, number>();
-    for (const r of returns) if (r.status !== "rejected" && r.status !== "withdrawn") for (const i of r.items) back.set(i.orderItemId, (back.get(i.orderItemId) ?? 0) + i.qty);
+    for (const r of returns) if (r.status !== "rejected" && r.status !== "withdrawn") for (const i of r.items) if (i.orderItemId) back.set(i.orderItemId, (back.get(i.orderItemId) ?? 0) + i.qty);
     const review = await tx.review.findUnique({ where: { orderId: o.id }, select: { rating: true, body: true, status: true, reply: true } });
     const deadline = returnDeadline(o.pickedUpAt, policy.days);
     return {
@@ -175,7 +208,7 @@ export async function requestReturn(c: SiteCustomer, raw: { number: unknown; rea
     const r = await withDbContext(asCustomer(c), async (tx) => {
       const o = await tx.order.findFirst({
         where: { number: req.number, customerId: c.id },
-        select: { id: true, storeId: true, status: true, pickedUpAt: true, discountUzs: true, items: { select: { id: true, qty: true, lineUzs: true }, orderBy: { id: "asc" } } },
+        select: { id: true, storeId: true, status: true, pickedUpAt: true, items: { select: { id: true, variantId: true } } },
       });
       if (!o) return fail({ _form: "notFound" });
       if (o.status !== "picked_up" || !o.pickedUpAt) return fail({ _form: "notCollected" });
@@ -184,26 +217,25 @@ export async function requestReturn(c: SiteCustomer, raw: { number: unknown; rea
       const open = await tx.return.count({ where: { orderId: o.id, status: "requested" } });
       if (open > 0) return fail({ _form: "alreadyRequested" });
 
-      const paid = paidPerLine(o.items, o.discountUzs);
-      const before = await tx.returnItem.groupBy({ by: ["orderItemId"], where: { ret: { orderId: o.id, status: LIVE } }, _sum: { qty: true } });
-      const done = new Map(before.map((b) => [b.orderItemId, b._sum.qty ?? 0]));
-      const lines: { orderItemId: string; qty: number; amountUzs: number }[] = [];
+      // The handed-over order's sale (Stage 13: returns point at the sale).
+      const sale = await tx.sale.findUnique({ where: { orderId: o.id }, select: { id: true, discountUzs: true, items: { select: { id: true, qty: true, lineUzs: true, variantId: true } } } });
+      if (!sale) return fail({ _form: "notCollected" });
+      const wants: { saleItemId: string; orderItemId: string; qty: number }[] = [];
       for (const want of req.lines) {
-        const idx = o.items.findIndex((i) => i.id === want.itemId);
-        if (idx < 0) return fail({ lines: "invalid" });
-        const item = o.items[idx]!;
-        const already = done.get(item.id) ?? 0;
-        if (already + want.qty > item.qty) return fail({ lines: "tooManyPieces" });
-        lines.push({ orderItemId: item.id, qty: want.qty, amountUzs: refundForLine(paid[idx]!, item.qty, already, want.qty) });
+        const oi = o.items.find((i) => i.id === want.itemId);
+        const si = oi && sale.items.find((i) => i.variantId === oi.variantId);
+        if (!oi || !si) return fail({ lines: "invalid" });
+        wants.push({ saleItemId: si.id, orderItemId: oi.id, qty: want.qty });
       }
-      const refundUzs = lines.reduce((s, l) => s + l.amountUzs, 0);
-      if (refundUzs <= 0) return fail({ lines: "invalid" });
+      const plan = await planReturnLines(tx, sale, wants);
+      if (!plan.ok) return fail(plan.errors);
+      const refundUzs = plan.refundUzs;
 
       const ret = await tx.return.create({
-        data: { storeId: o.storeId, orderId: o.id, customerId: c.id, reason: req.reason, description: req.description, photoId, refundUzs },
+        data: { storeId: o.storeId, orderId: o.id, customerId: c.id, saleId: sale.id, reason: req.reason, description: req.description, photoId, refundUzs },
         select: { id: true },
       });
-      await tx.returnItem.createMany({ data: lines.map((l) => ({ ...l, returnId: ret.id, storeId: o.storeId })) });
+      await tx.returnItem.createMany({ data: plan.lines.map((l) => ({ ...l, returnId: ret.id, storeId: o.storeId })) });
       await audit(tx, { id: c.id, kind: "customer" }, o.storeId, "return.request", "return", ret.id, { order: req.number, refundUzs, reason: req.reason });
       return { ok: true, id: ret.id } as ReturnResult;
     });
@@ -268,11 +300,21 @@ const storeReturnSelect = {
   createdAt: true,
   decidedAt: true,
   refundedAt: true,
-  order: { select: { number: true, contactName: true, contactPhone: true, payMode: true, provider: true, totalUzs: true, pickedUpAt: true } },
-  items: { select: { qty: true, amountUzs: true, orderItem: { select: { title: true, variantLabel: true } } } },
+  orderId: true,
+  saleId: true,
+  staffId: true,
+  // Only ONE relation per query inside a transaction (Prisma would run several
+  // in parallel on one connection; pg warns, pg@9 refuses). The rest is read below.
+  items: { select: { qty: true, amountUzs: true, saleItem: { select: { title: true, variantLabel: true } } } },
 } satisfies Prisma.ReturnSelect;
 
-export type StoreReturn = Prisma.ReturnGetPayload<{ select: typeof storeReturnSelect }> & { providerOk: boolean };
+type OrderBrief = { number: string; contactName: string; contactPhone: string; payMode: string; provider: string | null; totalUzs: number; pickedUpAt: Date | null };
+export type StoreReturn = Prisma.ReturnGetPayload<{ select: typeof storeReturnSelect }> & {
+  order: OrderBrief | null;
+  sale: { seq: bigint; paymentMethod: string };
+  staff: { name: string } | null;
+  providerOk: boolean;
+};
 
 export async function listStoreReturns(a: OrderActor, filter: StoreReturnFilter = "open"): Promise<StoreReturn[]> {
   return withDbContext(asStore(a), async (tx) => {
@@ -282,8 +324,22 @@ export async function listStoreReturns(a: OrderActor, filter: StoreReturnFilter 
       orderBy: filter === "open" ? { createdAt: "asc" } : { updatedAt: "desc" },
       take: 200,
     });
+    const orderIds = rows.flatMap((r) => (r.orderId ? [r.orderId] : []));
+    const orders = await tx.order.findMany({ where: { id: { in: orderIds } }, select: { id: true, number: true, contactName: true, contactPhone: true, payMode: true, provider: true, totalUzs: true, pickedUpAt: true } });
+    const sales = await tx.sale.findMany({ where: { id: { in: rows.map((r) => r.saleId) } }, select: { id: true, seq: true, paymentMethod: true } });
+    const staff = await tx.storeStaff.findMany({ where: { id: { in: rows.flatMap((r) => (r.staffId ? [r.staffId] : [])) } }, select: { id: true, name: true } });
     const out: StoreReturn[] = [];
-    for (const r of rows) out.push({ ...r, providerOk: r.status === "requested" ? await providerRefundOk(tx, r.id) : false });
+    for (const r of rows) {
+      const o = orders.find((x) => x.id === r.orderId) ?? null;
+      const sale = sales.find((x) => x.id === r.saleId)!;
+      out.push({
+        ...r,
+        order: o,
+        sale: { seq: sale.seq, paymentMethod: sale.paymentMethod },
+        staff: staff.find((x) => x.id === r.staffId) ?? null,
+        providerOk: r.status === "requested" ? await providerRefundOk(tx, r.id) : false,
+      });
+    }
     return out;
   });
 }
@@ -300,7 +356,7 @@ export async function storeReturnsWaiting(a: OrderActor): Promise<number> {
  */
 async function providerRefundOk(tx: Tx, returnId: string): Promise<boolean> {
   const r = await tx.return.findUnique({ where: { id: returnId }, select: { orderId: true, refundUzs: true, order: { select: { payMode: true, provider: true, sale: { select: { totalUzs: true } } } } } });
-  if (!r || r.order.payMode !== "online" || (r.order.provider !== "payme" && r.order.provider !== "click")) return false;
+  if (!r?.order || r.order.payMode !== "online" || (r.order.provider !== "payme" && r.order.provider !== "click")) return false;
   if (r.refundUzs !== r.order.sale?.totalUzs) return false;
   const others = await tx.return.count({ where: { orderId: r.orderId, id: { not: returnId }, status: LIVE } });
   if (others > 0) return false;
@@ -324,8 +380,9 @@ export async function approveReturn(a: OrderActor, id: unknown, rawMethod: unkno
   let provider: string | null = null;
   try {
     const r = await withDbContext(asStore(a), async (tx) => {
-      const ret = await tx.return.findFirst({ where: { id, storeId: a.storeId }, select: { id: true, status: true, orderId: true, refundUzs: true, order: { select: { number: true, provider: true } }, items: { select: { qty: true, orderItem: { select: { variantId: true, product: { select: { trackStock: true } } } } } } } });
-      if (!ret) return fail({ _form: "notFound" });
+      const ret = await tx.return.findFirst({ where: { id, storeId: a.storeId }, select: { id: true, status: true, orderId: true, refundUzs: true, order: { select: { number: true, provider: true } }, items: { select: { qty: true, saleItem: { select: { variantId: true, product: { select: { trackStock: true } } } } } } } });
+      // Till returns are settled at the till (Stage 13), not here.
+      if (!ret?.order) return fail({ _form: "notFound" });
       if (ret.status !== "requested") return fail({ _form: "notPending" });
       if (method === "provider" && !(await providerRefundOk(tx, ret.id))) return fail({ method: "providerNotPossible" });
       const now = new Date();
@@ -336,8 +393,8 @@ export async function approveReturn(a: OrderActor, id: unknown, rawMethod: unkno
       if (moved.count === 0) return fail({ _form: "notPending" });
       if (restock) {
         for (const line of ret.items) {
-          if (!line.orderItem.product.trackStock) continue;
-          await moveStock(tx, { storeId: a.storeId, variantId: line.orderItem.variantId, kind: "return", qty: line.qty, refType: "return", refId: ret.id, actorId: a.userId });
+          if (!line.saleItem.product.trackStock) continue;
+          await moveStock(tx, { storeId: a.storeId, variantId: line.saleItem.variantId, kind: "return", qty: line.qty, refType: "return", refId: ret.id, actorId: a.userId });
         }
       }
       await audit(tx, { id: a.userId, kind: "staff" }, a.storeId, "return.approve", "return", ret.id, { order: ret.order.number, method, restock, refundUzs: ret.refundUzs });
@@ -374,7 +431,7 @@ export async function rejectReturn(a: OrderActor, id: unknown, rawNote: unknown)
 export async function clickRefund(a: OrderActor, id: string, fetcher: Fetcher = fetch): Promise<ReturnResult> {
   const found = await withDbContext(asStore(a), async (tx) => {
     const ret = await tx.return.findFirst({ where: { id, storeId: a.storeId, status: "approved", refundMethod: "provider" }, select: { orderId: true, order: { select: { provider: true } } } });
-    if (!ret || ret.order.provider !== "click") return null;
+    if (!ret?.orderId || ret.order?.provider !== "click") return null;
     const pay = await tx.payment.findFirst({ where: { orderId: ret.orderId, status: "paid", provider: "click" }, select: { id: true, credential: true, transactions: { where: { state: 2 }, select: { providerTxnId: true }, take: 1 } } });
     return pay?.transactions[0] ? { paymentId: pay.id, cred: pay.credential, clickPaymentId: pay.transactions[0].providerTxnId } : null;
   });
@@ -466,15 +523,24 @@ export async function moderateReview(a: MallActor, id: unknown, action: unknown,
   });
 }
 
-/** Mall overview: the latest returns of every store. */
+/** Mall overview: the latest returns of every store (relations read one after the other). */
 export async function mallReturns(userId: string) {
-  return withDbContext(asMall(userId), (tx) =>
-    tx.return.findMany({
-      select: { id: true, status: true, reason: true, refundUzs: true, refundMethod: true, createdAt: true, store: { select: { name: true } }, order: { select: { number: true } } },
+  return withDbContext(asMall(userId), async (tx) => {
+    const rows = await tx.return.findMany({
+      select: { id: true, status: true, reason: true, refundUzs: true, refundMethod: true, createdAt: true, storeId: true, orderId: true, saleId: true },
       orderBy: { createdAt: "desc" },
       take: 100,
-    }),
-  );
+    });
+    const stores = await tx.store.findMany({ where: { id: { in: [...new Set(rows.map((r) => r.storeId))] } }, select: { id: true, name: true } });
+    const orders = await tx.order.findMany({ where: { id: { in: rows.flatMap((r) => (r.orderId ? [r.orderId] : [])) } }, select: { id: true, number: true } });
+    const sales = await tx.sale.findMany({ where: { id: { in: rows.map((r) => r.saleId) } }, select: { id: true, seq: true } });
+    return rows.map((r) => ({
+      ...r,
+      store: { name: stores.find((x) => x.id === r.storeId)?.name ?? {} },
+      order: orders.find((x) => x.id === r.orderId) ?? null,
+      sale: { seq: sales.find((x) => x.id === r.saleId)?.seq ?? BigInt(0) },
+    }));
+  });
 }
 
 // ------------------------------------------------------------------ the public store page

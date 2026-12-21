@@ -170,10 +170,10 @@ describe("cash returns", () => {
     expect(await customerAfterSale(bob, number)).toBeNull();
     expect(await ask(bob, number, { [item]: 1 })).toEqual({ ok: false, errors: { _form: "notFound" } });
     // Bob cannot write a row for Alice's order straight into the table either.
-    const o = await owner.query("SELECT id FROM orders WHERE number = $1", [number]);
+    const o = await owner.query("SELECT o.id, s.id AS sale_id FROM orders o JOIN sales s ON s.order_id = o.id WHERE o.number = $1", [number]);
     await expect(
       withDbContext({ userId: null, storeIds: [], isMallStaff: false, customerId: bob.id }, (tx) =>
-        tx.return.create({ data: { storeId: A, orderId: o.rows[0].id, customerId: bob.id, reason: "other", description: "begona buyurtma", refundUzs: 1000 } }),
+        tx.return.create({ data: { storeId: A, orderId: o.rows[0].id, customerId: bob.id, saleId: o.rows[0].sale_id, reason: "other", description: "begona buyurtma", refundUzs: 1000 } }),
       ),
     ).rejects.toThrow();
   });
@@ -197,10 +197,11 @@ describe("cash returns", () => {
 
   it("the database refuses more money back than was paid", async () => {
     const oid = await orderId(number);
+    const sale = (await owner.query("SELECT s.id, si.id AS line FROM sales s JOIN sale_items si ON si.sale_id = s.id WHERE s.order_id = $1", [oid])).rows[0];
     await expect(
       withDbContext({ userId: null, storeIds: [], isMallStaff: false, customerId: alice.id }, async (tx) => {
-        const ret = await tx.return.create({ data: { storeId: A, orderId: oid, customerId: alice.id, reason: "other", description: "ortiqcha pul so'rash", refundUzs: 200000 } });
-        await tx.returnItem.create({ data: { returnId: ret.id, storeId: A, orderItemId: item, qty: 1, amountUzs: 200000 } });
+        const ret = await tx.return.create({ data: { storeId: A, orderId: oid, customerId: alice.id, saleId: sale.id, reason: "other", description: "ortiqcha pul so'rash", refundUzs: 200000 } });
+        await tx.returnItem.create({ data: { returnId: ret.id, storeId: A, orderItemId: item, saleItemId: sale.line, qty: 1, amountUzs: 200000 } });
       }),
     ).rejects.toThrow(/more|line|returned/);
     expect(Number((await owner.query("SELECT coalesce(sum(refund_uzs),0) AS s FROM returns WHERE order_id = $1 AND status NOT IN ('rejected','withdrawn')", [oid])).rows[0].s)).toBe(200000);

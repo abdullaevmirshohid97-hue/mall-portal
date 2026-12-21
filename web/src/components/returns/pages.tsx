@@ -68,7 +68,7 @@ export async function AfterSaleSection({ locale, customer, number }: { locale: L
                   <span className="text-ink-3">{date.format(r.createdAt)}</span>
                 </p>
                 <p className="text-ink-2">
-                  {r.items.map((i) => `${titleOf.get(i.orderItemId) ?? "—"} × ${i.qty}`).join(", ")} · {t(`reasons.${r.reason}`)}
+                  {r.items.map((i) => `${(i.orderItemId && titleOf.get(i.orderItemId)) || "—"} × ${i.qty}`).join(", ")} · {t(`reasons.${r.reason}`)}
                 </p>
                 <p className="text-ink-2">{t(`customerHint.${r.status}`, { method: r.refundMethod ? t(`methodsShort.${r.refundMethod}`) : "" })}</p>
                 {r.decisionNote && <p className="text-coral-ink">{r.decisionNote}</p>}
@@ -189,21 +189,25 @@ export async function CabinetReturnsBody({ locale, filter }: { locale: Locale; f
           ) : (
             <ul className="mt-4 grid gap-4" data-return-list>
               {list.map((r) => (
-                <li key={r.id} className="grid gap-4 rounded-[10px] border border-line bg-surface p-5 md:grid-cols-[1fr_240px]" data-return-row={r.order.number} data-status={r.status}>
+                <li key={r.id} className="grid gap-4 rounded-[10px] border border-line bg-surface p-5 md:grid-cols-[1fr_240px]" data-return-row={r.order?.number ?? `S-${r.sale.seq}`} data-status={r.status}>
                   <div className="grid content-start gap-2 text-sm">
                     <p className="flex flex-wrap items-center gap-2">
-                      <b className="font-mono text-lg">{r.order.number}</b>
+                      <b className="font-mono text-lg">{r.order?.number ?? t("tillReceipt", { n: String(r.sale.seq) })}</b>
                       <span className={`rounded-full px-2.5 py-0.5 text-xs font-bold ${TONE[r.status]}`}>{t(`status.${r.status}`)}</span>
                       <span className="text-ink-3">{time.format(r.createdAt)}</span>
                     </p>
-                    <p>
-                      {r.order.contactName} · <a href={`tel:${r.order.contactPhone}`} className="font-semibold text-sky">{formatPhone(r.order.contactPhone)}</a>
-                    </p>
+                    {r.order ? (
+                      <p>
+                        {r.order.contactName} · <a href={`tel:${r.order.contactPhone}`} className="font-semibold text-sky">{formatPhone(r.order.contactPhone)}</a>
+                      </p>
+                    ) : (
+                      <p className="text-ink-2">{t("tillReturnBy", { name: r.staff?.name ?? "—" })}</p>
+                    )}
                     <ul>
                       {r.items.map((i, k) => (
                         <li key={k}>
-                          {pickText(i.orderItem.title as LocalizedText, locale)}
-                          {i.orderItem.variantLabel && <span className="text-ink-3"> · {i.orderItem.variantLabel}</span>} × <b>{i.qty}</b> · {sum(i.amountUzs)}
+                          {i.saleItem.title}
+                          {i.saleItem.variantLabel && <span className="text-ink-3"> · {i.saleItem.variantLabel}</span>} × <b>{i.qty}</b> · {sum(i.amountUzs)}
                         </li>
                       ))}
                     </ul>
@@ -223,7 +227,7 @@ export async function CabinetReturnsBody({ locale, filter }: { locale: Locale; f
                     {r.decisionNote && <p className="text-coral-ink">{r.decisionNote}</p>}
                   </div>
                   <div className="grid content-start gap-3">
-                    {r.status === "requested" && (
+                    {r.status === "requested" && r.order && (
                       <>
                         <ApproveReturnForm id={r.id} providerOk={r.providerOk} provider={r.order.provider} />
                         <RejectReturnForm id={r.id} />
@@ -231,8 +235,8 @@ export async function CabinetReturnsBody({ locale, filter }: { locale: Locale; f
                     )}
                     {r.status === "approved" && (
                       <>
-                        <p className="text-xs text-ink-2">{t(r.order.provider === "payme" ? "waitPayme" : "waitProvider")}</p>
-                        {r.order.provider === "click" && <RetryRefundButton id={r.id} />}
+                        <p className="text-xs text-ink-2">{t(r.order?.provider === "payme" ? "waitPayme" : "waitProvider")}</p>
+                        {r.order?.provider === "click" && <RetryRefundButton id={r.id} />}
                       </>
                     )}
                   </div>
@@ -328,7 +332,7 @@ export async function AdminReturnsBody({ locale }: { locale: Locale }) {
                 {list.map((r) => (
                   <tr key={r.id} className="border-t border-line">
                     <td className="p-3">{pickText(r.store.name as LocalizedText, locale)}</td>
-                    <td className="p-3 font-mono">{r.order.number}</td>
+                    <td className="p-3 font-mono">{r.order?.number ?? t("tillReceipt", { n: String(r.sale.seq) })}</td>
                     <td className="p-3">{t(`reasons.${r.reason}`)}</td>
                     <td className="p-3 tabular-nums">{sum(r.refundUzs)}</td>
                     <td className="p-3">
