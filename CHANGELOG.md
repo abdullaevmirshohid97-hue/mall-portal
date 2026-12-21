@@ -17,6 +17,20 @@ Source: <who asked>, <date> (<their words or the reason>)
 Then: git tag -a vX.Y.Z -m "Short description" && git push --tags
 -->
 
+## 2026-12-21 — Stage 11: automatic fiscal receipts (0.11.0)
+Source: developer, 2026-12-21 ("8,9,10,11,12,13,14,larni avtomatik ravishda bajar")
+
+### Added
+- Product receipt fields (F30): package code and VAT rate next to the MXIK code in the cabinet product form.
+- Online payment only for goods with all three receipt fields; the cart says so and offers pay-at-pickup instead.
+- Payme: the receipt lines ("detail") are sent with the payment check, so Payme issues the fiscal receipt; the lines always add up to the amount paid, discounts included.
+- Click: a receipt outbox (`fiscal_receipts`) filled in the same transaction as the payment; the reconcile job sends the lines to Click, retries with growing waits (1 min … 6 h, 8 tries) and fetches the receipt link.
+- The customer's order page shows "Open the fiscal receipt" once the link is known.
+- Admin "To'lovlar" lists receipts that failed, need the store's own cash register (card window, #92) or are stuck; "send again" and "the store issued it" buttons. The cabinet "Buyurtmalar" page warns the store about the same receipts.
+
+### Changed
+- The reconcile job (`npm run payments:reconcile`) also sends due Click receipts.
+
 ## 2026-12-21 — Stage 10: customer account, cart, orders and the sales ledger (0.10.0)
 Source: developer, 2026-12-21 ("8,9,10,11,12,13,14,larni avtomatik ravishda bajar"; payment methods Click, Payme, Uzcard, Humo, Visa, Mastercard, cash)
 

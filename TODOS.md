@@ -1,8 +1,9 @@
 ## Now
-Phase 4 (Build), R2. Stages 8 (payments, 0.8.0), 9 (stock, 0.9.0) and 10 (customer account, cart, orders, sales ledger, 0.10.0) are done on branches stage-8 / stage-9 / stage-10.
-Next: Stage 11 (fiscal receipts, 0.11.0), then 12–14; merge into main after 1.0.0.
+Phase 4 (Build), R2. Stages 8–11 are done (payments 0.8.0, stock 0.9.0, orders 0.10.0, fiscal receipts 0.11.0) on branches stage-8 … stage-11.
+Next: Stage 12 (returns and rating, 0.12.0), then 13–14; merge into main after 1.0.0.
 
 ## Open
+- [ ] Check #92 in the Click sandbox (submit_items fields, payment_id) and how ATMOS issues receipts; until then card-window receipts go to the store's cash register
 - [ ] Ask the customer #91 (pay-at-pickup hold 72 h, no cash on delivery, promo code kept on cancel, order status in the bot)
 - [ ] Choose the SMS provider and its price (#37), then set SMS_PROVIDER=http in web.env and tune the OTP limits
 - [ ] Customer order notifications in the Telegram bot (after #80 and #91)

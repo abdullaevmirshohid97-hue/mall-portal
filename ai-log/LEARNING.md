@@ -517,3 +517,11 @@
 - **Muqobil:** to'lovdan keyin bron (to'lov paytida kassada sotilib ketadi); kodni bazada saqlash (zaxira o'g'irlansa kodlar ham ketadi).
 - **Tekshiruv savoli:** Xaridor 72 soat ichida kelmasa nima bo'ladi va buni qaysi skript bajaradi?
 - **Holat:** needs review
+
+## 2026-12-21 — Outbox naqshi (pattern): fiskal chek yo'qolmasligi uchun
+- **Faza / stage:** 4 (Stage 11)
+- **Qaror / vaziyat:** To'lov "to'landi" bo'lgan tranzaksiyaning o'zida `fiscal_receipts` jadvaliga qator yoziladi ("chiqish qutisi" — outbox). Click ga chekni keyin alohida ishchi (cron har 5 daqiqada) yuboradi; xato bo'lsa 1, 2, 4… daqiqadan keyin qayta urinadi, 8 urinishdan keyin "chiqmadi" bo'lib admin ro'yxatiga tushadi. Payme esa chekni o'zi chiqaradi — biz unga tovar qatorlarini (`detail`) beramiz va ularning yig'indisi to'lov summasiga aynan teng bo'lishi shart.
+- **Nega:** Webhook ichida tashqi API ni chaqirsak va u sekin bo'lsa, Click to'lov so'rovini qayta yuboradi. Ikki alohida yozuv (avval to'lov, keyin chek) orasida server o'chsa, chek yo'qoladi — bitta tranzaksiya buni oldini oladi.
+- **Muqobil:** webhook ichida darhol yuborish (oddiy, lekin ishonchsiz); alohida navbat xizmati (RabbitMQ va h.k. — kichik hajm uchun ortiqcha).
+- **Tekshiruv savoli:** Chegirma uch qatorga taqsimlanganda nega "eng katta qoldiq" usuli kerak va oddiy yaxlitlash nimani buzadi?
+- **Holat:** needs review

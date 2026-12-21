@@ -2,7 +2,7 @@
 
 <p align="center">
   «Poytaxt» savdo majmuasi (Toshkent) uchun raqamli portal: xaridorlarga sayt, markaz xodimlariga superadmin paneli, do'konlarga kabinet.<br>
-  <sub>Versiya 0.10.0 · web · Next.js 16, PostgreSQL 16, Prisma 7, Better Auth</sub>
+  <sub>Versiya 0.11.0 · web · Next.js 16, PostgreSQL 16, Prisma 7, Better Auth</sub>
 </p>
 
 <p align="center"><a href="#2-qism-dasturchilar-uchun">Dasturchilar uchun</a> · Live demo: hali yo'q (Faza 5)</p>
@@ -17,7 +17,7 @@ Savdo majmuasiga kelgan odam kerakli do'kon qaysi qavatda ekanini bilmaydi va qi
 
 Portal buni uch qismda hal qiladi: xaridor uchun sayt (do'konlar, xarita, aksiyalar), markaz uchun superadmin paneli va har do'kon uchun kabinet. Hozir (0.7.0) R1 ning 7 bosqichi ham kod sifatida tayyor: sayt, kabinet, admin panel, xarita, aksiyalar, ekranlar/kiosk, Telegram bot, analitika, audit jurnali, SEO va production stack. Qolgani — haqiqiy serverga qo'yish (server joyi buyurtmachi bilan hal bo'lgach, #88); quyidagi "Hozirgi holat" bo'limiga qarang.
 
-## Hozirgi holat (0.10.0, 2026-12-21)
+## Hozirgi holat (0.11.0, 2026-12-21)
 
 ### Hozirgacha qilingan ishlar
 
@@ -33,8 +33,9 @@ Portal buni uch qismda hal qiladi: xaridor uchun sayt (do'konlar, xarita, aksiya
 | 0.8.0 | 2026-12-21 | R2 boshlandi — to'lov ulanishlari: do'kon o'z Payme, Click (Uzcard, Humo) va ATMOS (Visa, Mastercard) hisobini ulaydi; kalitlar shifrlangan, o'zgartirish 2FA bilan, 1 000 so'mlik sinov to'lovi, webhooklar va solishtirish skripti |
 | 0.9.0 | 2026-12-21 | Ombor: tovar variantlari (o'lcham, rang, SKU, shtrix-kod), kirim / reviziya / tuzatish jurnali, kamera bilan skanerlash; qoldiq minusga tushmaydi, saytda faqat "bor / kam / yo'q" |
 | 0.10.0 | 2026-12-21 | Xarid: telefon + SMS kod bilan kirish, savat (bitta do'kon), promokod, buyurtma (olib ketish yoki yetkazib berish; onlayn yoki olishda to'lash), mahsulot bron qilinadi, olish kodi + QR, kabinetda "Buyurtmalar" (ovozli xabar), yagona savdo jurnali |
+| 0.11.0 | 2026-12-21 | Fiskal chek: tovarda MXIK, qadoq kodi, QQS; Payme chekni o'zi chiqaradi, Click cheki navbat orqali qayta urinish bilan yuboriladi; chek havolasi xaridorga, chiqmagan cheklar markaz va do'konga ko'rinadi |
 
-Testlar (0.10.0): web unit 298, baza (RLS va funksiyalar) 191, bot 12, deploydan keyingi `scripts/smoke.sh` — hammasi o'tadi; CI har push da `web` va `bot` ishlarini tekshiradi. Server deploy hali qilinmagan: faqat [docs/DEPLOY.md](docs/DEPLOY.md) yuritiladi (dasturchi qarori).
+Testlar (0.11.0): web unit 304, baza (RLS va funksiyalar) 196, bot 12, deploydan keyingi `scripts/smoke.sh` — hammasi o'tadi; CI har push da `web` va `bot` ishlarini tekshiradi. Server deploy hali qilinmagan: faqat [docs/DEPLOY.md](docs/DEPLOY.md) yuritiladi (dasturchi qarori).
 
 ### Talablar bajarilishi (PRD)
 
@@ -149,6 +150,10 @@ Dasturchi bergan namunalar asosida: sensorli kassa (chapda menyu, o'rtada rasmli
 </table>
 
 Yana: variant oynasi (`design-v4-variant.png`), tovar kartasining 4 holati (`design-v4-card.png`). Konsept fayli: `docs/design/concept-v4-store.html`.
+
+## Fiskal chek (Stage 11)
+
+Onlayn to'langan har buyurtmaga soliq cheki chiqadi. Buning uchun tovarda MXIK kodi, qadoq kodi va QQS stavkasi bo'lishi kerak — ular to'ldirilmagan tovarni faqat olishda to'lash mumkin. Payme chekni o'zi chiqaradi (biz tovar qatorlarini beramiz, yig'indisi to'lovga aynan teng). Click uchun chek "chiqish qutisi" jadvaliga to'lov bilan bir vaqtda yoziladi va server uni yuboradi, xato bo'lsa qayta urinadi; chek havolasi xaridorning buyurtma sahifasida chiqadi. Chiqmagan cheklar admin "To'lovlar" sahifasida va do'kon "Buyurtmalar" sahifasida ko'rinadi. Click maydonlari va karta oynasi (ATMOS) cheki sandboxda tasdiqlanadi (#92).
 
 ## Savat va buyurtmalar (Stage 10)
 

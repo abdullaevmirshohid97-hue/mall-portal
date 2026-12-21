@@ -182,7 +182,9 @@ Talab qaysi F-raqamdan kelgani qavsda (`docs/PRD.md` v0.4).
 - **C.** `fiscal_receipts` + outbox: worker qayta urinadi (eksponensial kutish), idempotent; chek havolasi/QR xaridorga va jurnalga.
 - **D.** Chek chiqmasa admin va do'konga ogohlantirish; kunlik "cheksiz to'lovlar" ro'yxati.
 
-**Tayyor:** [ ] chek ma'lumoti testlari (summa = to'lov) · [ ] VERSION = 0.11.0, CHANGELOG, tag
+**Amalda:** ATMOS (karta oynasi) cheki formati tasdiqlanmagan — bunday to'lovlar "do'kon kassasida chiqarilsin" ro'yxatiga tushadi (#92); Click maydon nomlari sandboxda tekshiriladi (#92).
+
+**Tayyor:** [x] chek ma'lumoti testlari (summa = to'lov) · [x] VERSION = 0.11.0, CHANGELOG, tag
 
 ### Stage 12 — Qaytarish va reyting · 0.12.0 · 3 kun
 - **A.** Qaytarish qoidalari: markaz minimumi + do'kon kengaytmasi (kamaytira olmaydi) (F24).

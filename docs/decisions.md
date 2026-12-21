@@ -11,6 +11,16 @@ Rejected: <alternatives and why not>
 Revisit when: <the condition that would change it>
 -->
 
+## 2026-12-21 — Fiscal receipts go through an outbox table written in the payment's transaction; a worker sends them with retries
+Why: the tax receipt must not be lost when the provider's fiscal API is slow or down, and the payment webhook must answer the provider within seconds. The row is written together with "paid" (same transaction), so a paid order without a receipt row cannot exist; the worker claims a row before sending, so two runs do not send twice. Waits grow 1, 2, 4 … minutes up to 6 h; after 8 tries the row is "failed" and shows on the mall's list.
+Rejected: calling Click inside the webhook (a timeout there would make Click repeat the payment request); a message queue service (one more server for a few hundred receipts a day).
+Revisit when: receipts per day grow past what a 5-minute cron handles, or Click offers a webhook for receipt results.
+
+## 2026-12-21 — No online payment for goods without MXIK, package code and VAT; pay-at-pickup still works
+Why: Payme and Click refuse or fail a receipt without these fields, and an online sale without a receipt breaks the law (F30). At the counter the store's own cash register prints the receipt, so pay-at-pickup does not need our data.
+Rejected: blocking the product from the site entirely (stores fill MXIK gradually; the catalogue must still work); sending receipts without the fields (the provider rejects them).
+Revisit when: the mall makes the fields mandatory for publishing (#92).
+
 ## 2026-12-21 — Site customers sign in with a phone number and a one-time SMS code, with limits per phone, IP and site
 Why: a phone number is what a pickup counter and a delivery need anyway, and Uzbek shoppers expect it (#37). An SMS costs money, so an open "send code" endpoint is an SMS-pumping target: 3 codes per phone per 10 min, 1 per minute, 10 per IP per hour, 300 per hour site-wide; 5 tries per code, counted atomically before comparing; codes are HMACs, single use.
 Rejected: Telegram login only (not every shopper has it, and the bot is not created yet, #80); email + password (few use email here, passwords get reused); no account (anyone could see or cancel an order by its number).
