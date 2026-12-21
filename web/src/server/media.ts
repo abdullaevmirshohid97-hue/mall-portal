@@ -253,3 +253,48 @@ export async function openAdFile(file: string, range?: { start: number; end?: nu
   if (start > end || start >= size) return { stream: new ReadableStream({ start: (c) => c.close() }), size, start: size, end: size - 1 };
   return { stream: Readable.toWeb(createReadStream(adPath(file), { start, end })) as ReadableStream, size, start, end };
 }
+
+// ---------------------------------------------------------- return photos
+
+/** A customer's return photo (Stage 12): private/returns/<photoId>.webp, never public. */
+function returnPhotoPath(photoId: string) {
+  return path.join(mediaRoot(), "private", "returns", `${photoId}.webp`);
+}
+
+/** Checks, turns upright, drops EXIF (GPS), shrinks and stores one WebP. */
+export async function writeReturnPhoto(photoId: string, buffer: Buffer, maxBytes: number, longSide: number): Promise<{ ok: true } | { ok: false; error: ImageError }> {
+  const checked = await inspectImage(buffer, { maxBytes, minLongSide: 200 });
+  if (!checked.ok) return checked;
+  await mkdir(path.dirname(returnPhotoPath(photoId)), { recursive: true });
+  try {
+    await withSlot(() =>
+      sharp(buffer, { limitInputPixels: MAX_PIXELS })
+        .rotate()
+        .resize({ width: longSide, height: longSide, fit: "inside", withoutEnlargement: true })
+        .webp({ quality: WEBP_QUALITY })
+        .toFile(returnPhotoPath(photoId)),
+    );
+  } catch {
+    return { ok: false, error: "imageBroken" };
+  }
+  return { ok: true };
+}
+
+/** Never throws. */
+export async function removeReturnPhoto(photoId: string) {
+  try {
+    await rm(returnPhotoPath(photoId), { force: true });
+  } catch (error) {
+    console.error(`media: could not remove return photo ${photoId}`, error);
+  }
+}
+
+/** photoId must be a UUID read from the database (never from the URL). */
+export async function openReturnPhoto(photoId: string): Promise<{ stream: ReadableStream; size: number } | null> {
+  try {
+    const { size } = await stat(returnPhotoPath(photoId));
+    return { stream: Readable.toWeb(createReadStream(returnPhotoPath(photoId))) as ReadableStream, size };
+  } catch {
+    return null;
+  }
+}

@@ -13,7 +13,7 @@ import { ProductDeleteButton } from "./ProductDeleteButton";
 import { ProductForm, type ProductFormValues } from "./ProductForm";
 import { ProductPhotos } from "./ProductPhotos";
 
-const EMPTY: ProductFormValues = { name: {}, description: {}, price: "", salePrice: "", mxik: "", categoryId: "", inStock: true, status: "draft" };
+const EMPTY: ProductFormValues = { name: {}, description: {}, price: "", salePrice: "", mxik: "", packageCode: "", vatPercent: "", categoryId: "", inStock: true, status: "draft" };
 
 export async function ProductDrawer({
   locale,
@@ -21,6 +21,7 @@ export async function ProductDrawer({
   canEdit,
   id,
   created,
+  blocked,
   closeHref,
 }: {
   locale: Locale;
@@ -28,6 +29,7 @@ export async function ProductDrawer({
   canEdit: boolean;
   id?: string;
   created: boolean;
+  blocked?: boolean;
   closeHref: string;
 }) {
   const t = await getTranslations("products");
@@ -44,8 +46,11 @@ export async function ProductDrawer({
         price: String(product.priceUzs),
         salePrice: product.salePriceUzs ? String(product.salePriceUzs) : "",
         mxik: product.mxik ?? "",
+        packageCode: product.packageCode ?? "",
+        vatPercent: product.vatPercent === null ? "" : String(product.vatPercent),
         categoryId: product.categoryId ?? "",
         inStock: product.inStock,
+        trackStock: product.trackStock,
         // A product waiting for review was asked to go live: keep that choice in the form.
         status: product.status === "pending" ? "published" : product.status,
       }
@@ -54,6 +59,11 @@ export async function ProductDrawer({
   return (
     <DrawerPanel closeHref={closeHref} title={product ? pickText(product.name, locale) || t("editTitle") : t("newTitle")} closeLabel={t("close")}>
       <div className="grid gap-5">
+        {blocked && (
+          <p role="alert" className="rounded-xl bg-coral/10 px-4 py-3 text-sm font-semibold text-coral-ink" data-product-delete-blocked>
+            {t("errors.hasStock")}
+          </p>
+        )}
         {product ? (
           <ProductPhotos
             productId={product.id}

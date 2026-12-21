@@ -12,7 +12,7 @@ describe("catalogEditable", () => {
 
 describe("visibleSections (a store sees only the sections it is allowed)", () => {
   it("defaults: stock, promotions and pickup orders; no sales journal", () => {
-    expect([...visibleSections(DEFAULT_STORE_PERMS)].sort()).toEqual(["orders", "promotions", "stock"]);
+    expect([...visibleSections(DEFAULT_STORE_PERMS)].sort()).toEqual(["orders", "promotions", "returns", "stock"]);
   });
   it("everything off hides every gated section", () => {
     const off = { ...DEFAULT_STORE_PERMS, canEditCatalog: false, canPromote: false, pickupEnabled: false, deliveryEnabled: false };
@@ -22,6 +22,10 @@ describe("visibleSections (a store sees only the sections it is allowed)", () =>
     const p = { ...DEFAULT_STORE_PERMS, canViewSales: true, pickupEnabled: false, deliveryEnabled: true };
     expect(visibleSections(p).has("sales")).toBe(true);
     expect(visibleSections(p).has("orders")).toBe(true);
+  });
+  it("a till-only store sees its journal, customers and till returns", () => {
+    const p = { ...DEFAULT_STORE_PERMS, canViewSales: true, canEditCatalog: false, canPromote: false, pickupEnabled: false, deliveryEnabled: false };
+    expect([...visibleSections(p)].sort()).toEqual(["customers", "journal", "returns", "sales"]);
   });
 });
 

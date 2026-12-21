@@ -2,7 +2,7 @@
 
 > Faza 3. Asos: `docs/PRD.md` v0.4, `docs/RESEARCH.md`, `docs/decisions.md`. Har bir muhim tanlov `decisions.md` da.
 > **Holat:** 2026-12-14, draft. Stack asosiy qismi tasdiqlandi (#34); **TAKLIF** belgisi qolganlari hali ochiq.
-> Relizlar: R1 = portal (Stage 1–7, ekran va kiosk Stage 5 da), R2 = savdo (Stage 8–13; ombor va kassa Stage 12), `docs/STAGES.md`.
+> Relizlar: R1 = portal (Stage 1–7, ekran va kiosk Stage 5 da), R2 = savdo (Stage 8–14: to'lov 8, ombor 9, buyurtma 10, chek 11, qaytarish 12, kassa 13, hisobotlar 14; tartib 2026-12-21), `docs/STAGES.md`.
 
 ## 1. Umumiy ko'rinish
 
@@ -293,6 +293,31 @@ Xaridor buyurtmadan qaytarish so'rovi yuboradi (sabab, tavsif, rasm) → server 
 (do'kon qoidasi yoki markaz minimumi) bo'yicha muddatni tekshiradi → do'kon ko'rib chiqadi → tasdiqlansa
 pul **do'konning o'sha provayder hisobi** orqali qaytariladi (cancel/refund) → teskari chek → savdo jurnalida ko'rinadi.
 
+**Amalda (Stage 12, 0.12.0):**
+- Jadvallar: `return_policies` (markaz qatori `store_id` NULL + do'kon qatori; `return_days()` kattasini oladi; do'kon minimumdan kam qo'ya olmaydi — trigger), `returns` (requested → approved → refunded; requested → rejected | withdrawn), `return_items`, `reviews`.
+- Summa: `paidPerLine` (chegirma qatorlarga) va `refundForLine` (yig'ma jami) — `src/lib/returns.ts`; baza commit da qayta tekshiradi (`returns_money_check`, deferred), bir buyurtmaga so'rovlar advisory lock bilan navbatda.
+- Pul: naqd — do'kon "qabul qilindi" bosganda darhol `refunded`; butun onlayn buyurtma — Click reversal (server chaqiradi, xato bo'lsa "qayta urinish"), Payme — do'kon Payme kabinetidan bekor qiladi, `CancelTransaction` → `orderRefunded` qaytarishni yopadi. Olib ketilgan buyurtmani Payme bekor qilishi faqat qabul qilingan to'liq qaytarish bo'lsa ruxsat (`orderRefundable`).
+- Ombor: "sotuvga qaytadi" belgilansa `stock_movements` ga `return` harakati (faqat hisobi yuritiladigan tovar).
+- Rasm: brauzerda kichraytiriladi (≤950 KB), serverda sharp bilan tekshirilib EXIF siz WebP qilib `MEDIA_ROOT/private/returns/` ga yoziladi; `/api/returns/{id}/photo` faqat xaridor, do'kon yoki markaz (moderatsiya huquqi) uchun, RLS orqali.
+- Sharh: bitta buyurtmaga bitta, faqat olib ketgan xaridor (trigger); faqat yulduz darhol, matn — admin "Moderatsiya" da; do'kon faqat javob yozadi.
+
+### 4.6a Kassa va xodimlar (R2: F41, F42, F44)
+**Amalda (Stage 13, 0.13.0):**
+- Jadvallar: `store_roles` (4 boshlang'ich rol + do'konning o'zi; ruxsat bayroqlari, chegirma chegarasi 0–90 %), `store_staff` (rol, PIN xeshi `scrypt$…`, xato urinishlar, blok vaqti, oylik turi, oklad, KPI %, reja, bonus). `sales` ga `staff_id`, `kpi_percent`, `kpi_uzs`: kassa sotuvida uchalasi va `idem_key` majburiy (CHECK `sales_till`), `kpi_uzs = floor(total × % / 100)` (CHECK `sales_kpi`).
+- "To'landi" (`tillSell`): PIN (alohida tranzaksiyada, `FOR UPDATE`, 5 xato → 15 daqiqa blok) → rol va chegirma chegarasi → bitta tranzaksiyada `sales` + `sale_items` + `moveStock(sale)` + audit. Bir xil `idem_key` → birinchi sotuv qaytadi (P2002 ushlanadi). Qoldiq yetmasa `notEnough`.
+- Mijoz: telefon `customer_by_phone()` (SECURITY DEFINER) orqali; topilmasa sotuv mijozsiz.
+- Qaytarish kassada: chek raqami → `planReturnLines` (onlayn bilan bir xil) → `returns` darhol `refunded`, `refund_method` = `terminal` (karta) yoki `cash`; `returns.sale_id`/`return_items.sale_item_id` orqali bitta pul tekshiruvi.
+- Oylik (`payrollReport`): oy Toshkent vaqtida; sotuv (chegirmadan keyin) − shu oyda qaytarilganlar; KPI = sotuvlardagi `kpi_uzs` − qaytarishlarning KPI ulushi; oklad (`fixed`/`both`), reja bajarilsa bonus.
+- Xodimlarning veb logini yo'q (#94); kassa javobida tannarx yo'q.
+
+### 4.6b Hisobotlar (R2: F26, F33)
+**Amalda (Stage 14, 1.0.0):**
+- Kabinet "Savdo jurnali" (`/journal`): `sales` + `sale_items` (sayt va kassa), davr Toshkent kunlari bo'yicha (sukut 30 kun, eng ko'pi 366), kanal filtri; jami, chegirma, qaytarilgan, to'lov usuli va kanal ulushi; sahifada 300 qator, faylda 5 000 gacha. CSV: `/api/cabinet/sales-export`.
+- Kabinet "Mijozlar" (`/customers`): `store_customers(store_id)` (SECURITY DEFINER, chaqiruvchi do'konini tekshiradi) — faqat shu do'kondan buyurtma qilgan yoki kassada telefonini aytgan mijozlar, raqamlar faqat shu do'kon bo'yicha. CSV `/api/cabinet/customers-export` faqat `canExportCustomers` bilan.
+- Ikkala bo'lim do'kon `canViewSales` ruxsati bilan ko'rinadi; har eksport `audit_log` ga (`sales.export`, `customers.export`, qatorlar soni). Fayl: `text/csv`, `private, no-store`, `nosniff`; `Sec-Fetch-Site: cross-site` so'rov rad etiladi; 10 ta / 10 daqiqa (savdo), 5 ta / soat (mijozlar).
+- CSV qoidalari `src/lib/csv.ts`: BOM, CRLF, `= + - @ \t \r` bilan boshlangan matnga `'`.
+- Admin "Savdo hisoboti" (`/sales`, analitika huquqi): har do'kon sotuvi, sayt ulushi, qaytarishlar ulushi, reyting; umumiy to'lov usullari ulushi.
+
 ### 4.7 Fon vazifalari (worker)
 | Vazifa | Qachon |
 |---|---|
@@ -419,6 +444,16 @@ Har band PRD talabi va bosqich bilan bog'langan. Stage tugaganda uning bandlari 
 | S28 | Uchta host: `__Host-site_session` / `__Host-admin_session` / `__Host-cabinet_session`; `Domain` yo'q; mijoz sessiyasi admin/kabinetda rad etiladi (test bilan) | F32 | 1 |
 | S29 | Xodim akkauntlari faqat superadmin taklifi bilan; ochiq ro'yxat faqat saytda va faqat `customers` uchun; ro'yxat va OTP da rate limiting | F32 | 1, 8 |
 | S30 | Do'kon mijozlar bazasi: faqat o'z `store_customers` (RLS); eksport ruxsat bilan va audit ga yoziladi; reklama/aksiya yuborishda do'kon roziligi talab qilinmaydi, obunadan chiqish hurmat qilinadi | F33, F29 | 11 |
+
+**Holat (2026-12-21, 1.0.0):** R2 tugadi: S9–S16, S18 va S30 bajarildi. S18 mustaqil review (to'lov, auth, buyurtma, qaytarish, kassa, hisobot va SQL) — 1 o'rta, 5 past, hammasi tuzatildi va test bilan (decisions.md). S30: `store_customers()` (SECURITY DEFINER, chaqiruvchi do'konini tekshiradi), eksport `canExportCustomers` bilan va audit ga.
+
+**Holat (2026-12-21, 0.8.0):** S9–S13 va S15 Stage 8 da bajarildi va testlangan (`payments.db.test.ts`, `payme.test.ts`, `click.test.ts`, `payment-crypto.test.ts`). Webhook bazada do'kon konteksti bilan ishlaydi (`app_store_ids()` = URL dagi do'kon), do'kon esa faqat to'g'ri kalit bilan isbotlanadi. S14 Stage 10 da (buyurtma summasi).
+
+**Ombor (2026-12-21, 0.9.0):** `product_variants` → `stock_levels` (trigger bilan, CHECK: `on_hand ≥ 0`, `reserved ≤ on_hand`) ← `stock_movements` (append-only; `receipt`, `sale`, `return`, `adjust`, `count`, `reserve`, `release`, `fulfil`; `idem_key` takrorni to'xtatadi). Keyingi bosqichlar qoldiqni faqat `moveStock()` orqali o'zgartiradi. Sayt uchun `variant_availability()` — faqat in/low/out.
+
+**Buyurtma va savdo (2026-12-21, 0.10.0):** `customers` (telefon, `customer_sign_in()` definer) ← `customer_otps` (HMAC kod, urinishlar) va `customer_sessions` (token SHA-256, cookie `__Host-site_session`); RLS uchun `app_customer_id()`. `orders` (holat: `pending_payment → new → ready → picked_up`, yoki `cancelled`; `orders_guard` o'tishlarni va o'zgarmas maydonlarni tekshiradi) → `order_items` (narx va nom buyurtma paytidagi nusxa) → bron `stock_movements` orqali (`reserve`/`release`/`fulfil`). `payments.order_id` — onlayn to'lov webhooki `orderPaid()` bilan buyurtmani "yangi" qiladi; yopilgan buyurtmaga pul qabul qilinmaydi. Topshirishda `sales` + `sale_items` (kanal `online`/`till`, to'lov usuli: payme, click, atmos, cash, uzcard, humo, visa, mastercard, click_qr, payme_qr) — ilova uchun faqat INSERT. Muddati o'tgan buyurtmalarni `payments:reconcile` bekor qiladi.
+
+**Fiskal chek (2026-12-21, 0.11.0):** `products.mxik/package_code/vat_percent` → buyurtma qatoriga nusxa. Payme: `payments.receipt` = `detail` (CheckPerformTransaction javobida). To'lov "paid" bo'lgan tranzaksiyada `fiscal_receipts` qatori (outbox): payme → `provider`, click → `queued` → ishchi (`runFiscal`, cron) → `sent`/`issued` (+ `receipt_url`) yoki 8 urinishdan keyin `failed`; atmos → `manual` (#92). Yuborilgan qatorlar (`items`, `total_tiyin`) o'zgarmaydi (trigger), o'chirilmaydi.
 
 ## 6. Papkalar tuzilmasi
 

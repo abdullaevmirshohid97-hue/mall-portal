@@ -124,6 +124,11 @@ export function canAudit(a: Access): boolean {
   return a.superadmin;
 }
 
+/** Stores' payment keys (F31): only the superadmin sees the overview and may revoke. */
+export function canPayments(a: Access): boolean {
+  return a.superadmin;
+}
+
 /** Staff accounts, roles and invitations (F48). */
 export function canManageStaff(a: Access): boolean {
   return a.superadmin;

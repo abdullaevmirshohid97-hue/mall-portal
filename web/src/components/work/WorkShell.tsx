@@ -14,12 +14,18 @@ import { WorkShortcuts } from "./WorkShortcuts";
 export type NavKey =
   | "home"
   | "sales"
+  | "journal"
+  | "customers"
+  | "mallSales"
   | "products"
   | "photos"
   | "stock"
   | "promotions"
   | "promoCodes"
   | "orders"
+  | "returns"
+  | "reviews"
+  | "payments"
   | "staff"
   | "stores"
   | "categories"
@@ -43,16 +49,27 @@ function navFor(area: StaffArea, locale: Locale): NavGroup[] {
       {
         title: "work",
         items: [
-          { key: "sales", icon: "till", shortcut: "S" },
+          { key: "sales", href: `${p}/sales`, icon: "till", shortcut: "S" },
+          { key: "journal", href: `${p}/journal`, icon: "chart" },
+          { key: "customers", href: `${p}/customers`, icon: "people" },
           { key: "products", href: `${p}/products`, icon: "box", shortcut: "T" },
           { key: "photos", href: `${p}/photos`, icon: "photo" },
-          { key: "stock", icon: "warehouse" },
+          { key: "stock", href: `${p}/stock`, icon: "warehouse" },
           { key: "promotions", href: `${p}/promotions`, icon: "tag", shortcut: "A" },
           { key: "promoCodes", href: `${p}/promo-codes`, icon: "ticket", shortcut: "P" },
-          { key: "orders", icon: "cart" },
+          { key: "orders", href: `${p}/orders`, icon: "cart" },
+          { key: "returns", href: `${p}/returns`, icon: "undo" },
+          { key: "reviews", href: `${p}/reviews`, icon: "star" },
         ],
       },
-      { title: "team", items: [{ key: "staff", icon: "people" }, { key: "security", href: `${p}/security`, icon: "shield" }] },
+      {
+        title: "team",
+        items: [
+          { key: "payments", href: `${p}/payments`, icon: "card" },
+          { key: "staff", href: `${p}/staff`, icon: "people" },
+          { key: "security", href: `${p}/security`, icon: "shield" },
+        ],
+      },
     ];
   }
   return [
@@ -74,6 +91,9 @@ function navFor(area: StaffArea, locale: Locale): NavGroup[] {
       items: [
         { key: "screens", href: `${p}/screens`, icon: "screen" },
         { key: "analytics", href: `${p}/analytics`, icon: "chart" },
+        { key: "mallSales", href: `${p}/sales`, icon: "till" },
+        { key: "payments", href: `${p}/payments`, icon: "card" },
+        { key: "returns", href: `${p}/returns`, icon: "undo" },
         { key: "staff", href: `${p}/staff`, icon: "people" },
         { key: "audit", href: `${p}/audit`, icon: "history" },
         { key: "security", href: `${p}/security`, icon: "shield" },

@@ -29,7 +29,7 @@ Talab qaysi F-raqamdan kelgani qavsda (`docs/PRD.md` v0.4).
 **Maqsad:** markaz va do'kon kontentni kiritadi, ommaviy sahifalar ko'rsatadi.
 - **0.** Dizayn tizimi (#40): kunduzgi va tungi mavzu tokenlari, avtomatik tungi rejim, shrift, glass komponentlar (tugma, panel, chip, teg); bosh sahifa konsept v2 bo'yicha; xodimlar sahifalari yangi tokenlarda (F37).
 - **A.** Admin: do'kon va kategoriya CRUD, kartochka standarti va to'liqlik foizi (F5, F10, F20).
-- **B.** Do'kon katalogi yangi v3 dizaynda (#52): ish rejimi tokenlari va sidebar (admin, kabinet); tovar, **katta rasmlar** (2K/4K asl nusxa + avtomatik o'lchamlar, sifat belgisi, F38), **rasm tasmasida sudrab saralash** (F39), narx, chegirma narxi, MXIK kod, mavjudlik; moderatsiya navbati (F8, F9, F21). Variantlar (o'lcham/rang) va qoldiq soni — Stage 12 ombor jurnali bilan.
+- **B.** Do'kon katalogi yangi v3 dizaynda (#52): ish rejimi tokenlari va sidebar (admin, kabinet); tovar, **katta rasmlar** (2K/4K asl nusxa + avtomatik o'lchamlar, sifat belgisi, F38), **rasm tasmasida sudrab saralash** (F39), narx, chegirma narxi, MXIK kod, mavjudlik; moderatsiya navbati (F8, F9, F21). Variantlar (o'lcham/rang) va qoldiq soni — Stage 9 ombor jurnali bilan (R2 tartibi 2026-12-21).
 - **C.** Superadmin ruxsatlar matritsasi: har do'kon nimani tahrirlaydi/ko'radi; kontentni kim yuritadi (F29). *(Bo'limlar va rollar konstruktori F48 — Stage 3 ga ko'chirildi, decisions 2026-12-14.)*
 - **D.** Ommaviy sahifalar: bosh sahifa, do'konlar ro'yxati, do'kon sahifasi; lotin/kirill/rus qidiruv (F1–F3).
 
@@ -114,53 +114,112 @@ Talab qaysi F-raqamdan kelgani qavsda (`docs/PRD.md` v0.4).
 
 ---
 
-## R2 — Savdo (+4–5 hafta): to'lov, buyurtma, qaytarish, ombor va kassa, savdo jurnali · 0.8.0 → 1.0.0
+## R2 — Savdo (+5–6 hafta): to'lov, ombor, buyurtma, chek, qaytarish, kassa, hisobotlar · 0.8.0 → 1.0.0
 
-> To'lov superadmin sozlamasi bilan o'chiq holda quriladi va sandbox da tekshiriladi;
-> buyurtmachi yuristlari xulosasidan keyin yoqiladi. Ochiq savollar: #31, #32.
+> Tartib dasturchi tasdig'i bilan o'zgardi (2026-12-21, decisions.md): ombor jurnali buyurtmadan **oldin**
+> (onlayn buyurtma qoldiqni bron qiladi), onlayn buyurtma va kassa sotuvi boshidan **bitta savdo jurnaliga**
+> yoziladi, hisobotlar alohida Stage 14 bo'ldi. To'lov usullari (dasturchi 2026-12-21): **Click, Payme, Uzcard,
+> Humo, Visa, Mastercard**; kassada naqd ham. To'lov superadmin sozlamasi bilan **o'chiq** holda quriladi va
+> sandbox/soxta provayder bilan sinaladi; buyurtmachi yuristlari xulosasidan keyin yoqiladi (#31, #32, #36).
 
-### Stage 8 — Do'kon to'lov ulanishlari · 0.8.0 · 3 kun
-- **A.** Do'kon to'lov sozlamalari: provayder, merchant ID, virtual kassa ID; kalit hayot sikli — versiyalar, almashtirish, bekor qilish, tarix, 2FA qayta tasdig'i (F22, F31; ARCHITECTURE 5.1, checklist S9–S12).
-- **B.** Provayder adapteri + Payme Merchant API (sandbox) (F22).
-- **C.** Click Shop API (sandbox) (F22).
-- **D.** Webhook imzosini do'kon kaliti bilan tekshirish, summani serverda hisoblash; superadmin to'lovni yoqish/o'chirish.
+**R2 uchun umumiy xavfsizlik qoidalari (har stage da):**
+- Pul summasi faqat serverda va bazada hisoblanadi (S14); brauzer faqat "nima va nechta" ni yuboradi.
+- Pul, qoldiq, chek va qaytarish yozuvlari **faqat qo'shiladi** (append-only), o'zgartirish yo'q — tuzatish yangi yozuv bilan.
+- Baza darajasidagi kafolatlar: qoldiq minusga tushmaydi, qaytarish to'langandan oshmaydi, bitta provayder tranzaksiyasi bir marta (`UNIQUE`) — kod xato qilsa ham baza ushlaydi.
+- Har ijarachi ma'lumoti RLS bilan (S22, S23); har pul amali audit jurnaliga (S7).
+- Tashqi so'rovlar (webhook) — imzo, IP ro'yxati, idempotentlik, tana hajmi chegarasi, rate limit.
+- Karta ma'lumoti bizga umuman kelmaydi: to'lov provayder sahifasida (S15).
 
-### Stage 9 — Mijoz akkaunti, savat va buyurtma · 0.9.0 · 3 kun
-- **A.** Mijoz ro'yxati va kirishi faqat saytda (telefon tasdig'i, #37; rate limiting); savat: bir do'kon — bir buyurtma; promokod qo'llash (F32, F23, F27).
-- **B.** Buyurtma holatlari: superadmin belgilagan jarayon bosqichlari (F23).
-- **C.** Do'kondan olib ketish oqimi: tayyor xabari, olib ketish kodi (F23).
-- **D.** Yetkazib berish: quriladi, o'chiq; superadmin har do'konga yoqadi (F23).
+**R2 uchun umumiy qulaylik qoidalari:**
+- Xaridor: ro'yxatsiz ko'radi, akkaunt faqat buyurtmada; 3 til; telefon birinchi (mobil); har xato "nima qilish kerak" bilan.
+- Do'kon: kabinetda har yangi bo'lim — bo'sh holatda "qanday boshlash" ko'rsatmasi; tez ishlaydigan jadval va filtrlar; telefon va planshetda ishlaydi.
+- Markaz: har do'kon uchun bitta joyda yoqish/o'chirish; ogohlantirishlar admin bosh sahifasida.
 
-### Stage 10 — Avtomatik fiskal chek · 0.10.0 · 2 kun
-- **A.** Tovar MXIK va soliq stavkasi tekshiruvi (F21, F30).
-- **B.** Chek ma'lumotini provayderga yuborish (masalan, Click `ofd_data`), qayta urinish (F30).
-- **C.** Chek havolasini xaridorga va savdo jurnaliga yozish (F30).
-- **D.** Xatolar monitoringi va admin ogohlantirishi.
+### Stage 8 — To'lov ulanishlari · 0.8.0 · 4 kun
+**Maqsad:** do'kon o'z merchant kalitlari bilan Payme, Click va (Visa/Mastercard uchun) ATMOS ga ulanadi; kalitlar xavfsiz saqlanadi; webhooklar tekshiriladi. Hali buyurtma yo'q — sinov to'lovi bilan tekshiriladi.
+- **A.** Kalit xazinasi (F31, S9–S12): `payment_credentials` (versiyalar, bittasi `active`, `pending → active → retired/revoked`), `payment_credential_events` (faqat qo'shiladi), envelope shifrlash (AES-256-GCM, master kalit `.env` da, `master_key_id` bilan almashtiriladi). Kalit brauzerga qaytmaydi (faqat barmoq izi). O'zgartirish 2FA qayta tasdig'i bilan.
+- **B.** Provayder adapteri + **Payme Merchant API** (JSON-RPC: CheckPerformTransaction, CreateTransaction, PerformTransaction, CancelTransaction, CheckTransaction, GetStatement; summa tiyinda; 12 soatlik timeout) — Uzcard, Humo.
+- **C.** **Click SHOP API** (Prepare/Complete, `sign_string` MD5) — Uzcard, Humo (va do'kon Click shartnomasida bo'lsa Visa/Mastercard).
+- **D.** **ATMOS** adapteri — Visa, Mastercard (bitta to'lov oynasi; ASSUMPTION #89: qaysi provayder Visa/MC uchun — do'kon tanlaydi). Hujjat/sandbox olinmaguncha soxta provayder bilan.
+- **E.** `payments` jadvali va holat mashinasi (`created → pending → paid / cancelled / refunded`), webhook: imzo tranzaksiya kaliti bilan, provayder ID `UNIQUE`, IP ro'yxati (`PAYME_ALLOWED_IPS` va h.k.), idempotentlik; superadmin do'kon bo'yicha to'lovni yoqadi/o'chiradi; kunlik solishtirish (reconciliation) skripti.
+- **Qulaylik:** kabinetda "To'lovlar" ustasi: provayder → kalit → "Sinab ko'rish" → faollashtirish; holat belgisi (ulangan / sinovda / xato / o'chiq); qaysi kartalar qabul qilinishi ko'rinadi.
 
-### Stage 11 — Qaytarish va reyting · 0.11.0 · 3 kun
-- **A.** Qaytarish qoidalari: markaz minimal qoidasi + do'kon qo'shimchalari (F24).
-- **B.** Qaytarish so'rovi (sabab, tavsif, rasm), do'kon ko'rib chiqishi, pulni do'kon hisobidan qaytarish (F24).
-- **C.** Reyting va sharh faqat xarid qilgan xaridordan (F25).
-- **D.** Sharh moderatsiyasi va do'kon javobi (F25).
+**Tayyor deb hisoblanadi:**
+- [x] kalit shifrlangan, logda va brauzerda yo'q (test bilan); bekor qilingan kalit webhooki rad etiladi (test)
+- [x] Payme va Click protokol testlari (imzo, xato kodlari, takroriy webhook, noto'g'ri summa)
+- [x] VERSION = 0.8.0, CHANGELOG, `git tag -a v0.8.0`
 
-### Stage 12 — Ombor jurnali, kassa (POS), xodimlar va KPI · 0.12.0 · 4 kun
-- **A.** Tovar variantlari (o'lcham, rang, SKU, shtrix-kod); kirim: partiya (raqam, sana, tannarx) yoki donalab seriya; o'chirilmaydigan harakatlar jurnali, qoldiq minusga tushmaydi (F40).
-- **B.** Kassa: sotuvchi/PIN, skaner, chegirma chegarasi, "To'landi" = sotuv + ombordan ayirish + KPI bitta tranzaksiyada, takroriy bosishdan himoya; qaytarish/almashtirish (F41, F24).
-- **C.** Mijozni aniqlash: bot QR, telefon, gift karta; xarid rasmi bilan mijoz botida (F43, F45); reviziya (sverka) (F40).
-- **D.** Do'kon xodimlari va rollari (RBAC), oylik turlari, KPI, plan bonusi, hisobot va Excel (F42, F44).
+**Natija (2026-12-21):** kabinet va admin "To'lovlar", Payme/Click webhooklari, ATMOS adapteri (so'rash orqali), `payments:reconcile`. Haqiqiy sandbox hali yo'q (#89): protokollar soxta provayder testlari va lokal so'rovlar bilan tekshirildi.
 
-### Stage 13 — Savdo jurnali, mijozlar bazasi va markaz nazorati · 1.0.0 (R2) · 3 kun
-- **A.** Do'kon savdo jurnali: vaqt, tovar, summa, to'lov usuli, promokod, kanal, qaytarish; CSV/Excel (F26).
-- **B.** Do'kon mijozlar bazasi: faqat o'z mijozlari va xaridlari; eksport ruxsat bilan; aksiya xabarlari hamma obunachilarga (F33; S30).
-- **C.** Markaz: barcha do'konlar savdosi, qaytarishlar ulushi, reyting; to'lov va auth kodini mustaqil review, topilganlarni yopish (F26; S18).
-- **D.** Test xaridlar, yuristlar xulosasidan keyin production da yoqish.
+### Stage 9 — Ombor jurnali va tovar variantlari · 0.9.0 · 3 kun
+**Maqsad:** har tovar/variant qoldig'i aniq; har o'zgarish jurnalda; onlayn buyurtma va kassa shunga tayanadi (F40).
+- **A.** Variantlar: o'lcham, rang, SKU, shtrix-kod; variant o'z narxiga ega bo'lishi mumkin. Variantsiz tovar = bitta "asosiy" variant.
+- **B.** `stock_movements` (faqat qo'shiladi): kirim (partiya: raqam, sana, tannarx), sotuv, bron, bron bekor, qaytarish, tuzatish (sabab bilan); qoldiq = harakatlar yig'indisi (`stock_levels` trigger bilan), **minusga tushmaydi** (CHECK).
+- **C.** Reviziya (sverka): sanalgan son → farq tuzatish harakati sifatida.
+- **D.** Kabinet "Ombor": qoldiqlar, kam qolganlar, kirim formasi (telefon kamerasi bilan shtrix-kod), harakatlar tarixi.
+- **Xavfsizlik:** tannarxni faqat ruxsati bor ko'radi (F41: kassir ko'rmaydi); saytda faqat "bor / kam qoldi / yo'q".
 
-**Har R2 stage uchun Definition of Done:** sandbox da tekshirildi; to'lov va ruxsat testlari bor; ARCHITECTURE 5.2 dagi shu stage bandlari belgilandi;
-VERSION, CHANGELOG, `git tag`.
+**Tayyor:** [x] qoldiq minusga tushmasligi va parallel sotuv testlari · [x] VERSION = 0.9.0, CHANGELOG, tag
+
+**Natija (2026-12-21):** variantlar, ombor jurnali, kabinet "Ombor" (kamera skaneri bilan), saytga faqat "bor / kam / yo'q". Tannarxni kim ko'rishi — #90 (Stage 13 rollarigacha do'kon egasi).
+
+### Stage 10 — Mijoz, savat, buyurtma va savdo jurnali · 0.10.0 · 4 kun
+**Maqsad:** xaridor saytda buyurtma beradi va to'laydi (yoki olib ketishda to'laydi); har sotuv bitta jurnalga tushadi (F23, F26, F32).
+- **A.** Mijoz akkaunti (F32, #37): telefon + bir martalik kod (SMS adapteri: dev — logga, prod — provayder; kod xeshlanadi, 5 daqiqa, 5 urinish; telefon/IP/umumiy limit — SMS-pumping himoyasi); `__Host-site_session`; ism va rozilik.
+- **B.** Savat (bir do'kon — bir buyurtma), promokod (F27), narx serverda qayta hisoblanadi.
+- **C.** Buyurtma: qoldiq bron qilinadi (15 daqiqa to'lanmasa bo'shaydi), to'lov provayderga yo'naltiriladi; holatlar: yangi → to'langan → tayyor → olib ketildi / bekor; olib ketish kodi (6 raqam + QR, faqat egasiga).
+- **D.** Yagona savdo jurnali `sales` + `sale_items`: onlayn buyurtma (va Stage 13 da kassa) shu yerga yoziladi; buyurtma holati xaridorga saytda va botda.
+- **E.** Kabinet "Buyurtmalar": yangilari ovoz bilan, holatni bir bosishda o'zgartirish; markaz yetkazib berishni do'kon bo'yicha yoqadi (sukut: o'chiq).
+- **Xavfsizlik:** buyurtma havolasi taxmin qilib bo'lmaydigan ID; boshqa mijoz buyurtmasi ko'rinmaydi (RLS); to'lov faqat Stage 8 webhooki orqali "to'langan" bo'ladi (brauzerdagi "muvaffaqiyatli" sahifasi emas).
+
+**Holatlar (amalda):** to'lov kutilmoqda → yangi (to'langan yoki "olishda to'lash") → tayyor → topshirildi / bekor. Yetkazib berish faqat onlayn to'lov bilan; olishda to'lash buyurtmasi 72 soat saqlanadi (#91). Botdagi holat xabarlari keyinga qoldi (#91), sayt sahifasi tayyor.
+
+**Tayyor:** [x] mijoz izolyatsiyasi va narx soxtalashtirish testlari · [x] bron muddati testi · [x] VERSION = 0.10.0, CHANGELOG, tag
+
+### Stage 11 — Avtomatik fiskal chek · 0.11.0 · 2 kun
+- **A.** Tovar MXIK, qadoq kodi (package code) va QQS stavkasi — chek uchun majburiy; yo'q bo'lsa tovar onlayn sotilmaydi (kabinetda ogohlantirish) (F21, F30).
+- **B.** Payme: chek `detail` (CheckPerformTransaction javobida) — chekni Payme chiqaradi; Click: `ofd_data/submit_items` — to'lovdan keyin.
+- **C.** `fiscal_receipts` + outbox: worker qayta urinadi (eksponensial kutish), idempotent; chek havolasi/QR xaridorga va jurnalga.
+- **D.** Chek chiqmasa admin va do'konga ogohlantirish; kunlik "cheksiz to'lovlar" ro'yxati.
+
+**Amalda:** ATMOS (karta oynasi) cheki formati tasdiqlanmagan — bunday to'lovlar "do'kon kassasida chiqarilsin" ro'yxatiga tushadi (#92); Click maydon nomlari sandboxda tekshiriladi (#92).
+
+**Tayyor:** [x] chek ma'lumoti testlari (summa = to'lov) · [x] VERSION = 0.11.0, CHANGELOG, tag
+
+### Stage 12 — Qaytarish va reyting · 0.12.0 · 3 kun
+- **A.** Qaytarish qoidalari: markaz minimumi + do'kon kengaytmasi (kamaytira olmaydi) (F24).
+- **B.** Qaytarish so'rovi (sabab, tavsif, rasm), do'kon ko'rib chiqadi; pul provayder orqali (Payme: CancelTransaction / kabinet; Click: reversal) yoki naqd; qoldiq qaytadi; qaytarish summasi to'langandan oshmaydi (baza).
+- **C.** Reyting va sharh faqat olib ketilgan buyurtma egasidan (F25); moderatsiya; do'kon javobi.
+
+**Tayyor:** [x] ortiqcha qaytarish va begona buyurtmaga sharh testlari · [x] VERSION = 0.12.0, CHANGELOG, tag
+
+### Stage 13 — Kassa (POS), do'kon xodimlari va KPI · 0.13.0 · 4 kun
+- **A.** Do'kon xodimlari va rollari (F44): sotuvchi, kassir, omborchi, menejer + o'z rollari; ruxsatlar (sotish, chegirma chegarasi, qaytarish, tannarx ko'rish).
+- **B.** Kassa (F41, v4 dizayn): sotuvchi PIN bilan, skaner/qidiruv, chek; to'lov usuli: **naqd, Uzcard, Humo, Visa, Mastercard** (terminal), Click/Payme QR; "To'landi" = sotuv + ombordan ayirish + KPI bitta tranzaksiyada, takroriy bosishdan himoya (idempotentlik kaliti).
+- **C.** Mijozni aniqlash: telefon, bot QR (F43); qaytarish/almashtirish kassada.
+- **D.** Oylik turlari va KPI (F42): sotuvchi foizi chegirmadan keyingi summadan; oy hisoboti.
+- **Xavfsizlik:** PIN xeshlanadi va urinishlar cheklanadi; kassir tannarx va foizni ko'rmaydi; chegirma chegarasi serverda.
+
+**Amalda:** xodimlarning veb logini yo'q — kassa egasining kabinetida, har sotuv va qaytarish xodim PIN i bilan (#94); mijoz telefon bilan, bot QR (F43) keyin; rollarning tannarx/kirim/reviziya ruxsatlari saqlanadi, xodim logini bilan kuchga kiradi (#94).
+
+**Tayyor:** [x] ikki marta "To'landi" va oxirgi donani ikki kassa testlari · [x] VERSION = 0.13.0, CHANGELOG, tag
+
+### Stage 14 — Hisobotlar, mijozlar bazasi va markaz nazorati · 1.0.0 (R2) · 3 kun
+- **A.** Do'kon savdo jurnali: vaqt, tovar, summa, to'lov usuli, promokod, kanal (sayt/kassa), qaytarish; CSV/Excel (F26).
+- **B.** Do'kon mijozlar bazasi (F33, S30): faqat o'z mijozlari; eksport ruxsat bilan, audit ga yoziladi.
+- **C.** Markaz: barcha do'konlar savdosi, to'lov usullari ulushi, qaytarishlar ulushi, reyting.
+- **D.** To'lov va auth kodi mustaqil review (S18), topilganlarni yopish; R2 README va skrinshotlar; 1.0.0 relizi, main ga merge.
+- **Xavfsizlik:** CSV/Excel formula injeksiyasidan himoya (`=`, `+`, `-`, `@` bilan boshlangan katak); eksportda minimal maydonlar.
+
+**Amalda:** eksport CSV (UTF-8 + BOM, Excel ochadi); S18 review: 0 kritik, 0 yuqori, 1 o'rta, 5 past — hammasi tuzatildi (decisions.md). R2 skrinshotlari hali olinmagan (TODOS).
+
+**Tayyor:** [x] do'kon izolyatsiyasi va eksport ruxsati testlari · [x] S18 review topilmalari yopildi · [x] VERSION = 1.0.0, CHANGELOG, tag · [ ] R2 skrinshotlari
+
+**Har R2 stage uchun Definition of Done:** sandbox yoki soxta provayder bilan tekshirildi; to'lov, ruxsat va izolyatsiya testlari bor; ARCHITECTURE 5.2 dagi shu stage bandlari belgilandi; VERSION, CHANGELOG, `git tag`; commit + push.
 
 ## R3 — Desktop ilova va offline (taklif, dasturchi 2026-12-14) · 1.1.0
 
-### Stage 14 — Xodimlar uchun desktop ilova · 1.1.0 · 4–5 kun
+### Stage 15 — Xodimlar uchun desktop ilova · 1.1.0 · 4–5 kun
 **Maqsad:** kabinet va admin panel kompyuterga o'rnatiladi, ma'lumot va rasmlar lokal turadi, internet uzilsa ham ishlaydi (F46).
 - **A.** Ilova qobig'i (taklif: Tauri 2, #59), o'rnatuvchi, avtomatik yangilanish; kirish o'sha login-parol va 2FA bilan.
 - **B.** Lokal kesh: tovarlar va rasmlar nusxalari diskda; birinchi sinxron to'liq, keyin faqat o'zgarganlar (o'zgarish versiyasi bo'yicha).

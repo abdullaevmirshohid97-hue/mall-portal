@@ -8,6 +8,8 @@ export type DbContext = {
   isMallStaff: boolean;
   /** A paired screen device (Stage 5), only after its token was checked. */
   screenId?: string | null;
+  /** A signed-in site customer (Stage 10), only after the session cookie was checked. */
+  customerId?: string | null;
 };
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;

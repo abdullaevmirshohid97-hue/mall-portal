@@ -15,6 +15,7 @@ export const PERM_FLAGS = [
   "canViewSales",
   "canViewAnalytics",
   "canManagePayments",
+  "paymentsEnabled",
   "canExportCustomers",
   "pickupEnabled",
   "deliveryEnabled",
@@ -33,6 +34,7 @@ export const DEFAULT_STORE_PERMS: StorePerms = {
   canViewSales: false,
   canViewAnalytics: false,
   canManagePayments: false,
+  paymentsEnabled: false,
   canExportCustomers: false,
   pickupEnabled: true,
   deliveryEnabled: false,
@@ -55,16 +57,28 @@ export function infoEditable(p: StorePerms): boolean {
 }
 
 /** Cabinet menu sections a permission can hide. Sections not listed are always shown. */
-export type GatedSection = "sales" | "stock" | "promotions" | "promoCodes" | "orders";
+export type GatedSection = "sales" | "journal" | "customers" | "stock" | "promotions" | "promoCodes" | "orders" | "returns" | "payments";
 
 /** Which gated cabinet sections this store may see (F29: "ruxsat berilgan bo'limlar"). */
 export function visibleSections(p: StorePerms): Set<GatedSection> {
   const out = new Set<GatedSection>();
-  if (p.canViewSales) out.add("sales");
+  if (p.canViewSales) {
+    // The till, its journal and the store's customers go together (Stage 13–14),
+    // and till returns show in "Qaytarishlar".
+    out.add("sales");
+    out.add("journal");
+    out.add("customers");
+    out.add("returns");
+  }
   if (catalogEditable(p)) out.add("stock");
   if (p.canPromote) out.add("promotions");
   if (p.canPromoCode) out.add("promoCodes");
-  if (p.pickupEnabled || p.deliveryEnabled) out.add("orders");
+  if (p.pickupEnabled || p.deliveryEnabled) {
+    out.add("orders");
+    // Returns follow orders: a store that sells online also takes goods back (Stage 12).
+    out.add("returns");
+  }
+  if (p.canManagePayments) out.add("payments");
   return out;
 }
 

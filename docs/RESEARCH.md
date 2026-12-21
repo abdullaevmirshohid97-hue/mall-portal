@@ -2,7 +2,7 @@
 
 > Faza 2. Har bir fakt manba havolasi va tekshirilgan sana bilan. Faktlar va fikrlar alohida.
 
-- **Sana:** 2026-12-14 (1-qism: onlayn to'lov va fiskal chek). Xarita muharriri, stack va o'xshash loyihalar keyingi qismda.
+- **Sana:** 2026-12-14 (1-qism: onlayn to'lov va fiskal chek); 2026-12-21 (R2: Payme, Click, ATMOS protokollari, 2.4). Xarita muharriri, stack va o'xshash loyihalar keyingi qismda.
 
 ## 1. O'xshash loyihalar
 | Loyiha | Havola | Nimasi yaxshi | Nimasi yomon |
@@ -43,6 +43,21 @@ ulanadi. Shuning uchun ikki model taqqoslandi.
 ### 2.3 Avvalgi tekshiruvdan (sessiya jurnali, 2026-12-14)
 - Apple Pay / Google Pay O'zbekistonda 2026-10-27 dan Visa/MC uchun ishga tushgan; Humo/Uzcard qo'shilishi bank bo'yicha bosqichma-bosqich. [gazeta.uz](https://www.gazeta.uz/en/2026/10/27/google-apple-pay-uzbekistan) · [spot.uz](https://www.spot.uz/en/2026/11/17/apple-pay-cards)
 - UzQR 2026-07-01 dan majburiy. [kun.uz](https://kun.uz/en/news/2026/06/23/uzbekistan-rolls-out-mandatory-qr-payment-system-charging-merchants-on-each-transaction-a21a28)
+
+### 2.4 R2 to'lov protokollari (2026-12-21)
+
+**Faktlar:**
+- Payme Merchant API (JSON-RPC): `CheckPerformTransaction` (amount, account → `allow`, ixtiyoriy `detail` — fiskal chek: `receipt_type` 0, `items[]`: `title`, `price` (tiyin), `count`, `code` (MXIK), `package_code`, `vat_percent`, ixtiyoriy `discount`, `units`), `CreateTransaction` (id 24 belgi, time ms, amount, account; state 1; **12 soat = 43 200 000 ms** dan keyin timeout, state −1, reason 4), `PerformTransaction` (state 2), `CancelTransaction` (reason; state −1 yoki −2; −31007 — bajarilgan buyurtmani bekor qilib bo'lmaydi), `CheckTransaction`. Summa **tiyinda** (1 so'm = 100). Xato kodlari: −31001 summa, −31003 tranzaksiya yo'q, −31007, −31008 amal mumkin emas, −31050…−31099 account xatosi, −32504 ruxsat yo'q, −32400 tizim, −32300 POST emas, −32700 JSON, −32600, −32601. Bekor sabablari: 1, 2, 3, 4 (timeout), 5 (qaytarish), 10. Checkout: `https://checkout.paycom.uz/base64(m=…;ac.order_id=…;a=<tiyin>;l=uz;c=<qaytish>)`. [developer.help.paycom.uz](https://developer.help.paycom.uz/metody-merchant-api/createtransaction) — tekshirildi 2026-12-21.
+- Payme hujjati kirish qismida faqat **Uzcard va HUMO** kartalarini qabul qilishni aytadi; Visa/Mastercard tilga olinmagan. [developer.help.paycom.uz](https://developer.help.paycom.uz/) — tekshirildi 2026-12-21.
+- Payme hujjatida `Authorization` sarlavhasi formati va test host o'qib bo'lmadi (sahifalar ochilmadi). Keng tarqalgan integratsiyalarda `Basic base64("Paycom:<kalit>")` va `checkout.test.paycom.uz` — **tasdiqlanmagan**, sandboxda tekshiriladi.
+- Click: `ofd_data/submit_items` (fiskallashtirish), `ofd_data/submit_qrcode`, `GET ofd_data/{service_id}/{payment_id}` (chek havolasi); Merchant API `Auth` sarlavhasi bilan; ro'yxatdan o'tganda merchant_id, service_id, merchant_user_id, secret_key beriladi. [docs.click.uz](https://docs.click.uz/en/?p=554) (qidiruv natijasi; sahifa JavaScript bilan chiziladi, to'liq o'qib bo'lmadi) — 2026-12-21.
+- Click SHOP API (Prepare/Complete, `sign_string = md5(click_trans_id + service_id + secret_key + merchant_trans_id [+ merchant_prepare_id] + amount + action + sign_time)`, xato kodlari 0, −1…−9) — rasmiy sahifa o'qilmadi; ochiq manbali integratsiyalardagi ko'rinishi bo'yicha, **sandboxda tasdiqlanadi**.
+- ATMOS: Uzcard, Humo, Visa, Mastercard bitta to'lov oynasida; Visa akkreditatsiyalangan payment facilitator; REST/JSON API, consumer key/secret. [atmos.uz](https://atmos.uz/en/blog/single-payment-window), [docs.atmos.uz](https://docs.atmos.uz/en/index.html) — 2026-12-21.
+- Click fiskallashtirish (Stage 11): `POST https://api.click.uz/v2/merchant/payment/ofd_data/submit_items` — `service_id`, `payment_id`, `items[]`; qatorda SPIC (MXIK, ≤ 17 belgi), PackageCode (≤ 20), dona narxi, ixtiyoriy Labels (≤ 300 markirovka kodi); javob `error_code`, `error_note` (qidiruv natijalaridagi parametr jadvali parchalari; sahifa JavaScript bilan chiziladi va to'liq o'qib bo'lmadi). [docs.click.uz](https://docs.click.uz/en/?p=554) — 2026-12-21. Uchinchi tomon kutubxonasi Click/OFD uchun maydonlarni `Name, SPIC, PackageCode, GoodPrice, Price, Amount, VAT, VATPercent, ReceivedCash/ReceivedCard` deb yozadi. [pay-uz](https://github.com/shaxzodbek-uzb/pay-uz) — 2026-12-21. **Tasdiqlanmagan:** aniq birliklar va `payment_id` — sandboxda tekshiriladi (#92).
+- ATMOS API (Stage 8 D): token `POST https://apigw.atmos.uz/token` (Basic consumer_key:consumer_secret, `grant_type=client_credentials`); hisob-faktura `/checkout/invoice/create` (`request_id`, `store_id`, `account`, `amount` tiyinda, `success_url`, `items`/`ofd_items`) va `/checkout/invoice/get` (`success`, `final`); qaytarish `/merchant/pay/reverse`; callback IP lari `92.63.207.0/24`. Callback imzosi algoritmi hujjatda topilmadi — shuning uchun to'lov holatini serverimiz o'zi so'raydi. [docs.atmos.uz](https://docs.atmos.uz/en/index.html) — 2026-12-21, sandboxda tasdiqlanadi.
+- Octo (Octobank): Visa/Mastercard internet ekvayring, xalqaro kartalar 3.5%, mahalliy Visa/MC 1.5%; Octobank da hisob shart. [octobank.uz](https://octobank.uz/en/for-business/e-commerce) — 2026-12-21.
+
+**Fikr (tavsiya):** Uzcard/Humo — Payme va Click; Visa/Mastercard — ATMOS adapteri (bank hisobi talab qilmaydi, bitta oynada hammasi). Adapter interfeysi bitta, shuning uchun do'kon Octo yoki boshqasini tanlasa, faqat yangi adapter yoziladi. Haqiqiy kalitlar va sandbox bo'lmaguncha protokollar soxta provayder (test) bilan tekshiriladi.
 
 ## 3. Stack va vositalar
 | Variant | Afzalligi | Kamchiligi | Narx / bepul limit | Manba |

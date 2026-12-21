@@ -1,9 +1,18 @@
 ## Now
-Phase 4 (Build). Stage 7 (analytics, audit log, SEO, production stack) released as 0.7.0 on branch stage-7: R1 is complete as code, tested locally, not deployed.
-Next: the developer merges the R1 PR chain (#5 stage-5, #6 stage-6, stage-7) into main; the real server waits for #88; then R2 (Stage 8).
+Phase 4 (Build): R2 is done — 1.0.0 (payments, stock, orders, fiscal receipts, returns, till and staff, reports; S18 review fixed). R2 merged into main.
+Next: ask the customer and stores the open R2 questions (#89–#94), take R2 screenshots, then Phase 5 (deploy, #88) or R3 (desktop app).
 
 ## Open
-- [ ] Developer: merge the R1 PR chain into main (#5 → #6 → stage-7 PR)
+- [ ] Take R2 screenshots for the README (till, staff, journal, customers, mall sales overview, returns)
+- [ ] Customer consent at the till (#94): link a sale to a customer by the bot QR or an SMS code
+- [ ] Ask the stores #94 (staff logins or PIN at the owner's till, refunds of card and QR till sales, customer by bot QR, when cost/receive/count rights take effect)
+- [ ] Ask the customer and stores #93 (mall minimum return days, partial refunds of online orders, Click reversal API, refund receipts, review moderation)
+- [ ] Check #92 in the Click sandbox (submit_items fields, payment_id) and how ATMOS issues receipts; until then card-window receipts go to the store's cash register
+- [ ] Ask the customer #91 (pay-at-pickup hold 72 h, no cash on delivery, promo code kept on cancel, order status in the bot)
+- [ ] Choose the SMS provider and its price (#37), then set SMS_PROVIDER=http in web.env and tune the OTP limits
+- [ ] Customer order notifications in the Telegram bot (after #80 and #91)
+- [ ] Ask the stores #90: who in a store may see purchase prices and do deliveries/stocktakes (until Stage 13 roles: the owner)
+- [ ] Ask the customer #89 (which provider takes Visa/Mastercard online: ATMOS, Octo, Click) and get sandbox merchant accounts for Payme, Click and ATMOS
 - [ ] Ask the customer #88 (server location / personal data in Uzbekistan), then deploy R1 by docs/DEPLOY.md and run scripts/smoke.sh with PROXY=1
 - [ ] On the real server: check X-Real-IP shows real client addresses; add an AAAA record only with Docker IPv6 enabled
 - [ ] Ask the customer #87 (analytics: which numbers the mall wants to see and share with tenants)
@@ -40,6 +49,12 @@ Next: the developer merges the R1 PR chain (#5 stage-5, #6 stage-6, stage-7) int
 - [ ] 6. Reflect: PORTFOLIO.md, ai-log/PROGRESS.md
 
 ## Done
+- [x] Stage 14: sales journal and CSV, store customer base with permitted and audited export, mall sales overview, S18 review fixes (1.0.0)
+- [x] Stage 13: till with PIN, idempotent sales and KPI, counter returns, store roles and staff, monthly pay report (0.13.0)
+- [x] Stage 12: return rules, return requests with photo, store decision with cash or provider refund, database over-refund guard, store reviews with moderation and replies (0.12.0)
+- [x] Stage 9: product variants, stock ledger, cabinet "Ombor" with barcode scanner (0.9.0)
+- [x] Stage 8: store payment connections — key vault, Payme, Click, ATMOS, cabinet and admin pages, reconcile script (0.8.0)
+- [x] R1 merged into main: PR #5 (stage-5), #6 (stage-6), #7 (stage-7), CI green on each (0.7.0)
 - [x] Release 0.7.0: analytics (sources, stores, searches), audit log page with chain check, robots/sitemap/JSON-LD and mall channels, production stack (Docker, Caddy, encrypted backups, restore drill), smoke test (0.7.0)
 - [x] Independent review of Stage 7: 0 critical, 2 high + 3 medium + 4 low fixed (secrets per container, safe backup pruning, term cap table, IPv6 /64, HSTS, audit redaction, verify limit) (0.7.0)
 - [x] Independent review of Stage 6: 0 critical/high, 1 medium + 5 low fixed (proxy rule committed, private-chat tenant commands, linked id shown, claim upsert, body cap, global limit) (0.6.0)
