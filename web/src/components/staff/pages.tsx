@@ -1,6 +1,5 @@
 // Page bodies shared by admin.[domain] and kabinet.[domain]. The route files under
 // app/[locale]/{admin,cabinet} only pass their area.
-import { Suspense } from "react";
 import { getTranslations } from "next-intl/server";
 import type { StaffArea } from "@/lib/areas";
 import type { Locale } from "@/lib/routing";
@@ -9,16 +8,11 @@ import { AdminFrame, AdminHomeCards } from "@/components/admin/pages";
 import { CabinetFrame, CabinetHomeBody } from "@/components/cabinet/pages";
 import { LoginForm } from "./LoginForm";
 import { requireStaff } from "./require-staff";
-import { SignOutButton } from "./SignOutButton";
 import { StaffShell } from "./StaffShell";
 import { TwoFactorSetup } from "./TwoFactorSetup";
 import { TelegramLink } from "@/components/cabinet/TelegramLink";
 import { botUsername } from "@/lib/telegram";
 import { telegramLinkOf } from "@/server/bot";
-
-function Loading({ text }: { text: string }) {
-  return <p className="mx-auto max-w-4xl px-6 py-16 text-ink/50">{text}</p>;
-}
 
 export async function StaffLoginPage({ area, locale, invited = false }: { area: StaffArea; locale: Locale; invited?: boolean }) {
   const t = await getTranslations(area);
