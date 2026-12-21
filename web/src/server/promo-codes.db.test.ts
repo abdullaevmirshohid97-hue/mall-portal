@@ -3,7 +3,8 @@
 // What they protect:
 //   * the use limit holds even when many tills redeem at the same time;
 //   * a store's code works only in that store; a mall code in every store;
-//   * a store without the switch cannot make or use codes (app and database);
+//   * a store without the switch cannot make or use codes (app and database),
+//     even when the switch goes off while a till has the page open;
 //   * nobody edits the counter or a redemption by hand.
 import "dotenv/config";
 import { randomUUID } from "node:crypto";
@@ -20,6 +21,7 @@ const run = randomUUID().slice(0, 6).toUpperCase();
 let storeA = "";
 let storeB = "";
 let storeOff = "";
+let storeLate = "";
 let a: CodeActor;
 let b: CodeActor;
 let off: CodeActor;
@@ -51,7 +53,7 @@ beforeAll(async () => {
 afterAll(async () => {
   await owner.query("SELECT set_config('app.is_mall_staff', 'true', false)");
   await owner.query("DELETE FROM promo_codes WHERE code LIKE $1", [`%${run}%`]);
-  await owner.query("DELETE FROM stores WHERE id = ANY($1::uuid[])", [[storeA, storeB, storeOff].filter(Boolean)]);
+  await owner.query("DELETE FROM stores WHERE id = ANY($1::uuid[])", [[storeA, storeB, storeOff, storeLate].filter(Boolean)]);
   await owner.query("DELETE FROM users WHERE id = ANY($1::text[])", [Object.values(users)]);
   await owner.end();
   await prisma.$disconnect();
@@ -96,6 +98,18 @@ describe("promo codes: store", () => {
   it("without the switch: refused by the app and by the database", async () => {
     expect(await createStoreCode({ ...off, canPromoCode: false }, form(`no${run}`))).toEqual({ ok: false, errors: { _form: "forbidden" } });
     expect(await createStoreCode(off, form(`no${run}`))).toEqual({ ok: false, errors: { _form: "forbidden" } });
+  });
+
+  it("the switch turned off while the till holds the page: the database refuses the use", async () => {
+    const late = (storeLate = await newStore(`code-l-${run.toLowerCase()}`, true));
+    const till = { userId: users.a, storeId: late, canPromoCode: true }; // loaded before the switch went off
+    expect((await createStoreCode(till, form(`late${run}`))).ok).toBe(true);
+    await createMallCode(editor, form(`mlate${run}`));
+    await owner.query("UPDATE store_permissions SET can_promo_code = false WHERE store_id = $1", [late]);
+    expect(await redeemCode(till, `LATE${run}`)).toEqual({ ok: false, error: "forbidden" });
+    expect(await redeemCode(till, `MLATE${run}`)).toEqual({ ok: false, error: "forbidden" });
+    const { rows } = await owner.query("SELECT count(*)::int AS n FROM promo_redemptions WHERE store_id = $1", [late]);
+    expect(rows[0].n).toBe(0);
   });
 
   it("nobody moves the counter or edits a redemption by hand", async () => {
