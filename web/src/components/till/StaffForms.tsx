@@ -8,6 +8,17 @@ import { addStaffAction, resetPinAction, saveRoleAction, setStaffActiveAction, u
 
 const INIT = { attempt: 0 } as TillFormState;
 
+/** The owner's 2FA code: every change here needs it (the till shares this session). */
+function CodeField() {
+  const t = useTranslations("till");
+  return (
+    <label className="text-sm font-semibold">
+      {t("fields.code")}
+      <input name="code" inputMode="numeric" autoComplete="one-time-code" required pattern="\d{6}" maxLength={6} className={`${inputClass} w-32`} />
+    </label>
+  );
+}
+
 function Result({ s }: { s: TillFormState }) {
   const t = useTranslations("till");
   if (s.saved) return <p className="text-sm font-semibold text-success">{t("saved")}</p>;
@@ -48,6 +59,7 @@ export function RoleForm({ role }: { role: RoleRow | null }) {
         {t("discountLimit")}
         <input name="discountLimitPct" type="number" min={0} max={90} defaultValue={role?.discountLimitPct ?? 0} className={`${inputClass} w-28`} />
       </label>
+      <CodeField />
       <button disabled={busy} className="justify-self-start rounded-full bg-ink px-4 py-2 text-sm font-bold text-paper disabled:opacity-50">
         {role ? t("save") : t("addRole")}
       </button>
@@ -122,6 +134,7 @@ export function AddStaffForm({ roles }: { roles: { id: string; label: string }[]
         <input name="pin" type="password" inputMode="numeric" autoComplete="new-password" required pattern="\d{4,6}" className={`${inputClass} w-40`} />
         <span className="block text-xs font-normal text-ink-3">{t("pinHint")}</span>
       </label>
+      <CodeField />
       <button disabled={busy} className="justify-self-start rounded-full bg-success px-4 py-2 text-sm font-bold text-white disabled:opacity-50">
         {t("addStaff")}
       </button>
@@ -140,6 +153,7 @@ export function EditStaffForm({ roles, staff, active }: { roles: { id: string; l
       <form action={act} className="grid gap-3">
         <input type="hidden" name="id" value={staff.id} />
         <StaffFields roles={roles} staff={staff} />
+        <CodeField />
         <button disabled={busy} className="justify-self-start rounded-full bg-ink px-4 py-2 text-sm font-bold text-paper disabled:opacity-50">
           {t("save")}
         </button>
@@ -151,13 +165,15 @@ export function EditStaffForm({ roles, staff, active }: { roles: { id: string; l
           {t("newPin")}
           <input name="pin" type="password" inputMode="numeric" autoComplete="new-password" required pattern="\d{4,6}" className={`${inputClass} w-40`} />
         </label>
+        <CodeField />
         <button disabled={pinBusy} className="rounded-full bg-ink/10 px-4 py-2 text-sm font-semibold disabled:opacity-50">
           {t("resetPin")}
         </button>
         <Result s={ps} />
       </form>
-      <form action={activeAct}>
+      <form action={activeAct} className="flex flex-wrap items-end gap-2">
         <input type="hidden" name="id" value={staff.id} />
+        <CodeField />
         <input type="hidden" name="active" value={active ? "0" : "1"} />
         <button disabled={activeBusy} className={`text-sm font-semibold underline-offset-4 hover:underline ${active ? "text-coral-ink" : "text-success"}`}>
           {active ? t("deactivate") : t("activate")}

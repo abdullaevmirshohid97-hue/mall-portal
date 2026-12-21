@@ -286,4 +286,15 @@ describe("reviews", () => {
     expect((await moderateReview(mall, id, "publish", "")).ok).toBe(true);
     expect(await storeRating(A)).toMatchObject({ average: 3.5, count: 2 });
   });
+
+  it("a customer cannot approve or refund their own request in the database (S18 review)", async () => {
+    const number = await collected(alice, 1, "on_pickup");
+    const info = await customerAfterSale(alice, number);
+    expect((await ask(alice, number, { [info!.lines[0]!.itemId]: 1 })).ok).toBe(true);
+    const id = (await owner.query("SELECT r.id FROM returns r JOIN orders o ON o.id = r.order_id WHERE o.number = $1", [number])).rows[0].id;
+    const asAlice = { userId: null, storeIds: [], isMallStaff: false, customerId: alice.id };
+    await expect(withDbContext(asAlice, (tx) => tx.return.update({ where: { id }, data: { status: "refunded", refundMethod: "cash" } }))).rejects.toThrow(/only withdraw/);
+    await expect(withDbContext(asAlice, (tx) => tx.return.update({ where: { id }, data: { restock: true } }))).rejects.toThrow(/only withdraw/);
+    expect((await withdrawReturn(alice, id)).ok).toBe(true);
+  });
 });

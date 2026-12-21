@@ -60,7 +60,6 @@ export function TillScreen({ locale, people }: { locale: Locale; people: Person[
   const [found, setFound] = useState<TillItem[]>([]);
   const [cart, setCart] = useState<Line[]>([]);
   const [discountPct, setDiscountPct] = useState(0);
-  const [phone, setPhone] = useState("");
   const [method, setMethod] = useState<string>("cash");
   const [staffId, setStaffId] = useState("");
   const [pin, setPin] = useState("");
@@ -99,13 +98,12 @@ export function TillScreen({ locale, people }: { locale: Locale; people: Person[
 
   const pay = () =>
     start(async () => {
-      const r = await tillSellAction({ staffId, pin, lines: cart.map((l) => ({ variantId: l.variantId, qty: l.qty })), discountPct, method, customerPhone: phone, idemKey });
+      const r = await tillSellAction({ staffId, pin, lines: cart.map((l) => ({ variantId: l.variantId, qty: l.qty })), discountPct, method, idemKey });
       setPin("");
       if (r.ok) {
         setMsg({ ok: true, text: t("paid", { n: r.seq ?? "", sum: sum(r.totalUzs ?? 0) }) });
         setCart([]);
         setDiscountPct(0);
-        setPhone("");
         setFound([]);
         setIdemKey(newKey());
         searchRef.current?.focus();
@@ -217,10 +215,6 @@ export function TillScreen({ locale, people }: { locale: Locale; people: Person[
             <label className="text-sm font-semibold">
               {t("discount", { max: limit })}
               <input type="number" min={0} max={limit} value={discountPct} onChange={(e) => setDiscountPct(Math.max(0, Math.min(90, Math.trunc(Number(e.target.value) || 0))))} disabled={limit === 0} className={inputClass} />
-            </label>
-            <label className="text-sm font-semibold">
-              {t("customerPhone")}
-              <input value={phone} onChange={(e) => setPhone(e.target.value)} inputMode="tel" placeholder="+998 90 123 45 67" className={inputClass} />
             </label>
             <fieldset>
               <legend className="text-sm font-semibold">{t("method")}</legend>

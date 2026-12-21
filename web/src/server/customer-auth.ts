@@ -33,20 +33,24 @@ export async function requestOtp(rawPhone: unknown, ip: string, locale: string):
   if (!phone) return { ok: false, error: "phone" };
   const now = Date.now();
   const since = (m: number) => new Date(now - m * 60_000);
-  const [last, byPhone, byIp, all] = await Promise.all([
-    prisma.customerOtp.findFirst({ where: { phone }, orderBy: { createdAt: "desc" }, select: { createdAt: true } }),
-    prisma.customerOtp.count({ where: { phone, createdAt: { gte: since(PER_PHONE.minutes) } } }),
-    prisma.customerOtp.count({ where: { ip, createdAt: { gte: since(PER_IP.minutes) } } }),
-    prisma.customerOtp.count({ where: { createdAt: { gte: since(SITE_WIDE.minutes) } } }),
-  ]);
-  if (last && now - last.createdAt.getTime() < RESEND_SECONDS * 1000) return { ok: false, error: "tooSoon" };
-  if (byPhone >= PER_PHONE.n || byIp >= PER_IP.n) return { ok: false, error: "tooMany" };
-  if (all >= SITE_WIDE.n) return { ok: false, error: "busy" };
   const code = String(randomInt(0, 1_000_000)).padStart(6, "0");
-  const row = await prisma.customerOtp.create({
-    data: { phone, codeHash: otpHash(customerSecret("otp"), phone, code), expiresAt: new Date(now + OTP_TTL_MIN * 60_000), ip },
-    select: { id: true },
+  // Check the limits and write the row under one lock per phone, so N parallel
+  // requests (from N addresses) cannot all pass "60 s / 3 per phone" (S18 review).
+  const row = await prisma.$transaction(async (tx) => {
+    await tx.$queryRaw`SELECT pg_advisory_xact_lock(hashtextextended(${`otp:${phone}`}, 0))::text`;
+    const last = await tx.customerOtp.findFirst({ where: { phone }, orderBy: { createdAt: "desc" }, select: { createdAt: true } });
+    if (last && now - last.createdAt.getTime() < RESEND_SECONDS * 1000) return "tooSoon" as const;
+    const byPhone = await tx.customerOtp.count({ where: { phone, createdAt: { gte: since(PER_PHONE.minutes) } } });
+    const byIp = await tx.customerOtp.count({ where: { ip, createdAt: { gte: since(PER_IP.minutes) } } });
+    if (byPhone >= PER_PHONE.n || byIp >= PER_IP.n) return "tooMany" as const;
+    const all = await tx.customerOtp.count({ where: { createdAt: { gte: since(SITE_WIDE.minutes) } } });
+    if (all >= SITE_WIDE.n) return "busy" as const;
+    return tx.customerOtp.create({
+      data: { phone, codeHash: otpHash(customerSecret("otp"), phone, code), expiresAt: new Date(now + OTP_TTL_MIN * 60_000), ip },
+      select: { id: true },
+    });
   });
+  if (typeof row === "string") return { ok: false, error: row };
   const text = locale === "ru" ? `POYTAXT: код для входа ${code}. Никому не сообщайте.` : `POYTAXT: kirish kodi ${code}. Hech kimga aytmang.`;
   const sent = await sendSms(phone, text);
   if (!sent) {

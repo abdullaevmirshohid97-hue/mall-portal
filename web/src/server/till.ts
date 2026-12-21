@@ -313,7 +313,10 @@ export async function tillSell(a: TillActor, raw: unknown): Promise<TillResult> 
       const discount = discountFor(subtotal, sale.discountPct);
       const total = subtotal - discount;
       if (subtotal <= 0 || total <= 0 || subtotal > 2_000_000_000) return fail({ lines: "invalid" });
-      const customerId = sale.customerPhone ? ((await tx.$queryRaw<{ id: string | null }[]>`SELECT customer_by_phone(${sale.customerPhone}) AS id`)[0]?.id ?? null) : null;
+      // A typed phone is NOT linked to a registered customer (S18 review): anyone could
+      // type any number, put a stranger into this store's customer base and probe who
+      // is registered. Linking waits for the customer's own consent (bot QR or SMS code, #94).
+      const customerId = null;
       const s = await tx.sale.create({
         data: {
           storeId: a.storeId,

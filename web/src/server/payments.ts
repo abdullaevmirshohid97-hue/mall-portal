@@ -393,7 +393,16 @@ export function prismaRepo(tx: Tx, storeId: string, provider: Provider): Payment
       return t;
     },
     async performTxn(t: RepoTxn, time) {
-      const done = await tx.paymentTransaction.update({ where: { id: t.id }, data: { state: 2, performTime: time }, select: TXN_SELECT });
+      // Two performs at once (provider retry, reconcile + return page): the second
+      // waits on the payment row, then finds the transaction already performed and
+      // answers with it instead of paying again (S18 review).
+      await tx.$queryRaw`SELECT id FROM payments WHERE id = ${t.paymentId}::uuid FOR UPDATE`;
+      const moved = await tx.paymentTransaction.updateMany({ where: { id: t.id, state: 1 }, data: { state: 2, performTime: time } });
+      const done = await tx.paymentTransaction.findUniqueOrThrow({ where: { id: t.id }, select: TXN_SELECT });
+      if (moved.count === 0) {
+        if (done.state === 2) return done;
+        throw new Error("payments: the transaction was cancelled meanwhile");
+      }
       const p = await tx.payment.update({
         where: { id: t.paymentId },
         data: { status: "paid", paidAt: new Date(Number(time)) },

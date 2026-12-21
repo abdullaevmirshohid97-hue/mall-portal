@@ -6,6 +6,7 @@ import { refresh } from "next/cache";
 import type { FieldErrors } from "@/lib/catalog";
 import { ROLE_FLAGS } from "@/lib/till";
 import { takeToken } from "./rate-limit";
+import { verifyStepUp } from "./step-up";
 import { getTenant } from "./tenant";
 import * as till from "./till";
 
@@ -75,41 +76,48 @@ const staffFrom = (fd: FormData) => ({
   bonusUzs: str(fd, "bonusUzs") || "0",
 });
 
-async function owner(prev: TillFormState): Promise<till.TillActor | TillFormState> {
+/**
+ * Staff, pay and role changes need the owner's 2FA code (S18 review): the till
+ * runs in the owner's cabinet session, so whoever stands at the till must not
+ * be able to raise their own KPI or reset a colleague's PIN.
+ */
+async function owner(prev: TillFormState, fd: FormData): Promise<till.TillActor | TillFormState> {
   const a = await actor();
   if (!a) return { attempt: prev.attempt + 1, errors: { _form: "forbidden" } };
   if (!takeToken(`staff-edit:${a.storeId}`, 30, 600_000)) return { attempt: prev.attempt + 1, errors: { _form: "tooMany" } };
+  const step = await verifyStepUp("cabinet", a.userId, str(fd, "code"));
+  if (step !== "ok") return { attempt: prev.attempt + 1, errors: { code: step } };
   return a;
 }
 const isActor = (x: till.TillActor | TillFormState): x is till.TillActor => "storeId" in x;
 
 export async function saveRoleAction(prev: TillFormState, fd: FormData): Promise<TillFormState> {
-  const a = await owner(prev);
+  const a = await owner(prev, fd);
   if (!isActor(a)) return a;
   const flags = Object.fromEntries(ROLE_FLAGS.map((f) => [f, str(fd, f)]));
   return done(prev, await till.saveRole(a, str(fd, "id"), { name: str(fd, "name"), discountLimitPct: str(fd, "discountLimitPct") || "0", flags }));
 }
 
 export async function addStaffAction(prev: TillFormState, fd: FormData): Promise<TillFormState> {
-  const a = await owner(prev);
+  const a = await owner(prev, fd);
   if (!isActor(a)) return a;
   return done(prev, await till.addStaff(a, staffFrom(fd), str(fd, "pin")));
 }
 
 export async function updateStaffAction(prev: TillFormState, fd: FormData): Promise<TillFormState> {
-  const a = await owner(prev);
+  const a = await owner(prev, fd);
   if (!isActor(a)) return a;
   return done(prev, await till.updateStaff(a, str(fd, "id"), staffFrom(fd)));
 }
 
 export async function setStaffActiveAction(prev: TillFormState, fd: FormData): Promise<TillFormState> {
-  const a = await owner(prev);
+  const a = await owner(prev, fd);
   if (!isActor(a)) return a;
   return done(prev, await till.setStaffActive(a, str(fd, "id"), str(fd, "active") === "1"));
 }
 
 export async function resetPinAction(prev: TillFormState, fd: FormData): Promise<TillFormState> {
-  const a = await owner(prev);
+  const a = await owner(prev, fd);
   if (!isActor(a)) return a;
   return done(prev, await till.resetPin(a, str(fd, "id"), str(fd, "pin")));
 }

@@ -109,6 +109,14 @@ describe("SMS sign-in", () => {
     expect(rows.every((r) => !String(r.code_hash).includes(code))).toBe(true);
   });
 
+  it("parallel requests for one phone from many addresses send one code (S18 review)", async () => {
+    const victim = `+99894${String(Math.floor(Math.random() * 1e7)).padStart(7, "0")}`;
+    const r = await Promise.all(Array.from({ length: 6 }, (_, i) => requestOtp(victim, `10.77.${i}.1`, "uz")));
+    expect(r.filter((x) => x.ok)).toHaveLength(1);
+    expect((await owner.query("SELECT count(*)::int AS n FROM customer_otps WHERE phone = $1", [victim])).rows[0].n).toBe(1);
+    await owner.query("DELETE FROM customer_otps WHERE phone = $1", [victim]);
+  });
+
   it("closes a code after 5 wrong tries", async () => {
     expect((await requestOtp(phone2, "10.9.0.3", "ru")).ok).toBe(true);
     const code = codeFrom(phone2);

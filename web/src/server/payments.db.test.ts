@@ -142,7 +142,9 @@ describe("Payme webhook end to end", () => {
     // A second Payme transaction for the same open payment is refused.
     const second = await paymeWebhook(A, auth, rpc("CreateTransaction", { id: `pmb${run}`, time: Date.now(), amount: 100000, account: { payment_id: pid } }));
     expect(second.error?.code).toBe(-31052);
-    expect((await paymeWebhook(A, auth, rpc("PerformTransaction", { id: `pm${run}` }))).result).toMatchObject({ state: 2 });
+    // Two performs at once (a provider retry): both answer "performed", paid once (S18 review).
+    const performs = await Promise.all([1, 2].map(() => paymeWebhook(A, auth, rpc("PerformTransaction", { id: `pm${run}` }))));
+    for (const r of performs) expect(r.result).toMatchObject({ state: 2 });
 
     const { rows } = await owner.query("SELECT status FROM payments WHERE id = $1", [pid]);
     expect(rows[0].status).toBe("paid");

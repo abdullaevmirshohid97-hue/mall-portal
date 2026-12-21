@@ -113,10 +113,19 @@ export async function markReadyAction(prev: SiteFormState, fd: FormData): Promis
   return storeRun(prev, (a) => orders.markReady(a, str(fd, "id")));
 }
 
+const ORDER_ID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
+
 export async function handOverAction(prev: SiteFormState, fd: FormData): Promise<SiteFormState> {
   // 5 code tries per order in 10 minutes: the 6 digits cannot be guessed at the counter.
-  if (!takeToken(`handover:${str(fd, "id")}`, 5, 600_000)) return { attempt: prev.attempt + 1, errors: { code: "tooMany" } };
-  return storeRun(prev, (a) => orders.handOver(a, str(fd, "id"), str(fd, "code"), str(fd, "method")));
+  // The id is lower-cased first, so "ABC…" and "abc…" share one bucket (S18 review).
+  const id = str(fd, "id").toLowerCase();
+  if (!ORDER_ID.test(id)) return { attempt: prev.attempt + 1, errors: { _form: "notFound" } };
+  if (!takeToken(`handover:${id}`, 5, 600_000)) return { attempt: prev.attempt + 1, errors: { code: "tooMany" } };
+  return storeRun(prev, async (a) => {
+    // And a ceiling per store, whatever the order.
+    if (!takeToken(`handover-store:${a.storeId}`, 100, 600_000)) return { ok: false, errors: { code: "tooMany" } };
+    return orders.handOver(a, id, str(fd, "code"), str(fd, "method"));
+  });
 }
 
 export async function cancelOrderAction(prev: SiteFormState, fd: FormData): Promise<SiteFormState> {

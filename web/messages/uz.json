@@ -2083,7 +2083,7 @@
     "refundCash": "Qaytarish yozildi. Xaridorga {sum} naqd bering.",
     "refundTerminal": "Qaytarish yozildi. {sum} ni karta terminali orqali qaytaring.",
     "staffTitle": "Xodimlar",
-    "staffIntro": "Sotuvchilar kabinetga kirmaydi: kassa sizning kabinetingizda ochiladi, har bir sotuv va qaytarish xodimning PIN kodi bilan yoziladi. 5 marta xato PIN — 15 daqiqa blok.",
+    "staffIntro": "Sotuvchilar kabinetga kirmaydi: kassa sizning kabinetingizda ochiladi, har bir sotuv va qaytarish xodimning PIN kodi bilan yoziladi. 5 marta xato PIN — 15 daqiqa blok. Bu sahifadagi har o'zgarish sizning 2FA kodingiz bilan: kassada turgan odam o'z foizini yoki boshqaning PIN ini o'zgartira olmaydi.",
     "people": "Odamlar",
     "inactive": "ishlamaydi",
     "lockedTill": "PIN bloklangan",
@@ -2144,7 +2144,8 @@
       "planUzs": "Oylik reja, so'm (ixtiyoriy)",
       "bonusUzs": "Reja bonusi, so'm",
       "pin": "PIN",
-      "discountLimitPct": "Chegirma chegarasi"
+      "discountLimitPct": "Chegirma chegarasi",
+      "code": "2FA kodi (do'kon egasi)"
     },
     "errors": {
       "invalid": "Ma'lumot noto'g'ri.",
@@ -2170,7 +2171,9 @@
       "tooManyPieces": "Sotilganidan ko'p qaytarib bo'lmaydi.",
       "periodOver": "Qaytarish muddati tugagan.",
       "refused": "Baza qaytarishni rad etdi (summa sotuvdan oshadi).",
-      "taken": "Bunday nom bor."
+      "taken": "Bunday nom bor.",
+      "badCode": "2FA kodi noto'g'ri.",
+      "noTwoFactor": "Avval «Xavfsizlik» sahifasida 2FA ni yoqing."
     }
   },
   "reports": {
