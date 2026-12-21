@@ -14,6 +14,9 @@ import { WorkShortcuts } from "./WorkShortcuts";
 export type NavKey =
   | "home"
   | "sales"
+  | "journal"
+  | "customers"
+  | "mallSales"
   | "products"
   | "photos"
   | "stock"
@@ -47,6 +50,8 @@ function navFor(area: StaffArea, locale: Locale): NavGroup[] {
         title: "work",
         items: [
           { key: "sales", href: `${p}/sales`, icon: "till", shortcut: "S" },
+          { key: "journal", href: `${p}/journal`, icon: "chart" },
+          { key: "customers", href: `${p}/customers`, icon: "people" },
           { key: "products", href: `${p}/products`, icon: "box", shortcut: "T" },
           { key: "photos", href: `${p}/photos`, icon: "photo" },
           { key: "stock", href: `${p}/stock`, icon: "warehouse" },
@@ -86,6 +91,7 @@ function navFor(area: StaffArea, locale: Locale): NavGroup[] {
       items: [
         { key: "screens", href: `${p}/screens`, icon: "screen" },
         { key: "analytics", href: `${p}/analytics`, icon: "chart" },
+        { key: "mallSales", href: `${p}/sales`, icon: "till" },
         { key: "payments", href: `${p}/payments`, icon: "card" },
         { key: "returns", href: `${p}/returns`, icon: "undo" },
         { key: "staff", href: `${p}/staff`, icon: "people" },

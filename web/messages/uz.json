@@ -349,7 +349,10 @@
       "audit": "Audit jurnali",
       "payments": "To'lovlar",
       "returns": "Qaytarishlar",
-      "reviews": "Sharhlar"
+      "reviews": "Sharhlar",
+      "journal": "Savdo jurnali",
+      "customers": "Mijozlar",
+      "mallSales": "Savdo hisoboti"
     },
     "quick": {
       "product": "Tovar",
@@ -2169,5 +2172,53 @@
       "refused": "Baza qaytarishni rad etdi (summa sotuvdan oshadi).",
       "taken": "Bunday nom bor."
     }
+  },
+  "reports": {
+    "sum": "so'm",
+    "from": "Dan",
+    "to": "Gacha",
+    "channel": "Kanal",
+    "channels": {
+      "all": "Hammasi",
+      "online": "Sayt",
+      "till": "Kassa"
+    },
+    "show": "Ko'rsatish",
+    "switchedOff": "Hisobotlar bu do'kon uchun yoqilmagan (savdo markazi «Sotuvlar» ruxsatini beradi).",
+    "forbidden": "Bu hisobot uchun ruxsat yo'q.",
+    "journalTitle": "Savdo jurnali",
+    "journalIntro": "Saytdagi va kassadagi har bir sotuv: vaqt, tovarlar, summa, chegirma va promokod, to'lov usuli, sotuvchi va qaytarilgan pul. Sanalar Toshkent vaqtida.",
+    "exportCsv": "CSV (Excel) yuklab olish",
+    "salesCount": "Sotuvlar",
+    "revenue": "Tushum",
+    "discounts": "Chegirmalar",
+    "refunded": "Qaytarilgan",
+    "byMethod": "To'lov usullari ulushi",
+    "byChannel": "Sayt va kassa",
+    "capped": "Davr juda katta: faqat oxirgi 5 000 ta sotuv hisoblandi. Davrni qisqartiring.",
+    "empty": "Bu davrda sotuv yo'q.",
+    "moreInFile": "Sahifada {n} tasi; hammasi ({total}) — faylda.",
+    "col": {
+      "time": "Vaqt",
+      "receipt": "Chek / buyurtma",
+      "items": "Tovarlar",
+      "total": "Jami",
+      "method": "To'lov",
+      "who": "Sotuvchi",
+      "refunded": "Qaytarilgan",
+      "customer": "Mijoz",
+      "purchases": "Xaridlar",
+      "last": "Oxirgi xarid",
+      "returns": "Qaytarishlar",
+      "rating": "Baho",
+      "store": "Do'kon"
+    },
+    "customersTitle": "Mijozlar",
+    "customersIntro": "Faqat sizning do'koningizdan buyurtma bergan yoki kassada telefonini aytgan mijozlar; raqamlar faqat sizning do'koningiz bo'yicha. Boshqa do'konlardagi xaridlar ko'rinmaydi.",
+    "exportOff": "Eksport savdo markazi ruxsati bilan",
+    "noCustomers": "Hali mijoz yo'q.",
+    "ordersN": "{n} ta buyurtma",
+    "mallTitle": "Savdo: barcha do'konlar",
+    "mallIntro": "Davr bo'yicha har do'konning sotuvi, sayt ulushi, qaytarishlar ulushi va reytingi; umumiy to'lov usullari ulushi."
   }
 }

@@ -53,7 +53,7 @@ async function QuickActions({ locale }: { locale: Locale }) {
 }
 
 /** Menu sections a store permission can switch off (F29). */
-const GATED: readonly GatedSection[] = ["sales", "stock", "promotions", "promoCodes", "orders", "returns", "payments"];
+const GATED: readonly GatedSection[] = ["sales", "journal", "customers", "stock", "promotions", "promoCodes", "orders", "returns", "payments"];
 
 /** The cabinet menu without the sections this store may not use. */
 async function CabinetNav({ locale, active }: { locale: Locale; active: NavKey }) {

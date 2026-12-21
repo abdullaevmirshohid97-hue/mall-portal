@@ -23,6 +23,10 @@ describe("visibleSections (a store sees only the sections it is allowed)", () =>
     expect(visibleSections(p).has("sales")).toBe(true);
     expect(visibleSections(p).has("orders")).toBe(true);
   });
+  it("a till-only store sees its journal, customers and till returns", () => {
+    const p = { ...DEFAULT_STORE_PERMS, canViewSales: true, canEditCatalog: false, canPromote: false, pickupEnabled: false, deliveryEnabled: false };
+    expect([...visibleSections(p)].sort()).toEqual(["customers", "journal", "returns", "sales"]);
+  });
 });
 
 describe("parseStorePerms", () => {
