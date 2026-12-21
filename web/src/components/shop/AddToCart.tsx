@@ -53,7 +53,7 @@ export function AddToCart({ store, variants }: { store: string; variants: Public
         type="button"
         onClick={add}
         disabled={v.state === "out" || inCart >= 20}
-        className="rounded-full bg-ink px-3 py-2 text-sm font-bold text-paper transition hover:bg-ink/85 disabled:opacity-40"
+        className="rounded-full bg-ink px-3 py-2 text-sm font-bold text-surface transition hover:bg-ink/85 disabled:opacity-40"
         data-add={v.id}
       >
         {v.state === "out" ? t("out") : inCart > 0 ? t("addMore", { n: inCart }) : t("add")}

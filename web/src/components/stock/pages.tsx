@@ -52,7 +52,7 @@ export async function CabinetStockBody({ locale, q, filter, selected, code }: { 
 
       <div className="mt-4 flex flex-wrap items-center gap-2 text-sm" role="group" aria-label={t("filter")}>
         {(["all", "low", "out"] as const).map((f) => (
-          <Link key={f} href={link({ f: f === "all" ? undefined : f, v: undefined })} aria-current={filter === f ? "page" : undefined} className={`rounded-full px-3 py-1 font-semibold ${filter === f ? "bg-ink text-paper" : "bg-ink/5 text-ink-2"}`} data-stock-filter={f}>
+          <Link key={f} href={link({ f: f === "all" ? undefined : f, v: undefined })} aria-current={filter === f ? "page" : undefined} className={`rounded-full px-3 py-1 font-semibold ${filter === f ? "bg-ink text-surface" : "bg-ink/5 text-ink-2"}`} data-stock-filter={f}>
             {t(`f.${f}`)}
             {f === "low" && lowCount > 0 && ` · ${lowCount}`}
             {f === "out" && outCount > 0 && ` · ${outCount}`}

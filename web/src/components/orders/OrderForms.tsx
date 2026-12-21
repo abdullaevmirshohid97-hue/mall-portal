@@ -28,7 +28,7 @@ export function ReadyButton({ id }: { id: string }) {
   return (
     <form action={act} className="grid gap-1" data-ready>
       <input type="hidden" name="id" value={id} />
-      <button disabled={busy} className="rounded-full bg-ink px-4 py-2 text-sm font-bold text-paper disabled:opacity-50">
+      <button disabled={busy} className="rounded-full bg-ink px-4 py-2 text-sm font-bold text-surface disabled:opacity-50">
         {t("markReady")}
       </button>
       <Alert text={err(s.errors?._form)} />

@@ -25,7 +25,7 @@ export function LoginForm({ locale, next }: { locale: string; next: string }) {
           <span>{t("consent")}</span>
         </label>
         {sent.errors?.consent && <p className="text-xs font-semibold text-coral-ink">{t("errors.consent")}</p>}
-        <button disabled={sending} className="rounded-full bg-ink px-5 py-2.5 font-bold text-paper disabled:opacity-50">
+        <button disabled={sending} className="rounded-full bg-ink px-5 py-2.5 font-bold text-surface disabled:opacity-50">
           {t("sendCode")}
         </button>
       </form>
@@ -44,7 +44,7 @@ export function LoginForm({ locale, next }: { locale: string; next: string }) {
         <Field name="code" label={t("code")} error={err(checked.errors?.code)}>
           {(p) => <input {...p} name="code" inputMode="numeric" autoComplete="one-time-code" pattern="[0-9]{6}" maxLength={6} required autoFocus className={`${inputClass} tracking-[0.4em] tabular-nums`} />}
         </Field>
-        <button disabled={checking} className="rounded-full bg-ink px-5 py-2.5 font-bold text-paper disabled:opacity-50">
+        <button disabled={checking} className="rounded-full bg-ink px-5 py-2.5 font-bold text-surface disabled:opacity-50">
           {t("signIn")}
         </button>
       </form>

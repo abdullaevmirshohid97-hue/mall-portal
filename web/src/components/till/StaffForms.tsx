@@ -60,7 +60,7 @@ export function RoleForm({ role }: { role: RoleRow | null }) {
         <input name="discountLimitPct" type="number" min={0} max={90} defaultValue={role?.discountLimitPct ?? 0} className={`${inputClass} w-28`} />
       </label>
       <CodeField />
-      <button disabled={busy} className="justify-self-start rounded-full bg-ink px-4 py-2 text-sm font-bold text-paper disabled:opacity-50">
+      <button disabled={busy} className="justify-self-start rounded-full bg-ink px-4 py-2 text-sm font-bold text-surface disabled:opacity-50">
         {role ? t("save") : t("addRole")}
       </button>
       <Result s={s} />
@@ -154,7 +154,7 @@ export function EditStaffForm({ roles, staff, active }: { roles: { id: string; l
         <input type="hidden" name="id" value={staff.id} />
         <StaffFields roles={roles} staff={staff} />
         <CodeField />
-        <button disabled={busy} className="justify-self-start rounded-full bg-ink px-4 py-2 text-sm font-bold text-paper disabled:opacity-50">
+        <button disabled={busy} className="justify-self-start rounded-full bg-ink px-4 py-2 text-sm font-bold text-surface disabled:opacity-50">
           {t("save")}
         </button>
         <Result s={s} />
