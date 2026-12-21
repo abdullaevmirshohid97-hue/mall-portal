@@ -11,6 +11,29 @@ Rejected: <alternatives and why not>
 Revisit when: <the condition that would change it>
 -->
 
+## 2026-12-21 — Payment keys: envelope encryption with a master keyring in env, 2FA step-up for every key change
+Why: a store's merchant secret can move money back (refunds), so a database dump alone must not reveal it.
+Each secret gets its own data key (AES-256-GCM), wrapped by a master key from `PAYMENT_MASTER_KEYS`; the
+AAD binds the ciphertext to its store and provider, so a copied row does not work for another store.
+Changing, activating or revoking a key asks for a fresh TOTP code (5 tries a minute, a code works once).
+Rejected: plain columns (a backup leak = every store's key); a cloud KMS (no Uzbek-region KMS, adds a
+dependency for one table); pgcrypto in SQL (the key would travel in queries and logs).
+Revisit when: a hosting provider with an HSM/KMS in Uzbekistan is chosen, or more than one app server holds the keyring.
+
+## 2026-12-21 — ATMOS card payments are confirmed by our server asking ATMOS, not by a callback
+Why: ATMOS's callback signature algorithm is not in the public docs we could read (RESEARCH 2.4), and a
+redirect back to our site proves nothing. The cabinet's return page and `payments:reconcile` call
+`/checkout/invoice/get` with the store's key and accept "paid" only when the amount matches.
+Rejected: trusting the success redirect (forgeable); an unsigned callback (forgeable).
+Revisit when: ATMOS gives us its callback signature in the sandbox; then add the callback and keep polling as a fallback.
+
+## 2026-12-21 — The payment tables are append-only for the app; store deletion is blocked while it has payment history
+Why: money history must outlive mistakes. `db_app` has no DELETE or TRUNCATE on the four payment tables,
+triggers allow only forward status moves, and store foreign keys are `ON DELETE RESTRICT`
+(the cabinet's "delete store" says "has payments" instead).
+Rejected: soft delete flags (a bug can still flip them); cascading delete (wipes the audit trail).
+Revisit when: data retention rules from the lawyers (#88) require deleting old payment rows; then only the owner role does it, by script.
+
 ## 2026-12-21 — R2 order: payments 8, stock 9, orders + one sales ledger 10, receipts 11, returns 12, POS 13, reports 14 (1.0.0)
 Why: developer accepted the proposal (2026-12-21). Online orders must reserve stock, so the stock ledger
 (old 12A) comes before orders; online orders and till sales write one `sales` ledger from the start, so

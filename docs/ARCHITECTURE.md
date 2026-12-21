@@ -420,6 +420,8 @@ Har band PRD talabi va bosqich bilan bog'langan. Stage tugaganda uning bandlari 
 | S29 | Xodim akkauntlari faqat superadmin taklifi bilan; ochiq ro'yxat faqat saytda va faqat `customers` uchun; ro'yxat va OTP da rate limiting | F32 | 1, 8 |
 | S30 | Do'kon mijozlar bazasi: faqat o'z `store_customers` (RLS); eksport ruxsat bilan va audit ga yoziladi; reklama/aksiya yuborishda do'kon roziligi talab qilinmaydi, obunadan chiqish hurmat qilinadi | F33, F29 | 11 |
 
+**Holat (2026-12-21, 0.8.0):** S9–S13 va S15 Stage 8 da bajarildi va testlangan (`payments.db.test.ts`, `payme.test.ts`, `click.test.ts`, `payment-crypto.test.ts`). Webhook bazada do'kon konteksti bilan ishlaydi (`app_store_ids()` = URL dagi do'kon), do'kon esa faqat to'g'ri kalit bilan isbotlanadi. S14 Stage 10 da (buyurtma summasi).
+
 ## 6. Papkalar tuzilmasi
 
 ```text

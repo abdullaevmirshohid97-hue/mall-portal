@@ -145,9 +145,11 @@ Talab qaysi F-raqamdan kelgani qavsda (`docs/PRD.md` v0.4).
 - **Qulaylik:** kabinetda "To'lovlar" ustasi: provayder → kalit → "Sinab ko'rish" → faollashtirish; holat belgisi (ulangan / sinovda / xato / o'chiq); qaysi kartalar qabul qilinishi ko'rinadi.
 
 **Tayyor deb hisoblanadi:**
-- [ ] kalit shifrlangan, logda va brauzerda yo'q (test bilan); bekor qilingan kalit webhooki rad etiladi (test)
-- [ ] Payme va Click protokol testlari (imzo, xato kodlari, takroriy webhook, noto'g'ri summa)
-- [ ] VERSION = 0.8.0, CHANGELOG, `git tag -a v0.8.0`
+- [x] kalit shifrlangan, logda va brauzerda yo'q (test bilan); bekor qilingan kalit webhooki rad etiladi (test)
+- [x] Payme va Click protokol testlari (imzo, xato kodlari, takroriy webhook, noto'g'ri summa)
+- [x] VERSION = 0.8.0, CHANGELOG, `git tag -a v0.8.0`
+
+**Natija (2026-12-21):** kabinet va admin "To'lovlar", Payme/Click webhooklari, ATMOS adapteri (so'rash orqali), `payments:reconcile`. Haqiqiy sandbox hali yo'q (#89): protokollar soxta provayder testlari va lokal so'rovlar bilan tekshirildi.
 
 ### Stage 9 — Ombor jurnali va tovar variantlari · 0.9.0 · 3 kun
 **Maqsad:** har tovar/variant qoldig'i aniq; har o'zgarish jurnalda; onlayn buyurtma va kassa shunga tayanadi (F40).

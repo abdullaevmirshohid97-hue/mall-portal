@@ -1,7 +1,6 @@
 ## Now
-Phase 4 (Build). R1 (0.7.0) is merged into main (PRs #5, #6, #7): complete as code, tested locally, not deployed.
-R2 plan accepted (2026-12-21, docs/STAGES.md): Stage 8 payments → 9 stock → 10 orders → 11 receipts → 12 returns → 13 POS → 14 reports (1.0.0).
-Next: Stage 8 A (payment key vault) on branch stage-8; the real server still waits for #88.
+Phase 4 (Build), R2 on branch stage-8. Stage 8 (payment connections, 0.8.0) is done: Payme, Click, ATMOS adapters, key vault, webhooks; not tested with real sandboxes yet (#89).
+Next: Stage 9 (stock ledger and product variants, 0.9.0), then 10–14; merge into main after 1.0.0.
 
 ## Open
 - [ ] Ask the customer #89 (which provider takes Visa/Mastercard online: ATMOS, Octo, Click) and get sandbox merchant accounts for Payme, Click and ATMOS
@@ -41,6 +40,7 @@ Next: Stage 8 A (payment key vault) on branch stage-8; the real server still wai
 - [ ] 6. Reflect: PORTFOLIO.md, ai-log/PROGRESS.md
 
 ## Done
+- [x] Stage 8: store payment connections — key vault, Payme, Click, ATMOS, cabinet and admin pages, reconcile script (0.8.0)
 - [x] R1 merged into main: PR #5 (stage-5), #6 (stage-6), #7 (stage-7), CI green on each (0.7.0)
 - [x] Release 0.7.0: analytics (sources, stores, searches), audit log page with chain check, robots/sitemap/JSON-LD and mall channels, production stack (Docker, Caddy, encrypted backups, restore drill), smoke test (0.7.0)
 - [x] Independent review of Stage 7: 0 critical, 2 high + 3 medium + 4 low fixed (secrets per container, safe backup pruning, term cap table, IPv6 /64, HSTS, audit redaction, verify limit) (0.7.0)

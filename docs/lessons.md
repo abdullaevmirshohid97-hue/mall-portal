@@ -8,6 +8,8 @@ that prevents it next time. Newest first.
   e.g. 2026-12-20 — Deploy failed because .env was missing on the server → Rule: every new env var goes into .env.example in the same commit.
 -->
 
+- 2026-12-21 — A "never delete" trigger on payment history also blocked the store's cascading delete, and the first migration had a CHECK that was always true → Rule: before adding a "never delete" rule, list every foreign key that cascades into the table; test each CHECK with one row it must refuse.
+- 2026-12-21 — Payme transaction ids are letters and digits only; our test used `pm-xxx` and got "invalid request" → Rule: test ids follow the provider's real format.
 - 2026-12-20 — `backup.sh` had `set -eu` but no `pipefail`: a failed `pg_dump | age` still produced a tiny "backup", and pruning then deleted the good old ones → Rule: every shell pipeline that writes a backup uses `set -o pipefail`, checks the result size, and prunes only after success while keeping the newest N.
 - 2026-12-20 — The schema owner's database URL sat in `web.env`, so the always-on web container held a password it never needs → Rule: one env file per container role; a secret goes only to the container that uses it, and the app refuses a secret it must not have.
 - 2026-12-20 — The Docker build failed while prerendering: modules read `BETTER_AUTH_SECRET`, `ADMIN_ORIGIN` and `DATABASE_URL` at import time, and the image has no .env → Rule: the build step gets harmless placeholders inline (`VAR=... npm run build`, not `ENV`, so they stay out of the image), real values come only at runtime; after building, grep the image for the placeholders to prove nothing was baked in.

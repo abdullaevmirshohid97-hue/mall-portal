@@ -17,6 +17,17 @@ Source: <who asked>, <date> (<their words or the reason>)
 Then: git tag -a vX.Y.Z -m "Short description" && git push --tags
 -->
 
+## 2026-12-21 — Stage 8: store payment connections (0.8.0)
+Source: developer, 2026-12-21 ("Tolov usullari klik,payme uzcard,humo visa Mastercard / 8,9,10,11,12,13,14,larni avtomatik ravishda bajar")
+
+### Added
+- Cabinet "To'lovlar" page (F22, F31): a store connects its own Payme, Click or ATMOS merchant account in four steps (key → test payment of 1 000 so'm → activate), sees which cards each provider takes (Payme/Click: Uzcard, Humo; ATMOS: Uzcard, Humo, Visa, Mastercard), the webhook address to give the provider, its payments and the key history.
+- Key vault: merchant secrets are stored encrypted (AES-256-GCM envelope, master keys `PAYMENT_MASTER_KEYS` with an id for rotation); the browser only ever sees the last 4 characters; versions with one active key, a 72-hour grace for the old key, instant revoke; every change needs a fresh 2FA code.
+- Payme Merchant API webhook (`/api/pay/payme/<store>`) and Click SHOP API webhook (`/api/pay/click/<store>`): signature or key check, amounts in tiyin, idempotent repeats, one open transaction per payment (enforced by the database), optional IP allow-lists, rate limits and body caps.
+- ATMOS adapter for Visa/Mastercard (ASSUMPTION #89): invoice creation and server-side status checks (the redirect back is never trusted).
+- Admin "To'lovlar" page for the superadmin: every store's keys (metadata only) and an emergency revoke; the per-store "payments enabled" switch (off by default) in store permissions.
+- `npm run payments:reconcile`: asks ATMOS about pending payments and closes expired unpaid ones.
+
 ## 2026-12-20 — Stage 7: analytics, audit log, SEO, production stack (0.7.0)
 Source: developer, 2026-12-20 ("analitikadan boshla, a,b,c,d,e, tartib bilan qil va xar bir qismdan song commit push qil")
 

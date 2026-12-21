@@ -2,7 +2,7 @@
 
 <p align="center">
   «Poytaxt» savdo majmuasi (Toshkent) uchun raqamli portal: xaridorlarga sayt, markaz xodimlariga superadmin paneli, do'konlarga kabinet.<br>
-  <sub>Versiya 0.7.0 · web · Next.js 16, PostgreSQL 16, Prisma 7, Better Auth</sub>
+  <sub>Versiya 0.8.0 · web · Next.js 16, PostgreSQL 16, Prisma 7, Better Auth</sub>
 </p>
 
 <p align="center"><a href="#2-qism-dasturchilar-uchun">Dasturchilar uchun</a> · Live demo: hali yo'q (Faza 5)</p>
@@ -17,7 +17,7 @@ Savdo majmuasiga kelgan odam kerakli do'kon qaysi qavatda ekanini bilmaydi va qi
 
 Portal buni uch qismda hal qiladi: xaridor uchun sayt (do'konlar, xarita, aksiyalar), markaz uchun superadmin paneli va har do'kon uchun kabinet. Hozir (0.7.0) R1 ning 7 bosqichi ham kod sifatida tayyor: sayt, kabinet, admin panel, xarita, aksiyalar, ekranlar/kiosk, Telegram bot, analitika, audit jurnali, SEO va production stack. Qolgani — haqiqiy serverga qo'yish (server joyi buyurtmachi bilan hal bo'lgach, #88); quyidagi "Hozirgi holat" bo'limiga qarang.
 
-## Hozirgi holat (0.7.0, 2026-12-20)
+## Hozirgi holat (0.8.0, 2026-12-21)
 
 ### Hozirgacha qilingan ishlar
 
@@ -30,8 +30,9 @@ Portal buni uch qismda hal qiladi: xaridor uchun sayt (do'konlar, xarita, aksiya
 | 0.5.0 | 2026-12-20 | Raqamli ekranlar va kiosk: pleylistlar, qurilmani ulash va bloklash, offline kesh, statistika; kiosk qobig'i (Ubuntu 24.04 + cage + Chromium, systemd, watchdog) |
 | 0.6.0 | 2026-12-20 | Telegram bot (`bot/`): do'kon qidiruvi, aksiyalar, QR, ijarachi uchun "Mening do'konim"; kabinetdan bir martalik havola bilan bog'lash |
 | 0.7.0 | 2026-12-20 | Analitika (manbalar, do'konlar, qidiruvlar), audit jurnali sahifasi, SEO (robots, sitemap, JSON-LD) va markaz kanallari, production stack (Docker, Caddy, shifrlangan zaxira) — lokal sinovdan o'tgan |
+| 0.8.0 | 2026-12-21 | R2 boshlandi — to'lov ulanishlari: do'kon o'z Payme, Click (Uzcard, Humo) va ATMOS (Visa, Mastercard) hisobini ulaydi; kalitlar shifrlangan, o'zgartirish 2FA bilan, 1 000 so'mlik sinov to'lovi, webhooklar va solishtirish skripti |
 
-Testlar (0.7.0): web unit 247, baza (RLS va funksiyalar) 161, bot 12, deploydan keyingi `scripts/smoke.sh` — hammasi o'tadi; CI har push da `web` va `bot` ishlarini tekshiradi. Server deploy hali qilinmagan: faqat [docs/DEPLOY.md](docs/DEPLOY.md) yuritiladi (dasturchi qarori).
+Testlar (0.8.0): web unit 284, baza (RLS va funksiyalar) 172, bot 12, deploydan keyingi `scripts/smoke.sh` — hammasi o'tadi; CI har push da `web` va `bot` ishlarini tekshiradi. Server deploy hali qilinmagan: faqat [docs/DEPLOY.md](docs/DEPLOY.md) yuritiladi (dasturchi qarori).
 
 ### Talablar bajarilishi (PRD)
 
@@ -146,6 +147,10 @@ Dasturchi bergan namunalar asosida: sensorli kassa (chapda menyu, o'rtada rasmli
 </table>
 
 Yana: variant oynasi (`design-v4-variant.png`), tovar kartasining 4 holati (`design-v4-card.png`). Konsept fayli: `docs/design/concept-v4-store.html`.
+
+## To'lov ulanishlari (Stage 8)
+
+Kabinetdagi "To'lovlar" sahifasida do'kon o'z merchant hisobini ulaydi: provayderni tanlaydi (Payme, Click — Uzcard va Humo; ATMOS — Uzcard, Humo, Visa, Mastercard), kalitni kiritadi, 1 000 so'mlik sinov to'lovini o'z kartasi bilan qiladi va kalitni faollashtiradi. Pul to'g'ridan-to'g'ri do'kon hisobiga tushadi — portal orqali o'tmaydi. Kalit bazada shifrlangan, brauzerga faqat oxirgi 4 belgisi chiqadi; har o'zgarish 2FA kodi bilan va tarixga yoziladi. Haqiqiy buyurtma to'lovlarini markaz har do'kon uchun alohida yoqadi (sukut: o'chiq). Provayderlarning sandbox hisoblari hali olinmagan (#89): protokollar testlar va lokal so'rovlar bilan tekshirildi.
 
 ## Analitika, audit jurnali, SEO va deploy rejasi (Stage 7)
 

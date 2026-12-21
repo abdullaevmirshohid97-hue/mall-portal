@@ -477,3 +477,19 @@
 - **Tekshiruv savoli:** `false | cat` buyrug'i `pipefail` siz va bilan qanday exit kod qaytaradi va bu zaxira uchun nega muhim?
 - **Holat:** needs review
 
+
+## 2026-12-21 — To'lov kaliti: envelope shifrlash va "qayta tasdiqlash" (step-up)
+- **Faza / stage:** 4 (Stage 8 A)
+- **Qaror / vaziyat:** Do'konning merchant kaliti bazada ochiq yozilmaydi. Har kalit o'zining tasodifiy "ma'lumot kaliti" bilan AES-256-GCM da shifrlanadi, u kalit esa `.env` dagi master kalit bilan shifrlanadi ("konvert ichida konvert"). Kalitni qo'shish, faollashtirish yoki bekor qilish uchun parol yetmaydi — 2FA ilovasidagi yangi kod so'raladi.
+- **Nega:** Baza zaxirasi o'g'irlansa ham kalitlar ochilmaydi (master kalit bazada yo'q). AAD (qo'shimcha ma'lumot) shifrni do'kon va provayderga bog'laydi: bir do'kon qatorini boshqasiga ko'chirsa, ochilmaydi. Sessiya o'g'irlansa ham, 2FA kodisiz kalit almashmaydi — pulni o'z hisobiga burib bo'lmaydi.
+- **Muqobil:** ochiq ustun (oddiy, lekin bitta zaxira = hamma do'kon kaliti); bulut KMS (eng yaxshi, lekin O'zbekistonda yo'q va qo'shimcha bog'liqlik).
+- **Tekshiruv savoli:** Master kalitni almashtirish uchun nega `master_key_id` ustuni kerak? Agar `PAYMENT_MASTER_KEYS` yo'qolsa nima bo'ladi?
+- **Holat:** needs review
+
+## 2026-12-21 — Webhook: "kim yubordi?" va "ikki marta kelsa-chi?"
+- **Faza / stage:** 4 (Stage 8 B, C, E)
+- **Qaror / vaziyat:** Payme `Authorization` sarlavhasida do'kon kalitini yuboradi, Click esa MD5 imzo (`sign_string`) yuboradi. Do'kon URL dan olinadi, lekin uni faqat to'g'ri kalit isbotlaydi. Har tranzaksiya ID `UNIQUE`, bitta to'lovga bitta ochiq tranzaksiya (qisman unique indeks) — takroriy yoki parallel webhook ikki marta pul yozmaydi. ATMOS uchun esa serverimiz o'zi ATMOS dan so'raydi.
+- **Nega:** Webhook — internetdagi ochiq manzil; uni hamma chaqira oladi. Provayderlar javob kelmasa qayta yuboradi, shuning uchun bir xil so'rov ikki marta kelishi odatiy hol (idempotentlik). Brauzerdagi "to'lov muvaffaqiyatli" sahifasini soxtalashtirish oson, shuning uchun unga ishonilmaydi.
+- **Muqobil:** faqat IP ro'yxati (IP lar o'zgaradi, yetarli emas); dastur kodida "avval bormi?" tekshiruvi (ikki parallel so'rov ikkalasi ham "yo'q" deb ko'radi — shuning uchun baza indeksi).
+- **Tekshiruv savoli:** Nega "bitta to'lovga bitta ochiq tranzaksiya" qoidasini kodda emas, bazada (unique indeks) yozdik?
+- **Holat:** needs review
