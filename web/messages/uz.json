@@ -296,7 +296,8 @@
       "timeSame": "Boshlanish va tugash vaqti bir xil bo'lmasin.",
       "daysNone": "Kamida bitta kunni tanlang.",
       "colorInvalid": "Rang noto'g'ri.",
-      "hasPayments": "Bu do'konda to'lov tarixi bor: uni o'chirib bo'lmaydi, yashiring."
+      "hasPayments": "Bu do'konda to'lov tarixi bor: uni o'chirib bo'lmaydi, yashiring.",
+      "hasStock": "Bu do'konda ombor tarixi bor: uni o'chirib bo'lmaydi, yashiring."
     },
     "homeIntro": "Markaz kontentini boshqarish",
     "storesCount": "{count} ta do'kon",
@@ -414,7 +415,9 @@
       "category": "Kategoriya",
       "noCategory": "Tanlanmagan",
       "inStock": "Do'konda bor",
-      "status": "Holati"
+      "status": "Holati",
+      "inStockTracked": "Omborda bor (\"Ombor\" bo'yicha)",
+      "outOfStockTracked": "Tugagan (\"Ombor\" bo'yicha)"
     },
     "save": "Saqlash",
     "create": "Yaratish",
@@ -455,7 +458,8 @@
       "unauthorized": "Sessiya tugagan, qayta kiring",
       "forbidden": "Bu amal uchun huquqingiz yo'q",
       "notFound": "Topilmadi yoki o'chirilgan",
-      "reviewChanged": "Markaz tekshiruv sozlamasini hozirgina o'zgartirdi. Sahifani yangilang va qayta urinib ko'ring"
+      "reviewChanged": "Markaz tekshiruv sozlamasini hozirgina o'zgartirdi. Sahifani yangilang va qayta urinib ko'ring",
+      "hasStock": "Bu tovarning ombor tarixi bor: uni o'chirib bo'lmaydi. Qoralamaga o'tkazing."
     },
     "gap": {
       "name": "lotincha nomi",
@@ -1520,5 +1524,125 @@
       "off": "o'chiq"
     },
     "sum": "so'm"
+  },
+  "stock": {
+    "title": "Ombor",
+    "intro": "Har tovar va variant (o'lcham, rang) qoldig'i. Kirim, reviziya va tuzatish shu yerda; har o'zgarish tarixda qoladi. Saytda xaridor faqat \"bor / kam qoldi / tugagan\" ni ko'radi.",
+    "switchedOff": "Markaz bu do'kon uchun katalog tahririni o'chirgan: ombor ham yopiq.",
+    "filter": "Filtr",
+    "f": {
+      "all": "Hammasi",
+      "low": "Kam qolgan",
+      "out": "Tugagan"
+    },
+    "searchPlaceholder": "Nomi, SKU yoki shtrix-kod",
+    "search": "Qidirish",
+    "scan": "Kamera bilan skanerlash",
+    "scanStop": "To'xtatish",
+    "scanNoCamera": "Kamerani ochib bo'lmadi. Ruxsat bering yoki kodni qo'lda yozing.",
+    "codeNotFound": "«{code}» kodi bilan variant topilmadi.",
+    "empty": "Hech narsa topilmadi.",
+    "col": {
+      "product": "Tovar",
+      "code": "Kod",
+      "free": "Sotuvga bor",
+      "reserved": "Bron",
+      "state": "Holat",
+      "onHand": "Javonda",
+      "price": "Narx"
+    },
+    "state": {
+      "in": "Bor",
+      "low": "Kam qoldi",
+      "out": "Tugagan"
+    },
+    "notTracked": "hisoblanmaydi",
+    "pickHint": "Kirim, reviziya yoki tuzatish uchun jadvaldan variantni tanlang yoki shtrix-kodni skanerlang.",
+    "tab": {
+      "receipt": "Kirim",
+      "count": "Reviziya",
+      "adjust": "Tuzatish"
+    },
+    "field": {
+      "qty": "Soni",
+      "batchNo": "Partiya raqami",
+      "optional": "Ixtiyoriy",
+      "unitCost": "Tannarx (1 dona), so'm",
+      "unitCostHint": "Faqat sizga ko'rinadi; saytda va kassirga ko'rinmaydi.",
+      "receivedOn": "Kelgan sana",
+      "counted": "Sanalgan son",
+      "reason": "Sabab",
+      "reasonExample": "masalan: singan, yo'qolgan, topildi",
+      "delta": "O'zgarish (+ yoki −)",
+      "deltaHint": "Masalan: −2 (singan) yoki 1 (topildi)",
+      "product": "Tovar",
+      "size": "O'lcham",
+      "color": "Rang",
+      "sku": "SKU (ichki kod)",
+      "barcode": "Shtrix-kod",
+      "barcodeHint": "EAN-13 bo'lsa oxirgi raqam tekshiriladi",
+      "price": "O'z narxi, so'm",
+      "priceHint": "Bo'sh = tovar narxi",
+      "lowStockAt": "\"Kam qoldi\" chegarasi",
+      "lowStockHint": "Shuncha yoki kamroq qolsa ogohlantiradi"
+    },
+    "receive": "Kirimni saqlash",
+    "received": "Kirim saqlandi: +{n}",
+    "countHint": "Hozir hisobda: {onHand} (shundan bronda {reserved}). Javondagi sonni yozing — farq tarixga sabab bilan yoziladi.",
+    "countReason": "Reviziya",
+    "saveCount": "Reviziyani saqlash",
+    "counted": "Reviziya saqlandi: {delta}",
+    "countSame": "Son to'g'ri — o'zgarish yo'q.",
+    "saveAdjust": "Tuzatishni saqlash",
+    "adjusted": "Tuzatish saqlandi.",
+    "editVariant": "Variantni tahrirlash",
+    "addVariant": "Variant qo'shish",
+    "addVariantHint": "Bir tovarning o'lcham yoki rangi alohida variant bo'ladi va o'z qoldig'iga ega bo'ladi.",
+    "variantSaved": "Variant saqlandi.",
+    "variantAdded": "Variant qo'shildi.",
+    "save": "Saqlash",
+    "saving": "Saqlanmoqda…",
+    "archive": "Variantni arxivlash",
+    "restore": "Arxivdan qaytarish",
+    "history": "Oxirgi harakatlar",
+    "historyOne": "Shu variant tarixi",
+    "noHistory": "Hali harakat yo'q.",
+    "kind": {
+      "receipt": "Kirim",
+      "sale": "Sotuv",
+      "return": "Qaytarish",
+      "adjust": "Tuzatish",
+      "count": "Reviziya",
+      "reserve": "Bron",
+      "release": "Bron bekor",
+      "fulfil": "Topshirildi"
+    },
+    "batch": "partiya {n}",
+    "cost": "tannarx {n}",
+    "system": "tizim",
+    "errors": {
+      "invalid": "Qiymat noto'g'ri.",
+      "required": "Tanlang.",
+      "qty": "1 dan 100 000 gacha butun son yozing.",
+      "qtyNonZero": "0 dan farqli butun son yozing.",
+      "reasonRequired": "Sababni yozing (kamida 3 belgi).",
+      "date": "Sana noto'g'ri yoki kelajakda.",
+      "price": "Narx noto'g'ri.",
+      "tooLong": "Juda uzun.",
+      "skuFormat": "Faqat harf, raqam va . _ / - (40 belgigacha).",
+      "barcodeFormat": "Shtrix-kod noto'g'ri (nazorat raqami mos emas).",
+      "codeTaken": "Bu SKU yoki shtrix-kod do'koningizda boshqa variantda bor.",
+      "sizeOrColor": "O'lcham yoki rangni yozing.",
+      "notEnough": "Buncha mahsulot yo'q: qoldiq minusga tushmaydi.",
+      "belowReserved": "Sanalgan son bron qilingandan kam bo'lishi mumkin emas.",
+      "archived": "Variant arxivda.",
+      "defaultVariant": "Asosiy variantni arxivlab bo'lmaydi.",
+      "hasReserved": "Bu variantda bron bor: avval buyurtmalarni yakunlang.",
+      "tooManyVariants": "Bitta tovarda 200 tadan ortiq variant bo'lmaydi.",
+      "forbidden": "Ruxsat yo'q.",
+      "notFound": "Topilmadi.",
+      "unauthorized": "Qaytadan kiring.",
+      "tooManyRequests": "Juda ko'p so'rov. Bir daqiqadan keyin urinib ko'ring."
+    }
   }
 }

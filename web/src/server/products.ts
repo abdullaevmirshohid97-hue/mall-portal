@@ -68,6 +68,7 @@ const productSelect = {
   mxik: true,
   categoryId: true,
   inStock: true,
+  trackStock: true,
   status: true,
   reviewNote: true,
   position: true,
@@ -265,11 +266,14 @@ export async function deleteProduct(a: TenantActor, id: string): Promise<Product
       select: { ...productSelect, images: { select: { id: true, format: true, storeId: true } } },
     });
     if (!before) return null;
+    // Stock history outlives the product (Stage 9): archive it instead of deleting.
+    if (await tx.stockMovement.findFirst({ where: { storeId: a.storeId, variant: { productId: id } }, select: { id: true } })) return "hasStock" as const;
     await tx.product.delete({ where: { id } });
     await audit(tx, a, "product.delete", id, before, null);
     return before.images;
   });
   if (!removed) return NOT_FOUND;
+  if (removed === "hasStock") return fail({ _form: "hasStock" });
   // Files go only after the DB commit: a failed delete must not lose photos.
   for (const img of removed) await removeImageFiles(img.storeId, img.id, img.format);
   return { ok: true, id };

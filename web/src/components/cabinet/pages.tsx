@@ -151,7 +151,7 @@ export async function StorePhotosBody({ locale }: { locale: Locale }) {
 
 // ---------------------------------------------------------------- products
 
-export type ProductsQuery = { q?: string; status?: string; new?: string; edit?: string; created?: string };
+export type ProductsQuery = { q?: string; status?: string; new?: string; edit?: string; created?: string; blocked?: string };
 
 const FILTERS = ["all", "published", "pending", "draft", "hidden", "low"] as const;
 type Filter = (typeof FILTERS)[number];
@@ -240,6 +240,7 @@ export async function ProductsBody({ locale, query }: { locale: Locale; query: P
           canEdit={tenant.canEditCatalog}
           id={query.new === "1" ? undefined : query.edit}
           created={query.created === "1"}
+          blocked={query.blocked === "hasStock"}
           closeHref={base}
         />
       )}

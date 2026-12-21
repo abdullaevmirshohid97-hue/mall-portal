@@ -68,7 +68,9 @@ export async function saveProductAction(prev: ProductFormState, fd: FormData): P
 export async function deleteProductAction(fd: FormData): Promise<void> {
   const who = await actor();
   const id = str(fd, "id");
-  if (who && id) await products.deleteProduct(who, id);
+  const r = who && id ? await products.deleteProduct(who, id) : null;
+  // Stock history keeps the product (Stage 9): back to its card with the reason.
+  if (r && !r.ok && r.errors._form === "hasStock") redirect(`/${localeOf(fd)}/products?edit=${encodeURIComponent(id ?? "")}&blocked=hasStock`);
   redirect(`/${localeOf(fd)}/products`);
 }
 

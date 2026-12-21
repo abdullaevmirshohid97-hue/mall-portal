@@ -16,6 +16,8 @@ export type ProductFormValues = {
   mxik: string;
   categoryId: string;
   inStock: boolean;
+  /** Stock is counted in "Ombor": in stock follows the ledger (Stage 9). */
+  trackStock?: boolean;
   status: ProductStatus;
 };
 
@@ -148,10 +150,16 @@ export function ProductForm({
                 </select>
               )}
             </Field>
-            <label className="flex h-11 items-center gap-2.5 text-sm font-semibold">
-              <input type="checkbox" name="inStock" defaultChecked={v.inStock} className="size-4 accent-[var(--lapis)]" />
-              {t("field.inStock")}
-            </label>
+            {initial.trackStock ? (
+              <p className="flex h-11 items-center text-sm text-ink-2" data-product-tracked>
+                {initial.inStock ? t("field.inStockTracked") : t("field.outOfStockTracked")}
+              </p>
+            ) : (
+              <label className="flex h-11 items-center gap-2.5 text-sm font-semibold">
+                <input type="checkbox" name="inStock" defaultChecked={v.inStock} className="size-4 accent-[var(--lapis)]" />
+                {t("field.inStock")}
+              </label>
+            )}
           </div>
         </Section>
 

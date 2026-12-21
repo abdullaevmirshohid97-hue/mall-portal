@@ -47,7 +47,7 @@ function navFor(area: StaffArea, locale: Locale): NavGroup[] {
           { key: "sales", icon: "till", shortcut: "S" },
           { key: "products", href: `${p}/products`, icon: "box", shortcut: "T" },
           { key: "photos", href: `${p}/photos`, icon: "photo" },
-          { key: "stock", icon: "warehouse" },
+          { key: "stock", href: `${p}/stock`, icon: "warehouse" },
           { key: "promotions", href: `${p}/promotions`, icon: "tag", shortcut: "A" },
           { key: "promoCodes", href: `${p}/promo-codes`, icon: "ticket", shortcut: "P" },
           { key: "orders", icon: "cart" },
