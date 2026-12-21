@@ -46,7 +46,10 @@ hamma narsa veb-texnologiyada.
         --grub-hash ./grub.hash
    ```
 
-   - `--url` — majburiy, faqat `https://` (laboratoriyada `--allow-http`).
+   - `--url` — majburiy, faqat `https://`. Laboratoriyada `--allow-http` faqat shu
+     kompyuterning o'zi uchun ishlaydi (`http://localhost` yoki `http://127.x.x.x`):
+     boshqa `http://` manzilda brauzer `Secure` qurilma cookie'sini saqlamaydi va ekran
+     ulanmaydi. Lab serveri uchun ichki CA sertifikati bilan `https` ishlating.
    - `--ssh-key` — bo'lmasa SSH butunlay o'chiriladi (masofaviy kirish yo'q).
    - `--grub-hash` — `grub-mkpasswd-pbkdf2` chiqargan `grub.pbkdf2.sha512…` qatori;
      usiz klaviatura ulagan odam GRUB da `init=/bin/sh` yozib root bo'lishi mumkin.
