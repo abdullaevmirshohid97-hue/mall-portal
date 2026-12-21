@@ -4,7 +4,8 @@
 //   * an ended (or not yet started) promotion never reaches the site (Stage 4 "done" rule);
 //   * under review a store cannot put a promotion live by itself, not even past the app;
 //   * a store promotion holds only that store's products;
-//   * the "promotions" switch (F29) closes the section in the database too.
+//   * the "promotions" switch (F29) closes the section in the database too;
+//   * a review decision needs the version the reviewer saw (a missing one counts as changed).
 import "dotenv/config";
 import { randomUUID } from "node:crypto";
 import { mkdtemp, rm } from "node:fs/promises";
@@ -71,6 +72,8 @@ async function newProduct(storeId: string, name: string) {
 }
 
 const liveIds = async (storeId?: string) => (await listLivePromotions({ storeId })).map((p) => p.id);
+/** The version the review page shows (updatedAt, ISO), as the admin form sends it. */
+const seen = async (id: string) => (await listPromotionQueue(editor, 500))?.find((p) => p.id === id)?.updatedAt.toISOString();
 
 beforeAll(async () => {
   await owner.connect();
@@ -155,8 +158,8 @@ describe("promotions: store", () => {
     expect((await listPromotionQueue(editor))?.map((p) => p.id)).toContain(id);
     expect(await countPromotionQueue(analyst)).toBe(0); // no moderation right
 
-    expect(await approvePromotion(analyst, id)).toEqual({ ok: false, errors: { _form: "forbidden" } });
-    expect(await approvePromotion(editor, id)).toMatchObject({ ok: true, status: "published" });
+    expect(await approvePromotion(analyst, id, await seen(id))).toEqual({ ok: false, errors: { _form: "forbidden" } });
+    expect(await approvePromotion(editor, id, await seen(id))).toMatchObject({ ok: true, status: "published" });
     expect(await liveIds()).toContain(id);
 
     // Only the product list changed: stays live.
@@ -164,6 +167,19 @@ describe("promotions: store", () => {
     // The title changed: back to the mall.
     expect(await saveStorePromotion(r, id, form("Bahor 2", { productIds: [productR] }), "published")).toMatchObject({ status: "pending" });
     expect(await liveIds()).not.toContain(id);
+  });
+
+  it("a decision needs the version the reviewer saw: missing, malformed or old is refused", async () => {
+    const res = await saveStorePromotion(r, null, form("Ko'rik"), "published");
+    const id = res.ok ? res.id : "";
+    const opened = await seen(id);
+    expect(await approvePromotion(editor, id, undefined)).toEqual({ ok: false, errors: { _form: "reviewChanged" } });
+    expect(await approvePromotion(editor, id, 12345)).toEqual({ ok: false, errors: { _form: "reviewChanged" } });
+    expect(await rejectPromotion(editor, id, "Sabab yozildi", undefined)).toEqual({ ok: false, errors: { _form: "reviewChanged" } });
+    // The store edits while the reviewer looks: the old version is refused, the new one passes.
+    await saveStorePromotion(r, id, form("Ko'rik 2"), "published");
+    expect(await approvePromotion(editor, id, opened)).toEqual({ ok: false, errors: { _form: "reviewChanged" } });
+    expect(await approvePromotion(editor, id, await seen(id))).toMatchObject({ ok: true, status: "published" });
   });
 
   it("a store cannot publish past review, not even with its own SQL", async () => {
@@ -177,8 +193,8 @@ describe("promotions: store", () => {
   it("the mall sends a promotion back with a reason; the store sees it", async () => {
     const res = await saveStorePromotion(r, null, form("Noto'g'ri"), "published");
     const id = res.ok ? res.id : "";
-    expect(await rejectPromotion(editor, id, "")).toEqual({ ok: false, errors: { note: "required" } });
-    expect(await rejectPromotion(editor, id, "Shartlarni aniq yozing")).toMatchObject({ ok: true, status: "draft" });
+    expect(await rejectPromotion(editor, id, "", await seen(id))).toEqual({ ok: false, errors: { note: "required" } });
+    expect(await rejectPromotion(editor, id, "Shartlarni aniq yozing", await seen(id))).toMatchObject({ ok: true, status: "draft" });
     const mine = (await listStorePromotions(r)).find((p) => p.id === id);
     expect(mine?.reviewNote).toBe("Shartlarni aniq yozing");
     // Sending again clears the note.
@@ -205,7 +221,7 @@ describe("promotions: banner", () => {
   it("stores WebP copies; a new banner on a live promotion under review goes back to the mall", async () => {
     const res = await saveStorePromotion(r, null, form("Banner"), "published");
     const id = res.ok ? res.id : "";
-    await approvePromotion(editor, id);
+    await approvePromotion(editor, id, await seen(id));
     const banner = await sharp({ create: { width: 1600, height: 900, channels: 3, background: "#C8102E" } }).jpeg().toBuffer();
     expect(await setPromotionBanner({ kind: "store", a: r }, id, banner)).toMatchObject({ ok: true, status: "pending" });
     const { rows } = await owner.query("SELECT banner_widths FROM promotions WHERE id = $1", [id]);
@@ -253,7 +269,7 @@ describe("promotions: mall campaigns", () => {
     await expect(withDbContext(store, (tx) => tx.promotion.update({ where: { id }, data: { status: "published" } }))).rejects.toThrow(/needs mall review/);
     await expect(withDbContext(store, (tx) => tx.promotion.update({ where: { id }, data: { hiddenByMall: false } }))).rejects.toThrow(/only the mall/);
     // The mall approves: live again, and the flag is gone.
-    expect(await approvePromotion(editor, id)).toMatchObject({ ok: true, status: "published" });
+    expect(await approvePromotion(editor, id, await seen(id))).toMatchObject({ ok: true, status: "published" });
     expect(await liveIds()).toContain(id);
   });
 

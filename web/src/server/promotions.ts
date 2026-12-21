@@ -439,7 +439,8 @@ export async function countPromotionQueue(a: Actor): Promise<number> {
 
 /**
  * `seen` is the updatedAt the reviewer looked at: if the store changed the
- * promotion meanwhile, the decision is refused (they must look again).
+ * promotion meanwhile, the decision is refused (they must look again). A missing
+ * or malformed `seen` counts as changed, as for products (moderation.ts).
  */
 async function decide(a: Actor, id: unknown, seen: unknown, decision: "approve" | "reject", note?: string): Promise<PromotionResult> {
   if (!canReview(a.access)) return FORBIDDEN;
@@ -449,7 +450,7 @@ async function decide(a: Actor, id: unknown, seen: unknown, decision: "approve" 
     if (!locked.length) return NOT_FOUND;
     const p = await tx.promotion.findUniqueOrThrow({ where: { id }, select: { status: true, storeId: true, reviewNote: true, updatedAt: true } });
     if (p.status !== "pending") return fail({ _form: "notPending" });
-    if (typeof seen === "string" && seen !== p.updatedAt.toISOString()) return fail({ _form: "reviewChanged" });
+    if (typeof seen !== "string" || seen !== p.updatedAt.toISOString()) return fail({ _form: "reviewChanged" });
     const after = decision === "approve" ? { status: "published" as const, reviewNote: null, hiddenByMall: false } : { status: "draft" as const, reviewNote: note! };
     await tx.promotion.update({ where: { id }, data: after, select: { id: true } });
     await audit(
@@ -465,11 +466,11 @@ async function decide(a: Actor, id: unknown, seen: unknown, decision: "approve" 
   });
 }
 
-export function approvePromotion(a: Actor, id: unknown, seen?: unknown): Promise<PromotionResult> {
+export function approvePromotion(a: Actor, id: unknown, seen: unknown): Promise<PromotionResult> {
   return decide(a, id, seen, "approve");
 }
 
-export async function rejectPromotion(a: Actor, id: unknown, rawNote: unknown, seen?: unknown): Promise<PromotionResult> {
+export async function rejectPromotion(a: Actor, id: unknown, rawNote: unknown, seen: unknown): Promise<PromotionResult> {
   if (!canReview(a.access)) return FORBIDDEN;
   const parsed = parseReviewNote(rawNote);
   if (!parsed.ok) return fail({ note: parsed.error });
