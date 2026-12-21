@@ -1,7 +1,9 @@
-// Glass header of the public site (design v2): logo, main sections, language, theme.
+// Glass header of the public site (design v2): logo, main sections, cart and
+// "my orders" (Stage 10), language, theme.
 import Link from "next/link";
 import { getTranslations } from "next-intl/server";
 import { LocaleSwitcher } from "@/components/LocaleSwitcher";
+import { CartLink } from "@/components/shop/CartLink";
 import { ThemeToggle } from "@/components/ui/ThemeToggle";
 import type { Locale } from "@/lib/routing";
 
@@ -39,6 +41,7 @@ export async function SiteHeader({ locale, path = "", active }: { locale: Locale
         </nav>
       </div>
       <div className="flex shrink-0 items-center gap-2.5 sm:gap-5">
+        <CartLink locale={locale} />
         <LocaleSwitcher current={locale} path={path} />
         <ThemeToggle labels={{ day: c("themeDay"), night: c("themeNight") }} />
       </div>

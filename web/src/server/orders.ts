@@ -6,6 +6,7 @@ import "server-only";
 import { randomBytes, timingSafeEqual } from "node:crypto";
 import { Prisma } from "@/generated/prisma/client";
 import type { FieldErrors, LocalizedText } from "@/lib/catalog";
+import { HANDOVER_METHODS, type PublicVariant } from "@/lib/cart";
 import { ONLINE_HOLD_MIN, PICKUP_HOLD_HOURS, orderNumber, parseCart, parseCheckout, pickupCode, unitPrice, type CartLine, type OrderStatus } from "@/lib/orders";
 import { PROVIDERS, type Provider } from "@/lib/payments";
 import { discountFor } from "@/lib/promo-codes";
@@ -145,6 +146,26 @@ export async function quoteCart(rawLines: unknown, rawPromo?: unknown, now = new
       providers: onlineOk ? PROVIDERS.filter((p) => providers.includes(p)) : [],
     },
   };
+}
+
+/** For the public store page: can it take orders, and each product's variants with live availability. */
+export async function storeOrderInfo(storeId: string): Promise<{ canOrder: boolean; variants: Map<string, PublicVariant[]> }> {
+  return withDbContext(asStore(storeId), async (tx) => {
+    const perms = await tx.storePermission.findUnique({ where: { storeId }, select: { pickupEnabled: true, deliveryEnabled: true } });
+    const canOrder = perms ? perms.pickupEnabled || perms.deliveryEnabled : true;
+    const variants = new Map<string, PublicVariant[]>();
+    if (!canOrder) return { canOrder, variants };
+    const rows = await tx.$queryRaw<{ product_id: string; variant_id: string; is_default: boolean; size: string | null; color: string | null; price_uzs: number | null; state: "in" | "low" | "out" }[]>`SELECT * FROM store_variant_availability(${storeId}::uuid)`;
+    const products = await tx.product.findMany({ where: { storeId, status: "published" }, select: { id: true, priceUzs: true, salePriceUzs: true } });
+    const byId = new Map(products.map((p) => [p.id, p]));
+    for (const r of rows) {
+      const p = byId.get(r.product_id);
+      if (!p) continue;
+      const v: PublicVariant = { id: r.variant_id, label: variantLabel({ isDefault: r.is_default, size: r.size, color: r.color, sku: null }), priceUzs: unitPrice(p, { priceUzs: r.price_uzs }), state: r.state };
+      variants.set(r.product_id, [...(variants.get(r.product_id) ?? []), v]);
+    }
+    return { canOrder, variants };
+  });
 }
 
 // ------------------------------------------------------------------ checkout
@@ -288,7 +309,7 @@ const orderView = {
   deliveryAddress: true,
   note: true,
   store: { select: { slug: true, name: true, unit: true, phone: true } },
-  items: { select: { id: true, title: true, variantLabel: true, unitPriceUzs: true, qty: true, lineUzs: true, productId: true }, orderBy: { id: "asc" } },
+  items: { select: { id: true, title: true, variantLabel: true, unitPriceUzs: true, qty: true, lineUzs: true, productId: true, variantId: true }, orderBy: { id: "asc" } },
 } satisfies Prisma.OrderSelect;
 
 export type CustomerOrder = Prisma.OrderGetPayload<{ select: typeof orderView }> & { pickupCode: string | null };
@@ -375,7 +396,6 @@ export async function markReady(a: OrderActor, id: unknown): Promise<OrderResult
   });
 }
 
-const HANDOVER_METHODS = ["cash", "uzcard", "humo", "visa", "mastercard", "click_qr", "payme_qr"] as const;
 
 function sameCode(a: string, b: string) {
   const x = Buffer.from(a);

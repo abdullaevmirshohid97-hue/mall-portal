@@ -66,6 +66,11 @@ export async function placeOrderAction(prev: SiteFormState, fd: FormData): Promi
   }
   const r = await orders.placeOrder(c, lines, values);
   if (!r.ok) return { attempt: prev.attempt + 1, errors: r.errors, values };
+  // Online payment: straight on to the provider; if that fails the order page offers "Pay" again.
+  if (values.payMode === "online") {
+    const pay = await orders.startOrderPayment(c, r.number, localeOf(fd));
+    if (pay.ok && pay.url) redirect(pay.url);
+  }
   redirect(`/${localeOf(fd)}/orders/${r.number}?placed=1`);
 }
 

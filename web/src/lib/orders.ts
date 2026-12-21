@@ -3,6 +3,9 @@
 
 import { createHmac } from "node:crypto";
 
+import { MAX_CART_LINES, MAX_LINE_QTY } from "./cart";
+
+export { MAX_CART_LINES, MAX_LINE_QTY };
 export const ORDER_STATUSES = ["pending_payment", "new", "ready", "picked_up", "cancelled"] as const;
 export type OrderStatus = (typeof ORDER_STATUSES)[number];
 
@@ -13,8 +16,6 @@ export const PICKUP_HOLD_HOURS = 72;
 export const OTP_TTL_MIN = 5;
 export const OTP_MAX_ATTEMPTS = 5;
 export const SESSION_DAYS = 30;
-export const MAX_CART_LINES = 30;
-export const MAX_LINE_QTY = 20;
 
 const NEXT: Record<OrderStatus, OrderStatus[]> = {
   pending_payment: ["new", "cancelled"],
