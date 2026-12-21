@@ -18,8 +18,9 @@ export async function POST(request: Request, { params }: RouteContext<"/api/pay/
   const { storeId } = await params;
   const ip = clientIp(request.headers);
   if (!UUID.test(storeId) || !ipAllowed(ip, parseIpList(process.env.PAYME_ALLOWED_IPS))) return new Response(null, { status: 404 });
-  // Payme sends a few calls per payment; a flood (or a key guesser) is cut here.
-  if (!takeToken(`pay:payme:${ip}`, 120, 60_000) || !takeToken(`pay:payme:${storeId}`, 600, 60_000)) return new Response(null, { status: 429 });
+  // Payme sends a few calls per payment; a flood (or a key guesser) is cut here per IP.
+  // The per-store budget is taken only after the key matched (paymeWebhook).
+  if (!takeToken(`pay:payme:${ip}`, 120, 60_000)) return new Response(null, { status: 429 });
   const body = await readCapped(request, MAX_BODY);
   if (!body) return new Response(null, { status: 413 });
   let raw: unknown;

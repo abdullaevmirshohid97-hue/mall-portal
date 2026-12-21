@@ -70,7 +70,7 @@ export function HandOverForm({ id, needsMethod }: { id: string; needsMethod: boo
   );
 }
 
-export function CancelOrderForm({ id }: { id: string }) {
+export function CancelOrderForm({ id, refund = false }: { id: string; refund?: boolean }) {
   const t = useTranslations("orders");
   const [open, setOpen] = useState(false);
   const [s, act, busy] = useActionState(cancelOrderAction, { attempt: 0 } as SiteFormState);
@@ -78,7 +78,7 @@ export function CancelOrderForm({ id }: { id: string }) {
   if (!open) {
     return (
       <button type="button" onClick={() => setOpen(true)} className="text-sm font-semibold text-coral-ink underline-offset-4 hover:underline">
-        {t("cancel")}
+        {t(refund ? "refundCancel" : "cancel")}
       </button>
     );
   }
@@ -90,7 +90,7 @@ export function CancelOrderForm({ id }: { id: string }) {
         <input name="reason" required minLength={3} maxLength={200} className={inputClass} />
       </label>
       <button disabled={busy} className="rounded-full bg-coral px-4 py-2 text-sm font-bold text-white disabled:opacity-50">
-        {t("cancelConfirm")}
+        {t(refund ? "refundCancelConfirm" : "cancelConfirm")}
       </button>
       <Alert text={err(s.errors?.reason ?? s.errors?._form)} />
     </form>

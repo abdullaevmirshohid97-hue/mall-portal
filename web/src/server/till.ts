@@ -79,7 +79,8 @@ type Seller = { id: string; name: string; kpiHundredths: number; role: { canSell
 
 /**
  * Checks a person's PIN in its own transaction (so a wrong try is counted even
- * when nothing else happens). 5 wrong tries lock the person for 15 minutes.
+ * when nothing else happens). 5 wrong tries lock the person for 15 minutes,
+ * each next 5 for twice as long (S18 follow-up).
  */
 type PinCheck = { ok: true; seller: Seller } | { ok: false; errors: FieldErrors };
 
@@ -95,9 +96,12 @@ export async function checkPin(a: TillActor, staffId: unknown, pin: unknown, now
     if (!s || !s.active || s.role.archived) return { ok: false as const, errors: { staffId: "staff" } };
     if (s.lockedUntil && s.lockedUntil > now) return { ok: false as const, errors: { pin: "locked" } };
     if (!(await pinMatches(pin, s.pinHash))) {
-      const failed = s.pinFailed + 1;
-      const lock = failed >= PIN_MAX_FAILS;
-      await tx.storeStaff.update({ where: { id: s.id }, data: { pinFailed: lock ? 0 : failed, lockedUntil: lock ? new Date(now.getTime() + PIN_LOCK_MINUTES * 60_000) : s.lockedUntil } });
+      // The count is not reset by a lock: every next 5 wrong tries lock twice as long
+      // (15 min, 30 min, 1 h … up to a day), so a 4-digit PIN cannot be walked through.
+      const failed = Math.min(s.pinFailed + 1, 100);
+      const lock = failed % PIN_MAX_FAILS === 0 || failed === 100;
+      const minutes = Math.min(PIN_LOCK_MINUTES * 2 ** (Math.floor(failed / PIN_MAX_FAILS) - 1), 24 * 60);
+      await tx.storeStaff.update({ where: { id: s.id }, data: { pinFailed: failed, lockedUntil: lock ? new Date(now.getTime() + minutes * 60_000) : s.lockedUntil } });
       if (lock) await audit(tx, a, "till.pinLocked", "storeStaff", s.id, { name: s.name });
       return { ok: false as const, errors: { pin: lock ? "locked" : "badPin" } };
     }

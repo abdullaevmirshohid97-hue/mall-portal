@@ -34,6 +34,7 @@ import type { SiteCustomer } from "./customer-auth";
 import { withDbContext, withPublicDb } from "./db";
 import { removeReturnPhoto, writeReturnPhoto } from "./media";
 import type { OrderActor } from "./orders";
+import { keyAccepted } from "@/lib/payments";
 import { decryptKey, refundPerformedPayment } from "./payments";
 import { moveStock } from "./stock";
 
@@ -428,39 +429,86 @@ export async function rejectReturn(a: OrderActor, id: unknown, rawNote: unknown)
  * calls; check in the Click sandbox). On success the payment and the return
  * close in one transaction; on failure the return stays "approved" with a retry.
  */
-export async function clickRefund(a: OrderActor, id: string, fetcher: Fetcher = fetch): Promise<ReturnResult> {
-  const found = await withDbContext(asStore(a), async (tx) => {
-    const ret = await tx.return.findFirst({ where: { id, storeId: a.storeId, status: "approved", refundMethod: "provider" }, select: { orderId: true, order: { select: { provider: true } } } });
-    if (!ret?.orderId || ret.order?.provider !== "click") return null;
-    const pay = await tx.payment.findFirst({ where: { orderId: ret.orderId, status: "paid", provider: "click" }, select: { id: true, credential: true, transactions: { where: { state: 2 }, select: { providerTxnId: true }, take: 1 } } });
-    return pay?.transactions[0] ? { paymentId: pay.id, cred: pay.credential, clickPaymentId: pay.transactions[0].providerTxnId } : null;
+type ClickCred = { id: string; status: string; graceUntil: Date | null; secretCiphertext: string; masterKeyId: string; storeId: string; provider: string; publicConfig: unknown };
+
+/**
+ * The key a refund call is signed with: the payment's own key while it is still
+ * accepted, otherwise the store's active Click key. A revoked key stops everything (S11).
+ */
+async function clickRefundKey(tx: Tx, storeId: string, own: ClickCred): Promise<ClickCred | null> {
+  if (keyAccepted(own, new Date())) return own;
+  return tx.paymentCredential.findFirst({
+    where: { storeId, provider: "click", status: "active" },
+    select: { id: true, status: true, graceUntil: true, secretCiphertext: true, masterKeyId: true, storeId: true, provider: true, publicConfig: true },
   });
-  if (!found) return fail({ _form: "notPending" });
-  const cfg = found.cred.publicConfig as { serviceId?: string; merchantUserId?: string };
-  if (!cfg.serviceId || !cfg.merchantUserId) return fail({ _form: "providerFailed" });
-  let okCall = false;
-  let note = "";
+}
+
+/** Click's reversal call for one performed payment. */
+async function clickReversal(cred: ClickCred, clickPaymentId: string, fetcher: Fetcher): Promise<{ ok: boolean; note: string }> {
+  const cfg = cred.publicConfig as { serviceId?: string; merchantUserId?: string };
+  if (!cfg.serviceId || !cfg.merchantUserId) return { ok: false, note: "key has no serviceId or merchantUserId" };
   try {
-    const res = await fetcher(`${CLICK_API()}/payment/reversal/${encodeURIComponent(cfg.serviceId)}/${encodeURIComponent(found.clickPaymentId)}`, {
+    const res = await fetcher(`${CLICK_API()}/payment/reversal/${encodeURIComponent(cfg.serviceId)}/${encodeURIComponent(clickPaymentId)}`, {
       method: "DELETE",
-      headers: { Accept: "application/json", "Content-Type": "application/json", Auth: clickAuthHeader(cfg.merchantUserId, decryptKey(found.cred), Date.now() / 1000) },
+      headers: { Accept: "application/json", "Content-Type": "application/json", Auth: clickAuthHeader(cfg.merchantUserId, decryptKey(cred), Date.now() / 1000) },
       signal: AbortSignal.timeout(15_000),
       redirect: "error",
     });
     const j = (await res.json().catch(() => null)) as { error_code?: number; error_note?: string } | null;
-    okCall = res.ok && j?.error_code === 0;
-    note = `HTTP ${res.status} ${j?.error_code ?? ""} ${String(j?.error_note ?? "").slice(0, 200)}`.trim();
+    return { ok: res.ok && j?.error_code === 0, note: `HTTP ${res.status} ${j?.error_code ?? ""} ${String(j?.error_note ?? "").slice(0, 200)}`.trim() };
   } catch (e) {
-    note = e instanceof Error ? e.message.slice(0, 200) : "network";
+    return { ok: false, note: e instanceof Error ? e.message.slice(0, 200) : "network" };
   }
+}
+
+const CLICK_PAYMENT_SELECT = { id: true, credential: true, transactions: { where: { state: 2 }, select: { providerTxnId: true }, take: 1 } } as const;
+
+export async function clickRefund(a: OrderActor, id: string, fetcher: Fetcher = fetch): Promise<ReturnResult> {
+  const found = await withDbContext(asStore(a), async (tx) => {
+    const ret = await tx.return.findFirst({ where: { id, storeId: a.storeId, status: "approved", refundMethod: "provider" }, select: { orderId: true, order: { select: { provider: true } } } });
+    if (!ret?.orderId || ret.order?.provider !== "click") return null;
+    const pay = await tx.payment.findFirst({ where: { orderId: ret.orderId, status: "paid", provider: "click" }, select: CLICK_PAYMENT_SELECT });
+    if (!pay?.transactions[0]) return null;
+    return { paymentId: pay.id, cred: await clickRefundKey(tx, a.storeId, pay.credential), clickPaymentId: pay.transactions[0].providerTxnId };
+  });
+  if (!found) return fail({ _form: "notPending" });
+  const call = found.cred ? await clickReversal(found.cred, found.clickPaymentId, fetcher) : { ok: false, note: "no accepted Click key" };
   return withDbContext(asStore(a), async (tx) => {
-    if (!okCall) {
-      await audit(tx, { id: a.userId, kind: "staff" }, a.storeId, "return.providerFailed", "return", id, { note });
+    if (!call.ok) {
+      await audit(tx, { id: a.userId, kind: "staff" }, a.storeId, "return.providerFailed", "return", id, { note: call.note });
       return fail({ _form: "providerFailed" });
     }
     // Marks the payment refunded; orderRefunded (order-hooks) then closes this return.
     await refundPerformedPayment(tx, a.storeId, "click", found.paymentId, 5);
     return { ok: true, id } as ReturnResult;
+  });
+}
+
+/**
+ * The store cannot fulfil an order the customer already paid by Click (damaged,
+ * sold out): the money goes back through Click and the order is cancelled with
+ * its stock freed (orderRefunded). Payme orders are cancelled in the Payme
+ * cabinet (its webhook does the same); ATMOS has no refund call yet (#89).
+ */
+export async function refundUnfulfilledOrder(a: OrderActor, orderId: string, reason: string, fetcher: Fetcher = fetch): Promise<ReturnResult> {
+  const found = await withDbContext(asStore(a), async (tx) => {
+    const o = await tx.order.findFirst({ where: { id: orderId, storeId: a.storeId }, select: { id: true, number: true, status: true, paidAt: true, provider: true } });
+    if (!o?.paidAt || !["new", "ready"].includes(o.status)) return { error: "notCancellable" as const };
+    if (o.provider !== "click") return { error: o.provider === "payme" ? ("paidPayme" as const) : ("paidManual" as const) };
+    const pay = await tx.payment.findFirst({ where: { orderId: o.id, status: "paid", provider: "click" }, select: CLICK_PAYMENT_SELECT });
+    if (!pay?.transactions[0]) return { error: "notCancellable" as const };
+    return { number: o.number, paymentId: pay.id, cred: await clickRefundKey(tx, a.storeId, pay.credential), clickPaymentId: pay.transactions[0].providerTxnId };
+  });
+  if ("error" in found) return fail({ _form: found.error! });
+  const call = found.cred ? await clickReversal(found.cred, found.clickPaymentId, fetcher) : { ok: false, note: "no accepted Click key" };
+  return withDbContext(asStore(a), async (tx) => {
+    if (!call.ok) {
+      await audit(tx, { id: a.userId, kind: "staff" }, a.storeId, "order.refundFailed", "order", orderId, { note: call.note });
+      return fail({ _form: "providerFailed" });
+    }
+    await refundPerformedPayment(tx, a.storeId, "click", found.paymentId, 5);
+    await audit(tx, { id: a.userId, kind: "staff" }, a.storeId, "order.refundCancel", "order", orderId, { number: found.number, reason });
+    return { ok: true, id: orderId } as ReturnResult;
   });
 }
 

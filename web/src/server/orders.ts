@@ -10,7 +10,7 @@ import { HANDOVER_METHODS, type PublicVariant } from "@/lib/cart";
 import { fiscalReady } from "@/lib/fiscal";
 import { ONLINE_HOLD_MIN, PICKUP_HOLD_HOURS, orderNumber, parseCart, parseCheckout, pickupCode, unitPrice, type CartLine, type OrderStatus } from "@/lib/orders";
 import { PROVIDERS, type Provider } from "@/lib/payments";
-import { discountFor } from "@/lib/promo-codes";
+import { discountFor, normalizeCode } from "@/lib/promo-codes";
 import { siteOrigin } from "@/lib/routing";
 import { variantLabel } from "@/lib/stock";
 import type { StorePerms } from "@/lib/store-perms";
@@ -19,6 +19,7 @@ import { withDbContext, withPublicDb } from "./db";
 import { releaseOrderStock } from "./order-hooks";
 import { paymeReceiptFor, receiptLinkFor } from "./fiscal";
 import { createCheckout } from "./payments";
+import { refundUnfulfilledOrder } from "./returns";
 import { isNotEnough, moveStock } from "./stock";
 import type { TenantContext } from "./tenant";
 
@@ -30,6 +31,9 @@ const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const NUMBER = /^[0-9A-Z]{4}-[0-9A-Z]{4}$/;
 /** Online payments need at least this much (Payme/Click minimum). */
 const MIN_ONLINE_UZS = 1000;
+/** The database refuses larger orders (orders_total_check) and order lines are 32-bit integers. */
+const MAX_ORDER_UZS = 100_000_000;
+const MAX_LINE_UZS = 2_147_483_647;
 
 export type OrderResult = { ok: true; number: string; url?: string } | { ok: false; errors: FieldErrors };
 const fail = (errors: FieldErrors): OrderResult => ({ ok: false, errors });
@@ -68,7 +72,7 @@ export type Quote = {
   fiscalOk: boolean;
 };
 
-export type QuoteError = "empty" | "oneStore" | "unavailable";
+export type QuoteError = "empty" | "oneStore" | "unavailable" | "tooLarge";
 
 /** The cart priced by the server: one store, live products only, current prices. */
 export async function quoteCart(rawLines: unknown, rawPromo?: unknown, now = new Date()): Promise<{ ok: true; quote: Quote } | { ok: false; error: QuoteError }> {
@@ -97,9 +101,10 @@ export async function quoteCart(rawLines: unknown, rawPromo?: unknown, now = new
 
   const { states, perms, providers, promo } = await withDbContext(asStore(storeId), async (tx) => {
     const avail = await tx.$queryRaw<{ variant_id: string; state: "in" | "low" | "out" }[]>`SELECT variant_id, state FROM store_variant_availability(${storeId}::uuid)`;
-    const perms = await tx.storePermission.findUnique({ where: { storeId }, select: { pickupEnabled: true, deliveryEnabled: true, paymentsEnabled: true } });
+    const perms = await tx.storePermission.findUnique({ where: { storeId }, select: { pickupEnabled: true, deliveryEnabled: true, paymentsEnabled: true, canPromoCode: true } });
     const keys = await tx.paymentCredential.findMany({ where: { storeId, status: "active" }, select: { provider: true } });
-    const code = typeof rawPromo === "string" && rawPromo.trim() ? rawPromo.trim().toUpperCase().slice(0, 20) : null;
+    // The same normalisation as the till (" qish 20 " -> "QISH20").
+    const code = normalizeCode(rawPromo).slice(0, 20) || null;
     const promo = code ? await tx.promoCode.findFirst({ where: { code, OR: [{ storeId }, { storeId: null }] } }) : null;
     return { states: new Map(avail.map((a) => [a.variant_id, a.state])), perms, providers: keys.map((k) => k.provider), promo: { code, row: promo } };
   });
@@ -124,12 +129,16 @@ export async function quoteCart(rawLines: unknown, rawPromo?: unknown, now = new
     };
   });
   const subtotal = quoteLines.reduce((s, l) => s + l.lineUzs, 0);
+  // Refuse here what the database would refuse at checkout with an error page.
+  if (subtotal > MAX_ORDER_UZS || quoteLines.some((l) => l.lineUzs > MAX_LINE_UZS)) return { ok: false, error: "tooLarge" };
 
   let promoView: Quote["promo"] = null;
   let discount = 0;
   if (promo.code) {
     const c = promo.row;
     if (!c) promoView = { code: promo.code, ok: false, error: "promoUnknown" };
+    // The mall's switch for this store (F29); no permissions row = off, as store_can_promo_code() says.
+    else if (!perms?.canPromoCode) promoView = { code: promo.code, ok: false, error: "promoOff" };
     else if (!c.active || now < c.startsAt || now >= c.endsAt) promoView = { code: promo.code, ok: false, error: "promoNotNow" };
     else if (c.maxUses !== null && c.uses >= c.maxUses) promoView = { code: promo.code, ok: false, error: "promoUsedUp" };
     else {
@@ -260,7 +269,7 @@ export async function placeOrder(c: SiteCustomer, rawLines: unknown, raw: Record
       return { ok: true, number };
     } catch (e) {
       if (isNotEnough(e)) return fail({ _form: "outOfStock" });
-      if (e instanceof Error && e.message.includes("promo_redemptions")) return fail({ promoCode: "promoNotNow" });
+      if (e instanceof Error && e.message.includes("promo_redemptions")) return fail({ promoCode: e.message.includes("may not run promo codes") ? "promoOff" : "promoNotNow" });
       if (e instanceof Error && e.message.includes("promo_codes_uses")) return fail({ promoCode: "promoUsedUp" });
       // A clash of the random number: try again with a new one.
       if (e instanceof Prisma.PrismaClientKnownRequestError && e.code === "P2002") continue;
@@ -431,7 +440,18 @@ function sameCode(a: string, b: string) {
  * the shelf and the sale goes into the one sales ledger. `method` is how a
  * pay-at-pickup order was paid at the counter.
  */
+class HandOverStockError extends Error {}
+
 export async function handOver(a: OrderActor, id: unknown, rawCode: unknown, rawMethod: unknown): Promise<OrderResult> {
+  try {
+    return await handOverTx(a, id, rawCode, rawMethod);
+  } catch (e) {
+    if (e instanceof HandOverStockError) return fail({ _form: "stockMismatch" });
+    throw e;
+  }
+}
+
+async function handOverTx(a: OrderActor, id: unknown, rawCode: unknown, rawMethod: unknown): Promise<OrderResult> {
   if (!a.enabled) return fail({ _form: "forbidden" });
   if (typeof id !== "string" || !UUID.test(id)) return fail({ _form: "notFound" });
   const code = typeof rawCode === "string" ? rawCode.replace(/\D/g, "") : "";
@@ -448,11 +468,26 @@ export async function handOver(a: OrderActor, id: unknown, rawCode: unknown, raw
     // Lock the order: two clicks cannot hand it over twice.
     const moved = await tx.order.updateMany({ where: { id, status: "ready" }, data: { status: "picked_up", pickedUpAt: new Date() } });
     if (moved.count === 0) return fail({ _form: "wrongStatus" });
-    for (const line of o.items) {
-      if (line.reserved) {
-        await moveStock(tx, { storeId: a.storeId, variantId: line.variantId, kind: "fulfil", qty: line.qty, refType: "order", refId: o.id, actorId: a.userId });
-        await tx.orderItem.update({ where: { id: line.id }, data: { reserved: false } });
+    // Lines that were not tracked at checkout reserved nothing. If the store has
+    // started counting that product since (its first delivery switches tracking
+    // on), the pieces still leave the shelf now, as a sale.
+    const unreserved = o.items.filter((l) => !l.reserved).map((l) => l.productId);
+    const nowTracked = new Set(
+      unreserved.length ? (await tx.product.findMany({ where: { id: { in: unreserved }, storeId: a.storeId, trackStock: true }, select: { id: true } })).map((p) => p.id) : [],
+    );
+    try {
+      for (const line of o.items) {
+        if (line.reserved) {
+          await moveStock(tx, { storeId: a.storeId, variantId: line.variantId, kind: "fulfil", qty: line.qty, refType: "order", refId: o.id, actorId: a.userId });
+          await tx.orderItem.update({ where: { id: line.id }, data: { reserved: false } });
+        } else if (nowTracked.has(line.productId)) {
+          await moveStock(tx, { storeId: a.storeId, variantId: line.variantId, kind: "sale", qty: -line.qty, refType: "order", refId: o.id, actorId: a.userId });
+        }
       }
+    } catch (e) {
+      // The counted stock says these pieces are not there: the store fixes the count first.
+      if (isNotEnough(e)) throw new HandOverStockError();
+      throw e;
     }
     const sale = await tx.sale.create({
       data: {
@@ -477,7 +512,7 @@ export async function handOver(a: OrderActor, id: unknown, rawCode: unknown, raw
   });
 }
 
-/** The store cancels an order that was not paid online (paid ones are refunded through the provider). */
+/** The store cancels an order; a Click-paid one is refunded through Click first (Payme: in its cabinet). */
 export async function cancelByStore(a: OrderActor, id: unknown, rawReason: unknown): Promise<OrderResult> {
   if (!a.enabled) return fail({ _form: "forbidden" });
   if (typeof id !== "string" || !UUID.test(id)) return fail({ _form: "notFound" });
@@ -485,7 +520,11 @@ export async function cancelByStore(a: OrderActor, id: unknown, rawReason: unkno
   if (reason.length < 3) return fail({ reason: "reasonRequired" });
   const o = await withDbContext(asStore(a.storeId), (tx) => tx.order.findFirst({ where: { id, storeId: a.storeId }, select: { id: true, paidAt: true, status: true } }));
   if (!o) return fail({ _form: "notFound" });
-  if (o.paidAt) return fail({ _form: "paidOnline" });
+  if (o.paidAt) {
+    // Paid online and not handed over: the money goes back first (Click), then the order closes.
+    const r = await refundUnfulfilledOrder(a, o.id, reason);
+    return r.ok ? { ok: true, number: "" } : r;
+  }
   return cancelOrder(a.storeId, o.id, reason, { kind: "staff", id: a.userId });
 }
 
@@ -510,17 +549,23 @@ async function cancelOrder(storeId: string, orderId: string, reason: string, by:
 /**
  * Part of `npm run payments:reconcile`: unpaid online orders past their hold time
  * and pay-at-pickup orders nobody collected within 72 hours are cancelled.
+ * `storeIds` limits the run to some stores (tests); the timer runs it for all.
  */
-export async function expireOrders(now = new Date()): Promise<number> {
+export async function expireOrders(now = new Date(), storeIds?: string[]): Promise<number> {
   const stale = await withDbContext({ userId: null, storeIds: [], isMallStaff: true }, (tx) =>
     tx.order.findMany({
       where: {
+        ...(storeIds ? { storeId: { in: storeIds } } : {}),
+        // An order whose payment the provider is processing right now waits (cancelOrder refuses it).
+        payments: { none: { transactions: { some: { state: 1 } } } },
         OR: [
           { status: "pending_payment", reservedUntil: { lt: now } },
           { payMode: "on_pickup", status: { in: ["new", "ready"] }, reservedUntil: { lt: now } },
         ],
       },
       select: { id: true, storeId: true },
+      // Oldest first, so a few stuck orders never hide the rest from the 500.
+      orderBy: { reservedUntil: "asc" },
       take: 500,
     }),
   );

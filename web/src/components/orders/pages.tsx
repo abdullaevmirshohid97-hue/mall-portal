@@ -98,8 +98,8 @@ export async function CabinetOrdersBody({ locale, filter }: { locale: Locale; fi
               <div className="grid content-start gap-3">
                 {o.status === "new" && <ReadyButton id={o.id} />}
                 {o.status === "ready" && <HandOverForm id={o.id} needsMethod={o.payMode !== "online"} />}
-                {!o.paidAt && ["pending_payment", "new", "ready"].includes(o.status) && <CancelOrderForm id={o.id} />}
-                {o.paidAt && ["new", "ready"].includes(o.status) && <p className="text-xs text-ink-3">{t("paidNoCancel")}</p>}
+                {(o.paidAt ? o.provider === "click" && ["new", "ready"].includes(o.status) : ["pending_payment", "new", "ready"].includes(o.status)) && <CancelOrderForm id={o.id} refund={!!o.paidAt} />}
+                {o.paidAt && o.provider !== "click" && ["new", "ready"].includes(o.status) && <p className="text-xs text-ink-3">{t(o.provider === "payme" ? "paidNoCancel" : "paidNoCancelManual")}</p>}
               </div>
             </li>
           ))}
