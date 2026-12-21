@@ -2,7 +2,7 @@
 
 <p align="center">
   «Poytaxt» savdo majmuasi (Toshkent) uchun raqamli portal: xaridorlarga sayt, markaz xodimlariga superadmin paneli, do'konlarga kabinet.<br>
-  <sub>Versiya 1.0.1 · web · Next.js 16, PostgreSQL 16, Prisma 7, Better Auth</sub>
+  <sub>Versiya 1.0.2 · web · Next.js 16, PostgreSQL 16, Prisma 7, Better Auth</sub>
 </p>
 
 <p align="center"><a href="#2-qism-dasturchilar-uchun">Dasturchilar uchun</a> · Live demo: hali yo'q (Faza 5)</p>
@@ -17,7 +17,7 @@ Savdo majmuasiga kelgan odam kerakli do'kon qaysi qavatda ekanini bilmaydi va qi
 
 Portal buni uch qismda hal qiladi: xaridor uchun sayt (do'konlar, xarita, aksiyalar), markaz uchun superadmin paneli va har do'kon uchun kabinet. Hozir (1.0.x) R1 va R2 kod sifatida tayyor; qolgani — server (#88), ochiq savollar va R3. Quyidagi "Hozirgi holat" bo'limiga qarang.
 
-## Hozirgi holat (1.0.1, 2026-12-21)
+## Hozirgi holat (1.0.2, 2026-12-21)
 
 ### Hozirgacha qilingan ishlar
 
@@ -37,9 +37,10 @@ Portal buni uch qismda hal qiladi: xaridor uchun sayt (do'konlar, xarita, aksiya
 | 0.12.0 | 2026-12-21 | Qaytarish va reyting: markaz minimal qoidasi + do'kon uzaytiradi; xaridor so'rovi (sabab, tavsif, rasm), do'kon qabul qiladi — naqd yoki butun onlayn buyurtma provayder orqali; summa to'langandan oshmaydi (baza tekshiradi); faqat olib ketgan xaridor baho qo'yadi, matn moderatsiyadan o'tadi, do'kon javob yozadi |
 | 0.13.0 | 2026-12-21 | Kassa va xodimlar: skaner/qidiruv, savat, chegirma (rol chegarasi), to'lov usuli (naqd, Uzcard, Humo, Visa, Mastercard, Click/Payme QR), sotuvchi PIN i bilan "To'landi" — ikki marta bosish bitta sotuv; chek raqami bo'yicha qaytarish; rollar, xodimlar, oylik (oklad, KPI, reja bonusi) hisoboti |
 | 1.0.0 | 2026-12-21 | **R2 tugadi.** Savdo jurnali (sayt + kassa, davr va kanal, CSV), do'konning o'z mijozlari bazasi (eksport markaz ruxsati bilan, audit), markaz uchun barcha do'konlar savdo hisoboti; to'lov va auth kodining mustaqil xavfsizlik tekshiruvi — topilganlarning hammasi tuzatildi |
+| 1.0.2 | 2026-12-21 | To'rt yo'nalishli tekshiruv: savatda promokod kaliti va o'lcham chegarasi, Click bilan to'langan buyurtmani qaytarish, osilib qolgan Click to'lovlari yopiladi, baza himoyalari (begona mijoz, summa, kalit), ruxsat kalitlariga 2FA, hujjatlar kod bilan moslandi, `stay-on-plan` skill |
 | 1.0.1 | 2026-12-21 | R2 skrinshotlari README da; tanlangan tugma va filtr matni ko'rinmay qolgan xato tuzatildi; jurnal va mijozlar jadvalida ustunlar orasi ochildi |
 
-Testlar (1.0.1): web unit 335, baza (RLS va funksiyalar) 223, bot 12, deploydan keyingi `scripts/smoke.sh` — hammasi o'tadi; CI har push da `web` va `bot` ishlarini tekshiradi. Server deploy hali qilinmagan: faqat [docs/DEPLOY.md](docs/DEPLOY.md) yuritiladi (dasturchi qarori).
+Testlar (1.0.2): web unit 339, baza (RLS va funksiyalar) 236, bot 12, hook testlari 36, deploydan keyingi `scripts/smoke.sh` — hammasi o'tadi; CI har push da `web` va `bot` ishlarini tekshiradi. Server deploy hali qilinmagan: faqat [docs/DEPLOY.md](docs/DEPLOY.md) yuritiladi (dasturchi qarori).
 
 ### Talablar bajarilishi (PRD)
 

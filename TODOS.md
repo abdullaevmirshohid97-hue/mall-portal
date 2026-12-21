@@ -1,8 +1,15 @@
 ## Now
-Phase 4 (Build): R2 is done — 1.0.1 (payments, stock, orders, fiscal receipts, returns, till and staff, reports; S18 review fixed). R2 merged into main.
+Phase 4 (Build): R2 is done — 1.0.2 (four-angle review fixed: cart promo switch, Click refunds, database guards, 2FA switches, docs made true). Merge PR #10, then the 1.0.2 PR.
 Next: ask the customer and stores the open R2 questions (#89–#94) then Phase 5 (deploy, #88) or R3 (desktop app).
 
 ## Open
+- [ ] Promo-code uses are spent by orders that are never paid or are cancelled: add a reversing redemption row (append-only) on cancel, or count the use only at payment
+- [ ] Admin staff roles: changing a person's role or a role's sections needs the superadmin's 2FA code too (like store permissions in 1.0.2)
+- [ ] customer_sign_in(): take the phone from a just-consumed SMS code instead of an argument, so db_app cannot register any phone
+- [ ] SMS sign-in limits: add a per-/24 IPv4 limit and turn the site-wide stop into an alert plus a check step, so one attacker cannot block everyone's sign-in
+- [ ] ATMOS: a refund call for paid but unfulfilled orders (today the store refunds in the ATMOS cabinet), after the sandbox (#89)
+- [ ] Production: make PAYME_ALLOWED_IPS and CLICK_ALLOWED_IPS required (Payme and Click publish their addresses) and document them in DEPLOY.md
+- [ ] Sales journal: totals over the whole period in SQL, and a note row in the CSV when the 5000-row limit cut it
 - [ ] F45 gift/customer card: R3 Stage 16 proposal, waits on #55 (who issues it, money balance or not)
 - [ ] F43 purchase history in the bot and the customer profile (online orders, and till sales once #94 consent exists)
 - [ ] F33 promo messages to customers with subscribe/unsubscribe (also closes S30)
@@ -55,6 +62,7 @@ Next: ask the customer and stores the open R2 questions (#89–#94) then Phase 5
 - [ ] 6. Reflect: PORTFOLIO.md, ai-log/PROGRESS.md
 
 ## Done
+- [x] Four-angle review of 1.0.x (plan, correctness, security and database, tests and tooling): 2 high and 20 medium/low findings fixed with tests, docs made true, `stay-on-plan` skill (1.0.2)
 - [x] R2 screenshots in the README (till, return, staff, journal, customers, mall sales, mobile); invisible active-button text fixed (1.0.1)
 - [x] Stage 14: sales journal and CSV, store customer base with permitted and audited export, mall sales overview, S18 review fixes (1.0.0)
 - [x] Stage 13: till with PIN, idempotent sales and KPI, counter returns, store roles and staff, monthly pay report (0.13.0)

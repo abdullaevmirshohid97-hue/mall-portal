@@ -11,6 +11,21 @@ Rejected: <alternatives and why not>
 Revisit when: <the condition that would change it>
 -->
 
+## 2026-12-21 — Store switches for money and customer data need the superadmin's fresh 2FA code
+Why: ARCHITECTURE 5.0 asks for step-up on "kalit, ruxsat, rol o'zgarishi"; since R2 the permission matrix holds paymentsEnabled, canManagePayments, canViewSales and canExportCustomers, so a stolen admin session could open every customer's phone to a store. The four-angle review (2026-12-21) found only payment keys and till staff had step-up.
+Rejected: step-up for every permission change (content switches are routine and change often); no step-up (one stolen session is enough).
+Revisit when: admin sessions get a shorter life or device binding; also apply the same to admin staff role changes (TODOS).
+
+## 2026-12-21 — A Click-paid order that cannot be fulfilled is refunded by Click reversal from the cabinet; Payme in its own cabinet; ATMOS by hand
+Why: before, a paid online order could not be cancelled at all for Click and ATMOS, so its stock stayed reserved forever and the customer's money had no way back in the app. Click has a reversal call we already use for returns; Payme's cancel arrives by its webhook.
+Rejected: cancelling without refunding (the money would stay with the store); ATMOS reversal now (no sandbox, #89).
+Revisit when: ATMOS sandbox access arrives (#89).
+
+## 2026-12-21 — The database refuses cross-store and foreign-customer links (orders, sales, payments, receipts)
+Why: the R2 rule "kod xato qilsa ham baza ushlaydi"; the review showed a store context could insert an order or sale for any customer and then read that customer's phone, or a payment for another total. Policies and BEFORE INSERT triggers now hold it (migration 20270104090000). A till sale carries no customer for the app role until customer consent exists (#94).
+Rejected: app-only checks (one bug away from a leak).
+Revisit when: #94 (customer consent at the till) is built: relax the till rule in a new migration.
+
 ## 2026-12-21 — Background jobs run as a 5-minute host cron (payments:reconcile: provider reconcile, order expiry, fiscal outbox), not pg-boss (supersedes the pg-boss part of the 2026-12-14 stack decision)
 Why: the code never added pg-boss (no dependency in `web/package.json`); the only scheduled work is `web/scripts/payments-reconcile.mts`, which asks ATMOS about pending payments, expires unpaid (15 min) and uncollected (72 h) orders, and sends the Click fiscal outbox with retries. `docs/DEPLOY.md` runs it from the host every 5 minutes as the `payments` compose service. Retry state lives in the database (`fiscal_receipts` attempts), so a missed run only delays work; promotions and promo codes expire by date filters at read time and need no job. The architecture doc still described a pg-boss worker; corrected to match the code.
 Rejected: pg-boss worker (one more always-on process for three short tasks every 5 minutes); Redis + BullMQ (extra service to run and back up, as in the 2026-12-14 entry).
