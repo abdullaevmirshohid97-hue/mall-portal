@@ -14,6 +14,7 @@ import { Client } from "pg";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { currentMonth } from "@/lib/till";
 import { withDbContext } from "./db";
+import { dropTestStore } from "./test-cleanup";
 import { moveStock } from "./stock";
 import { addStaff, checkPin, payrollReport, resetPin, staffPage, tillReceipt, tillReturn, tillSearch, tillSell, type TillActor } from "./till";
 
@@ -52,6 +53,8 @@ beforeAll(async () => {
 });
 
 afterAll(async () => {
+  await dropTestStore(owner, A);
+  await owner.query("DELETE FROM users WHERE id = $1", [user]);
   await owner.end();
 });
 
