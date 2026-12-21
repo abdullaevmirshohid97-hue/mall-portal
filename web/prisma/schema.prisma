@@ -104,6 +104,9 @@ model User {
   promoRedeemed     PromoRedemption[] @relation("PromoRedeemedBy")
   memberships       StoreMember[]
   telegramLink      TelegramLink?
+  paymentKeysAdded   PaymentCredential[] @relation("PaymentKeyCreatedBy")
+  paymentKeysRevoked PaymentCredential[] @relation("PaymentKeyRevokedBy")
+  paymentsCreated    Payment[]           @relation("PaymentCreatedBy")
   telegramLinkCode  TelegramLinkCode?
   sessions          Session[]
   accounts          Account[]
@@ -265,6 +268,10 @@ model Store {
   screenStats ScreenStat[]
   siteStats   SiteStat[]
 
+  paymentCredentials PaymentCredential[]
+  paymentEvents      PaymentCredentialEvent[]
+  payments           Payment[]
+
   @@map("stores")
 }
 
@@ -297,6 +304,8 @@ model StorePermission {
   deliveryEnabled    Boolean     @default(false) @map("delivery_enabled")
   /// New and changed products wait for mall approval before they go live (F9).
   requiresReview     Boolean     @default(true) @map("requires_review")
+  /// The mall's switch for real (order) payments; off until the lawyers agree (F22).
+  paymentsEnabled    Boolean     @default(false) @map("payments_enabled")
   /// Bumped on every change (S21).
   version            Int         @default(1)
   updatedAt          DateTime    @updatedAt @map("updated_at")
@@ -857,4 +866,132 @@ model TelegramLinkCode {
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@map("telegram_link_codes")
+}
+
+enum PaymentProvider {
+  payme
+  click
+  atmos
+
+  @@map("payment_provider")
+}
+
+/// A store's merchant key for one provider (F31, ARCHITECTURE 5.1). The secret is
+/// stored only encrypted (src/server/payment-crypto.ts); never selected for the UI.
+model PaymentCredential {
+  id               String          @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  storeId          String          @map("store_id") @db.Uuid
+  provider         PaymentProvider
+  /// Set by the trigger: 1, 2, 3 ... per store and provider.
+  version          Int
+  /// pending | active | retired | revoked (forward only, trigger).
+  status           String          @default("pending")
+  /// Not secret: merchant / service / store ids the provider shows publicly.
+  publicConfig     Json            @default("{}") @map("public_config")
+  secretCiphertext String          @map("secret_ciphertext")
+  /// Last 4 characters of the secret, to tell versions apart.
+  fingerprint      String
+  masterKeyId      String          @map("master_key_id")
+  createdById      String?         @map("created_by_id")
+  createdAt        DateTime        @default(now()) @map("created_at")
+  testedAt         DateTime?       @map("tested_at")
+  activatedAt      DateTime?       @map("activated_at")
+  retiredAt        DateTime?       @map("retired_at")
+  graceUntil       DateTime?       @map("grace_until")
+  revokedAt        DateTime?       @map("revoked_at")
+  revokedById      String?         @map("revoked_by_id")
+  revokeReason     String?         @map("revoke_reason")
+
+  store        Store                    @relation(fields: [storeId], references: [id], onDelete: Restrict)
+  createdBy    User?                    @relation("PaymentKeyCreatedBy", fields: [createdById], references: [id], onDelete: SetNull)
+  revokedBy    User?                    @relation("PaymentKeyRevokedBy", fields: [revokedById], references: [id], onDelete: SetNull)
+  events       PaymentCredentialEvent[]
+  payments     Payment[]
+  transactions PaymentTransaction[]
+
+  @@unique([storeId, provider, version])
+  @@map("payment_credentials")
+}
+
+/// Append-only history of a key (created, tested, activated, retired, revoked).
+model PaymentCredentialEvent {
+  id           String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  credentialId String   @map("credential_id") @db.Uuid
+  storeId      String   @map("store_id") @db.Uuid
+  event        String
+  actorId      String?  @map("actor_id")
+  at           DateTime @default(now())
+  ip           String?
+  reason       String?
+
+  credential PaymentCredential @relation(fields: [credentialId], references: [id], onDelete: Cascade)
+  store      Store             @relation(fields: [storeId], references: [id], onDelete: Restrict)
+
+  @@index([storeId, at])
+  @@index([credentialId])
+  @@map("payment_credential_events")
+}
+
+/// One amount to collect (a test payment now, an order from Stage 10).
+model Payment {
+  id           String          @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  storeId      String          @map("store_id") @db.Uuid
+  provider     PaymentProvider
+  credentialId String          @map("credential_id") @db.Uuid
+  /// test | order
+  purpose      String
+  orderId      String?         @map("order_id") @db.Uuid
+  /// Whole so'm; providers get tiyin (x 100).
+  amountUzs    Int             @map("amount_uzs")
+  /// created | pending | paid | cancelled | refunded
+  status       String          @default("created")
+  /// The provider's own id for this invoice (ATMOS payment id).
+  providerRef  String?         @map("provider_ref")
+  checkoutUrl  String?         @map("checkout_url")
+  /// Fiscal receipt lines (Stage 11).
+  receipt      Json?
+  createdById  String?         @map("created_by_id")
+  createdAt    DateTime        @default(now()) @map("created_at")
+  updatedAt    DateTime        @default(now()) @map("updated_at")
+  expiresAt    DateTime        @map("expires_at")
+  paidAt       DateTime?       @map("paid_at")
+  cancelledAt  DateTime?       @map("cancelled_at")
+
+  store        Store                @relation(fields: [storeId], references: [id], onDelete: Restrict)
+  credential   PaymentCredential    @relation(fields: [credentialId], references: [id], onDelete: Restrict)
+  createdBy    User?                @relation("PaymentCreatedBy", fields: [createdById], references: [id], onDelete: SetNull)
+  transactions PaymentTransaction[]
+
+  @@index([storeId, createdAt])
+  @@index([status, createdAt])
+  @@index([orderId])
+  @@map("payments")
+}
+
+/// One provider transaction (Payme transaction, Click click_trans_id, ATMOS invoice).
+/// state: 1 open, 2 performed, -1 cancelled before, -2 cancelled after (Payme's numbers).
+model PaymentTransaction {
+  id            String          @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  /// Click's merchant_prepare_id / merchant_confirm_id.
+  seq           BigInt          @unique @default(autoincrement())
+  paymentId     String          @map("payment_id") @db.Uuid
+  storeId       String          @map("store_id") @db.Uuid
+  provider      PaymentProvider
+  credentialId  String          @map("credential_id") @db.Uuid
+  providerTxnId String          @map("provider_txn_id")
+  state         Int
+  amountTiyin   BigInt          @map("amount_tiyin")
+  providerTime  BigInt?         @map("provider_time")
+  createTime    BigInt          @map("create_time")
+  performTime   BigInt          @default(0) @map("perform_time")
+  cancelTime    BigInt          @default(0) @map("cancel_time")
+  reason        Int?
+  createdAt     DateTime        @default(now()) @map("created_at")
+
+  payment    Payment           @relation(fields: [paymentId], references: [id], onDelete: Cascade)
+  credential PaymentCredential @relation(fields: [credentialId], references: [id], onDelete: Restrict)
+
+  @@unique([provider, providerTxnId])
+  @@index([storeId, createTime])
+  @@map("payment_transactions")
 }
