@@ -798,6 +798,7 @@ model ScreenStat {
 
   @@index([day])
   @@index([screenId])
+  @@index([screenId, day, hour, kind])
   @@index([adItemId])
   @@index([storeId])
   @@map("screen_stats")
