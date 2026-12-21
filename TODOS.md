@@ -1,8 +1,11 @@
 ## Now
-Phase 4 (Build), R2. Stages 8 (payments, 0.8.0) and 9 (stock ledger and variants, 0.9.0) are done on branches stage-8 / stage-9.
-Next: Stage 10 (customer account, cart, orders, one sales ledger, 0.10.0), then 11–14; merge into main after 1.0.0.
+Phase 4 (Build), R2. Stages 8 (payments, 0.8.0), 9 (stock, 0.9.0) and 10 (customer account, cart, orders, sales ledger, 0.10.0) are done on branches stage-8 / stage-9 / stage-10.
+Next: Stage 11 (fiscal receipts, 0.11.0), then 12–14; merge into main after 1.0.0.
 
 ## Open
+- [ ] Ask the customer #91 (pay-at-pickup hold 72 h, no cash on delivery, promo code kept on cancel, order status in the bot)
+- [ ] Choose the SMS provider and its price (#37), then set SMS_PROVIDER=http in web.env and tune the OTP limits
+- [ ] Customer order notifications in the Telegram bot (after #80 and #91)
 - [ ] Ask the stores #90: who in a store may see purchase prices and do deliveries/stocktakes (until Stage 13 roles: the owner)
 - [ ] Ask the customer #89 (which provider takes Visa/Mastercard online: ATMOS, Octo, Click) and get sandbox merchant accounts for Payme, Click and ATMOS
 - [ ] Ask the customer #88 (server location / personal data in Uzbekistan), then deploy R1 by docs/DEPLOY.md and run scripts/smoke.sh with PROXY=1

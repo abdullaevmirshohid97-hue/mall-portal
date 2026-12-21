@@ -424,6 +424,8 @@ Har band PRD talabi va bosqich bilan bog'langan. Stage tugaganda uning bandlari 
 
 **Ombor (2026-12-21, 0.9.0):** `product_variants` → `stock_levels` (trigger bilan, CHECK: `on_hand ≥ 0`, `reserved ≤ on_hand`) ← `stock_movements` (append-only; `receipt`, `sale`, `return`, `adjust`, `count`, `reserve`, `release`, `fulfil`; `idem_key` takrorni to'xtatadi). Keyingi bosqichlar qoldiqni faqat `moveStock()` orqali o'zgartiradi. Sayt uchun `variant_availability()` — faqat in/low/out.
 
+**Buyurtma va savdo (2026-12-21, 0.10.0):** `customers` (telefon, `customer_sign_in()` definer) ← `customer_otps` (HMAC kod, urinishlar) va `customer_sessions` (token SHA-256, cookie `__Host-site_session`); RLS uchun `app_customer_id()`. `orders` (holat: `pending_payment → new → ready → picked_up`, yoki `cancelled`; `orders_guard` o'tishlarni va o'zgarmas maydonlarni tekshiradi) → `order_items` (narx va nom buyurtma paytidagi nusxa) → bron `stock_movements` orqali (`reserve`/`release`/`fulfil`). `payments.order_id` — onlayn to'lov webhooki `orderPaid()` bilan buyurtmani "yangi" qiladi; yopilgan buyurtmaga pul qabul qilinmaydi. Topshirishda `sales` + `sale_items` (kanal `online`/`till`, to'lov usuli: payme, click, atmos, cash, uzcard, humo, visa, mastercard, click_qr, payme_qr) — ilova uchun faqat INSERT. Muddati o'tgan buyurtmalarni `payments:reconcile` bekor qiladi.
+
 ## 6. Papkalar tuzilmasi
 
 ```text

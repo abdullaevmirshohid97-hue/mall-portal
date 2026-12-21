@@ -11,6 +11,26 @@ Rejected: <alternatives and why not>
 Revisit when: <the condition that would change it>
 -->
 
+## 2026-12-21 — Site customers sign in with a phone number and a one-time SMS code, with limits per phone, IP and site
+Why: a phone number is what a pickup counter and a delivery need anyway, and Uzbek shoppers expect it (#37). An SMS costs money, so an open "send code" endpoint is an SMS-pumping target: 3 codes per phone per 10 min, 1 per minute, 10 per IP per hour, 300 per hour site-wide; 5 tries per code, counted atomically before comparing; codes are HMACs, single use.
+Rejected: Telegram login only (not every shopper has it, and the bot is not created yet, #80); email + password (few use email here, passwords get reused); no account (anyone could see or cancel an order by its number).
+Revisit when: the SMS provider and its price are known (#37), or the bot is live and Telegram login can be offered next to SMS.
+
+## 2026-12-21 — The pickup code is an HMAC of the order id, never stored; the order number is not a secret
+Why: the 6 digits prove at the counter that the person is the customer. Derived with a server key, they cannot be read from a database dump, and they need no column to protect. Tries are limited (5 per order per 10 min), so 1 in 200 000 is the best guess.
+Rejected: storing the code (one more secret in the database and backups); using the order number (it is shown in URLs and to the store).
+Revisit when: hand-over moves to a scanned QR with a signed token (Stage 13 till).
+
+## 2026-12-21 — An order holds stock at checkout (15 min online, 72 h pay-at-pickup); every hand-over writes one row in an append-only sales ledger
+Why: without a hold two customers pay for the last jacket; the hold goes through the same stock ledger (reserve/release/fulfil) so the "never below zero" rule from Stage 9 covers orders too. The sales ledger (`sales`, `sale_items`) is the one table that reports, KPI and returns will read; the till (Stage 13) writes to it the same way.
+Rejected: reserving only after payment (the item can be sold at the till while the customer pays); a sale row per payment (pay-at-pickup orders have no payment row); editable sales (a report could be changed after the fact).
+Revisit when: stores ask for longer or shorter holds (#91).
+
+## 2026-12-21 — Delivery only with online payment; pay-at-pickup only at the counter
+Why: cash on delivery needs a courier who carries money and a way to record it, which no store has described yet (#91). Online payment confirms the order before anyone travels.
+Rejected: cash on delivery (no courier flow, high no-show risk).
+Revisit when: a store runs its own couriers and asks for it (#91).
+
 ## 2026-12-21 — Stock: an append-only ledger plus a trigger-kept level with CHECKs, not a quantity column the app edits
 Why: two tills and an online order can touch the same last item within a second. The level row is
 updated under a row lock by one trigger, and `CHECK (on_hand >= 0 AND reserved <= on_hand)` refuses the

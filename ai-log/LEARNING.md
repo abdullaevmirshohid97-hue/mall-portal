@@ -501,3 +501,19 @@
 - **Muqobil:** `products.quantity` ustuni (oddiy, lekin tarix yo'q va parallel sotuvda yo'qolgan yangilanishlar); har safar jurnalni yig'ib hisoblash (sekin).
 - **Tekshiruv savoli:** Nega reviziyada farqni ilovada emas, `stock_count()` funksiyasida hisoblaymiz? "Bron" (reserved) nima uchun alohida ustun?
 - **Holat:** needs review
+
+## 2026-12-21 — SMS kod bilan kirish: "kod yuborish" tugmasi ham hujum nuqtasi
+- **Faza / stage:** 4 (Stage 10 A)
+- **Qaror / vaziyat:** Xaridor telefon raqami va 6 xonali SMS kod bilan kiradi. Kod bazada ochiq emas — HMAC (kalit bilan xesh) bo'lib turadi, 5 daqiqa yashaydi, 5 marta xato kiritilsa yopiladi, bir marta ishlaydi. Kod yuborish limitli: bir raqamga 10 daqiqada 3 ta, bir IP ga soatiga 10 ta, butun saytga soatiga 300 ta.
+- **Nega:** Har SMS pul turadi. Limitsiz "kod yuborish" ni bot minglab raqamlarga bosib, SMS hisobini bo'shatadi (SMS pumping). Urinish sonini avval bazada atomar oshirib, keyin solishtiramiz — aks holda bir vaqtda kelgan 100 ta so'rov hammasi "4-urinish" deb o'ylaydi.
+- **Muqobil:** faqat Telegram orqali kirish (hamma xaridorda yo'q); email + parol (bu yerda kam ishlatiladi, parollar qayta ishlatiladi).
+- **Tekshiruv savoli:** Nega urinishlar soni `UPDATE ... WHERE attempts < 5` bilan oshiriladi, `if (otp.attempts < 5)` tekshiruvi yetmaydimi?
+- **Holat:** needs review
+
+## 2026-12-21 — Bron (reservation) va savdo jurnali
+- **Faza / stage:** 4 (Stage 10 C, D)
+- **Qaror / vaziyat:** Buyurtma berilganda mahsulot "bron" qilinadi (ombor jurnalida `reserve`): onlayn to'lovga 15 daqiqa, olishda to'lashga 72 soat. Muddat o'tsa buyurtma bekor bo'ladi va bron qaytadi (`release`). Topshirilganda `fulfil` va `sales` jadvaliga bitta qator yoziladi — bu jadvalni ilova faqat qo'shadi, o'zgartira olmaydi. Olish kodi saqlanmaydi: buyurtma ID sidan maxfiy kalit bilan hisoblanadi.
+- **Nega:** Bronsiz ikki xaridor oxirgi kurtka uchun pul to'laydi. Savdo jurnali — hisobot, KPI va qaytarishlarning yagona manbai; uni o'zgartirib bo'lmasa, hisobotni ham "to'g'rilab" bo'lmaydi.
+- **Muqobil:** to'lovdan keyin bron (to'lov paytida kassada sotilib ketadi); kodni bazada saqlash (zaxira o'g'irlansa kodlar ham ketadi).
+- **Tekshiruv savoli:** Xaridor 72 soat ichida kelmasa nima bo'ladi va buni qaysi skript bajaradi?
+- **Holat:** needs review

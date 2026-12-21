@@ -17,6 +17,22 @@ Source: <who asked>, <date> (<their words or the reason>)
 Then: git tag -a vX.Y.Z -m "Short description" && git push --tags
 -->
 
+## 2026-12-21 — Stage 10: customer account, cart, orders and the sales ledger (0.10.0)
+Source: developer, 2026-12-21 ("8,9,10,11,12,13,14,larni avtomatik ravishda bajar"; payment methods Click, Payme, Uzcard, Humo, Visa, Mastercard, cash)
+
+### Added
+- Customer sign-in on the site by phone and a 6-digit SMS code (F32, #37): no password; codes are stored only as HMACs, live 5 minutes, allow 5 tries and are used once; limits per phone, per IP and for the whole site against SMS pumping. SMS goes through an adapter (log in development, an HTTPS provider in production).
+- Cart (F26): "Savatga" with size/colour choice on the store page, one store per order, a cart page with quantities and a promo code; every price, discount and stock state comes from the server.
+- Checkout: pickup or delivery (delivery only with online payment, #91), pay online (Payme, Click — Uzcard, Humo; card window — Uzcard, Humo, Visa, Mastercard) or pay at pickup (cash, Uzcard, Humo, Visa, Mastercard, Click/Payme QR).
+- Orders hold their stock: 15 minutes to pay online, 72 hours to collect a pay-at-pickup order; then they are cancelled and the stock is freed (the reconcile job).
+- "My orders" pages with the status, a pay button, cancel, and a 6-digit pickup code with a QR (derived from the order, never stored).
+- Cabinet "Buyurtmalar": open and finished orders, "Ready", hand-over only with the customer's code (5 tries per 10 minutes), the payment method for pay-at-pickup, cancel with a reason, a sound when a new order arrives.
+- One sales ledger (`sales`, `sale_items`): every handed-over order becomes one sale with its channel and payment method; append-only for the app (the till joins it in Stage 13).
+
+### Changed
+- A Payme/Click payment for an order moves it from "waiting for payment" to "new"; money for an order that already expired or was cancelled is refused, and a refund before hand-over cancels the order and frees its stock.
+- The reconcile job (`npm run payments:reconcile`) also expires orders.
+
 ## 2026-12-21 — Stage 9: stock ledger and product variants (0.9.0)
 Source: developer, 2026-12-21 ("8,9,10,11,12,13,14,larni avtomatik ravishda bajar")
 

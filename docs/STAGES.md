@@ -172,7 +172,9 @@ Talab qaysi F-raqamdan kelgani qavsda (`docs/PRD.md` v0.4).
 - **E.** Kabinet "Buyurtmalar": yangilari ovoz bilan, holatni bir bosishda o'zgartirish; markaz yetkazib berishni do'kon bo'yicha yoqadi (sukut: o'chiq).
 - **Xavfsizlik:** buyurtma havolasi taxmin qilib bo'lmaydigan ID; boshqa mijoz buyurtmasi ko'rinmaydi (RLS); to'lov faqat Stage 8 webhooki orqali "to'langan" bo'ladi (brauzerdagi "muvaffaqiyatli" sahifasi emas).
 
-**Tayyor:** [ ] mijoz izolyatsiyasi va narx soxtalashtirish testlari · [ ] bron muddati testi · [ ] VERSION = 0.10.0, CHANGELOG, tag
+**Holatlar (amalda):** to'lov kutilmoqda → yangi (to'langan yoki "olishda to'lash") → tayyor → topshirildi / bekor. Yetkazib berish faqat onlayn to'lov bilan; olishda to'lash buyurtmasi 72 soat saqlanadi (#91). Botdagi holat xabarlari keyinga qoldi (#91), sayt sahifasi tayyor.
+
+**Tayyor:** [x] mijoz izolyatsiyasi va narx soxtalashtirish testlari · [x] bron muddati testi · [x] VERSION = 0.10.0, CHANGELOG, tag
 
 ### Stage 11 — Avtomatik fiskal chek · 0.11.0 · 2 kun
 - **A.** Tovar MXIK, qadoq kodi (package code) va QQS stavkasi — chek uchun majburiy; yo'q bo'lsa tovar onlayn sotilmaydi (kabinetda ogohlantirish) (F21, F30).
