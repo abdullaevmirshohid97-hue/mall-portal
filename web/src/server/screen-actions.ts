@@ -1,14 +1,14 @@
 "use server";
 // Form actions for screens (Stage 5 A). Admin actions read the staff session;
 // the device's pairing action is public, rate-limited, and sets the device cookie.
-import { cookies, headers } from "next/headers";
+import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { refresh } from "next/cache";
 import type { FieldErrors } from "@/lib/catalog";
 import { isLocale } from "@/lib/routing";
-import { SCREEN_COOKIE, SCREEN_COOKIE_MAX_AGE_S } from "@/lib/screens";
 import { getStaffSession } from "./auth";
 import { clientIp, takeToken } from "./rate-limit";
+import { setScreenCookie } from "./screen-cookie";
 import * as screens from "./screens";
 
 export type ScreenFormState = { errors?: FieldErrors; saved?: boolean; values?: Record<string, unknown>; attempt: number };
@@ -88,7 +88,7 @@ export async function pairAction(prev: PairState, fd: FormData): Promise<PairSta
   }
   const r = await screens.pairDevice(str(fd, "code"));
   if (!r.ok) return { error: r.error, attempt: prev.attempt + 1 };
-  (await cookies()).set(SCREEN_COOKIE, r.token, { httpOnly: true, secure: true, sameSite: "lax", path: "/", maxAge: SCREEN_COOKIE_MAX_AGE_S });
+  await setScreenCookie(r.token);
   const locale = str(fd, "locale");
   redirect(`/${locale && isLocale(locale) ? locale : "uz"}`);
 }
