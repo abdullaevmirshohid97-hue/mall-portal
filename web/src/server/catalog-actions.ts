@@ -8,6 +8,7 @@ import { isLocale, type Locale } from "@/lib/routing";
 import { PERM_FLAGS } from "@/lib/store-perms";
 import { getStaffSession } from "./auth";
 import * as catalog from "./catalog";
+import { verifyStepUp } from "./step-up";
 
 export type FormState = {
   errors?: FieldErrors;
@@ -93,12 +94,14 @@ export async function deleteStoreAction(prev: FormState, fd: FormData): Promise<
   redirect(`/${localeOf(fd)}/stores`);
 }
 
-/** Superadmin only (checked again in the service). Checkboxes: present = on. */
+/** Superadmin only (checked again in the service). Checkboxes: present = on. Money and data switches need a 2FA code. */
 export async function updateStorePermsAction(prev: FormState, fd: FormData): Promise<FormState> {
   const who = await actor();
   if (!who) return UNAUTHORIZED(prev);
   const flags = Object.fromEntries(PERM_FLAGS.map((f) => [f, str(fd, `perm.${f}`)]));
-  const result = await catalog.updateStorePerms(who, str(fd, "id") ?? "", { contentMode: str(fd, "contentMode"), flags }, str(fd, "version"));
+  const result = await catalog.updateStorePerms(who, str(fd, "id") ?? "", { contentMode: str(fd, "contentMode"), flags }, str(fd, "version"), () =>
+    verifyStepUp("admin", who.userId, str(fd, "code")),
+  );
   if (!result.ok) return failed(prev, result);
   refresh();
   return { saved: true, attempt: prev.attempt + 1 };
