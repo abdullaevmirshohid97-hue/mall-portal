@@ -8,6 +8,9 @@ that prevents it next time. Newest first.
   e.g. 2026-12-20 — Deploy failed because .env was missing on the server → Rule: every new env var goes into .env.example in the same commit.
 -->
 
+- 2026-12-21 — "Read the counts, then insert" for OTP limits let N parallel requests all pass the per-phone limit → Rule: a limit read and the write it guards go in one transaction under a lock (advisory lock on the key being limited).
+- 2026-12-21 — A rate-limit bucket keyed on a raw UUID from the form was beaten by changing its letter case → Rule: normalize and validate an id before using it as a key.
+- 2026-12-21 — The till and the owner's admin pages shared one session, so whoever stood at the till could change pay → Rule: when a session is shared by several people, every sensitive write needs a second factor of the person who owns it.
 - 2026-12-21 — The returns page called `pickText()` on `sale_items.title`, which is plain text, not a `{uz, cy, ru}` object, so the till lines would show empty names → Rule: before reusing a field in a new place, check its column type in schema.prisma, not only its name.
 - 2026-12-21 — Cyrillic transliteration turned "PIN" and "KPI" into "ПИН", "КПИ" → Rule: in message scripts wrap Latin abbreviations and brand names in `[[…]]`.
 - 2026-12-21 — `SELECT … FOR UPDATE` on `stock_levels` failed for the app role: a row lock needs UPDATE rights, which the app deliberately does not have → Rule: when a read-then-write must be atomic on a table the app may not write, do it in one SECURITY DEFINER function (here `stock_count`).

@@ -17,6 +17,26 @@ Source: <who asked>, <date> (<their words or the reason>)
 Then: git tag -a vX.Y.Z -m "Short description" && git push --tags
 -->
 
+## 2026-12-21 — R2 complete: reports, customer base, mall overview and the S18 security review (1.0.0)
+Source: developer, 2026-12-21 ("8,9,10,11,12,13,14,larni avtomatik ravishda bajar … r2 tugagandan ketin readme ga yoz va merje qil")
+
+### Added
+- Cabinet "Savdo jurnali" (F26): every online and till sale for a period (Tashkent days, up to a year) and channel, with items, discount and promo code, payment method, seller and refunds; totals and payment-method and channel shares; CSV download for Excel.
+- Cabinet "Mijozlar" (F33): only customers who ordered from this store, with numbers from this store only (orders, purchases, total, last purchase, returns, rating); CSV download only when the mall allows it (canExportCustomers).
+- Admin "Savdo hisoboti": sales of every store for a period, online share, refund share and rating; payment-method shares for the whole mall (analytics right).
+- Every sales or customer export is written to the audit log with its row count.
+
+### Changed
+- Staff, role, pay and PIN changes in the cabinet now need the owner's 2FA code, because the till runs in the owner's session (S18 review).
+- A phone typed at the till is no longer linked to a registered customer; linking waits for the customer's own consent (#94, S18 review).
+- Stores with the sales switch see "Qaytarishlar" even without online orders, so till returns are visible.
+
+### Fixed
+- Parallel SMS code requests for one phone from many addresses could each send a code; the limits are now checked under a lock per phone.
+- Two simultaneous "perform" calls for one payment now return the performed transaction instead of failing the second one.
+- The pickup-code try limit could be sidestepped by changing the letter case of the order id; there is also a per-store ceiling now.
+- The database now refuses a customer session that tries to approve or refund its own return (defence in depth; the app never did it).
+
 ## 2026-12-21 — Stage 13: till, store staff and KPI (0.13.0)
 Source: developer, 2026-12-21 ("8,9,10,11,12,13,14,larni avtomatik ravishda bajar")
 

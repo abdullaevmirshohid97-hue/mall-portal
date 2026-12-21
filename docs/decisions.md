@@ -11,6 +11,21 @@ Rejected: <alternatives and why not>
 Revisit when: <the condition that would change it>
 -->
 
+## 2026-12-21 — S18 independent review of payments, auth, orders, refunds, till and reports: 0 critical, 0 high, 1 medium, 5 low — all fixed
+Why: AGENTS.md 7 and S18 ask for a fresh-session review of money and auth code before release. The reviewer got the file list only. Medium: the shared till session could change pay, discount limits and colleagues' PINs → staff page writes now need the owner's 2FA code. Low: OTP limits raced under parallel requests (advisory lock per phone); double perform answered an error (conditional update + payment row lock); pickup-code limit keyed on a case-sensitive id (lower-cased + per-store ceiling); typed phone linked any registered customer (link removed, `customer_by_phone` dropped); database let a customer session approve its own return (`returns_customer_guard` trigger). Each fix has a test. Checked and dropped: cancel/create race, perform expiry, empty IP allowlist, Click error field, Click double reversal, revoke without canManage, till PIN brute force, open redirect.
+Rejected: shipping 1.0.0 with the medium open (a cashier could raise their own KPI).
+Revisit when: staff get their own logins (#94) — then the 2FA step on the staff page may become a role right.
+
+## 2026-12-21 — A store reads its customers only through store_customers(), a SECURITY DEFINER function that checks the store
+Why: F33 says a store sees only its own customers and numbers from its own sales. RLS on `customers` lets in only the mall and the customer; opening it to stores would show every customer of the mall. The function takes one store id, refuses it unless it is among the caller's stores (`app_store_ids()`), and counts orders, sales, returns and reviews of that store only. The test calls it with another store's id and expects a refusal.
+Rejected: an RLS policy "customer has an order in one of my stores" (the store would then see the whole row, and any new column, for customers it shares with others — and it still could not count only its own sales); copying customers into a per-store table (two sources of truth).
+Revisit when: stores get subscribers who never bought (F33 "obuna bo'lgan") — they join the function's base set.
+
+## 2026-12-21 — Exports are CSV (UTF-8 with BOM) with formula-injection escaping, not .xlsx
+Why: CSV opens in Excel and LibreOffice, needs no library and streams easily; the BOM makes Excel read Cyrillic. Any text cell starting with = + - @ tab or CR gets a leading apostrophe (OWASP CSV injection advice), so a customer named "=HYPERLINK(…)" stays text; numbers stay numbers. Customer export needs the mall's canExportCustomers switch and every export (sales and customers) is written to the audit log with its row count.
+Rejected: .xlsx via a library (extra dependency in the server bundle, same injection risk in formulas); no export (F26 asks for it).
+Revisit when: stores ask for formatted workbooks (several sheets, totals).
+
 ## 2026-12-21 — Store staff have no web login yet; the till runs in the owner's cabinet session and every sale or return needs the person's PIN
 Why: F44 asks for sellers with permissions, but a second kind of web account (invites, 2FA, sessions per seller) doubles the auth surface right before the S18 review. A PIN per person (salted scrypt, 5 tries then 15 minutes locked) still tells who sold what, which KPI needs, and the till never shows cost or pay. ASSUMPTION #94.
 Rejected: one shared till login (no per-seller KPI); full staff accounts now (more auth code to review; the desktop app in R3 is the natural place for it).

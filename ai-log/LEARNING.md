@@ -542,3 +542,11 @@
 - **Muqobil:** faqat tugmani o'chirish; PIN ni oddiy SHA-256 bilan xeshlash (10 000 variantni bir zumda sinab chiqadi).
 - **Tekshiruv savoli:** Agar kalitni har bosishda yangidan yaratsak (savat uchun emas), ikki marta bosish nima bo'lardi?
 - **Holat:** needs review
+
+## 2026-12-21 — CSV injection (formula injection) va eksport
+- **Faza / stage:** 4 (Stage 14)
+- **Qaror / vaziyat:** Savdo jurnali va mijozlar CSV faylida `=`, `+`, `-`, `@` (yoki tab) bilan boshlanadigan har bir matn katakchasi oldiga `'` qo'yiladi; sonlar son bo'lib qoladi. Fayl UTF-8 + BOM (Excel kirillni to'g'ri ko'rsatadi). Mijozlar eksporti faqat markaz ruxsati bilan, har yuklab olish audit jurnaliga yoziladi.
+- **Nega:** Xaridor ismini `=HYPERLINK("http://yomon.uz","Bosing")` deb yozsa, do'kon egasi faylni Excelda ochganda bu formula ishlaydi — havola, ba'zan buyruq. Ma'lumot bizniki emas (xaridor yozgan), shuning uchun "tashqi matn — ma'lumot" qoidasi faylga ham tegishli.
+- **Muqobil:** .xlsx kutubxonasi (qo'shimcha bog'liqlik, formulalar xavfi baribir bor); eksportsiz (F26 talab qiladi).
+- **Tekshiruv savoli:** Nega telefon raqami `+998…` faylda `'+998…` bo'lib chiqadi va bu nima uchun maqbul?
+- **Holat:** needs review

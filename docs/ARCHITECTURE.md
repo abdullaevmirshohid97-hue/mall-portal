@@ -310,6 +310,14 @@ pul **do'konning o'sha provayder hisobi** orqali qaytariladi (cancel/refund) →
 - Oylik (`payrollReport`): oy Toshkent vaqtida; sotuv (chegirmadan keyin) − shu oyda qaytarilganlar; KPI = sotuvlardagi `kpi_uzs` − qaytarishlarning KPI ulushi; oklad (`fixed`/`both`), reja bajarilsa bonus.
 - Xodimlarning veb logini yo'q (#94); kassa javobida tannarx yo'q.
 
+### 4.6b Hisobotlar (R2: F26, F33)
+**Amalda (Stage 14, 1.0.0):**
+- Kabinet "Savdo jurnali" (`/journal`): `sales` + `sale_items` (sayt va kassa), davr Toshkent kunlari bo'yicha (sukut 30 kun, eng ko'pi 366), kanal filtri; jami, chegirma, qaytarilgan, to'lov usuli va kanal ulushi; sahifada 300 qator, faylda 5 000 gacha. CSV: `/api/cabinet/sales-export`.
+- Kabinet "Mijozlar" (`/customers`): `store_customers(store_id)` (SECURITY DEFINER, chaqiruvchi do'konini tekshiradi) — faqat shu do'kondan buyurtma qilgan yoki kassada telefonini aytgan mijozlar, raqamlar faqat shu do'kon bo'yicha. CSV `/api/cabinet/customers-export` faqat `canExportCustomers` bilan.
+- Ikkala bo'lim do'kon `canViewSales` ruxsati bilan ko'rinadi; har eksport `audit_log` ga (`sales.export`, `customers.export`, qatorlar soni). Fayl: `text/csv`, `private, no-store`, `nosniff`; `Sec-Fetch-Site: cross-site` so'rov rad etiladi; 10 ta / 10 daqiqa (savdo), 5 ta / soat (mijozlar).
+- CSV qoidalari `src/lib/csv.ts`: BOM, CRLF, `= + - @ \t \r` bilan boshlangan matnga `'`.
+- Admin "Savdo hisoboti" (`/sales`, analitika huquqi): har do'kon sotuvi, sayt ulushi, qaytarishlar ulushi, reyting; umumiy to'lov usullari ulushi.
+
 ### 4.7 Fon vazifalari (worker)
 | Vazifa | Qachon |
 |---|---|
@@ -436,6 +444,8 @@ Har band PRD talabi va bosqich bilan bog'langan. Stage tugaganda uning bandlari 
 | S28 | Uchta host: `__Host-site_session` / `__Host-admin_session` / `__Host-cabinet_session`; `Domain` yo'q; mijoz sessiyasi admin/kabinetda rad etiladi (test bilan) | F32 | 1 |
 | S29 | Xodim akkauntlari faqat superadmin taklifi bilan; ochiq ro'yxat faqat saytda va faqat `customers` uchun; ro'yxat va OTP da rate limiting | F32 | 1, 8 |
 | S30 | Do'kon mijozlar bazasi: faqat o'z `store_customers` (RLS); eksport ruxsat bilan va audit ga yoziladi; reklama/aksiya yuborishda do'kon roziligi talab qilinmaydi, obunadan chiqish hurmat qilinadi | F33, F29 | 11 |
+
+**Holat (2026-12-21, 1.0.0):** R2 tugadi: S9–S16, S18 va S30 bajarildi. S18 mustaqil review (to'lov, auth, buyurtma, qaytarish, kassa, hisobot va SQL) — 1 o'rta, 5 past, hammasi tuzatildi va test bilan (decisions.md). S30: `store_customers()` (SECURITY DEFINER, chaqiruvchi do'konini tekshiradi), eksport `canExportCustomers` bilan va audit ga.
 
 **Holat (2026-12-21, 0.8.0):** S9–S13 va S15 Stage 8 da bajarildi va testlangan (`payments.db.test.ts`, `payme.test.ts`, `click.test.ts`, `payment-crypto.test.ts`). Webhook bazada do'kon konteksti bilan ishlaydi (`app_store_ids()` = URL dagi do'kon), do'kon esa faqat to'g'ri kalit bilan isbotlanadi. S14 Stage 10 da (buyurtma summasi).
 
