@@ -422,6 +422,8 @@ Har band PRD talabi va bosqich bilan bog'langan. Stage tugaganda uning bandlari 
 
 **Holat (2026-12-21, 0.8.0):** S9–S13 va S15 Stage 8 da bajarildi va testlangan (`payments.db.test.ts`, `payme.test.ts`, `click.test.ts`, `payment-crypto.test.ts`). Webhook bazada do'kon konteksti bilan ishlaydi (`app_store_ids()` = URL dagi do'kon), do'kon esa faqat to'g'ri kalit bilan isbotlanadi. S14 Stage 10 da (buyurtma summasi).
 
+**Ombor (2026-12-21, 0.9.0):** `product_variants` → `stock_levels` (trigger bilan, CHECK: `on_hand ≥ 0`, `reserved ≤ on_hand`) ← `stock_movements` (append-only; `receipt`, `sale`, `return`, `adjust`, `count`, `reserve`, `release`, `fulfil`; `idem_key` takrorni to'xtatadi). Keyingi bosqichlar qoldiqni faqat `moveStock()` orqali o'zgartiradi. Sayt uchun `variant_availability()` — faqat in/low/out.
+
 ## 6. Papkalar tuzilmasi
 
 ```text

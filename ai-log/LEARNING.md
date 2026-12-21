@@ -493,3 +493,11 @@
 - **Muqobil:** faqat IP ro'yxati (IP lar o'zgaradi, yetarli emas); dastur kodida "avval bormi?" tekshiruvi (ikki parallel so'rov ikkalasi ham "yo'q" deb ko'radi — shuning uchun baza indeksi).
 - **Tekshiruv savoli:** Nega "bitta to'lovga bitta ochiq tranzaksiya" qoidasini kodda emas, bazada (unique indeks) yozdik?
 - **Holat:** needs review
+
+## 2026-12-21 — Ombor: jurnal (ledger) va "oxirgi dona" muammosi
+- **Faza / stage:** 4 (Stage 9)
+- **Qaror / vaziyat:** Qoldiq bitta raqam sifatida tahrirlanmaydi. Har o'zgarish `stock_movements` jurnaliga yangi qator bo'lib qo'shiladi (kirim +5, sotuv −1, reviziya −2 "sabab: singan"). Joriy qoldiq (`stock_levels`) faqat bazadagi trigger bilan yangilanadi va `CHECK` qoidasi uni minusga tushirmaydi.
+- **Nega:** Ikki kassa bir soniyada oxirgi ko'ylakni sotsa, "o'qi → ayir → yoz" usulida ikkalasi ham "1 ta bor" deb ko'radi (race condition). Bazada qator qulfi (row lock) va CHECK bo'lsa, ikkinchisi xato oladi — test bilan tekshirildi. Jurnal esa "3 ta ko'ylak qayerga ketdi?" savoliga kim, qachon, nega deb javob beradi.
+- **Muqobil:** `products.quantity` ustuni (oddiy, lekin tarix yo'q va parallel sotuvda yo'qolgan yangilanishlar); har safar jurnalni yig'ib hisoblash (sekin).
+- **Tekshiruv savoli:** Nega reviziyada farqni ilovada emas, `stock_count()` funksiyasida hisoblaymiz? "Bron" (reserved) nima uchun alohida ustun?
+- **Holat:** needs review

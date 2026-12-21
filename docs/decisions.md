@@ -11,6 +11,15 @@ Rejected: <alternatives and why not>
 Revisit when: <the condition that would change it>
 -->
 
+## 2026-12-21 — Stock: an append-only ledger plus a trigger-kept level with CHECKs, not a quantity column the app edits
+Why: two tills and an online order can touch the same last item within a second. The level row is
+updated under a row lock by one trigger, and `CHECK (on_hand >= 0 AND reserved <= on_hand)` refuses the
+second sale (tested: two parallel sales of the last item → exactly one succeeds). The ledger answers
+"where did 3 shirts go?" with who, when and why. The app role cannot write levels or change history.
+Rejected: `products.quantity` edited by the app (lost updates, no history); computing the level by summing
+the ledger on every read (slow on the site, same race on the write side).
+Revisit when: one store passes ~1 million movements a year; then add monthly snapshots for reports.
+
 ## 2026-12-21 — Payment keys: envelope encryption with a master keyring in env, 2FA step-up for every key change
 Why: a store's merchant secret can move money back (refunds), so a database dump alone must not reveal it.
 Each secret gets its own data key (AES-256-GCM), wrapped by a master key from `PAYMENT_MASTER_KEYS`; the

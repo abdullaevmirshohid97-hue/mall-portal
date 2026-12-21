@@ -159,7 +159,9 @@ Talab qaysi F-raqamdan kelgani qavsda (`docs/PRD.md` v0.4).
 - **D.** Kabinet "Ombor": qoldiqlar, kam qolganlar, kirim formasi (telefon kamerasi bilan shtrix-kod), harakatlar tarixi.
 - **Xavfsizlik:** tannarxni faqat ruxsati bor ko'radi (F41: kassir ko'rmaydi); saytda faqat "bor / kam qoldi / yo'q".
 
-**Tayyor:** [ ] qoldiq minusga tushmasligi va parallel sotuv testlari · [ ] VERSION = 0.9.0, CHANGELOG, tag
+**Tayyor:** [x] qoldiq minusga tushmasligi va parallel sotuv testlari · [x] VERSION = 0.9.0, CHANGELOG, tag
+
+**Natija (2026-12-21):** variantlar, ombor jurnali, kabinet "Ombor" (kamera skaneri bilan), saytga faqat "bor / kam / yo'q". Tannarxni kim ko'rishi — #90 (Stage 13 rollarigacha do'kon egasi).
 
 ### Stage 10 — Mijoz, savat, buyurtma va savdo jurnali · 0.10.0 · 4 kun
 **Maqsad:** xaridor saytda buyurtma beradi va to'laydi (yoki olib ketishda to'laydi); har sotuv bitta jurnalga tushadi (F23, F26, F32).

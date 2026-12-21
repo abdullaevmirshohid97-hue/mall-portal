@@ -17,6 +17,20 @@ Source: <who asked>, <date> (<their words or the reason>)
 Then: git tag -a vX.Y.Z -m "Short description" && git push --tags
 -->
 
+## 2026-12-21 — Stage 9: stock ledger and product variants (0.9.0)
+Source: developer, 2026-12-21 ("8,9,10,11,12,13,14,larni avtomatik ravishda bajar")
+
+### Added
+- Product variants (F40): size, colour, SKU, barcode (EAN check digit), own price and a "few left" limit; every product has one default variant.
+- Stock ledger: deliveries (quantity, batch number, purchase price, date), stocktakes (counted number, the difference is recorded with a reason) and corrections; the history shows who did what and when.
+- Cabinet "Ombor" page: all variants with free and reserved quantities, "few left" and "out" filters, search by name, SKU or barcode, a phone-camera barcode scanner (where the browser supports it), and per-variant history.
+- Database rules: the level never goes below zero and never reserves more than is on hand (two tills cannot sell the last item twice); the ledger is append-only; a repeated delivery form is counted once.
+- Visitors see only "in stock / few left / out" per variant, never the numbers.
+
+### Changed
+- Once a product's stock is counted, its "in stock" flag follows the ledger (the checkbox in the product form becomes a note).
+- A product or store with stock history cannot be deleted (archive or hide it instead).
+
 ## 2026-12-21 — Stage 8: store payment connections (0.8.0)
 Source: developer, 2026-12-21 ("Tolov usullari klik,payme uzcard,humo visa Mastercard / 8,9,10,11,12,13,14,larni avtomatik ravishda bajar")
 

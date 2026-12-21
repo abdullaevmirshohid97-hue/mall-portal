@@ -1,8 +1,9 @@
 ## Now
-Phase 4 (Build), R2 on branch stage-8. Stage 8 (payment connections, 0.8.0) is done: Payme, Click, ATMOS adapters, key vault, webhooks; not tested with real sandboxes yet (#89).
-Next: Stage 9 (stock ledger and product variants, 0.9.0), then 10–14; merge into main after 1.0.0.
+Phase 4 (Build), R2. Stages 8 (payments, 0.8.0) and 9 (stock ledger and variants, 0.9.0) are done on branches stage-8 / stage-9.
+Next: Stage 10 (customer account, cart, orders, one sales ledger, 0.10.0), then 11–14; merge into main after 1.0.0.
 
 ## Open
+- [ ] Ask the stores #90: who in a store may see purchase prices and do deliveries/stocktakes (until Stage 13 roles: the owner)
 - [ ] Ask the customer #89 (which provider takes Visa/Mastercard online: ATMOS, Octo, Click) and get sandbox merchant accounts for Payme, Click and ATMOS
 - [ ] Ask the customer #88 (server location / personal data in Uzbekistan), then deploy R1 by docs/DEPLOY.md and run scripts/smoke.sh with PROXY=1
 - [ ] On the real server: check X-Real-IP shows real client addresses; add an AAAA record only with Docker IPv6 enabled
@@ -40,6 +41,7 @@ Next: Stage 9 (stock ledger and product variants, 0.9.0), then 10–14; merge in
 - [ ] 6. Reflect: PORTFOLIO.md, ai-log/PROGRESS.md
 
 ## Done
+- [x] Stage 9: product variants, stock ledger, cabinet "Ombor" with barcode scanner (0.9.0)
 - [x] Stage 8: store payment connections — key vault, Payme, Click, ATMOS, cabinet and admin pages, reconcile script (0.8.0)
 - [x] R1 merged into main: PR #5 (stage-5), #6 (stage-6), #7 (stage-7), CI green on each (0.7.0)
 - [x] Release 0.7.0: analytics (sources, stores, searches), audit log page with chain check, robots/sitemap/JSON-LD and mall channels, production stack (Docker, Caddy, encrypted backups, restore drill), smoke test (0.7.0)
