@@ -15,7 +15,7 @@
 
 Savdo majmuasiga kelgan odam kerakli do'kon qaysi qavatda ekanini bilmaydi va qidirib vaqt yo'qotadi. Majmuada aksiyalarni e'lon qiladigan raqamli vitrina yo'q, ijarachilar o'z ma'lumotlarini o'zlari yangilay olmaydi, ma'muriyat esa qaysi do'kon va aksiya qiziqish uyg'otayotganini bilmaydi.
 
-Portal buni uch qismda hal qiladi: xaridor uchun sayt (do'konlar, xarita, aksiyalar), markaz uchun superadmin paneli va har do'kon uchun kabinet. Hozir (0.7.0) R1 ning 7 bosqichi ham kod sifatida tayyor: sayt, kabinet, admin panel, xarita, aksiyalar, ekranlar/kiosk, Telegram bot, analitika, audit jurnali, SEO va production stack. Qolgani — haqiqiy serverga qo'yish (server joyi buyurtmachi bilan hal bo'lgach, #88); quyidagi "Hozirgi holat" bo'limiga qarang.
+Portal buni uch qismda hal qiladi: xaridor uchun sayt (do'konlar, xarita, aksiyalar), markaz uchun superadmin paneli va har do'kon uchun kabinet. Hozir (1.0.x) R1 va R2 kod sifatida tayyor; qolgani — server (#88), ochiq savollar va R3. Quyidagi "Hozirgi holat" bo'limiga qarang.
 
 ## Hozirgi holat (1.0.1, 2026-12-21)
 
@@ -45,10 +45,11 @@ Testlar (1.0.1): web unit 335, baza (RLS va funksiyalar) 223, bot 12, deploydan 
 
 | Holat | Talablar |
 |---|---|
-| Tayyor (R1) | F1–F12, F14, F15, F15a, F18–F20, F27–F29, F32, F34–F36, F38, F39, F47–F51 |
-| Tayyor (R2, 0.8.0–1.0.0) | F21–F26, F30, F31, F33, F40–F42, F44 (katalog va variantlar, to'lov ulanishlari, buyurtma, qaytarish, reyting, savdo jurnali va hisobotlar, fiskal chek, kalit hayot sikli, mijozlar bazasi, ombor, kassa, oylik va KPI, do'kon xodimlari) |
+| Tayyor (R1) | F1–F12, F14, F15, F15a, F18, F19, F27–F29, F32, F34, F35, F38, F39, F47–F51 |
+| Tayyor (R2, 0.8.0–1.0.0) | F21, F22, F24–F26, F30, F31, F41, F44 (katalog, to'lov ulanishlari, qaytarish, reyting, savdo jurnali va hisobotlar, fiskal chek, kalit hayot sikli, kassa, do'kon xodimlari) |
+| Qisman (Must) | F20 (30 kunlik eslatma yo'q) · F23 (jarayon bosqichlari sozlanmaydi) · F33 (reklama xabari va obuna yo'q) · F36 (aksiya sahifasi va botda "Yo'lni ko'rsatish" va qavat yo'q) · F40 (donalab seriya raqami yo'q) · F42 (kategoriya bo'yicha KPI va oylik Excel eksporti yo'q) · F43 (kassa xaridi mijozga bog'lanmaydi, botda xaridlar tarixi yo'q) |
 | Qisman | F7/F8 — botda ijarachi R1 da faqat o'qiydi, yozish kabinetda (#86); F37 — dizayn tizimi qo'llangan, v4 tasdiq kutmoqda |
-| Keyingi | F43 (kassada mijozni uning roziligi bilan aniqlash: bot QR yoki SMS kod — #94); F45, F46 (gift karta, desktop ilova) — R3 |
+| Keyingi (R3, taklif) | F45 gift/mijoz kartasi va F43 xaridlar tarixi — Stage 16 taklifi (#55, #94); F46 desktop ilova — Stage 15 |
 | Keyinroq | F13 CSV import (Should), F16 Mini App va tadbirlar (Could) |
 
 Batafsil: [docs/PRD.md](docs/PRD.md), bosqichlar: [docs/STAGES.md](docs/STAGES.md).
@@ -61,7 +62,8 @@ Xavfsizlik ro'yxati ([docs/ARCHITECTURE.md](docs/ARCHITECTURE.md), S1–S30) bo'
 |---|---|
 | Bajarilgan, test bilan | S1 sirlar faqat `.env` da · S2 `__Host-` cookie lar · S3 admin 2FA · S4 rate limiting (login, takliflar, QR, kiosk, bot API) · S5/S19/S22 ruxsat serverda har so'rovda · S6 kiritilgan ma'lumot va rasm tekshiruvi · S8 bot webhook maxfiy tokeni · S20 ruxsat olinsa keyingi so'rov rad etiladi (web va bot) · S23 RLS, `db_app` da `BYPASSRLS` yo'q · S24 botda baza paroli yo'q, faqat ichki API · S25 audit log faqat INSERT + xesh zanjiri · S26 Better Auth testlari · S28 uch host cookie ajratilgan · S29 xodim faqat taklif bilan · S7 audit sahifasi (faqat superadmin, zanjir tekshiruvi) |
 | Lokal sinovdan o'tgan, serverda emas | S17 shifrlangan zaxira va tiklash mashqi, S27 server (firewall, ichki tarmoq, nomli volume, resurs limitlari) — `infra/prod`, [docs/DEPLOY.md](docs/DEPLOY.md) |
-| Bajarilgan, test bilan (R2) | S9–S16 (to'lov kalitlari shifrlangan, versiyalar, bekor qilish, 2FA bilan o'zgartirish, webhook imzosi va idempotentlik, summa serverda, karta ma'lumoti bizda yo'q, shaxsiy ma'lumot) · S18 mustaqil review · S30 mijozlar bazasi faqat o'z do'koniga, eksport ruxsat va audit bilan |
+| Bajarilgan, test bilan (R2) | S9–S15 (to'lov kalitlari shifrlangan, versiyalar, bekor qilish, 2FA bilan o'zgartirish, webhook imzosi va idempotentlik, summa serverda, karta ma'lumoti bizda yo'q) · S18 mustaqil review |
+| Qisman (R2) | S16 (rozilik bor, mijoz ma'lumotini o'chirish yo'q) · S30 (mijozlar bazasi faqat o'z do'koniga, eksport ruxsat va audit bilan; obuna/obunadan chiqish yo'q — F33 reklama xabarlari qurilmagan) |
 
 Mustaqil review lar (yangi sessiya, faqat kod berilgan; AGENTS.md 7-band):
 
@@ -78,11 +80,11 @@ Kritik topilma hech bir review da chiqmadi; Stage 7 dagi 2 ta yuqori topilma (se
 
 ## Dizayn konsepti (kunduzgi)
 
-> Bu hali konsept: rasmlar dizayn yo'nalishini ko'rsatadi, ilovada keyingi bosqichda (Stage 2) quriladi. Do'kon nomlari to'qima, demo ma'lumot.
+> Konsept rasmlari (2026-12-14): dizayn yo'nalishini ko'rsatadi. Ilovaning hozirgi ko'rinishi — quyidagi Stage bo'limlaridagi skrinshotlarda. Do'kon nomlari to'qima, demo ma'lumot.
 
 <img src="docs/screenshots/design-v2-day-site.png" alt="Kunduzgi dizayn: saytning bosh sahifasi, ochiq fon, qidiruv va aksiya kartasi" width="100%">
 
-Ochiq fon, qora matn va yorqin urg'u ranglar; tugma va kartalar shaffof oyna (glass) uslubida. Har aksiyada do'kon, qavat va do'kon raqami yozilgan, "Yo'lni ko'rsatish" tugmasi xaritaga olib boradi.
+Ochiq fon, qora matn va yorqin urg'u ranglar; tugma va kartalar shaffof oyna (glass) uslubida. Konseptda har aksiyada "Yo'lni ko'rsatish" tugmasi bor; ilovada hozir ekran reklamalarida do'kon, raqam va qavat ko'rinadi, saytdagi aksiya sahifasi esa do'kon sahifasiga olib boradi (u yerdan "Xaritada ko'rish"); aksiyada to'g'ridan-to'g'ri yo'l tugmasi hali yo'q (F36).
 
 <table>
 <tr>

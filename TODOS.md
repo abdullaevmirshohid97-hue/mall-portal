@@ -3,6 +3,15 @@ Phase 4 (Build): R2 is done — 1.0.1 (payments, stock, orders, fiscal receipts,
 Next: ask the customer and stores the open R2 questions (#89–#94) then Phase 5 (deploy, #88) or R3 (desktop app).
 
 ## Open
+- [ ] F45 gift/customer card: R3 Stage 16 proposal, waits on #55 (who issues it, money balance or not)
+- [ ] F43 purchase history in the bot and the customer profile (online orders, and till sales once #94 consent exists)
+- [ ] F33 promo messages to customers with subscribe/unsubscribe (also closes S30)
+- [ ] F20 reminder for content older than 30 days (needs a daily job)
+- [ ] F23 superadmin-configurable order steps per store, and a "delivered" state for delivery orders
+- [ ] F42 per-category KPI percent and Excel export of the monthly pay report
+- [ ] F40 per-unit serial numbers (#53)
+- [ ] F36 "Yo'lni ko'rsatish" route button and the floor on the promotion page and in the bot
+- [ ] S16 customer data deletion (customer deletes their account and personal data)
 - [ ] Customer consent at the till (#94): link a sale to a customer by the bot QR or an SMS code
 - [ ] Ask the stores #94 (staff logins or PIN at the owner's till, refunds of card and QR till sales, customer by bot QR, when cost/receive/count rights take effect)
 - [ ] Ask the customer and stores #93 (mall minimum return days, partial refunds of online orders, Click reversal API, refund receipts, review moderation)
@@ -26,7 +35,7 @@ Next: ask the customer and stores the open R2 questions (#89–#94) then Phase 5
 - [ ] Tune route timings after the pilot (#81: lift wait, escalator/stairs per floor, one-way escalators)
 - [ ] Map editor: refactor its pan/zoom onto the shared useViewport hook
 - [ ] Measure touch timings on a production build (dev numbers: tap→photo 22 ms, swipe 17 ms)
-- [ ] Write docs/DEPLOY.md load-protection part: nginx limit_req, static /media, CDN
+- [ ] Write docs/DEPLOY.md load-protection part for Caddy (infra/prod/Caddyfile): request rate limits, static /media, CDN
 - [ ] Developer: clarify "only desktop" (#60)
 - [ ] Ask the customer #62 (offline sales), #63 (playlist rules), and the kiosk screen size and touch panel model (#61 follow-up)
 - [ ] Before the repo goes public: add gitleaks (or similar) in CI as a second secret scanner
@@ -34,9 +43,7 @@ Next: ask the customer and stores the open R2 questions (#89–#94) then Phase 5
 - [ ] Ask the customer #41 (screens and kiosks: count, size, devices), #43 (who places ads, marketing role), #44 (video requirements)
 - [ ] Ask the customer OPEN_QUESTIONS #31 (what "automatic cash register" means) and #32 (which payment providers each store has)
 - [ ] Ask the customer's lawyers #36 (server location for personal data) and #38 (which customer data a store may see and export)
-- [ ] Decide customer signup method (#37: phone SMS code or Telegram)
-- [ ] Decide remaining stack proposals: Tailwind UI, aiogram, media on volume, monitoring (OPEN_QUESTIONS #34)
-- [ ] RESEARCH part 2: map editor approach, bot library, similar products
+- [ ] RESEARCH part 2: full comparison of similar products (map editor and bot library are decided and built)
 - [ ] Public store page: pagination or "load more" (now capped at 240 products per page)
 - [ ] Ask the customer #65 (what mall review covers; price edits live; keep the old version visible while pending?)
 - [ ] Retake the cabinet product screenshots with the review states for the README
@@ -52,6 +59,8 @@ Next: ask the customer and stores the open R2 questions (#89–#94) then Phase 5
 - [x] Stage 14: sales journal and CSV, store customer base with permitted and audited export, mall sales overview, S18 review fixes (1.0.0)
 - [x] Stage 13: till with PIN, idempotent sales and KPI, counter returns, store roles and staff, monthly pay report (0.13.0)
 - [x] Stage 12: return rules, return requests with photo, store decision with cash or provider refund, database over-refund guard, store reviews with moderation and replies (0.12.0)
+- [x] Stage 11: automatic fiscal receipts — receipt fields, Payme detail, Click receipt outbox with retries, problem lists (0.11.0)
+- [x] Stage 10: customer SMS sign-in, cart, orders with stock holds, pickup code, sales ledger (0.10.0)
 - [x] Stage 9: product variants, stock ledger, cabinet "Ombor" with barcode scanner (0.9.0)
 - [x] Stage 8: store payment connections — key vault, Payme, Click, ATMOS, cabinet and admin pages, reconcile script (0.8.0)
 - [x] R1 merged into main: PR #5 (stage-5), #6 (stage-6), #7 (stage-7), CI green on each (0.7.0)
