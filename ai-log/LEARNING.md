@@ -550,3 +550,11 @@
 - **Muqobil:** .xlsx kutubxonasi (qo'shimcha bog'liqlik, formulalar xavfi baribir bor); eksportsiz (F26 talab qiladi).
 - **Tekshiruv savoli:** Nega telefon raqami `+998…` faylda `'+998…` bo'lib chiqadi va bu nima uchun maqbul?
 - **Holat:** needs review
+
+## 2026-12-22 — Demo (staging) server va production; ma'lumot qayerda saqlanadi
+- **Faza / stage:** 5 (Ship), reja
+- **Qaror / vaziyat:** Faza 5 to'rt qismga bo'lindi: 5A serversiz tayyorgarlik, 5B faqat namunaviy ma'lumotli demo server, 5C buyurtmachining production serveri, 5D birinchi hafta kuzatuv. Hosting bo'yicha tavsiya: Toshkentdagi VPS (taklif, qaror #88, #95 da).
+- **Nega:** Production buyurtmachi javobini (#88, #36, #10) kutyapti, lekin deploy hujjati hech qachon haqiqiy serverda sinalmagan — sinalmagan hujjat taxmin xolos. Demo server hujjatni haqiqatda tekshiradi va portfolio uchun jonli havola beradi; unda haqiqiy shaxsiy ma'lumot yo'q, shuning uchun qonuniy savol unga tegmaydi. Qonun 2026-yil martda o'zgargan: mamlakat ichida saqlash endi faqat biometrik, genetik va telekom ma'lumotiga majburiy — bu tadqiqotsiz, xotiradan aytilganda xato bo'lardi (eski qoida hamma shaxsiy ma'lumotni talab qilardi).
+- **Muqobil:** Demosiz to'g'ridan-to'g'ri productionga chiqish — bitta server kam, lekin birinchi deploy xatolari buyurtmachining haqiqiy serverida chiqadi. Yevropa VPS — arzonroq va kuchliroq, lekin yurist tasdig'i va Toshkentdan sekinroq.
+- **Tekshiruv savoli:** Nega demo serverdagi ma'lumotni keyin production serverga ko'chirmaymiz, toza o'rnatamiz?
+- **Holat:** needs review

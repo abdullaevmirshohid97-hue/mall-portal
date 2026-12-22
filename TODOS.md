@@ -1,8 +1,13 @@
 ## Now
 Phase 4 (Build): R2 is done — 1.0.1 (payments, stock, orders, fiscal receipts, returns, till and staff, reports; S18 review fixed). R2 merged into main.
-Next: ask the customer and stores the open R2 questions (#89–#94) then Phase 5 (deploy, #88) or R3 (desktop app).
+Phase 5 (Ship) plan written in docs/STAGES.md (5A prep without a server, 5B demo server, 5C customer production, 5D first week). Next: developer decides #95 (demo server) and merges PR #11; then 5A.
 
 ## Open
+- [ ] Phase 5 A: merge PR #11 (1.0.2) before any deploy
+- [ ] Phase 5 A: demo data script (npm run demo:seed) with stores, products, promotions and till sales, no real people
+- [ ] Phase 5 A: smoke.sh covers R2 routes (cart, login, payment webhooks, CSV export without a session)
+- [ ] Phase 5 A: a "first day" env table in DEPLOY.md (what is required, what turns off when empty)
+- [ ] Decide #95 (demo server before #88: provider, budget, domain), then Phase 5 B
 - [ ] Customer consent at the till (#94): link a sale to a customer by the bot QR or an SMS code
 - [ ] Ask the stores #94 (staff logins or PIN at the owner's till, refunds of card and QR till sales, customer by bot QR, when cost/receive/count rights take effect)
 - [ ] Ask the customer and stores #93 (mall minimum return days, partial refunds of online orders, Click reversal API, refund receipts, review moderation)
