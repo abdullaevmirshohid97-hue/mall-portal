@@ -17,6 +17,17 @@ Source: <who asked>, <date> (<their words or the reason>)
 Then: git tag -a vX.Y.Z -m "Short description" && git push --tags
 -->
 
+## 2026-12-21 — R2 screenshots and readable active buttons (1.0.1)
+Source: developer, 2026-12-21 ("R2 skrinshotlarini olib readme ga qo'sh")
+
+### Added
+- README screenshots for the till (sale and return), staff and pay, sales journal (desktop and phone), customer base and the mall sales overview.
+
+### Fixed
+- Selected pills and dark buttons (till payment method, filters, cart, login) showed no text: they used a `text-paper` colour that the theme never defined; they now use `text-surface`.
+- Sales journal, customer and mall sales tables: neighbouring columns ran together ("JamiTo'lov"); cells now have horizontal padding.
+- The till and reports database tests now delete the stores, users and customers they create.
+
 ## 2026-12-21 — R2 complete: reports, customer base, mall overview and the S18 security review (1.0.0)
 Source: developer, 2026-12-21 ("8,9,10,11,12,13,14,larni avtomatik ravishda bajar … r2 tugagandan ketin readme ga yoz va merje qil")
 

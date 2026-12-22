@@ -90,7 +90,7 @@ export function RetryRefundButton({ id }: { id: string }) {
   return (
     <form action={act} className="grid gap-1">
       <input type="hidden" name="id" value={id} />
-      <button disabled={busy} className="rounded-full bg-ink px-4 py-2 text-sm font-bold text-paper disabled:opacity-50">
+      <button disabled={busy} className="rounded-full bg-ink px-4 py-2 text-sm font-bold text-surface disabled:opacity-50">
         {t("retryRefund")}
       </button>
       <Alert text={err(s.errors?._form)} />
@@ -117,7 +117,7 @@ export function PolicyForm({ scope, days, minDays, terms, readOnly }: { scope: "
         </label>
       ))}
       {!readOnly && (
-        <button disabled={busy} className="justify-self-start rounded-full bg-ink px-4 py-2 text-sm font-bold text-paper disabled:opacity-50">
+        <button disabled={busy} className="justify-self-start rounded-full bg-ink px-4 py-2 text-sm font-bold text-surface disabled:opacity-50">
           {t("save")}
         </button>
       )}
@@ -138,7 +138,7 @@ export function ReplyForm({ id, reply }: { id: string; reply: string | null }) {
         {t("reply")}
         <textarea name="reply" required maxLength={1000} rows={2} defaultValue={reply ?? ""} className={inputClass} />
       </label>
-      <button disabled={busy} className="justify-self-start rounded-full bg-ink px-4 py-2 text-sm font-bold text-paper disabled:opacity-50">
+      <button disabled={busy} className="justify-self-start rounded-full bg-ink px-4 py-2 text-sm font-bold text-surface disabled:opacity-50">
         {t(reply ? "replyUpdate" : "replySend")}
       </button>
       {s.saved && <p className="text-sm font-semibold text-success">{t("saved")}</p>}

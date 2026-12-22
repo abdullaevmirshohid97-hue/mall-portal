@@ -178,7 +178,7 @@ export async function CabinetReturnsBody({ locale, filter }: { locale: Locale; f
                 key={f}
                 href={f === "open" ? `/${locale}/returns` : `/${locale}/returns?f=done`}
                 aria-current={filter === f ? "page" : undefined}
-                className={`rounded-full px-3 py-1 text-sm font-semibold ${filter === f ? "bg-ink text-paper" : "bg-ink/5 text-ink-2"}`}
+                className={`rounded-full px-3 py-1 text-sm font-semibold ${filter === f ? "bg-ink text-surface" : "bg-ink/5 text-ink-2"}`}
               >
                 {t(`f.${f}`)}
               </Link>

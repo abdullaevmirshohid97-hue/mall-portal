@@ -2,7 +2,7 @@
 
 <p align="center">
   «Poytaxt» savdo majmuasi (Toshkent) uchun raqamli portal: xaridorlarga sayt, markaz xodimlariga superadmin paneli, do'konlarga kabinet.<br>
-  <sub>Versiya 1.0.0 · web · Next.js 16, PostgreSQL 16, Prisma 7, Better Auth</sub>
+  <sub>Versiya 1.0.1 · web · Next.js 16, PostgreSQL 16, Prisma 7, Better Auth</sub>
 </p>
 
 <p align="center"><a href="#2-qism-dasturchilar-uchun">Dasturchilar uchun</a> · Live demo: hali yo'q (Faza 5)</p>
@@ -17,7 +17,7 @@ Savdo majmuasiga kelgan odam kerakli do'kon qaysi qavatda ekanini bilmaydi va qi
 
 Portal buni uch qismda hal qiladi: xaridor uchun sayt (do'konlar, xarita, aksiyalar), markaz uchun superadmin paneli va har do'kon uchun kabinet. Hozir (0.7.0) R1 ning 7 bosqichi ham kod sifatida tayyor: sayt, kabinet, admin panel, xarita, aksiyalar, ekranlar/kiosk, Telegram bot, analitika, audit jurnali, SEO va production stack. Qolgani — haqiqiy serverga qo'yish (server joyi buyurtmachi bilan hal bo'lgach, #88); quyidagi "Hozirgi holat" bo'limiga qarang.
 
-## Hozirgi holat (1.0.0, 2026-12-21)
+## Hozirgi holat (1.0.1, 2026-12-21)
 
 ### Hozirgacha qilingan ishlar
 
@@ -37,8 +37,9 @@ Portal buni uch qismda hal qiladi: xaridor uchun sayt (do'konlar, xarita, aksiya
 | 0.12.0 | 2026-12-21 | Qaytarish va reyting: markaz minimal qoidasi + do'kon uzaytiradi; xaridor so'rovi (sabab, tavsif, rasm), do'kon qabul qiladi — naqd yoki butun onlayn buyurtma provayder orqali; summa to'langandan oshmaydi (baza tekshiradi); faqat olib ketgan xaridor baho qo'yadi, matn moderatsiyadan o'tadi, do'kon javob yozadi |
 | 0.13.0 | 2026-12-21 | Kassa va xodimlar: skaner/qidiruv, savat, chegirma (rol chegarasi), to'lov usuli (naqd, Uzcard, Humo, Visa, Mastercard, Click/Payme QR), sotuvchi PIN i bilan "To'landi" — ikki marta bosish bitta sotuv; chek raqami bo'yicha qaytarish; rollar, xodimlar, oylik (oklad, KPI, reja bonusi) hisoboti |
 | 1.0.0 | 2026-12-21 | **R2 tugadi.** Savdo jurnali (sayt + kassa, davr va kanal, CSV), do'konning o'z mijozlari bazasi (eksport markaz ruxsati bilan, audit), markaz uchun barcha do'konlar savdo hisoboti; to'lov va auth kodining mustaqil xavfsizlik tekshiruvi — topilganlarning hammasi tuzatildi |
+| 1.0.1 | 2026-12-21 | R2 skrinshotlari README da; tanlangan tugma va filtr matni ko'rinmay qolgan xato tuzatildi; jurnal va mijozlar jadvalida ustunlar orasi ochildi |
 
-Testlar (1.0.0): web unit 335, baza (RLS va funksiyalar) 223, bot 12, deploydan keyingi `scripts/smoke.sh` — hammasi o'tadi; CI har push da `web` va `bot` ishlarini tekshiradi. Server deploy hali qilinmagan: faqat [docs/DEPLOY.md](docs/DEPLOY.md) yuritiladi (dasturchi qarori).
+Testlar (1.0.1): web unit 335, baza (RLS va funksiyalar) 223, bot 12, deploydan keyingi `scripts/smoke.sh` — hammasi o'tadi; CI har push da `web` va `bot` ishlarini tekshiradi. Server deploy hali qilinmagan: faqat [docs/DEPLOY.md](docs/DEPLOY.md) yuritiladi (dasturchi qarori).
 
 ### Talablar bajarilishi (PRD)
 
@@ -164,9 +165,33 @@ R2 (Stage 8–14) bilan portal ma'lumot vitrinasidan savdo tizimiga aylandi: do'
 
 Kabinetdagi "Savdo jurnali" tanlangan davr (Toshkent kunlari, bir yilgacha) va kanal (sayt, kassa) bo'yicha har sotuvni ko'rsatadi: vaqt, tovarlar, chegirma va promokod, to'lov usuli, sotuvchi, qaytarilgan pul; tepada jami tushum, chegirmalar, qaytarishlar va to'lov usullari ulushi. "CSV (Excel) yuklab olish" shu ro'yxatni faylga beradi — faylda `=`, `+`, `-`, `@` bilan boshlanadigan matn formula bo'lib ishlamaydi. "Mijozlar" sahifasida faqat shu do'kondan buyurtma qilgan mijozlar va faqat shu do'kondagi raqamlari (xaridlar, summa, oxirgi xarid, qaytarishlar, baho) ko'rinadi; boshqa do'kondagi xaridlar ko'rinmaydi. Mijozlarni faylga olish faqat markaz ruxsat bersa, har yuklab olish audit jurnaliga yoziladi. Markaz admin panelidagi "Savdo hisoboti" da barcha do'konlar savdosi, sayt ulushi, qaytarishlar ulushi va reyting bir jadvalda.
 
+<table>
+<tr>
+<td colspan="2"><img src="docs/screenshots/stage14-journal-uz.png" alt="Kabinet: Savdo jurnali — davr va kanal filtri, tushum, chegirmalar, qaytarilgan pul, to'lov usullari ulushi va har bir sotuv qatori" width="100%"></td>
+</tr>
+<tr>
+<td width="50%"><img src="docs/screenshots/stage14-customers-uz.png" alt="Kabinet: Mijozlar — faqat shu do'kondagi xaridlar soni, jami summa va oxirgi xarid" width="100%"></td>
+<td width="50%"><img src="docs/screenshots/stage14-admin-sales-uz.png" alt="Admin: Savdo hisoboti — barcha do'konlar savdosi, to'lov usullari va qaytarishlar ulushi" width="100%"></td>
+</tr>
+</table>
+
+<img src="docs/screenshots/stage14-journal-mobile-uz.png" alt="Telefonda Savdo jurnali: CSV yuklab olish, filtrlar va jami ko'rsatkichlar" width="260">
+
+Rasmlardagi do'kon, xodim va mijozlar — lokal bazadagi namunaviy ma'lumot.
+
 ## Kassa, xodimlar va oylik (Stage 13)
 
 Kabinetdagi "Sotuv (kassa)" sahifasida sotuvchi shtrix-kodni skanerlaydi (yoki SKU, nom bilan qidiradi), savatga soni bilan qo'shadi, kerak bo'lsa chegirma foizini (rolidagi chegaradan oshmaydi) kiritadi, to'lov usulini tanlaydi (naqd, Uzcard, Humo, Visa, Mastercard — terminal; Click yoki Payme QR), o'zini tanlab PIN kodini teradi va "To'landi" bosadi. Sotuv, ombordan ayirish va sotuvchining KPI si bitta amalda yoziladi; tugma ikki marta bosilsa ham sotuv bitta bo'ladi, ikki kassa oxirgi donani bir vaqtda sotsa biri "yetarli emas" deb javob oladi. "Qaytarish" bo'limida chek raqami bo'yicha qaytadigan tovar va soni belgilanadi; karta bilan to'langan bo'lsa pul terminal orqali, aks holda naqd qaytariladi. "Xodimlar" sahifasida do'kon egasi rollar (sotish, chegirma va chegarasi, qaytarish va boshqalar), xodimlar (rol, PIN, oylik turi, oklad, KPI foizi, oylik reja va bonus) va oylik hisobotini ko'radi: sotuv − qaytarish, KPI, oklad, reja bajarilsa bonus. Xodimlar hozircha kabinetga o'z logini bilan kirmaydi — har amal ularning PIN i bilan tasdiqlanadi; "Xodimlar" sahifasidagi har o'zgarish do'kon egasining 2FA kodi bilan (#94).
+
+<table>
+<tr>
+<td width="50%"><img src="docs/screenshots/stage13-till-sell-uz.png" alt="Kassa: savatda 3 tovar, sotuvchi tanlangan, PIN, 5% chegirma va Uzcard bilan to'lov" width="100%"></td>
+<td width="50%"><img src="docs/screenshots/stage13-till-return-uz.png" alt="Kassa: chek raqami bo'yicha qaytarish — tovar va soni, qaytaruvchi xodim" width="100%"></td>
+</tr>
+<tr>
+<td colspan="2"><img src="docs/screenshots/stage13-staff-uz.png" alt="Xodimlar sahifasi: xodimlar ro'yxati, oylik hisoboti (sotuv, KPI, oklad, bonus) va rollar" width="100%"></td>
+</tr>
+</table>
 
 ## Qaytarish va reyting (Stage 12)
 

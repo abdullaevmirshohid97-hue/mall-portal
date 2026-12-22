@@ -204,7 +204,7 @@ export function FiscalRowActions({ id, canRetry }: { id: string; canRetry: boole
     <form action={act} className="flex flex-wrap gap-2" data-fiscal-actions>
       <input type="hidden" name="id" value={id} />
       {canRetry && (
-        <button name="op" value="retry" disabled={busy} className="rounded-full bg-ink px-3 py-1 text-xs font-bold text-paper disabled:opacity-50">
+        <button name="op" value="retry" disabled={busy} className="rounded-full bg-ink px-3 py-1 text-xs font-bold text-surface disabled:opacity-50">
           {t("fiscal.retry")}
         </button>
       )}

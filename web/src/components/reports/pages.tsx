@@ -40,7 +40,7 @@ async function PeriodForm({ from, to, channel, withChannel }: { from: string; to
           </select>
         </label>
       )}
-      <button className="rounded-full bg-ink px-4 py-2 text-sm font-bold text-paper">{t("show")}</button>
+      <button className="rounded-full bg-ink px-4 py-2 text-sm font-bold text-surface">{t("show")}</button>
     </form>
   );
 }
@@ -99,7 +99,7 @@ export async function JournalBody({ locale, search }: { locale: Locale; search: 
       <PageHead
         title={t("journalTitle")}
         action={
-          <a href={`/api/cabinet/sales-export?${qs}`} className="rounded-full bg-ink px-4 py-2 text-sm font-bold text-paper" data-export-sales>
+          <a href={`/api/cabinet/sales-export?${qs}`} className="rounded-full bg-ink px-4 py-2 text-sm font-bold text-surface" data-export-sales>
             {t("exportCsv")}
           </a>
         }
@@ -123,27 +123,27 @@ export async function JournalBody({ locale, search }: { locale: Locale; search: 
         <p className="mt-6 rounded-[10px] border border-line bg-surface p-6 text-ink-2">{t("empty")}</p>
       ) : (
         <div className="mt-6 overflow-x-auto">
-          <table className="w-full min-w-[860px] text-sm" data-journal>
+          <table className="w-full min-w-[860px] text-sm [&_:is(th,td):first-child]:pl-0 [&_:is(th,td):last-child]:pr-0" data-journal>
             <thead className="text-left text-ink-2">
               <tr className="border-b border-line">
-                <th className="py-2">{t("col.time")}</th>
-                <th className="py-2">{t("col.receipt")}</th>
-                <th className="py-2">{t("col.items")}</th>
-                <th className="py-2 text-right">{t("col.total")}</th>
-                <th className="py-2">{t("col.method")}</th>
-                <th className="py-2">{t("col.who")}</th>
-                <th className="py-2 text-right">{t("col.refunded")}</th>
+                <th className="px-3 py-2">{t("col.time")}</th>
+                <th className="px-3 py-2">{t("col.receipt")}</th>
+                <th className="px-3 py-2">{t("col.items")}</th>
+                <th className="px-3 py-2 text-right">{t("col.total")}</th>
+                <th className="px-3 py-2">{t("col.method")}</th>
+                <th className="px-3 py-2">{t("col.who")}</th>
+                <th className="px-3 py-2 text-right">{t("col.refunded")}</th>
               </tr>
             </thead>
             <tbody>
               {j.rows.map((r) => (
                 <tr key={r.id} className="border-b border-line align-top" data-journal-row={r.seq}>
-                  <td className="py-2 whitespace-nowrap">{fmt.format(r.createdAt)}</td>
-                  <td className="py-2">
+                  <td className="px-3 py-2 whitespace-nowrap">{fmt.format(r.createdAt)}</td>
+                  <td className="px-3 py-2">
                     <span className="font-mono">{r.orderNumber ?? `№ ${r.seq}`}</span>
                     <span className="block text-xs text-ink-3">{t(`channels.${r.channel}`)}</span>
                   </td>
-                  <td className="py-2">
+                  <td className="px-3 py-2">
                     {r.items.map((i, k) => (
                       <span key={k} className="block">
                         {i.title}
@@ -151,7 +151,7 @@ export async function JournalBody({ locale, search }: { locale: Locale; search: 
                       </span>
                     ))}
                   </td>
-                  <td className="py-2 text-right whitespace-nowrap">
+                  <td className="px-3 py-2 text-right whitespace-nowrap">
                     <b>{sum(r.totalUzs)}</b>
                     {r.discountUzs > 0 && (
                       <span className="block text-xs text-ink-3">
@@ -160,9 +160,9 @@ export async function JournalBody({ locale, search }: { locale: Locale; search: 
                       </span>
                     )}
                   </td>
-                  <td className="py-2">{method(r.paymentMethod)}</td>
-                  <td className="py-2">{r.staffName ?? "—"}</td>
-                  <td className="py-2 text-right">{r.refundedUzs ? `−${sum(r.refundedUzs)}` : "—"}</td>
+                  <td className="px-3 py-2">{method(r.paymentMethod)}</td>
+                  <td className="px-3 py-2">{r.staffName ?? "—"}</td>
+                  <td className="px-3 py-2 text-right">{r.refundedUzs ? `−${sum(r.refundedUzs)}` : "—"}</td>
                 </tr>
               ))}
             </tbody>
@@ -194,7 +194,7 @@ export async function CustomersBody({ locale }: { locale: Locale }) {
           a.canExport ? (
             // A file download from an API route, not a page: a plain link is right here.
             // eslint-disable-next-line @next/next/no-html-link-for-pages
-            <a href="/api/cabinet/customers-export" className="rounded-full bg-ink px-4 py-2 text-sm font-bold text-paper" data-export-customers>
+            <a href="/api/cabinet/customers-export" className="rounded-full bg-ink px-4 py-2 text-sm font-bold text-surface" data-export-customers>
               {t("exportCsv")}
             </a>
           ) : (
@@ -207,34 +207,34 @@ export async function CustomersBody({ locale }: { locale: Locale }) {
         <p className="mt-6 rounded-[10px] border border-line bg-surface p-6 text-ink-2">{t("noCustomers")}</p>
       ) : (
         <div className="mt-6 overflow-x-auto">
-          <table className="w-full min-w-[760px] text-sm" data-customers>
+          <table className="w-full min-w-[760px] text-sm [&_:is(th,td):first-child]:pl-0 [&_:is(th,td):last-child]:pr-0" data-customers>
             <thead className="text-left text-ink-2">
               <tr className="border-b border-line">
-                <th className="py-2">{t("col.customer")}</th>
-                <th className="py-2 text-right">{t("col.purchases")}</th>
-                <th className="py-2 text-right">{t("col.total")}</th>
-                <th className="py-2">{t("col.last")}</th>
-                <th className="py-2 text-right">{t("col.returns")}</th>
-                <th className="py-2 text-right">{t("col.rating")}</th>
+                <th className="px-3 py-2">{t("col.customer")}</th>
+                <th className="px-3 py-2 text-right">{t("col.purchases")}</th>
+                <th className="px-3 py-2 text-right">{t("col.total")}</th>
+                <th className="px-3 py-2">{t("col.last")}</th>
+                <th className="px-3 py-2 text-right">{t("col.returns")}</th>
+                <th className="px-3 py-2 text-right">{t("col.rating")}</th>
               </tr>
             </thead>
             <tbody>
               {list.slice(0, 500).map((c) => (
                 <tr key={c.id} className="border-b border-line" data-customer-row>
-                  <td className="py-2">
+                  <td className="px-3 py-2">
                     {c.name ?? "—"}{" "}
                     <a href={`tel:${c.phone}`} className="font-semibold text-sky">
                       {formatPhone(c.phone)}
                     </a>
                   </td>
-                  <td className="py-2 text-right">
+                  <td className="px-3 py-2 text-right">
                     {c.purchases}
                     {c.orders > 0 && <span className="text-ink-3"> · {t("ordersN", { n: c.orders })}</span>}
                   </td>
-                  <td className="py-2 text-right">{sum(c.totalUzs)}</td>
-                  <td className="py-2">{c.lastAt ? fmt.format(c.lastAt) : "—"}</td>
-                  <td className="py-2 text-right">{c.returns ? `${c.returns} · −${sum(c.refundedUzs)}` : "—"}</td>
-                  <td className="py-2 text-right">{c.avgRating !== null ? `★ ${c.avgRating}` : "—"}</td>
+                  <td className="px-3 py-2 text-right">{sum(c.totalUzs)}</td>
+                  <td className="px-3 py-2">{c.lastAt ? fmt.format(c.lastAt) : "—"}</td>
+                  <td className="px-3 py-2 text-right">{c.returns ? `${c.returns} · −${sum(c.refundedUzs)}` : "—"}</td>
+                  <td className="px-3 py-2 text-right">{c.avgRating !== null ? `★ ${c.avgRating}` : "—"}</td>
                 </tr>
               ))}
             </tbody>
@@ -277,32 +277,32 @@ export async function MallSalesBody({ locale, search }: { locale: Locale; search
         <p className="mt-6 rounded-[10px] border border-line bg-surface p-6 text-ink-2">{t("empty")}</p>
       ) : (
         <div className="mt-6 overflow-x-auto">
-          <table className="w-full min-w-[760px] text-sm" data-mall-stores>
+          <table className="w-full min-w-[760px] text-sm [&_:is(th,td):first-child]:pl-0 [&_:is(th,td):last-child]:pr-0" data-mall-stores>
             <thead className="text-left text-ink-2">
               <tr className="border-b border-line">
-                <th className="py-2">{t("col.store")}</th>
-                <th className="py-2 text-right">{t("salesCount")}</th>
-                <th className="py-2 text-right">{t("col.total")}</th>
-                <th className="py-2 text-right">{t("channels.online")}</th>
-                <th className="py-2 text-right">{t("col.refunded")}</th>
-                <th className="py-2 text-right">{t("col.rating")}</th>
+                <th className="px-3 py-2">{t("col.store")}</th>
+                <th className="px-3 py-2 text-right">{t("salesCount")}</th>
+                <th className="px-3 py-2 text-right">{t("col.total")}</th>
+                <th className="px-3 py-2 text-right">{t("channels.online")}</th>
+                <th className="px-3 py-2 text-right">{t("col.refunded")}</th>
+                <th className="px-3 py-2 text-right">{t("col.rating")}</th>
               </tr>
             </thead>
             <tbody>
               {o.stores.map((x) => (
                 <tr key={x.storeId} className="border-b border-line" data-mall-store>
-                  <td className="py-2">
+                  <td className="px-3 py-2">
                     <Link href={`/${locale}/stores/${x.storeId}`} className="font-semibold text-sky">
                       {pickText(x.name as LocalizedText, locale) || "—"}
                     </Link>
                   </td>
-                  <td className="py-2 text-right">{x.count}</td>
-                  <td className="py-2 text-right">{sum(x.totalUzs)}</td>
-                  <td className="py-2 text-right">{sharePct(x.onlineUzs, x.totalUzs)}%</td>
-                  <td className="py-2 text-right">
+                  <td className="px-3 py-2 text-right">{x.count}</td>
+                  <td className="px-3 py-2 text-right">{sum(x.totalUzs)}</td>
+                  <td className="px-3 py-2 text-right">{sharePct(x.onlineUzs, x.totalUzs)}%</td>
+                  <td className="px-3 py-2 text-right">
                     {x.refundedUzs ? `${sum(x.refundedUzs)} · ${sharePct(x.refundedUzs, x.totalUzs)}%` : "—"}
                   </td>
-                  <td className="py-2 text-right">{x.rating !== null ? `★ ${x.rating} (${x.reviews})` : "—"}</td>
+                  <td className="px-3 py-2 text-right">{x.rating !== null ? `★ ${x.rating} (${x.reviews})` : "—"}</td>
                 </tr>
               ))}
             </tbody>

@@ -211,9 +211,9 @@ Talab qaysi F-raqamdan kelgani qavsda (`docs/PRD.md` v0.4).
 - **D.** To'lov va auth kodi mustaqil review (S18), topilganlarni yopish; R2 README va skrinshotlar; 1.0.0 relizi, main ga merge.
 - **Xavfsizlik:** CSV/Excel formula injeksiyasidan himoya (`=`, `+`, `-`, `@` bilan boshlangan katak); eksportda minimal maydonlar.
 
-**Amalda:** eksport CSV (UTF-8 + BOM, Excel ochadi); S18 review: 0 kritik, 0 yuqori, 1 o'rta, 5 past — hammasi tuzatildi (decisions.md). R2 skrinshotlari hali olinmagan (TODOS).
+**Amalda:** eksport CSV (UTF-8 + BOM, Excel ochadi); S18 review: 0 kritik, 0 yuqori, 1 o'rta, 5 past — hammasi tuzatildi (decisions.md). R2 skrinshotlari 1.0.1 da README ga qo'shildi (qaytarishlar sahifasi lokal namunada bo'sh — keyin).
 
-**Tayyor:** [x] do'kon izolyatsiyasi va eksport ruxsati testlari · [x] S18 review topilmalari yopildi · [x] VERSION = 1.0.0, CHANGELOG, tag · [ ] R2 skrinshotlari
+**Tayyor:** [x] do'kon izolyatsiyasi va eksport ruxsati testlari · [x] S18 review topilmalari yopildi · [x] VERSION = 1.0.0, CHANGELOG, tag · [x] R2 skrinshotlari (1.0.1)
 
 **Har R2 stage uchun Definition of Done:** sandbox yoki soxta provayder bilan tekshirildi; to'lov, ruxsat va izolyatsiya testlari bor; ARCHITECTURE 5.2 dagi shu stage bandlari belgilandi; VERSION, CHANGELOG, `git tag`; commit + push.
 

@@ -13,6 +13,7 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { SUPERADMIN_ACCESS, type Access } from "@/lib/permissions";
 import { parsePeriod } from "@/lib/reports";
 import { withDbContext } from "./db";
+import { dropTestStore } from "./test-cleanup";
 import { mallOverview, salesJournal, salesJournalExport, storeCustomers, storeCustomersExport, type ReportActor } from "./reports";
 
 const owner = new Client({ connectionString: process.env.MIGRATION_DATABASE_URL });
@@ -51,6 +52,9 @@ beforeAll(async () => {
 });
 
 afterAll(async () => {
+  for (const s of [A, B]) await dropTestStore(owner, s);
+  await owner.query("DELETE FROM customers WHERE id = $1", [customer]);
+  await owner.query("DELETE FROM users WHERE id = $1", [user]);
   await owner.end();
 });
 

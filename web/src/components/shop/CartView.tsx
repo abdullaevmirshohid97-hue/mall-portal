@@ -52,7 +52,7 @@ export function CartView({ locale, customer }: { locale: TextLocale; customer: {
     return (
       <div className="glass grid gap-3 rounded-[22px] p-6" role="alert" data-cart-error={r.error}>
         <p>{err(r.error)}</p>
-        <button type="button" onClick={() => writeCart([])} className="justify-self-start rounded-full bg-ink px-4 py-2 text-sm font-bold text-paper">
+        <button type="button" onClick={() => writeCart([])} className="justify-self-start rounded-full bg-ink px-4 py-2 text-sm font-bold text-surface">
           {t("clearCart")}
         </button>
       </div>
@@ -147,7 +147,7 @@ export function CartView({ locale, customer }: { locale: TextLocale; customer: {
           ) : (
             <div className="glass grid gap-3 rounded-[22px] p-5">
               <p className="text-sm text-ink-2">{t("signInToOrder")}</p>
-              <Link href={`/${locale}/login?next=${encodeURIComponent(`/${locale}/cart`)}`} className="rounded-full bg-ink px-5 py-2.5 text-center font-bold text-paper" data-cart-signin>
+              <Link href={`/${locale}/login?next=${encodeURIComponent(`/${locale}/cart`)}`} className="rounded-full bg-ink px-5 py-2.5 text-center font-bold text-surface" data-cart-signin>
                 {t("signIn")}
               </Link>
             </div>

@@ -142,7 +142,7 @@ export function TillScreen({ locale, people }: { locale: Locale; people: Person[
     });
 
   const tabBtn = (k: "sell" | "return") => (
-    <button type="button" onClick={() => setTab(k)} aria-pressed={tab === k} className={`rounded-full px-4 py-1.5 text-sm font-semibold ${tab === k ? "bg-ink text-paper" : "bg-ink/5 text-ink-2"}`}>
+    <button type="button" onClick={() => setTab(k)} aria-pressed={tab === k} className={`rounded-full px-4 py-1.5 text-sm font-semibold ${tab === k ? "bg-ink text-surface" : "bg-ink/5 text-ink-2"}`}>
       {t(`tab.${k}`)}
     </button>
   );
@@ -167,7 +167,7 @@ export function TillScreen({ locale, people }: { locale: Locale; people: Person[
               className="flex gap-2"
             >
               <input ref={searchRef} value={q} onChange={(e) => setQ(e.target.value)} placeholder={t("searchHint")} aria-label={t("search")} autoFocus className={`${inputClass} mt-0 flex-1`} data-till-search />
-              <button disabled={busy || q.trim().length < 2} className="rounded-full bg-ink px-4 py-2 text-sm font-bold text-paper disabled:opacity-50">
+              <button disabled={busy || q.trim().length < 2} className="rounded-full bg-ink px-4 py-2 text-sm font-bold text-surface disabled:opacity-50">
                 {t("search")}
               </button>
             </form>
@@ -220,7 +220,7 @@ export function TillScreen({ locale, people }: { locale: Locale; people: Person[
               <legend className="text-sm font-semibold">{t("method")}</legend>
               <div className="mt-1 grid grid-cols-2 gap-2">
                 {TILL_METHODS.map((m) => (
-                  <button key={m} type="button" onClick={() => setMethod(m)} aria-pressed={method === m} className={`rounded-lg border px-3 py-2 text-sm font-semibold ${method === m ? "border-ink bg-ink text-paper" : "border-line"}`}>
+                  <button key={m} type="button" onClick={() => setMethod(m)} aria-pressed={method === m} className={`rounded-lg border px-3 py-2 text-sm font-semibold ${method === m ? "border-ink bg-ink text-surface" : "border-line"}`}>
                     {t(`methods.${m}`)}
                   </button>
                 ))}
@@ -261,7 +261,7 @@ export function TillScreen({ locale, people }: { locale: Locale; people: Person[
               className="flex gap-2"
             >
               <input value={seq} onChange={(e) => setSeq(e.target.value.replace(/\D/g, "").slice(0, 15))} inputMode="numeric" placeholder={t("receiptNo")} aria-label={t("receiptNo")} className={`${inputClass} mt-0 flex-1`} />
-              <button disabled={busy || !seq} className="rounded-full bg-ink px-4 py-2 text-sm font-bold text-paper disabled:opacity-50">
+              <button disabled={busy || !seq} className="rounded-full bg-ink px-4 py-2 text-sm font-bold text-surface disabled:opacity-50">
                 {t("find")}
               </button>
             </form>
