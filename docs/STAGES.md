@@ -225,10 +225,10 @@ Talab qaysi F-raqamdan kelgani qavsda (`docs/PRD.md` v0.6).
 - **5A. Tayyorgarlik, serversiz (~1 kun).**
   1. ✅ PR #11 (1.0.2) va PR #8 (1.0.3) main da, 2026-12-23.
   2. ✅ Build ogohlantirishi (`media.ts`, Turbopack) tuzatildi (1.0.3).
-  3. `docs/DEPLOY.md` ga yuklama himoyasi bo'limi (Caddy rate limit yoki bot/DoS uchun provayder firewall, `/media` kesh) — TODOS dagi band.
-  4. `scripts/smoke.sh` ga qolgan R2 yo'llari: `/uz/cart`, `/uz/login`, Click webhook (Payme webhook va CSV eksport 1.0.2 da qo'shilgan).
-  5. "Birinchi kun" ro'yxati: qaysi env majburiy, qaysi biri bo'sh qolsa nima o'chadi (SMS, bot, to'lov) — DEPLOY.md boshida bitta jadval.
-  6. Demo ma'lumot skripti (`npm run demo:seed`, tools image da ishlaydi): do'konlar, tovarlar va rasmlar, aksiyalar, kassa sotuvlari — hozir faqat `demo:map` bor. Haqiqiy odam ma'lumoti yo'q; ikki marta ishga tushsa ham dublikat qilmaydi.
+  3. ✅ `docs/DEPLOY.md`: yuklama himoyasi (1.0.4).
+  4. ✅ `scripts/smoke.sh`: savat, xaridor kirishi, Click webhook (1.0.4).
+  5. ✅ "Birinchi kun" env jadvali va "Umumiy VPS" bo'limi (1.0.4).
+  6. ✅ `npm run demo:seed` va compose dagi `demo` ishi (1.0.4); toza o'rnatish lokal mashq qilindi.
 - **5B. Demo server — faqat namunaviy ma'lumot bilan (~1 kun, dasturchining Hostinger VPS ida).**
   1. Hostinger VPS: talab — kamida 2 vCPU, 4 GB, 40+ GB SSD, Ubuntu 24.04, faqat mall portal uchun (#95 da tasdiqlanadi); domen yoki subdomen; DNS (DEPLOY.md "Server tayyorlash").
   2. DEPLOY.md bo'yicha noldan ishga tushirish — hujjat haqiqatda ishlashini birinchi marta tekshiradi; topilgan har xato DEPLOY.md ga tuzatiladi.

@@ -1,12 +1,40 @@
 # Deploy
 
 > Faza 5. Boshqa odam shu fayl bo'yicha loyihani noldan ishga tushira olishi kerak.
-> **Holat (2026-12-20):** server hali yo'q — dasturchi qarori: "deploy qilmagunimcha faqat DEPLOY.md ga yozib borasan". Quyidagi hamma narsa lokal sinovdan o'tgan (image build, Caddy, zaxira va tiklash), lekin haqiqiy serverga qo'yilmagan.
+> **Holat (2026-12-23):** hali haqiqiy serverga qo'yilmagan. Sinov serveri tanlangan: dasturchining Hostinger VPS i (Germaniya; unda boshqa loyihalar ham bor), domen — `mall.korobka.uz` va uning subdomenlari. Butun tartib shu kompyuterda umumiy VPS holatida mashq qilingan (tashqi Caddy → bizning stack, toza baza, demo ma'lumot, `smoke.sh`, zaxira va tiklash).
 
 - **Jonli havola:** hali yo'q
-- **Hosting:** bitta VPS (Linux, Docker). Tavsiya: 2 vCPU, 4 GB RAM, 60 GB SSD, Ubuntu 24.04 LTS. **ASSUMPTION / ochiq savol #88:** server qayerda (O'zbekistondagi data-markaz yoki xorij) — O'zbekiston fuqarolarining shaxsiy ma'lumoti (xodimlar e-pochtasi, keyin mijozlar) mamlakat ichidagi serverda saqlanishi talab qilinishi mumkin; buyurtmachi bilan va yurist bilan tekshiring.
+- **Hosting:** hozir — sinov uchun Hostinger VPS (Germaniya), faqat namunaviy ma'lumot. Sinovdan o'tgach — Toshkentdagi server (#88). Bizning stack ga kerak: ~3,75 vCPU va ~3,3 GB RAM gacha (compose limitlari), 40+ GB disk, Docker Compose 2.24+.
 - **Tarkib:** `infra/prod/docker-compose.yml` — `proxy` (Caddy, HTTPS ni o'zi oladi), `web` (Next.js), `bot`, `db` (PostgreSQL 16), `backup` (har kecha shifrlangan zaxira), `tools` (bir martalik: migratsiya, birinchi superadmin).
 - **Kerakli environment o'zgaruvchilar:** `infra/prod/.env.example` (stack), `web/.env.example` → serverda `infra/prod/web.env`, `bot/.env.example` → `infra/prod/bot.env`. Haqiqiy qiymatlar faqat serverda; repoga hech qachon.
+
+## Birinchi kun: qaysi sozlama nima uchun
+
+| O'zgaruvchi | Fayl | Majburiymi | Bo'sh qolsa nima bo'ladi |
+|---|---|---|---|
+| `DOMAIN`, `ACME_EMAIL`, `TAG`, `POSTGRES_PASSWORD`, `DB_MIGRATOR_PASSWORD`, `DB_APP_PASSWORD`, `BACKUP_AGE_RECIPIENT` | `.env` | ha | compose ishga tushmaydi va qaysi biri yo'qligini aytadi |
+| `ROBOTS_TAG` | `.env` | sinov serverida ha: `"noindex, nofollow"` | sayt qidiruv tizimlariga ochiq |
+| `COMPOSE_FILE`, `PROXY_BIND` | `.env` | umumiy VPS da ha | Caddy 80/443 ni egallashga urinadi |
+| `DATABASE_URL`, `BETTER_AUTH_SECRET` | `web.env` | ha | ilova ishlamaydi |
+| `ADMIN_ORIGIN`, `CABINET_ORIGIN`, `SITE_ORIGIN`, `SCREEN_ORIGIN` | `web.env` | ha | kirish, QR havolalar va analitika noto'g'ri manzil bilan ishlaydi |
+| `MIGRATION_DATABASE_URL` | faqat `tools.env` | ha | migratsiya ishlamaydi |
+| `SMS_PROVIDER=eskiz`, `ESKIZ_EMAIL`, `ESKIZ_PASSWORD`, `ESKIZ_FROM` | `web.env` | xaridorlar kirishi uchun | xaridor kira olmaydi, sayt "SMS yuborib bo'lmadi" deydi; qolgani ishlaydi |
+| `PAYMENT_MASTER_KEYS`, `PAYMENT_MASTER_KEY_ID` | `web.env` | do'kon kalit kiritishi uchun | do'kon Payme/Click/ATMOS kalitini saqlay olmaydi |
+| `PAYME_ALLOWED_IPS`, `CLICK_ALLOWED_IPS` | `web.env` | hozircha yo'q (dasturchi: keyin ko'ramiz) | har manzildan qabul qilinadi, lekin kalit yoki imzo baribir tekshiriladi |
+| `BOT_SERVICE_TOKEN`, `TELEGRAM_BOT_USERNAME`; `BOT_TOKEN`, `BOT_WEBHOOK_SECRET` | `web.env`; `bot.env` | bot ochilganda (#80) | `bot` servisini ishga tushirmang (`up -d web proxy backup`); saytda bot tugmalari ko'rinmaydi |
+| `MALL_*` | `web.env`, `bot.env` | yo'q | footerda havola, botda manzil ko'rinmaydi |
+
+## Umumiy VPS: serverda boshqa loyihalar ham bor
+
+Bizning stack boshqa loyihalarga tegmaydi: alohida compose loyihasi (`poytaxt`), o'z tarmoqlari, volume lari va CPU/RAM limitlari. Yagona to'qnashuv — 80 va 443 portlar: ularni serverdagi mavjud proxy ushlab turadi.
+
+1. **Avval qarang, hech narsani o'zgartirmang:** `sudo ss -ltnp '( sport = :80 or sport = :443 )'` (portlarni kim ushlagan), `docker ps`, `free -h`, `df -h`, `docker compose version` (2.24+).
+2. **DNS:** faqat subdomenlar, hammasi VPS IP siga A yozuv: `mall`, `admin.mall`, `kabinet.mall`, `ekran.mall`, `bot.mall` (`.korobka.uz`). **`korobka.uz` va `www` yozuvlariga tegmang:** u yerda boshqa serverda ishlayotgan WordPress sayt bor (2026-12-23 tekshirildi).
+3. `infra/prod/.env`: `DOMAIN=mall.korobka.uz`, `ROBOTS_TAG="noindex, nofollow"`, `COMPOSE_FILE=docker-compose.yml:docker-compose.shared.yml`, `PROXY_BIND=127.0.0.1:8088` (mavjud proxy Docker ichida bo'lsa `172.17.0.1:8088`). **`0.0.0.0` qo'ymang:** port internetga ochilib qoladi va mijoz o'z IP sini soxtalashtira oladi.
+4. Mavjud proxyga beshta host qo'shing: tayyor misol `infra/prod/outer-proxy.example` (Caddy va nginx). HTTPS sertifikatini tashqi proxy oladi. Avval sozlamani tekshiring (`caddy validate` yoki `nginx -t`), keyin **reload** qiling, restart emas — boshqa loyihalar uzilmasin. O'zgartirishdan oldin faylidan nusxa oling.
+5. Qolgani pastdagi "Birinchi ishga tushirish" bilan bir xil (server tayyorlashdagi SSH, ufw va Docker qadamlarini boshqa loyihalar egasi bilan kelishmasdan o'zgartirmang).
+6. **Namunaviy ma'lumot:** `docker compose --env-file .env run --rm demo` — xarita, do'konlar, rasmli tovarlar, aksiyalar va bir oylik kassa sotuvlari. Ikkinchi marta ishga tushirilsa hech narsa o'zgarmaydi. Keyin admin → Xarita da qoralamani ko'rib, nashr qiling.
+7. **Toshkentga ko'chirish:** yangi serverga toza o'rnatiladi (yangi sirlar, demo ma'lumotsiz); DNS yangi domenga qo'yiladi. Sinov serverida `docker compose --env-file .env down -v` stack ni volume lari bilan o'chiradi va tashqi proxydan beshta host olib tashlanadi.
 
 ## Server tayyorlash (bir marta)
 
@@ -54,6 +82,20 @@
 - **Serverdan tashqariga nusxa:** server diski bilan birga yo'qolmasin — kuniga bir marta `backups` volume ni boshqa joyga (masalan, `rclone` bilan S3-mos saqlash yoki boshqa server) ko'chiring. Fayllar shifrlangan, shuning uchun tashqi joyga ishonish shart emas.
 - **Tiklash mashqi (oyiga bir marta va har katta relizdan oldin):** `docker compose --env-file .env run --rm -v /yo'l/poytaxt-backup.key:/key.txt:ro backup restore-check.sh /key.txt` — eng yangi zaxirani vaqtinchalik bazaga tiklaydi, do'konlar/foydalanuvchilar/audit sonini va audit xesh zanjirini tekshiradi, bazani o'chiradi. `restore-check: ok` chiqmasa — zaxira yaroqsiz, darhol tuzating. Kalitni mashqdan keyin serverdan olib tashlang. (Lokal sinov 2026-12-20: dev baza 720 KB dump, 57 do'kon, 5320 audit yozuvi, zanjir butun.)
 
+## Yuklama himoyasi
+
+**Bor:**
+- Caddy: so'rov sarlavhasini 10 soniyadan sekin yuborgan ulanish uziladi; tana chegaralari 2 / 32 / 100 MB.
+- Har konteynerda CPU va RAM limiti: hujum bo'lsa ham VPS dagi boshqa loyihalar resurssiz qolmaydi.
+- Ilova: kirish, SMS, qidiruv, webhook, eksport va yuklashlarda IP, odam yoki do'kon bo'yicha limit; analitika jadvali kuniga ko'pi bilan 20 000 yangi qator ochadi.
+- `/media/*` 30 kun brauzer keshida turadi.
+
+**Yo'q (bilib qo'ying):**
+- Caddy ning standart image ida "bir IP dan soniyasiga N so'rov" chegarasi yo'q (alohida modul bilan yig'ish kerak). Kerak bo'lsa, tashqi proxyda qo'ying (nginx `limit_req`, 20 so'rov/s, burst 60) — mall Wi-Fi si bitta IP bo'lgani uchun pastroq qo'ymang.
+- CDN yo'q. Trafik oshsa yoki hujum bo'lsa: Cloudflare ni oldiga qo'yish. Unda haqiqiy mijoz IP si boshqa sarlavhada keladi: `trusted_proxies` ni Cloudflare manzillariga moslamasdan yoqmang, aks holda hamma bitta limitni bo'lishadi.
+
+**Hujum paytida:** `docker stats` (kim resurs yeyapti) → `docker compose --env-file .env logs --since 10m proxy web` → manzil aniq bo'lsa Hostinger panelidagi firewall da yoping → bo'lmasa `docker compose --env-file .env stop web` (sayt o'chadi, ma'lumot joyida qoladi).
+
 ## Monitoring
 
 - `GET /health` (ilova va baza) — tashqi tekshiruvchiga (UptimeRobot va h.k.) har 1–5 daqiqada; 2 marta xato bo'lsa xabar.
@@ -90,7 +132,7 @@
   - **Markaz tugmasi:** haqiqiy buyurtma to'lovlari do'kon ruxsatlaridagi "To'lovlar yoqilgan" bilan yoqiladi (sukut: o'chiq; yuristlar roziligidan keyin, #89).
   - **Orqaga qaytarish:** to'lov jadvallari faqat qo'shiladi; 0.7.0 ga qaytsangiz jadvallar qoladi (eski kod ularni ishlatmaydi), webhooklar 404 oladi va provayder qayta urinadi — shuning uchun to'lov ochiq do'konlar bo'lsa, qaytishdan oldin ularni admin "To'lovlar" da vaqtincha bekor qiling yoki tezda 0.8.0 ga qayting.
 - **Buyurtmalar va SMS (Stage 10, F23, F26):**
-  - **SMS:** `web.env` ga `SMS_PROVIDER=http`, `SMS_HTTP_URL=https://...` va `SMS_HTTP_TOKEN=...` (provayder tanlangach, #37). Bo'sh qolsa xaridorlar kira olmaydi (sayt "SMS yuborib bo'lmadi" deydi), qolgan sayt ishlaydi. `SMS_PROVIDER=log` productionda faqat `SMS_DEV_LOG=1` bilan ishlaydi (yopiq demo uchun; kod server logiga chiqadi).
+  - **SMS (Eskiz.uz, dasturchi tanlovi 2026-12-23):** `web.env` ga `SMS_PROVIDER=eskiz`, `ESKIZ_EMAIL`, `ESKIZ_PASSWORD` (Eskiz kabinetidagi API paroli) va `ESKIZ_FROM` (tasdiqlangan jo'natuvchi nomi; bo'sh = `4546`, umumiy sinov raqami). Token 30 kun yashaydi, ilova uni o'zi oladi va yangilaydi. **Oldindan:** Eskiz kabinetida xabar matnlarini tasdiqlating: `POYTAXT: kirish kodi 123456. Hech kimga aytmang.` va `POYTAXT: код для входа 123456. Никому не сообщайте.` (hisob sinov rejimida bo'lsa Eskiz faqat o'zining sinov matnini yuborishi mumkin — kabinetda tekshiring). **Tekshiruv:** o'z raqamingiz bilan `/uz/login`. SMS kelmasa web logida `sms: Eskiz ...` qatorini qarang (u yerda raqam va kod yozilmaydi). Sinov serverida SMS siz: `SMS_PROVIDER=log` va `SMS_DEV_LOG=1` — kod server logiga chiqadi.
   - **Muddat o'tgan buyurtmalar:** yuqoridagi `payments` cron (har 5 daqiqada) to'lanmagan (15 daqiqa) va olib ketilmagan (72 soat) buyurtmalarni bekor qiladi va bronni qaytaradi — cron ishlamasa mahsulot "bron" holatida qolib ketadi. Log qatorida `ordersExpired` soni bor.
   - **Tekshiruv:** saytda `/uz/cart` va `/uz/login` → 200, `noindex`; `/uz/orders` kirmagan holda `/uz/login?next=...` ga yo'naltiradi. Kabinetda "Buyurtmalar" — do'kon ruxsatlarida "Olib ketish" yoki "Yetkazib berish" yoqilgan bo'lsa ochiladi.
   - **Orqaga qaytarish:** jadvallar faqat qo'shiladi; 0.9.0 ga qaytilsa sayt savat va buyurtmalarni ko'rsatmaydi, lekin ochiq buyurtmalarning broni qoladi — qaytishdan oldin admin ochiq buyurtmalar sonini tekshiring (`SELECT count(*) FROM orders WHERE status IN ('pending_payment','new','ready')`) va xaridorlarga xabar bering.

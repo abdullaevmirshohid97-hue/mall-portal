@@ -17,6 +17,21 @@ Source: <who asked>, <date> (<their words or the reason>)
 Then: git tag -a vX.Y.Z -m "Short description" && git push --tags
 -->
 
+## 2026-12-23 — Ready for the test server: Eskiz SMS, shared VPS, demo data (1.0.4)
+Source: developer, 2026-12-23 (Hostinger VPS with other projects, korobka.uz subdomains, SMS by eskiz.uz)
+
+### Added
+- SMS through Eskiz.uz (`SMS_PROVIDER=eskiz`): signs in by itself, renews the token, never logs numbers or codes.
+- The production stack can run on a VPS where another proxy already has ports 80 and 443 (`docker-compose.shared.yml`, `Caddyfile.shared`, an example for the outer proxy).
+- `npm run demo:seed` and the `demo` job: sample products with drawn pictures, stock, promotions, sellers and a month of till sales.
+- `ROBOTS_TAG` keeps a test server out of search engines.
+- The smoke test also checks the cart, customer sign-in, the order list and the Click webhook.
+- DEPLOY.md: a first-day settings table, the shared VPS guide and load protection.
+
+### Fixed
+- When the migration job was the first to use the media volume, the site could not save photos (the volume belonged to root).
+- Connections that open and send nothing are closed after 10 seconds.
+
 ## 2026-12-23 — Seven older review findings fixed, analytics table bounded (1.0.3)
 Source: developer, 2026-12-23 (merge PR #8, re-run the tests first, check the P1)
 
