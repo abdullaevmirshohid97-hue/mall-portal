@@ -595,7 +595,9 @@
     "stepUpHint": "To'lov, savdo bo'limi yoki mijozlar ro'yxatini yoqish/o'chirish uchun ilovadagi 6 xonali kod kerak.",
     "stepUpBad": "Kod noto'g'ri yoki eskirgan.",
     "steps": "Buyurtmaning qo'shimcha bosqichlari",
-    "stepsHint": "Xaridor buyurtma sahifasida ko'radi. «Yo'lda» faqat yetkazib berishda. To'lov va topshirish kodi o'zgarmaydi."
+    "stepsHint": "Xaridor buyurtma sahifasida ko'radi. «Yo'lda» faqat yetkazib berishda. To'lov va topshirish kodi o'zgarmaydi.",
+    "promoSms": "Reklama SMS lari, oyiga",
+    "promoSmsHint": "0 — SMS yo'q, faqat bot. O'zgartirish uchun 2FA kodi kerak."
   },
   "map": {
     "title": "Xarita muharriri",
@@ -2328,5 +2330,55 @@
     "ordersN": "{n} ta buyurtma",
     "mallTitle": "Savdo: barcha do'konlar",
     "mallIntro": "Davr bo'yicha har do'konning sotuvi, sayt ulushi, qaytarishlar ulushi va reytingi; umumiy to'lov usullari ulushi."
+  },
+  "campaigns": {
+    "title": "Mijozlarga xabar",
+    "intro": "Xabarni faqat sizdan xarid qilgan va aksiya xabarlariga o'zi obuna bo'lgan mijozlar oladi. Matnni savdo markazi tekshiradi, keyin u soat 9:00–21:00 oralig'ida yuboriladi. Kuniga bitta xabar.",
+    "audience": "Obuna bo'lgan mijozlaringiz: {n}",
+    "smsLeft": "bu oy SMS: {left} / {all}",
+    "smsOff": "SMS yoqilmagan (faqat botga ulanganlar oladi)",
+    "body": "Matn",
+    "bodyHint": "10–200 belgi, havolasiz. Do'kon nomi va obunani bekor qilish havolasi o'zi qo'shiladi.",
+    "send": "Tekshiruvga yuborish",
+    "sentToReview": "Tekshiruvga yuborildi.",
+    "queued": "Navbatga qo'yildi: {n} kishi.",
+    "status": {
+      "pending": "Tekshiruvda",
+      "approved": "Tasdiqlandi",
+      "rejected": "Qaytarildi"
+    },
+    "reached": "{n} kishiga",
+    "overLimit": "SMS limiti sabab {n} kishiga yuborilmadi",
+    "queueTitle": "Reklama xabarlari",
+    "queueIntro": "Tasdiqlangan xabar obuna bo'lgan mijozlarga ketadi va uni qaytarib bo'lmaydi.",
+    "queueEmpty": "Kutayotgan xabar yo'q.",
+    "mall": "Savdo markazi",
+    "approve": "Tasdiqlash va yuborish",
+    "reject": "Qaytarish",
+    "rejectReason": "Qaytarish sababi",
+    "mallTitle": "Barcha obunachilarga xabar ({n} kishi)",
+    "sendMall": "Hammaga yuborish",
+    "mallConfirm": "Xabar barcha obunachilarga ketadi, SMS lar pullik. Yuborilsinmi?",
+    "customerTitle": "Aksiya xabarlari",
+    "customerOn": "Siz do'konlar va savdo markazining aksiya xabarlariga obunasiz.",
+    "customerOff": "Xarid qilgan do'konlaringiz va savdo markazi aksiyalari haqida SMS yoki botda xabar oling. Istalgan payt bekor qilasiz.",
+    "subscribe": "Obuna bo'lish",
+    "unsubscribe": "Obunani bekor qilish",
+    "unsubscribeTitle": "Aksiya xabarlari",
+    "unsubscribeIntro": "Tugmani bossangiz, do'konlar va savdo markazidan aksiya xabarlari kelmaydi. Kirish kodlari va buyurtma xabarlari qoladi.",
+    "unsubscribed": "Tayyor: aksiya xabarlari endi kelmaydi.",
+    "badLink": "Havola noto'g'ri. Saytda «Xaridlarim» sahifasidan bekor qiling.",
+    "errors": {
+      "invalid": "Ma'lumot noto'g'ri.",
+      "short": "Kamida 10 ta belgi yozing.",
+      "tooLong": "200 belgidan oshmasin.",
+      "noLinks": "Matnda havola bo'lmasin.",
+      "oncePerDay": "Kuniga bitta xabar. Ertaga yozing.",
+      "forbidden": "Ruxsat yo'q.",
+      "tooMany": "Juda ko'p urinish. Keyinroq.",
+      "reasonRequired": "Qaytarish sababini yozing.",
+      "decided": "Bu xabar allaqachon hal qilingan.",
+      "notFound": "Topilmadi."
+    }
   }
 }

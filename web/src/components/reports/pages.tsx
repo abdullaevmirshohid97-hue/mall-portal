@@ -11,6 +11,7 @@ import { HTML_LANG, type Locale } from "@/lib/routing";
 import { requireStaff } from "@/components/staff/require-staff";
 import { inputClass } from "@/components/admin/fields";
 import { PageHead } from "@/components/admin/pages";
+import { StoreCampaignsSection } from "@/components/campaigns/sections";
 import { NoStore, requireTenant } from "@/components/cabinet/pages";
 import { mallOverview, reportActor, salesJournal, storeCustomers } from "@/server/reports";
 
@@ -242,6 +243,7 @@ export async function CustomersBody({ locale }: { locale: Locale }) {
           {list.length > 500 && <p className="mt-2 text-sm text-ink-3">{t("moreInFile", { n: 500, total: list.length })}</p>}
         </div>
       )}
+      <StoreCampaignsSection locale={locale} tenant={tenant} />
     </section>
   );
 }

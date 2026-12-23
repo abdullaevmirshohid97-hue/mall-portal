@@ -14,10 +14,12 @@
 //   GET  purchases?tg=…          a linked customer's purchases (404 notLinked)
 //   POST me-link {tg, code}      link a customer with a code from their profile
 //   POST me-unlink {tg}
+//   POST outbox {done}          promo messages: reports the sent ones, takes the next (no tg)
 import { normalizeTerm } from "@/lib/analytics";
 import { cleanSlug } from "@/lib/directory";
 import { MAX_QUERY } from "@/lib/search";
 import { botPromotions, botQr, botSearchStores, botStore, botTenant, claimTelegramLink, serviceAuthorized, telegramId, unlinkTelegramUser } from "@/server/bot";
+import { botOutbox } from "@/server/campaigns";
 import { claimCustomerTelegram, purchasesForTelegram, unlinkCustomerTelegramUser } from "@/server/customer-rights";
 import { recordQuietly } from "@/server/analytics";
 import { takeToken } from "@/server/rate-limit";
@@ -27,7 +29,7 @@ import { readCapped } from "@/server/upload";
 const PER_USER_PER_MIN = 40;
 /** All bot users together per minute (many accounts must not flood the app). */
 const ALL_PER_MIN = 1200;
-const MAX_BODY = 1024;
+const MAX_BODY = 4096;
 
 const json = (status: number, body: unknown) =>
   new Response(JSON.stringify(body), { status, headers: { "Content-Type": "application/json", "Cache-Control": "no-store" } });
@@ -102,6 +104,11 @@ export async function POST(request: Request, { params }: Ctx): Promise<Response>
     body = parsed as Record<string, unknown>;
   } catch {
     return json(400, { ok: false, error: "body" });
+  }
+  // The bot's own loop, not a person's request: no Telegram user to limit by.
+  if (path.length === 1 && path[0] === "outbox") {
+    if (!takeToken("bot:outbox", 30, 60_000)) return json(429, { ok: false, error: "tooMany" });
+    return json(200, { ok: true, messages: await botOutbox(body.done) });
   }
   const tg = gate(request, body.tg);
   if (tg instanceof Response) return tg;

@@ -290,6 +290,8 @@ model Store {
   staffKpi           StoreStaffKpi[]
   serials            ProductSerial[]
   serialSales        SerialSale[]
+  campaigns          Campaign[]
+  campaignMessages   CampaignMessage[]
 
   @@map("stores")
 }
@@ -329,9 +331,11 @@ model StorePermission {
   version            Int         @default(1)
   updatedAt          DateTime    @updatedAt @map("updated_at")
 
-  store      Store    @relation(fields: [storeId], references: [id], onDelete: Cascade)
+  store           Store    @relation(fields: [storeId], references: [id], onDelete: Cascade)
   /// Extra order steps (F23), a subset of lib/orders ORDER_STEPS.
-  orderSteps String[] @default([]) @map("order_steps")
+  orderSteps      String[] @default([]) @map("order_steps")
+  /// Promo SMS the store may send in a month (0 = none), set by the superadmin.
+  promoSmsMonthly Int      @default(0) @map("promo_sms_monthly")
 
   @@map("store_permissions")
 }
@@ -1128,14 +1132,18 @@ model Customer {
   lastLoginAt DateTime? @map("last_login_at")
   disabledAt  DateTime? @map("disabled_at")
 
-  sessions CustomerSession[]
-  orders   Order[]
-  sales    Sale[]
-  returns  Return[]
-  reviews  Review[]
-  tillCode CustomerTillCode?
-  telegram CustomerTelegram?
+  sessions         CustomerSession[]
+  orders           Order[]
+  sales            Sale[]
+  returns          Return[]
+  reviews          Review[]
+  tillCode         CustomerTillCode?
+  telegram         CustomerTelegram?
+  /// Subscribed to promo messages since (F33); null = not subscribed.
+  promoOptInAt     DateTime?         @map("promo_opt_in_at")
+  campaignMessages CampaignMessage[]
 
+  @@index([promoOptInAt])
   @@map("customers")
 }
 
@@ -1609,4 +1617,47 @@ model SerialSale {
   @@index([saleItemId])
   @@index([storeId])
   @@map("serial_sales")
+}
+
+/// A promo message (1.4.0; F33). storeId null = the mall's own. status: pending | approved | rejected.
+model Campaign {
+  id         String            @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  storeId    String?           @map("store_id") @db.Uuid
+  body       String
+  status     String            @default("pending")
+  reviewNote String?           @map("review_note")
+  createdBy  String?           @map("created_by")
+  reviewedBy String?           @map("reviewed_by")
+  reviewedAt DateTime?         @map("reviewed_at")
+  recipients Int               @default(0)
+  overLimit  Int               @default(0) @map("over_limit")
+  createdAt  DateTime          @default(now()) @map("created_at")
+  store      Store?            @relation(fields: [storeId], references: [id], onDelete: Cascade)
+  messages   CampaignMessage[]
+
+  @@index([storeId, createdAt])
+  @@index([status, createdAt])
+  @@map("campaigns")
+}
+
+/// One person's copy. Made only by campaign_approve(). status: queued | sending | sent | failed | skipped.
+model CampaignMessage {
+  id         String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  campaignId String    @map("campaign_id") @db.Uuid
+  storeId    String?   @map("store_id") @db.Uuid
+  customerId String    @map("customer_id") @db.Uuid
+  /// sms | bot
+  channel    String
+  status     String    @default("queued")
+  createdAt  DateTime  @default(now()) @map("created_at")
+  sentAt     DateTime? @map("sent_at")
+  campaign   Campaign  @relation(fields: [campaignId], references: [id], onDelete: Cascade)
+  store      Store?    @relation(fields: [storeId], references: [id], onDelete: Cascade)
+  customer   Customer  @relation(fields: [customerId], references: [id], onDelete: Cascade)
+
+  @@unique([campaignId, customerId])
+  @@index([status, channel, createdAt])
+  @@index([storeId, createdAt])
+  @@index([customerId])
+  @@map("campaign_messages")
 }

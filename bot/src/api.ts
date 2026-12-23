@@ -32,6 +32,8 @@ export type Purchase = {
   items: { title: string; variantLabel: string | null; qty: number }[];
 };
 
+export type OutboxMessage = { id: string; tg: string; text: string; unsubscribe: string };
+
 /** What the bot needs from the web app; tests pass a fake. */
 export interface WebApi {
   searchStores(tg: number, q: string): Promise<{ total: number; stores: StoreHit[] }>;
@@ -45,6 +47,8 @@ export interface WebApi {
   purchases(tg: number): Promise<Purchase[] | null>;
   linkCustomer(tg: number, code: string): Promise<boolean>;
   unlinkCustomer(tg: number): Promise<boolean>;
+  /** Reports sent promo messages and takes the next ones (F33). */
+  outbox(done: { id: string; ok: boolean }[]): Promise<OutboxMessage[]>;
 }
 
 export class WebApiError extends Error {
@@ -109,6 +113,11 @@ export function httpWebApi(base: string, serviceToken: string, timeoutMs = 8000)
     async unlinkCustomer(tg) {
       const { data } = await call("POST", "me-unlink", { tg });
       return data.unlinked === true;
+    },
+    async outbox(done) {
+      const { status, data } = await call("POST", "outbox", { done });
+      if (status !== 200) throw new WebApiError(status);
+      return (data.messages as OutboxMessage[]) ?? [];
     },
   };
 }

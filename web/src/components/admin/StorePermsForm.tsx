@@ -8,7 +8,7 @@ import { CONTENT_MODES, PERM_FLAGS, type StorePerms } from "@/lib/store-perms";
 import { updateStorePermsAction, type FormState } from "@/server/catalog-actions";
 import { FormMessage, SubmitButton } from "./fields";
 
-export function StorePermsForm({ id, perms, steps, version, canEdit }: { id: string; perms: StorePerms; steps: readonly string[]; version: number; canEdit: boolean }) {
+export function StorePermsForm({ id, perms, steps, promoSmsMonthly, version, canEdit }: { id: string; perms: StorePerms; steps: readonly string[]; promoSmsMonthly: number; version: number; canEdit: boolean }) {
   const t = useTranslations("perms");
   const c = useTranslations("catalog");
   const o = useTranslations("orders");
@@ -58,6 +58,11 @@ export function StorePermsForm({ id, perms, steps, version, canEdit }: { id: str
             ))}
           </div>
         </div>
+        <label className="grid max-w-72 gap-1 text-sm font-semibold">
+          {t("promoSms")}
+          <input name="promoSmsMonthly" inputMode="numeric" pattern="\d{1,6}" maxLength={6} required defaultValue={promoSmsMonthly} className="rounded-[9px] border border-line px-3 py-2 font-normal" />
+          <span className="text-xs font-normal text-ink-3">{t("promoSmsHint")}</span>
+        </label>
       </fieldset>
       {canEdit ? (
         <>

@@ -12,7 +12,7 @@ import { sendSms } from "./sms";
 export const SITE_COOKIE = "__Host-site_session";
 
 /** Per-purpose key from the one app secret (like areaSecret for staff). */
-export function customerSecret(purpose: "otp" | "pickup" | "till"): string {
+export function customerSecret(purpose: "otp" | "pickup" | "till" | "promo"): string {
   const secret = process.env.BETTER_AUTH_SECRET;
   if (!secret) throw new Error("BETTER_AUTH_SECRET is not set");
   return createHmac("sha256", secret).update(`poytaxt-customer:${purpose}`).digest("base64url");

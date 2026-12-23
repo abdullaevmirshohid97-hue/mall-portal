@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { getTranslations } from "next-intl/server";
 import { redirect } from "next/navigation";
+import { PromoSwitch } from "@/components/campaigns/sections";
 import { pickText } from "@/lib/catalog";
 import { formatPhone } from "@/lib/orders";
 import { formatUzs } from "@/lib/products";
@@ -62,6 +63,7 @@ export async function ProfileBody({ locale }: { locale: Locale }) {
               )}
             </div>
           )}
+          <PromoSwitch customer={c} />
           <EraseForm locale={locale} />
           <Link href={`/${locale}/orders`} className="px-2 text-sm font-semibold text-sky underline-offset-4 hover:underline">
             ← {t("myOrders")}

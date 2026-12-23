@@ -15,6 +15,7 @@ import { LangStore, createBot, linksFor, menuKey, storeCardMessage, tashkentDate
 import { loadConfig } from "./config.js";
 import { LANGS, TEXTS } from "./i18n.js";
 import { parseStart } from "./payload.js";
+import { createOutbox } from "./outbox.js";
 import { createServerFor } from "./server.js";
 
 const botInfo = {
@@ -56,6 +57,7 @@ function harness(api: Partial<WebApi> = {}) {
     purchases: async () => null,
     linkCustomer: async () => false,
     unlinkCustomer: async () => false,
+    outbox: async () => [],
     ...api,
   };
   const spy = new Proxy(full, {
@@ -248,6 +250,36 @@ describe("the customer's purchases (F43)", () => {
     await h.text("/unlink");
     expect(h.calls).toEqual(["purchases(777)", "unlink(777)", "unlinkCustomer(777)"]);
     expect(h.messages().at(-1)).toBe(TEXTS.uz.unlinked);
+  });
+});
+
+describe("promo messages (F33)", () => {
+  it("sends each once, reports the result with the next call, also after a failed call", async () => {
+    const h = harness();
+    h.bot.api.config.use(async (prev, method, payload, signal) => {
+      if (method === "sendMessage" && (payload as { chat_id: number }).chat_id === 2) throw new Error("blocked by the user");
+      return prev(method, payload, signal);
+    });
+    const batches = [[{ id: "a", tg: "1", text: "Sharq: chegirma", unsubscribe: "https://poytaxt.test/uz/u/x" }, { id: "b", tg: "2", text: "Sharq: chegirma", unsubscribe: "https://poytaxt.test/uz/u/y" }]];
+    const seen: unknown[] = [];
+    let down = true;
+    const out = createOutbox(h.bot, {
+      outbox: async (done) => {
+        seen.push(done);
+        if (seen.length === 2 && down) {
+          down = false;
+          throw new Error("web is restarting");
+        }
+        return batches.shift() ?? [];
+      },
+    }, 0);
+    expect(await out.tick()).toBe(2);
+    await expect(out.tick()).rejects.toThrow("restarting");
+    expect(await out.tick()).toBe(0);
+    await out.tick();
+    const report = [{ id: "a", ok: true }, { id: "b", ok: false }];
+    expect(seen).toEqual([[], report, report, []]);
+    expect(h.messages()).toEqual(["Sharq: chegirma"]);
   });
 });
 
