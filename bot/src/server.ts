@@ -94,8 +94,17 @@ export function createServerFor(bot: Bot, config: Pick<Config, "webhookPath" | "
     readBody(req, MAX_UPDATE_BYTES)
       .then((body) => {
         if (!body) {
-          // Over the cap (also a chunked body with no Content-Length): stop here.
-          res.writeHead(413, { Connection: "close" }).end(() => req.destroy());
+          // Over the cap (also a chunked body with no Content-Length). Closing a
+          // socket with unread bytes resets it and the client may lose the 413,
+          // so throw the rest away (nothing is kept) until it ends or 1 s passes.
+          const refuse = () => {
+            clearTimeout(timer);
+            req.off("end", refuse);
+            if (!res.headersSent) res.writeHead(413, { Connection: "close" }).end(() => req.destroy());
+          };
+          const timer = setTimeout(refuse, 1000);
+          req.once("end", refuse);
+          req.resume();
           return;
         }
         let update: Update;

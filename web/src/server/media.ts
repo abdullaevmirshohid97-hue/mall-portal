@@ -34,7 +34,7 @@ const WEBP_QUALITY = 82;
 const MAX_PARALLEL = 2;
 
 export function mediaRoot(): string {
-  return path.resolve(process.env.MEDIA_ROOT || ".media");
+  return path.resolve(/* turbopackIgnore: true */ process.env.MEDIA_ROOT || ".media");
 }
 
 export type ImageError = "imageTooBig" | "imageFormat" | "imageTooSmall" | "imageBroken" | "imageShape" | "imageBusy";
