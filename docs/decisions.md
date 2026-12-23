@@ -11,6 +11,12 @@ Rejected: <alternatives and why not>
 Revisit when: <the condition that would change it>
 -->
 
+## 2026-12-24 — Promo messages: own opt-in, approval by the mall, at most once, monthly SMS number per store (F33, S30)
+Why: PRD F33 wants promo messages with a way out. An advertisement by SMS costs money and annoys people, so: only customers who switched it on; a store reaches only its own customers; the mall reads each text; no links in the text (fraud looks like that); a message is marked "sending" before it leaves and never repeated. The unsubscribe link carries a signed customer id and works after a button press, so link previews change nothing.
+ASSUMPTION (#96): 9:00-21:00, one message per store a day, SMS off until the superadmin sets a number.
+Rejected: sending to every registered customer without asking (the sign-in consent text covers orders only); retrying failed messages (somebody would get the same one twice).
+Revisit when: the lawyers answer about advertising consent (#36, #38), or Eskiz needs each promo text approved in its cabinet.
+
 ## 2026-12-24 — Extra order steps only inform; money and stock follow the five statuses (F23)
 Why: The superadmin wants the process configurable per store. Payment, expiry, refund and hand-over code depend on `orders.status`, reviewed several times. A separate `step` column gives stores their own process without touching those rules; the database allows a step only in the right status, forward, and only if the store uses it.
 Rejected: free status names per store (every money rule would have to understand them).

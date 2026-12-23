@@ -12,5 +12,6 @@
 | 2026-12-20 | Claude Code (VS Code) / Claude Opus 5.5 | 4 | 7.4 | unknown | unknown | Stage 4 review, 0.4.0; Stage 5 (ekranlar, kiosk), 0.5.0; Stage 6 bot, 0.6.0; Stage 7 A–E, mustaqil review, 0.7.0, PR #7. Tokenlar: dasturchi /cost bilan to'ldiradi |
 | 2026-12-21 | Claude Code (VS Code) / Claude Opus 5.5 | 4 | unknown | unknown | unknown | R2: Stage 8–14 (to'lovlar, ombor, buyurtma, fiskal chek, qaytarish, kassa, hisobotlar), S18 mustaqil review, 1.0.0, main ga merge. Bir necha sessiya (kontekst qisqartirildi) — vaqt va tokenlarni dasturchi /cost bilan to'ldiradi |
 | 2026-12-21 | Claude (Claude Duet, cloud) / Claude Opus 5.5 | 1 | unknown | unknown | unknown | 4 agentli ko'rik, 1.0.2 tuzatishlari, `stay-on-plan` skill, holat hisoboti. Tokenlar bulut sessiyasida ko'rinmadi |
+| 2026-12-23 | Claude Code (VS Code) / Claude Opus 5.5–5.6 | 4, 5 | unknown | unknown | unknown | PR #8, 1.0.3; 1.0.4 (Eskiz, umumiy VPS); 1.1.0–1.4.0 chala Must talablar |
 
-**Jami:** 9.1 soat + 2026-12-21 (unknown) · unknown token · $unknown
+**Jami:** 9.1 soat + 2026-12-21, 2026-12-23 (unknown) · unknown token · $unknown

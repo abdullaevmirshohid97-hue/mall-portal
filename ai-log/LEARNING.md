@@ -566,3 +566,11 @@
 - **Muqobil:** SMS kod — har savdoda pul va vaqt. Faqat ilovada tekshirish — bitta xato yoki yangi yo'l butun himoyani chetlab o'tadi.
 - **Tekshiruv savoli:** Nega kod va savdo bitta tranzaksiyada bo'lishi muhim?
 - **Holat:** needs review
+
+## 2026-12-24 — "Ko'pi bilan bir marta" va "kamida bir marta" yuborish
+- **Faza / stage:** 4 (1.4.0)
+- **Qaror / vaziyat:** Reklama xabari yuborishdan **oldin** "sending" deb belgilanadi va xato bo'lsa qayta yuborilmaydi. Fiskal chek esa xato bo'lsa qayta-qayta yuboriladi.
+- **Nega:** Tarmoq uzilsa, xabar ketgan-ketmagani noma'lum qoladi. Reklamada ikki marta yuborish yo'qotishdan yomonroq (mijoz bezovta, pul ikki marta). Chekda aksincha: yo'qolgan chek qonunbuzarlik, takrorini esa provayder ID bo'yicha tan oladi.
+- **Muqobil:** Hammasini qayta urinish — kodi bitta, lekin reklama takrorlanadi.
+- **Tekshiruv savoli:** Buyurtma tayyor bo'lgani haqidagi xabar qaysi turga kirishi kerak va nega?
+- **Holat:** needs review

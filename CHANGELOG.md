@@ -17,6 +17,15 @@ Source: <who asked>, <date> (<their words or the reason>)
 Then: git tag -a vX.Y.Z -m "Short description" && git push --tags
 -->
 
+## 2026-12-24 — Promo messages to subscribed customers (1.4.0)
+Source: developer, 2026-12-23 (F33)
+
+### Added
+- Customers subscribe to promo messages on "Xaridlarim" and leave with one press there or through the link in every message.
+- A store writes a short message to its own subscribed customers; the mall approves it before it goes out. The superadmin can write to all subscribers with a 2FA code.
+- Messages go by the bot to people who connected it, otherwise by SMS, only between 9:00 and 21:00.
+- The superadmin sets how many promo SMS each store may send in a month (0 = none, the default).
+
 ## 2026-12-24 — Order steps per store and serial numbers per unit (1.3.0)
 Source: developer, 2026-12-23 (F23, F40)
 

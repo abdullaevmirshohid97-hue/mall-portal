@@ -1,9 +1,14 @@
 ## Now
-Phase 4 (Build): R2 is done; 1.1.0-1.3.0 close F20, F23, F36, F40, F42, F43, S16 and 2FA for admin roles.
-Phase 5 (Ship): plan in docs/STAGES.md; the server is the developer's Hostinger VPS (#95). Nothing is deployed yet.
-Next: the Must gaps the developer asked for (1.1.0), then 5B on the VPS as soon as its address and DNS are ready.
+Phase 4 (Build): every Must gap of R2 is closed in 1.1.0-1.4.0 (PR #14, on top of PR #13). Nothing is deployed yet.
+Phase 5 (Ship): the stack is ready for the Hostinger VPS (mall.korobka.uz); it waits for the server address, an SSH user and DNS.
+Next: merge PR #13 and #14, independent review of 1.1.0-1.4.0, then 5B. In the queue: R3 (desktop app, customer card), Phase 6 (PORTFOLIO.md with the developer).
 
 ## Open
+- [ ] Before the first real customer: independent review of 1.1.0-1.4.0 (customer code, erasure, promo messages, serials) in a fresh session
+- [ ] Queue: Stage 15 desktop app (Tauri, #59, #62), Stage 16 customer card (#55)
+- [ ] Queue: Phase 6, the developer answers questions and PORTFOLIO.md is written in their words
+- [ ] Ask the customer #96 (promo message hours, how often, SMS per store and who pays)
+- [ ] Screenshots of 1.1.0-1.4.0 for the README (purchases, till code, pay report, promo messages)
 - [ ] F40: ask for serial numbers when an online order is handed over
 - [ ] F20: the bot also sends the 30-day reminder to the linked store account (after the bot token, #80)
 - [ ] Phase 5 B: the developer sends the VPS address and an SSH user (key, never in chat), adds DNS A records for mall, admin.mall, kabinet.mall, ekran.mall and bot.mall under korobka.uz; then install by DEPLOY.md "Umumiy VPS"
@@ -14,7 +19,6 @@ Next: the Must gaps the developer asked for (1.1.0), then 5B on the VPS as soon 
 - [ ] Production: make PAYME_ALLOWED_IPS and CLICK_ALLOWED_IPS required (Payme and Click publish their addresses) and document them in DEPLOY.md
 - [ ] Sales journal: totals over the whole period in SQL, and a note row in the CSV when the 5000-row limit cut it
 - [ ] F45 gift/customer card: R3 Stage 16 proposal, waits on #55 (who issues it, money balance or not)
-- [ ] F33 promo messages to customers with subscribe/unsubscribe (also closes S30)
 - [ ] Ask the stores #94 (staff logins or PIN at the owner's till, refunds of card and QR till sales, customer by bot QR, when cost/receive/count rights take effect)
 - [ ] Ask the customer and stores #93 (mall minimum return days, partial refunds of online orders, Click reversal API, refund receipts, review moderation)
 - [ ] Check #92 in the Click sandbox (submit_items fields, payment_id) and how ATMOS issues receipts; until then card-window receipts go to the store's cash register
@@ -54,6 +58,7 @@ Next: the Must gaps the developer asked for (1.1.0), then 5B on the VPS as soon 
 - [ ] 6. Reflect: PORTFOLIO.md, ai-log/PROGRESS.md
 
 ## Done
+- [x] Promo messages with opt-in, approval and unsubscribe (1.4.0)
 - [x] Order steps per store, serial numbers per unit (1.3.0)
 - [x] Category KPI, pay report as Excel and PDF, promotion floor and route, 30-day content reminder (1.2.0)
 - [x] Customer purchase history on the site and in the bot, one-time till code, data erasure, 2FA for admin roles, SMS limit settings (1.1.0)
