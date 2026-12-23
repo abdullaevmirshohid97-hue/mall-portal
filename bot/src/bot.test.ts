@@ -4,7 +4,9 @@
 //   * search: one hit opens the card, several give buttons, none says so;
 //   * a tenant who lost access gets "no access", not the store;
 //   * the web app being down or limiting gives a polite message, not silence;
-//   * the webhook refuses a request without Telegram's secret header (S8).
+//   * the webhook refuses a request without Telegram's secret header (S8), and
+//     caps the body while reading it (a chunked body has no Content-Length).
+import { request } from "node:http";
 import type { AddressInfo } from "node:net";
 import type { BotConfig, Context } from "grammy";
 import { afterEach, describe, expect, it } from "vitest";
@@ -235,5 +237,40 @@ describe("webhook server", () => {
     expect(h.calls).toEqual(["searchStores(1,hi)"]);
     expect(await (await fetch(`${base}/health`)).json()).toEqual({ ok: true, version: "0.6.0" });
     expect((await fetch(`${base}/other`, { method: "POST" })).status).toBe(404);
+  });
+
+  it("caps the body while reading it, also a chunked body with no Content-Length", async () => {
+    const h = harness();
+    const server = createServerFor(h.bot, { webhookPath: "/telegram/webhook", webhookSecret: "s".repeat(40), version: "0.6.0" });
+    await new Promise<void>((r) => server.listen(0, "127.0.0.1", r));
+    close = () => server.close();
+    const port = (server.address() as AddressInfo).port;
+    // Sends `chunks` x 64 KB with Transfer-Encoding: chunked (no Content-Length).
+    const chunked = (chunks: number) =>
+      new Promise<number>((resolve, reject) => {
+        const req = request(
+          { host: "127.0.0.1", port, path: "/telegram/webhook", method: "POST", headers: { "content-type": "application/json", "x-telegram-bot-api-secret-token": "s".repeat(40) } },
+          (res) => {
+            res.resume();
+            resolve(res.statusCode ?? 0);
+          },
+        );
+        req.on("error", (e: NodeJS.ErrnoException) => (e.code === "ECONNRESET" || e.code === "EPIPE" ? resolve(-1) : reject(e)));
+        const piece = Buffer.alloc(64 * 1024, 0x20);
+        let sent = 0;
+        const pump = () => {
+          while (sent < chunks) {
+            sent++;
+            if (!req.write(piece)) return void req.once("drain", pump);
+          }
+          req.end();
+        };
+        pump();
+      });
+    expect(await chunked(20)).toBe(413); // 1.25 MB, past the 256 KB cap
+    expect(h.calls).toEqual([]);
+    const bad = await fetch(`http://127.0.0.1:${port}/telegram/webhook`, { method: "POST", body: "{not json", headers: { "x-telegram-bot-api-secret-token": "s".repeat(40) } });
+    expect(bad.status).toBe(400);
+    expect(h.calls).toEqual([]);
   });
 });

@@ -11,6 +11,11 @@ Rejected: <alternatives and why not>
 Revisit when: <the condition that would change it>
 -->
 
+## 2026-12-23 — Analytics rows are bounded per day: 20,000 new buckets, the overflow goes to coarse rows (PR #8)
+Why: `/api/e` is public, and the bucket key (hour, kind, source, store, term) allowed 3,000 x 24 x 2 x 10 = 1.44 million rows a day. Checked on 2026-12-23 against the dev database: 70,000 calls with different keys opened 20,002 rows, in a transaction that was rolled back.
+Rejected: only stricter rate limits (they count per address, a distributed caller has many); no breakdown at all (the mall wants stores and search terms).
+Revisit when: a real busy day comes near 20,000 buckets (#87), then raise `site_stat_bucket_cap()`.
+
 ## 2026-12-23 — Phase 5 server: the Hostinger VPS the developer already bought, demo data only until the lawyers answer #36
 Why: Developer's decision on 2026-12-23 ("Hostingerdan server olganman, o'shanga o'rnatamiz"). It is already paid for, so the demo (5B) does not wait for a new provider. ASSUMPTION: it is a separate VPS used only by the mall portal, as decided on 2026-12-14 (#95 asks the developer to confirm). ASSUMPTION: the server is outside Uzbekistan, so it holds no real customer data until the lawyers confirm #36.
 Rejected: a Tashkent VPS for the demo (the research recommendation of 2026-12-22; it would cost extra while a paid server is idle). It stays the proposal for the customer's production server (#88).

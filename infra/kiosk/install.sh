@@ -33,7 +33,9 @@ Usage: install.sh --url URL [options]
                        (default 03:30)
   --grub-hash FILE     File with a grub.pbkdf2... hash (grub-mkpasswd-pbkdf2):
                        the boot menu can then not be edited without it
-  --allow-http         Accept an http:// URL (lab tests only)
+  --allow-http         Accept http://localhost or http://127.x.x.x (lab tests on
+                       this machine only; elsewhere browsers drop the Secure
+                       device cookie over http, so the screen cannot pair)
   --force              Run on something other than Ubuntu 24.04
 USAGE
 }
@@ -71,12 +73,20 @@ fi
 # policy, so no quotes, spaces, query strings or fragments.
 if [[ "$URL" =~ ^(https?)://([a-z0-9]([a-z0-9-]*[a-z0-9])?(\.[a-z0-9]([a-z0-9-]*[a-z0-9])?)*)(:[0-9]{1,5})?(/[A-Za-z0-9/_-]*)?$ ]]; then
   SCHEME=${BASH_REMATCH[1]}
-  ORIGIN="${SCHEME}://${BASH_REMATCH[2]}${BASH_REMATCH[6]}"
+  HOST=${BASH_REMATCH[2]}
+  ORIGIN="${SCHEME}://${HOST}${BASH_REMATCH[6]}"
 else
   die "bad --url (expected https://host[:port]/path, lowercase host, no query): $URL"
 fi
-if [ "$SCHEME" = "http" ] && [ "$ALLOW_HTTP" -eq 0 ]; then
-  die "http:// sends the device cookie in clear text; use https (or --allow-http in a lab)"
+if [ "$SCHEME" = "http" ]; then
+  [ "$ALLOW_HTTP" -eq 1 ] \
+    || die "http:// sends the device cookie in clear text; use https (or --allow-http for a lab on this machine)"
+  # The device cookie is __Host- and Secure: a browser keeps it over plain http
+  # only for this machine itself. On any other http address pairing "works" but
+  # the cookie is dropped, and the screen stays on the pairing page forever.
+  if [ "$HOST" != "localhost" ] && ! [[ "$HOST" =~ ^127\.[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}$ ]]; then
+    die "--allow-http works only with http://localhost or http://127.x.x.x (the Secure device cookie is dropped over http elsewhere); for a lab server use https, e.g. with an internal CA certificate"
+  fi
 fi
 
 [[ "$RESTART_AT" =~ ^([01][0-9]|2[0-3]):[0-5][0-9]$ ]] || die "bad --restart-at: $RESTART_AT"

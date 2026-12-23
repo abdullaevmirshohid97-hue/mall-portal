@@ -49,7 +49,7 @@ describe("creating invitations", () => {
     expect(rows[0].email).toBe(email("a"));
     const hours = Number(rows[0].hours);
     expect(hours).toBeGreaterThan(71.9);
-    expect(hours).toBeLessThanOrEqual(72);
+    expect(hours).toBeLessThan(72.01); // the app and database clocks may differ by a moment
     // The audit row never carries the token.
     const audit = await owner.query(`SELECT after::text AS after FROM audit_log WHERE entity_id = $1`, [res.id]);
     expect(audit.rows[0].after).not.toContain(res.token);

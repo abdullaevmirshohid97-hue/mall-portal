@@ -833,6 +833,7 @@ model ScreenStat {
 
   @@index([day])
   @@index([screenId])
+  @@index([screenId, day, hour, kind])
   @@index([adItemId])
   @@index([storeId])
   @@map("screen_stats")
@@ -868,6 +869,15 @@ model SiteStatTerm {
 
   @@id([day, term])
   @@map("site_stat_terms")
+}
+
+/// New site_stats buckets opened per Tashkent day: the daily budget
+/// (site_stat_bucket_cap()). Written only by site_stat_add().
+model SiteStatDay {
+  day     DateTime @id @db.Date
+  buckets Int      @default(0)
+
+  @@map("site_stat_days")
 }
 
 /// A store account linked to a Telegram user (Stage 6 D). Written only through

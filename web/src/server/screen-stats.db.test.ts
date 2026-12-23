@@ -8,7 +8,8 @@
 //   * the report adds up per day, ad (routes to the ad's own store), screen, store;
 //   * review 2026-12-20: a device counts only ads of its own playlist (or its
 //     background), only a kiosk reports kiosk touches and routes, and no hourly
-//     bucket goes past what a real screen can do (a stolen token cannot pump it).
+//     hour of a screen goes past what a real screen can do, across all its ads
+//     and stores (a stolen token cannot pump it).
 import "dotenv/config";
 import { randomUUID } from "node:crypto";
 import { Client } from "pg";
@@ -125,17 +126,22 @@ describe("screen statistics", () => {
     const tv = await screen("Stat pump", "display");
     const at = hourStart(new Date(Date.now() - 3_600_000));
     const b = (adId: string, n: number): StatBucket => ({ kind: "ad_shown", adId, storeId: null, at, n });
-    expect(await recordDeviceStats(tv, [b(otherAd, 1200), b(bgAd, 5), b(ad, 1200), b(ad, 1200)])).toBe(4);
+    expect(await recordDeviceStats(tv, [b(bgAd, 5), b(otherAd, 1200), b(ad, 1200), b(ad, 1200)])).toBe(4);
     const rows = await owner.query<{ ad: string | null; count: number }>(
       "SELECT ad_item_id AS ad, count FROM screen_stats WHERE screen_id = $1 ORDER BY count, ad_item_id NULLS FIRST",
       [tv],
     );
-    // otherAd -> no ad; the background ad counts; `ad` stops at 1200 in the hour
+    // otherAd -> no ad; the background ad counts; the screen's hour stops at 1200 in all
+    // (not 1200 per ad: one bucket per ad would let a stolen token multiply it).
     expect(rows.rows).toEqual([
       { ad: bgAd, count: 5 },
-      { ad: null, count: 1200 },
-      { ad, count: 1200 },
+      { ad: null, count: 1195 },
     ]);
+    // The next hour has its own ceiling.
+    const next = hourStart(new Date());
+    expect(await recordDeviceStats(tv, [{ kind: "ad_shown", adId: ad, storeId: null, at: next, n: 7 }])).toBe(1);
+    const hours = await owner.query<{ total: number }>("SELECT sum(count)::int AS total FROM screen_stats WHERE screen_id = $1 GROUP BY day, hour ORDER BY day, hour", [tv]);
+    expect(hours.rows.map((r) => r.total)).toEqual([1200, 7]);
     await expect(withScreenDb(tv, (tx) => tx.$queryRaw`SELECT screen_stat_add('ad_shown', NULL, NULL, now(), 1201)`)).rejects.toThrow();
     // Only the app role may call the entry functions.
     const grants = await owner.query<{ f: string; pub: boolean }>(

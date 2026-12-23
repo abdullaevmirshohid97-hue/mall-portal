@@ -18,7 +18,7 @@ export const ONLINE_WINDOW_MS = 3 * 60 * 1000;
 export const SCREEN_TOKEN = /^[A-Za-z0-9_-]{43}$/;
 /** Device cookie. "__Host-": Secure, Path=/, no Domain — never sent to another subdomain. */
 export const SCREEN_COOKIE = "__Host-screen";
-/** Browsers keep a cookie at most ~400 days; the device renews it on each visit. */
+/** Browsers keep a cookie at most ~400 days; the device's state and playlist polls renew it (server/screen-cookie.ts). */
 export const SCREEN_COOKIE_MAX_AGE_S = 400 * 24 * 60 * 60;
 
 /** "1234 5678", "1234-5678" -> "12345678"; anything else -> "". */

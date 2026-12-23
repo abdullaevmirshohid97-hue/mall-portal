@@ -5,12 +5,16 @@ import { cookies } from "next/headers";
 import { isLocale } from "@/lib/routing";
 import { SCREEN_COOKIE } from "@/lib/screens";
 import { deviceFeed } from "@/server/ads";
+import { setScreenCookie } from "@/server/screen-cookie";
 import { screenForToken } from "@/server/screens";
 
 export async function GET(request: Request): Promise<Response> {
   const headers = { "Cache-Control": "no-store" };
-  const screen = await screenForToken((await cookies()).get(SCREEN_COOKIE)?.value);
-  if (!screen) return Response.json({ paired: false }, { status: 401, headers });
+  const token = (await cookies()).get(SCREEN_COOKIE)?.value;
+  const screen = await screenForToken(token);
+  if (!screen || !token) return Response.json({ paired: false }, { status: 401, headers });
+  // Renew the device cookie while the screen stays paired (it would expire after ~400 days).
+  await setScreenCookie(token);
   const asked = new URL(request.url).searchParams.get("locale") ?? "uz";
   const locale = isLocale(asked) ? asked : "uz";
   const feed = await deviceFeed(screen, locale);

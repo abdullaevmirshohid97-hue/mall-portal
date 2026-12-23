@@ -220,11 +220,11 @@ Talab qaysi F-raqamdan kelgani qavsda (`docs/PRD.md` v0.6).
 
 **Qoida:** serverga deploy faqat dasturchi alohida aytganda (2026-12-16 qarori kuchda). Bu bo'lim — reja; har qadam boshlanishidan oldin dasturchi tasdiqlaydi.
 
-**Bog'liqliklar:** #88 (server qayerda, domen), #36 (shaxsiy ma'lumot joyi — yuristlar), #10 (server va domen kimning nomida, byudjet), #37 (SMS provayderi), #80 (bot), #89 va #92 (to'lov va chek sandboxi), #95 (server tafsilotlari). Server: dasturchining Hostinger VPS i (2026-12-23). PR #11 (1.0.2) main da; PR #8 (7 ta eski topilma, bittasi P1) deploydan oldin main ga tushishi kerak.
+**Bog'liqliklar:** #88 (server qayerda, domen), #36 (shaxsiy ma'lumot joyi — yuristlar), #10 (server va domen kimning nomida, byudjet), #37 (SMS provayderi), #80 (bot), #89 va #92 (to'lov va chek sandboxi), #95 (server tafsilotlari). Server: dasturchining Hostinger VPS i (2026-12-23). PR #11 va PR #8 main da.
 
 - **5A. Tayyorgarlik, serversiz (~1 kun).**
-  1. ✅ PR #11 merge (1.0.2, 2026-12-23). Qoldi: PR #8 — deploy qilinadigan versiyada ma'lum xatolar qolmasin.
-  2. Build ogohlantirishi: `media.ts` dagi `path.resolve(process.env.MEDIA_ROOT)` Turbopack ga butun loyihani kuzatishga majbur qiladi — hujjatdagi yechimni topib tuzatish (TODOS).
+  1. ✅ PR #11 (1.0.2) va PR #8 (1.0.3) main da, 2026-12-23.
+  2. ✅ Build ogohlantirishi (`media.ts`, Turbopack) tuzatildi (1.0.3).
   3. `docs/DEPLOY.md` ga yuklama himoyasi bo'limi (Caddy rate limit yoki bot/DoS uchun provayder firewall, `/media` kesh) — TODOS dagi band.
   4. `scripts/smoke.sh` ga qolgan R2 yo'llari: `/uz/cart`, `/uz/login`, Click webhook (Payme webhook va CSV eksport 1.0.2 da qo'shilgan).
   5. "Birinchi kun" ro'yxati: qaysi env majburiy, qaysi biri bo'sh qolsa nima o'chadi (SMS, bot, to'lov) — DEPLOY.md boshida bitta jadval.
