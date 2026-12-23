@@ -2,7 +2,7 @@
 
 > Faza 2. Har bir fakt manba havolasi va tekshirilgan sana bilan. Faktlar va fikrlar alohida.
 
-- **Sana:** 2026-12-14 (1-qism: onlayn to'lov va fiskal chek). Xarita muharriri, stack va o'xshash loyihalar keyingi qismda.
+- **Sana:** 2026-12-14 (1-qism: onlayn to'lov va fiskal chek); 2026-12-21 (R2: Payme, Click, ATMOS protokollari, 2.4). Xarita muharriri, stack va o'xshash loyihalar keyingi qismda.
 
 ## 1. O'xshash loyihalar
 | Loyiha | Havola | Nimasi yaxshi | Nimasi yomon |
@@ -43,6 +43,21 @@ ulanadi. Shuning uchun ikki model taqqoslandi.
 ### 2.3 Avvalgi tekshiruvdan (sessiya jurnali, 2026-12-14)
 - Apple Pay / Google Pay O'zbekistonda 2026-10-27 dan Visa/MC uchun ishga tushgan; Humo/Uzcard qo'shilishi bank bo'yicha bosqichma-bosqich. [gazeta.uz](https://www.gazeta.uz/en/2026/10/27/google-apple-pay-uzbekistan) · [spot.uz](https://www.spot.uz/en/2026/11/17/apple-pay-cards)
 - UzQR 2026-07-01 dan majburiy. [kun.uz](https://kun.uz/en/news/2026/06/23/uzbekistan-rolls-out-mandatory-qr-payment-system-charging-merchants-on-each-transaction-a21a28)
+
+### 2.4 R2 to'lov protokollari (2026-12-21)
+
+**Faktlar:**
+- Payme Merchant API (JSON-RPC): `CheckPerformTransaction` (amount, account → `allow`, ixtiyoriy `detail` — fiskal chek: `receipt_type` 0, `items[]`: `title`, `price` (tiyin), `count`, `code` (MXIK), `package_code`, `vat_percent`, ixtiyoriy `discount`, `units`), `CreateTransaction` (id 24 belgi, time ms, amount, account; state 1; **12 soat = 43 200 000 ms** dan keyin timeout, state −1, reason 4), `PerformTransaction` (state 2), `CancelTransaction` (reason; state −1 yoki −2; −31007 — bajarilgan buyurtmani bekor qilib bo'lmaydi), `CheckTransaction`. Summa **tiyinda** (1 so'm = 100). Xato kodlari: −31001 summa, −31003 tranzaksiya yo'q, −31007, −31008 amal mumkin emas, −31050…−31099 account xatosi, −32504 ruxsat yo'q, −32400 tizim, −32300 POST emas, −32700 JSON, −32600, −32601. Bekor sabablari: 1, 2, 3, 4 (timeout), 5 (qaytarish), 10. Checkout: `https://checkout.paycom.uz/base64(m=…;ac.order_id=…;a=<tiyin>;l=uz;c=<qaytish>)`. [developer.help.paycom.uz](https://developer.help.paycom.uz/metody-merchant-api/createtransaction) — tekshirildi 2026-12-21.
+- Payme hujjati kirish qismida faqat **Uzcard va HUMO** kartalarini qabul qilishni aytadi; Visa/Mastercard tilga olinmagan. [developer.help.paycom.uz](https://developer.help.paycom.uz/) — tekshirildi 2026-12-21.
+- Payme hujjatida `Authorization` sarlavhasi formati va test host o'qib bo'lmadi (sahifalar ochilmadi). Keng tarqalgan integratsiyalarda `Basic base64("Paycom:<kalit>")` va `checkout.test.paycom.uz` — **tasdiqlanmagan**, sandboxda tekshiriladi.
+- Click: `ofd_data/submit_items` (fiskallashtirish), `ofd_data/submit_qrcode`, `GET ofd_data/{service_id}/{payment_id}` (chek havolasi); Merchant API `Auth` sarlavhasi bilan; ro'yxatdan o'tganda merchant_id, service_id, merchant_user_id, secret_key beriladi. [docs.click.uz](https://docs.click.uz/en/?p=554) (qidiruv natijasi; sahifa JavaScript bilan chiziladi, to'liq o'qib bo'lmadi) — 2026-12-21.
+- Click SHOP API (Prepare/Complete, `sign_string = md5(click_trans_id + service_id + secret_key + merchant_trans_id [+ merchant_prepare_id] + amount + action + sign_time)`, xato kodlari 0, −1…−9) — rasmiy sahifa o'qilmadi; ochiq manbali integratsiyalardagi ko'rinishi bo'yicha, **sandboxda tasdiqlanadi**.
+- ATMOS: Uzcard, Humo, Visa, Mastercard bitta to'lov oynasida; Visa akkreditatsiyalangan payment facilitator; REST/JSON API, consumer key/secret. [atmos.uz](https://atmos.uz/en/blog/single-payment-window), [docs.atmos.uz](https://docs.atmos.uz/en/index.html) — 2026-12-21.
+- Click fiskallashtirish (Stage 11): `POST https://api.click.uz/v2/merchant/payment/ofd_data/submit_items` — `service_id`, `payment_id`, `items[]`; qatorda SPIC (MXIK, ≤ 17 belgi), PackageCode (≤ 20), dona narxi, ixtiyoriy Labels (≤ 300 markirovka kodi); javob `error_code`, `error_note` (qidiruv natijalaridagi parametr jadvali parchalari; sahifa JavaScript bilan chiziladi va to'liq o'qib bo'lmadi). [docs.click.uz](https://docs.click.uz/en/?p=554) — 2026-12-21. Uchinchi tomon kutubxonasi Click/OFD uchun maydonlarni `Name, SPIC, PackageCode, GoodPrice, Price, Amount, VAT, VATPercent, ReceivedCash/ReceivedCard` deb yozadi. [pay-uz](https://github.com/shaxzodbek-uzb/pay-uz) — 2026-12-21. **Tasdiqlanmagan:** aniq birliklar va `payment_id` — sandboxda tekshiriladi (#92).
+- ATMOS API (Stage 8 D): token `POST https://apigw.atmos.uz/token` (Basic consumer_key:consumer_secret, `grant_type=client_credentials`); hisob-faktura `/checkout/invoice/create` (`request_id`, `store_id`, `account`, `amount` tiyinda, `success_url`, `items`/`ofd_items`) va `/checkout/invoice/get` (`success`, `final`); qaytarish `/merchant/pay/reverse`; callback IP lari `92.63.207.0/24`. Callback imzosi algoritmi hujjatda topilmadi — shuning uchun to'lov holatini serverimiz o'zi so'raydi. [docs.atmos.uz](https://docs.atmos.uz/en/index.html) — 2026-12-21, sandboxda tasdiqlanadi.
+- Octo (Octobank): Visa/Mastercard internet ekvayring, xalqaro kartalar 3.5%, mahalliy Visa/MC 1.5%; Octobank da hisob shart. [octobank.uz](https://octobank.uz/en/for-business/e-commerce) — 2026-12-21.
+
+**Fikr (tavsiya):** Uzcard/Humo — Payme va Click; Visa/Mastercard — ATMOS adapteri (bank hisobi talab qilmaydi, bitta oynada hammasi). Adapter interfeysi bitta, shuning uchun do'kon Octo yoki boshqasini tanlasa, faqat yangi adapter yoziladi. Haqiqiy kalitlar va sandbox bo'lmaguncha protokollar soxta provayder (test) bilan tekshiriladi.
 
 ## 3. Stack va vositalar
 | Variant | Afzalligi | Kamchiligi | Narx / bepul limit | Manba |
@@ -94,6 +109,28 @@ fiskal chekni kim chiqaradi (provayder yoki do'kon kassasi); Soliq qo'mitasining
 
 **Tavsiya (fikr):** kassa monobloki va kiosk uchun Tauri 2 qobig'i; veb-sayt o'zi PWA keshini oladi (internet qisqa uzilsa ham ochiladi). Bot rasmlari uchun `file_id` keshi (Stage 6). Qaror dasturchida (#59).
 
+### 6a. Faza 5: hosting joyi va narxi (2026-12-22)
+
+**Faktlar (manba bilan):**
+- O'zbekistonning "Shaxsiy ma'lumotlar to'g'risida"gi qonuniga 2026-yil mart o'zgarishi (O'RQ-1125, 26.03.2026): majburiy mamlakat ichida saqlash endi faqat biometrik, genetik va O'zbekistondagi telekom operatorlari foydalanuvchilari ma'lumotiga tegishli; qolgan shaxsiy ma'lumot chet elda saqlanishi mumkin — himoya darajasi yetarli deb tan olingan davlatda yoki davlat ro'yxatidagi xalqaro standartlarga muvofiq ([kun.uz](https://kun.uz/en/news/2026/03/27/uzbekistan-amends-personal-data-law-to-facilitate-global-payment-systems), [Bondstone](https://bondstonelaw.com/data-localisation-in-uzbekistan/), [The Diplomat](https://thediplomat.com/2026/10/from-data-localization-to-digital-openness-uzbekistans-regulatory-shift/)). Bir manba 2026-yil iyulda 49 davlat ro'yxati e'lon qilinganini yozadi ([Settle Advisory](https://settleadvisory.com/news-en/localization-of-personal-data-in-uzbekistan-transition-to-a-more-flexible-regulatory-model/)) — faqat bitta manba, yurist tasdiqlashi kerak.
+- Bizning ma'lumot: xaridor ismi va telefoni, xaridlar, xodim e-pochtasi — biometrik yoki genetik emas. Ya'ni yangi qoida bo'yicha chet el serveri **mumkin bo'lishi** ehtimoli yuqori; yakuniy javob — buyurtmachining yuristlari (#36).
+- Toshkentdagi VPS narxlari (2 vCPU, 4 GB; sahifalar sanasi har xil, ba'zilari 1–2 yil eski — sotib olishdan oldin saytda qayta tekshiring): UzCloud Basic 258 000 so'm/oy, QQS bilan, 20 GB SSD ([uzcloud.uz](https://uzcloud.uz/en/solutions/vps-vds)); MyCloud ~300 000 so'm/oy (kunlik hisob, 60 GB) ([mycloud.uz](https://mycloud.uz/en/vps-servers)); Airnet ~200 000 so'm/oy, Servercore ~293 000 so'm/oy, 50 GB (benchmark sharhi, [hostbor.com](https://hostbor.com/best-vps-in-uzbekistan/)); HostFirst Toshkent $28/oy, 80 GB ([hostfirst.com](https://www.hostfirst.com/uzbekistan-cloud-server-country)).
+- Xorij (Yevropa): Hetzner 2026-yil aprel va iyunda narxlarni oshirgan, arzon CX rejalari ba'zan "hozircha mavjud emas" ([Tom's Hardware](https://www.tomshardware.com/tech-industry/hetzner-to-raise-prices-by-up-to-37-percent-from-april-1), [bitdoze](https://www.bitdoze.com/hetzner-cloud-cost-optimized-plans/)); uchinchi tomon saytlarida 4 vCPU / 8 GB ~$8–11/oy, raqamlar bir-biriga mos emas — rasmiy sahifada tekshirish kerak.
+
+**Taqqoslash:**
+
+| | Toshkent VPS | Yevropa VPS (Hetzner va h.k.) |
+|---|---|---|
+| Narx (2 vCPU / 4 GB) | ~200–300 ming so'm/oy ($16–24) | ~$8–15/oy, ko'proq resurs |
+| Toshkentdan tezlik (ping) | eng yaxshi (mamlakat ichida) | ~60–100 ms (taxmin, o'lchanmagan) |
+| Qonun (#36) | muammo yo'q | 2026 o'zgarishidan keyin ehtimol mumkin, yurist tasdig'i kerak |
+| Payme / Click webhooklari | mahalliy tarmoq | ishlaydi, lekin provayder IP ro'yxati bo'lsa tekshirish kerak |
+| Hujjat va barqarorlik | provayderga qarab har xil; benchmark kam | yaxshi hujjatlangan, katta jamoa |
+
+**Tavsiya (fikr):** production uchun Toshkentdagi VPS — qonuniy savol yopiladi, xaridorlarga tez, to'lov provayderlari bilan bir tarmoq; narx farqi oyiga ~$10. Demo (5B) uchun ham **o'sha provayderdan** eng kichik VPS: demo bir vaqtda productionning mashqi bo'ladi (provayder paneli, tarmoq, disk tezligi oldindan ma'lum). Aniq provayderni sotib olishdan oldin 1 kunlik sinov (kunlik hisobli provayderda): `docker build` vaqti, disk tezligi, Toshkentdan ping. Qaror — dasturchi va buyurtmachida (#88, #95).
+
+**Natija (2026-12-23):** dasturchi allaqachon olingan Hostinger VPS ni tanladi (decisions.md). Yuqoridagi tavsiya buyurtmachining production serveri (#88) uchun taklif bo'lib qoladi.
+
 ## Manbalar
 - [Tauri vs Electron: performance, bundle size (dev.to/gethopp)](https://dev.to/gethopp/tauri-vs-electron-performance-bundle-size-and-the-real-trade-offs-1el4) — tekshirildi 2026-12-14
 - [Tauri vs Electron 2026 (tech-insider.org)](https://tech-insider.org/tauri-vs-electron-2026/) — tekshirildi 2026-12-14
@@ -114,3 +151,13 @@ fiskal chekni kim chiqaradi (provayder yoki do'kon kassasi); Soliq qo'mitasining
 - [worldnewsam.com — online stores registry](https://worldnewsam.com/story/76850) — tekshirildi 2026-12-14
 - [epos.uz](https://epos.uz/en) — tekshirildi 2026-12-14
 - [gazeta.uz](https://www.gazeta.uz/en/2026/10/27/google-apple-pay-uzbekistan), [spot.uz](https://www.spot.uz/en/2026/11/17/apple-pay-cards), [kun.uz](https://kun.uz/en/news/2026/06/23/uzbekistan-rolls-out-mandatory-qr-payment-system-charging-merchants-on-each-transaction-a21a28) — tekshirildi 2026-12-14
+- [kun.uz — personal data law amendments (2026-03-27)](https://kun.uz/en/news/2026/03/27/uzbekistan-amends-personal-data-law-to-facilitate-global-payment-systems) — tekshirildi 2026-12-22
+- [Bondstone — Data localisation in Uzbekistan](https://bondstonelaw.com/data-localisation-in-uzbekistan/) — tekshirildi 2026-12-22
+- [The Diplomat — Uzbekistan's regulatory shift (2026-10)](https://thediplomat.com/2026/10/from-data-localization-to-digital-openness-uzbekistans-regulatory-shift/) — tekshirildi 2026-12-22
+- [Settle Advisory — localization of personal data](https://settleadvisory.com/news-en/localization-of-personal-data-in-uzbekistan-transition-to-a-more-flexible-regulatory-model/) — tekshirildi 2026-12-22
+- [UzCloud VPS/VDS](https://uzcloud.uz/en/solutions/vps-vds) — tekshirildi 2026-12-22
+- [MyCloud VPS](https://mycloud.uz/en/vps-servers) — tekshirildi 2026-12-22
+- [Hostbor — Airnet vs Servercore benchmarks](https://hostbor.com/best-vps-in-uzbekistan/) — tekshirildi 2026-12-22
+- [HostFirst — Uzbekistan cloud server](https://www.hostfirst.com/uzbekistan-cloud-server-country) — tekshirildi 2026-12-22
+- [Tom's Hardware — Hetzner price increase](https://www.tomshardware.com/tech-industry/hetzner-to-raise-prices-by-up-to-37-percent-from-april-1) — tekshirildi 2026-12-22
+- [bitdoze — Hetzner 2026 pricing and CX availability](https://www.bitdoze.com/hetzner-cloud-cost-optimized-plans/) — tekshirildi 2026-12-22

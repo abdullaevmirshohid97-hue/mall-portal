@@ -53,7 +53,7 @@ async function QuickActions({ locale }: { locale: Locale }) {
 }
 
 /** Menu sections a store permission can switch off (F29). */
-const GATED: readonly GatedSection[] = ["sales", "stock", "promotions", "promoCodes", "orders"];
+const GATED: readonly GatedSection[] = ["sales", "journal", "customers", "stock", "promotions", "promoCodes", "orders", "returns", "payments"];
 
 /** The cabinet menu without the sections this store may not use. */
 async function CabinetNav({ locale, active }: { locale: Locale; active: NavKey }) {
@@ -151,7 +151,7 @@ export async function StorePhotosBody({ locale }: { locale: Locale }) {
 
 // ---------------------------------------------------------------- products
 
-export type ProductsQuery = { q?: string; status?: string; new?: string; edit?: string; created?: string };
+export type ProductsQuery = { q?: string; status?: string; new?: string; edit?: string; created?: string; blocked?: string };
 
 const FILTERS = ["all", "published", "pending", "draft", "hidden", "low"] as const;
 type Filter = (typeof FILTERS)[number];
@@ -240,6 +240,7 @@ export async function ProductsBody({ locale, query }: { locale: Locale; query: P
           canEdit={tenant.canEditCatalog}
           id={query.new === "1" ? undefined : query.edit}
           created={query.created === "1"}
+          blocked={query.blocked === "hasStock"}
           closeHref={base}
         />
       )}

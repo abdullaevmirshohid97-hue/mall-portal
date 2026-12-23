@@ -1,11 +1,14 @@
 "use client";
 // A product on the public store page: the cover photo opens the full-screen
-// viewer (swipe, zoom) with all photos; price with the old one crossed out.
+// viewer (swipe, zoom) with all photos; price with the old one crossed out;
+// "Savatga" with the size/colour choice when the store takes orders.
 import { useState } from "react";
 import { useTranslations } from "next-intl";
 import { imageUrl, pickWidth, srcSet } from "@/lib/images";
 import { formatUzs } from "@/lib/products";
 import { Lightbox, type LightboxPhoto } from "@/components/media/Lightbox";
+import { AddToCart } from "@/components/shop/AddToCart";
+import type { PublicVariant } from "@/lib/cart";
 
 export function ProductTile({
   name,
@@ -14,6 +17,7 @@ export function ProductTile({
   salePriceUzs,
   inStock,
   photos,
+  order,
 }: {
   name: string;
   description: string;
@@ -21,6 +25,8 @@ export function ProductTile({
   salePriceUzs: number | null;
   inStock: boolean;
   photos: LightboxPhoto[];
+  /** Set when the store takes orders (Stage 10): the "Savatga" button. */
+  order?: { store: string; variants: PublicVariant[] };
 }) {
   const t = useTranslations("site.directory");
   const p = useTranslations("products");
@@ -74,6 +80,7 @@ export function ProductTile({
             </>
           )}
         </p>
+        {order && order.variants.length > 0 && <AddToCart store={order.store} variants={order.variants} />}
       </div>
       {open && (
         <Lightbox

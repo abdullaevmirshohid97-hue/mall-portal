@@ -477,3 +477,84 @@
 - **Tekshiruv savoli:** `false | cat` buyrug'i `pipefail` siz va bilan qanday exit kod qaytaradi va bu zaxira uchun nega muhim?
 - **Holat:** needs review
 
+
+## 2026-12-21 — To'lov kaliti: envelope shifrlash va "qayta tasdiqlash" (step-up)
+- **Faza / stage:** 4 (Stage 8 A)
+- **Qaror / vaziyat:** Do'konning merchant kaliti bazada ochiq yozilmaydi. Har kalit o'zining tasodifiy "ma'lumot kaliti" bilan AES-256-GCM da shifrlanadi, u kalit esa `.env` dagi master kalit bilan shifrlanadi ("konvert ichida konvert"). Kalitni qo'shish, faollashtirish yoki bekor qilish uchun parol yetmaydi — 2FA ilovasidagi yangi kod so'raladi.
+- **Nega:** Baza zaxirasi o'g'irlansa ham kalitlar ochilmaydi (master kalit bazada yo'q). AAD (qo'shimcha ma'lumot) shifrni do'kon va provayderga bog'laydi: bir do'kon qatorini boshqasiga ko'chirsa, ochilmaydi. Sessiya o'g'irlansa ham, 2FA kodisiz kalit almashmaydi — pulni o'z hisobiga burib bo'lmaydi.
+- **Muqobil:** ochiq ustun (oddiy, lekin bitta zaxira = hamma do'kon kaliti); bulut KMS (eng yaxshi, lekin O'zbekistonda yo'q va qo'shimcha bog'liqlik).
+- **Tekshiruv savoli:** Master kalitni almashtirish uchun nega `master_key_id` ustuni kerak? Agar `PAYMENT_MASTER_KEYS` yo'qolsa nima bo'ladi?
+- **Holat:** needs review
+
+## 2026-12-21 — Webhook: "kim yubordi?" va "ikki marta kelsa-chi?"
+- **Faza / stage:** 4 (Stage 8 B, C, E)
+- **Qaror / vaziyat:** Payme `Authorization` sarlavhasida do'kon kalitini yuboradi, Click esa MD5 imzo (`sign_string`) yuboradi. Do'kon URL dan olinadi, lekin uni faqat to'g'ri kalit isbotlaydi. Har tranzaksiya ID `UNIQUE`, bitta to'lovga bitta ochiq tranzaksiya (qisman unique indeks) — takroriy yoki parallel webhook ikki marta pul yozmaydi. ATMOS uchun esa serverimiz o'zi ATMOS dan so'raydi.
+- **Nega:** Webhook — internetdagi ochiq manzil; uni hamma chaqira oladi. Provayderlar javob kelmasa qayta yuboradi, shuning uchun bir xil so'rov ikki marta kelishi odatiy hol (idempotentlik). Brauzerdagi "to'lov muvaffaqiyatli" sahifasini soxtalashtirish oson, shuning uchun unga ishonilmaydi.
+- **Muqobil:** faqat IP ro'yxati (IP lar o'zgaradi, yetarli emas); dastur kodida "avval bormi?" tekshiruvi (ikki parallel so'rov ikkalasi ham "yo'q" deb ko'radi — shuning uchun baza indeksi).
+- **Tekshiruv savoli:** Nega "bitta to'lovga bitta ochiq tranzaksiya" qoidasini kodda emas, bazada (unique indeks) yozdik?
+- **Holat:** needs review
+
+## 2026-12-21 — Ombor: jurnal (ledger) va "oxirgi dona" muammosi
+- **Faza / stage:** 4 (Stage 9)
+- **Qaror / vaziyat:** Qoldiq bitta raqam sifatida tahrirlanmaydi. Har o'zgarish `stock_movements` jurnaliga yangi qator bo'lib qo'shiladi (kirim +5, sotuv −1, reviziya −2 "sabab: singan"). Joriy qoldiq (`stock_levels`) faqat bazadagi trigger bilan yangilanadi va `CHECK` qoidasi uni minusga tushirmaydi.
+- **Nega:** Ikki kassa bir soniyada oxirgi ko'ylakni sotsa, "o'qi → ayir → yoz" usulida ikkalasi ham "1 ta bor" deb ko'radi (race condition). Bazada qator qulfi (row lock) va CHECK bo'lsa, ikkinchisi xato oladi — test bilan tekshirildi. Jurnal esa "3 ta ko'ylak qayerga ketdi?" savoliga kim, qachon, nega deb javob beradi.
+- **Muqobil:** `products.quantity` ustuni (oddiy, lekin tarix yo'q va parallel sotuvda yo'qolgan yangilanishlar); har safar jurnalni yig'ib hisoblash (sekin).
+- **Tekshiruv savoli:** Nega reviziyada farqni ilovada emas, `stock_count()` funksiyasida hisoblaymiz? "Bron" (reserved) nima uchun alohida ustun?
+- **Holat:** needs review
+
+## 2026-12-21 — SMS kod bilan kirish: "kod yuborish" tugmasi ham hujum nuqtasi
+- **Faza / stage:** 4 (Stage 10 A)
+- **Qaror / vaziyat:** Xaridor telefon raqami va 6 xonali SMS kod bilan kiradi. Kod bazada ochiq emas — HMAC (kalit bilan xesh) bo'lib turadi, 5 daqiqa yashaydi, 5 marta xato kiritilsa yopiladi, bir marta ishlaydi. Kod yuborish limitli: bir raqamga 10 daqiqada 3 ta, bir IP ga soatiga 10 ta, butun saytga soatiga 300 ta.
+- **Nega:** Har SMS pul turadi. Limitsiz "kod yuborish" ni bot minglab raqamlarga bosib, SMS hisobini bo'shatadi (SMS pumping). Urinish sonini avval bazada atomar oshirib, keyin solishtiramiz — aks holda bir vaqtda kelgan 100 ta so'rov hammasi "4-urinish" deb o'ylaydi.
+- **Muqobil:** faqat Telegram orqali kirish (hamma xaridorda yo'q); email + parol (bu yerda kam ishlatiladi, parollar qayta ishlatiladi).
+- **Tekshiruv savoli:** Nega urinishlar soni `UPDATE ... WHERE attempts < 5` bilan oshiriladi, `if (otp.attempts < 5)` tekshiruvi yetmaydimi?
+- **Holat:** needs review
+
+## 2026-12-21 — Bron (reservation) va savdo jurnali
+- **Faza / stage:** 4 (Stage 10 C, D)
+- **Qaror / vaziyat:** Buyurtma berilganda mahsulot "bron" qilinadi (ombor jurnalida `reserve`): onlayn to'lovga 15 daqiqa, olishda to'lashga 72 soat. Muddat o'tsa buyurtma bekor bo'ladi va bron qaytadi (`release`). Topshirilganda `fulfil` va `sales` jadvaliga bitta qator yoziladi — bu jadvalni ilova faqat qo'shadi, o'zgartira olmaydi. Olish kodi saqlanmaydi: buyurtma ID sidan maxfiy kalit bilan hisoblanadi.
+- **Nega:** Bronsiz ikki xaridor oxirgi kurtka uchun pul to'laydi. Savdo jurnali — hisobot, KPI va qaytarishlarning yagona manbai; uni o'zgartirib bo'lmasa, hisobotni ham "to'g'rilab" bo'lmaydi.
+- **Muqobil:** to'lovdan keyin bron (to'lov paytida kassada sotilib ketadi); kodni bazada saqlash (zaxira o'g'irlansa kodlar ham ketadi).
+- **Tekshiruv savoli:** Xaridor 72 soat ichida kelmasa nima bo'ladi va buni qaysi skript bajaradi?
+- **Holat:** needs review
+
+## 2026-12-21 — Outbox naqshi (pattern): fiskal chek yo'qolmasligi uchun
+- **Faza / stage:** 4 (Stage 11)
+- **Qaror / vaziyat:** To'lov "to'landi" bo'lgan tranzaksiyaning o'zida `fiscal_receipts` jadvaliga qator yoziladi ("chiqish qutisi" — outbox). Click ga chekni keyin alohida ishchi (cron har 5 daqiqada) yuboradi; xato bo'lsa 1, 2, 4… daqiqadan keyin qayta urinadi, 8 urinishdan keyin "chiqmadi" bo'lib admin ro'yxatiga tushadi. Payme esa chekni o'zi chiqaradi — biz unga tovar qatorlarini (`detail`) beramiz va ularning yig'indisi to'lov summasiga aynan teng bo'lishi shart.
+- **Nega:** Webhook ichida tashqi API ni chaqirsak va u sekin bo'lsa, Click to'lov so'rovini qayta yuboradi. Ikki alohida yozuv (avval to'lov, keyin chek) orasida server o'chsa, chek yo'qoladi — bitta tranzaksiya buni oldini oladi.
+- **Muqobil:** webhook ichida darhol yuborish (oddiy, lekin ishonchsiz); alohida navbat xizmati (RabbitMQ va h.k. — kichik hajm uchun ortiqcha).
+- **Tekshiruv savoli:** Chegirma uch qatorga taqsimlanganda nega "eng katta qoldiq" usuli kerak va oddiy yaxlitlash nimani buzadi?
+- **Holat:** needs review
+
+## 2026-12-21 — Kechiktirilgan (deferred) tekshiruv: pul to'langandan ko'p qaytmasligi
+- **Faza / stage:** 4 (Stage 12)
+- **Qaror / vaziyat:** Qaytarish summasini server hisoblaydi (chegirma qatorlarga taqsimlanadi, qism-qism qaytarishda "yig'ma jami" usuli). Baza esa tranzaksiya oxirida (COMMIT da) yana tekshiradi: qaytarish = qatorlari yig'indisi, har qator sotib olinganidan ko'p qaytmaydi, buyurtmaning barcha qaytarishlari savdo summasidan oshmaydi. Bir buyurtmaga ikki so'rov bir vaqtda kelsa, `pg_advisory_xact_lock` ularni navbatga qo'yadi.
+- **Nega:** Qaytarish qatori va uning tovar qatorlari ikki alohida INSERT — oddiy trigger birinchi INSERT da hali qatorlarni ko'rmaydi. `DEFERRABLE INITIALLY DEFERRED` trigger hamma narsa yozilgandan keyin, commit oldidan ishlaydi.
+- **Muqobil:** faqat serverda tekshirish (bitta xato — pul yo'qoladi); SERIALIZABLE izolyatsiya (hamma joyda qayta urinish kerak bo'ladi).
+- **Tekshiruv savoli:** 100 000 so'mlik 3 dona tovar birma-bir qaytarilsa, nega har biriga `floor(100000/3)` emas, "yig'ma jami" farqi beriladi?
+- **Holat:** needs review
+
+
+## 2026-12-21 — Idempotentlik kaliti va PIN xeshi (kassa)
+- **Faza / stage:** 4 (Stage 13)
+- **Qaror / vaziyat:** Kassa ekrani har savat uchun bitta tasodifiy kalit (`crypto.randomUUID()`) yaratadi va "To'landi" bilan yuboradi. Bazada `(store_id, idem_key)` noyob indeksi bor: shu kalit bilan ikkinchi so'rov yangi sotuv yarata olmaydi — server birinchi sotuvni qaytaradi. Sotuvdan keyin kalit yangilanadi. Sotuvchi PIN i ochiq saqlanmaydi: tasodifiy "tuz" (salt) + scrypt xeshi; 5 xato — 15 daqiqa blok.
+- **Nega:** Internet sekin bo'lsa kassir tugmani ikki marta bosadi yoki brauzer so'rovni qayta yuboradi — ikki sotuv, ombordan ikki marta ayiriladi. Tugmani o'chirish yetmaydi (kutish vaqti tugab qayta urinish bo'ladi). 4 xonali PIN atigi 10 000 variant — shuning uchun sekin xesh va urinish cheklovi ikkalasi ham kerak.
+- **Muqobil:** faqat tugmani o'chirish; PIN ni oddiy SHA-256 bilan xeshlash (10 000 variantni bir zumda sinab chiqadi).
+- **Tekshiruv savoli:** Agar kalitni har bosishda yangidan yaratsak (savat uchun emas), ikki marta bosish nima bo'lardi?
+- **Holat:** needs review
+
+## 2026-12-21 — CSV injection (formula injection) va eksport
+- **Faza / stage:** 4 (Stage 14)
+- **Qaror / vaziyat:** Savdo jurnali va mijozlar CSV faylida `=`, `+`, `-`, `@` (yoki tab) bilan boshlanadigan har bir matn katakchasi oldiga `'` qo'yiladi; sonlar son bo'lib qoladi. Fayl UTF-8 + BOM (Excel kirillni to'g'ri ko'rsatadi). Mijozlar eksporti faqat markaz ruxsati bilan, har yuklab olish audit jurnaliga yoziladi.
+- **Nega:** Xaridor ismini `=HYPERLINK("http://yomon.uz","Bosing")` deb yozsa, do'kon egasi faylni Excelda ochganda bu formula ishlaydi — havola, ba'zan buyruq. Ma'lumot bizniki emas (xaridor yozgan), shuning uchun "tashqi matn — ma'lumot" qoidasi faylga ham tegishli.
+- **Muqobil:** .xlsx kutubxonasi (qo'shimcha bog'liqlik, formulalar xavfi baribir bor); eksportsiz (F26 talab qiladi).
+- **Tekshiruv savoli:** Nega telefon raqami `+998…` faylda `'+998…` bo'lib chiqadi va bu nima uchun maqbul?
+- **Holat:** needs review
+
+## 2026-12-22 — Demo (staging) server va production; ma'lumot qayerda saqlanadi
+- **Faza / stage:** 5 (Ship), reja
+- **Qaror / vaziyat:** Faza 5 to'rt qismga bo'lindi: 5A serversiz tayyorgarlik, 5B faqat namunaviy ma'lumotli demo server, 5C buyurtmachining production serveri, 5D birinchi hafta kuzatuv. Hosting bo'yicha tavsiya: Toshkentdagi VPS (taklif, qaror #88, #95 da).
+- **Nega:** Production buyurtmachi javobini (#88, #36, #10) kutyapti, lekin deploy hujjati hech qachon haqiqiy serverda sinalmagan — sinalmagan hujjat taxmin xolos. Demo server hujjatni haqiqatda tekshiradi va portfolio uchun jonli havola beradi; unda haqiqiy shaxsiy ma'lumot yo'q, shuning uchun qonuniy savol unga tegmaydi. Qonun 2026-yil martda o'zgargan: mamlakat ichida saqlash endi faqat biometrik, genetik va telekom ma'lumotiga majburiy — bu tadqiqotsiz, xotiradan aytilganda xato bo'lardi (eski qoida hamma shaxsiy ma'lumotni talab qilardi).
+- **Muqobil:** Demosiz to'g'ridan-to'g'ri productionga chiqish — bitta server kam, lekin birinchi deploy xatolari buyurtmachining haqiqiy serverida chiqadi. Yevropa VPS — arzonroq va kuchliroq, lekin yurist tasdig'i va Toshkentdan sekinroq.
+- **Tekshiruv savoli:** Nega demo serverdagi ma'lumotni keyin production serverga ko'chirmaymiz, toza o'rnatamiz?
+- **Holat:** needs review

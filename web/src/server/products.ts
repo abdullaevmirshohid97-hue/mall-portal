@@ -66,8 +66,11 @@ const productSelect = {
   priceUzs: true,
   salePriceUzs: true,
   mxik: true,
+  packageCode: true,
+  vatPercent: true,
   categoryId: true,
   inStock: true,
+  trackStock: true,
   status: true,
   reviewNote: true,
   position: true,
@@ -187,6 +190,8 @@ export async function createProduct(a: TenantActor, raw: unknown): Promise<Produ
           priceUzs: v.priceUzs,
           salePriceUzs: v.salePriceUzs,
           mxik: v.mxik,
+          packageCode: v.packageCode,
+          vatPercent: v.vatPercent,
           categoryId: v.categoryId,
           inStock: v.inStock,
           status: v.status,
@@ -236,6 +241,8 @@ export async function updateProduct(a: TenantActor, id: string, raw: unknown): P
           priceUzs: v.priceUzs,
           salePriceUzs: v.salePriceUzs,
           mxik: v.mxik,
+          packageCode: v.packageCode,
+          vatPercent: v.vatPercent,
           categoryId: v.categoryId,
           inStock: v.inStock,
           status,
@@ -265,11 +272,14 @@ export async function deleteProduct(a: TenantActor, id: string): Promise<Product
       select: { ...productSelect, images: { select: { id: true, format: true, storeId: true } } },
     });
     if (!before) return null;
+    // Stock history outlives the product (Stage 9): archive it instead of deleting.
+    if (await tx.stockMovement.findFirst({ where: { storeId: a.storeId, variant: { productId: id } }, select: { id: true } })) return "hasStock" as const;
     await tx.product.delete({ where: { id } });
     await audit(tx, a, "product.delete", id, before, null);
     return before.images;
   });
   if (!removed) return NOT_FOUND;
+  if (removed === "hasStock") return fail({ _form: "hasStock" });
   // Files go only after the DB commit: a failed delete must not lose photos.
   for (const img of removed) await removeImageFiles(img.storeId, img.id, img.format);
   return { ok: true, id };

@@ -17,6 +17,147 @@ Source: <who asked>, <date> (<their words or the reason>)
 Then: git tag -a vX.Y.Z -m "Short description" && git push --tags
 -->
 
+## 2026-12-21 — Four-angle review of 1.0.x: fixes, database guards and the plan made true (1.0.2)
+Source: developer, 2026-12-21 ("loyiha ni shuyergacha qilingan ishlarini kamchiligini 4 ta agent bilan tekshir va qanday during kamchiligi bolsa tuzatio ket … loyihani chizig'idan chiqmasin skill yoz")
+
+### Added
+- Project skill `.claude/skills/stay-on-plan`: how any session checks a change against AGENTS.md, STAGES, PRD, ARCHITECTURE 5.2 and TODOS before and after, and how progress is measured from the code.
+- A store can return the money of a Click-paid order it cannot fulfil ("Pulni qaytarib bekor qilish"): Click reversal, then the order is cancelled and its stock freed.
+- STAGES: Stage 16 proposal (customer card F45 and purchase history F43, waiting on #55 and #94).
+- Smoke test: the Payme webhook refuses an unknown store, and the cabinet sales export needs a session.
+
+### Changed
+- Turning online payment, payment management, the sales section or the customer export on or off for a store needs the superadmin's fresh 2FA code.
+- A payment webhook spends the store's rate budget only after its key or signature matched, so unsigned floods cannot block real payments.
+- Each next 5 wrong till PINs lock the person twice as long (15 min, 30 min, … up to a day); the count resets only with the right PIN or a new PIN.
+- A payment key revoked or past its grace is no longer used for Click refunds: the store's active key signs them.
+- Lint fails on any warning; CI also runs the docs check.
+- Docs now match the code: bot is Node + grammY, jobs run from a 5-minute cron (not pg-boss), ARCHITECTURE 5.2 uses today's stage numbers, S16 and S30 are partial, README lists the partial Must items, the folder tree is real, DEPLOY describes Caddy.
+
+### Fixed
+- The cart ignored the mall's promo-code switch for a store; it now refuses the code ("promoOff") as the till does, and reads codes the same way (spaces and case).
+- A cart above 100 million so'm (or a line above the database integer) ended in an error page at checkout; the cart now says it is too large.
+- A hand-over did not take stock for a product that started being counted after the order was placed.
+- An online order whose Click payment was prepared but never completed never expired and kept its stock; such payments close an hour after they expire, and the expiry job takes the oldest orders first.
+- ATMOS: an answer "paid" without an amount was accepted; the amount must now match.
+- A Payme refund arriving while the store hands the order over could both pass; the refund check now locks the order, so one of them waits and the other is refused (Codex review of PR #9).
+- Database: an order is written only for the signed-in customer, a till sale cannot carry a customer (until #94), an order payment must equal the order total, a receipt must match its payment, `product_sync_stock()` is closed to the app role, a key cannot be activated without the store's switch, key events cannot be updated or name another author.
+- Secret hook: names with a public prefix inside a word are no longer flagged, NotebookEdit and `.envrc` are checked, unquoted `PASSWORD=` lines are redacted in the prompt log.
+- Backup loop and kiosk watchdog fail clearly or back off instead of restarting in a loop; mentor commands point at AGENTS.md section 8.
+
+## 2026-12-21 — R2 screenshots and readable active buttons (1.0.1)
+Source: developer, 2026-12-21 ("R2 skrinshotlarini olib readme ga qo'sh")
+
+### Added
+- README screenshots for the till (sale and return), staff and pay, sales journal (desktop and phone), customer base and the mall sales overview.
+
+### Fixed
+- Selected pills and dark buttons (till payment method, filters, cart, login) showed no text: they used a `text-paper` colour that the theme never defined; they now use `text-surface`.
+- Sales journal, customer and mall sales tables: neighbouring columns ran together ("JamiTo'lov"); cells now have horizontal padding.
+- The till and reports database tests now delete the stores, users and customers they create.
+
+## 2026-12-21 — R2 complete: reports, customer base, mall overview and the S18 security review (1.0.0)
+Source: developer, 2026-12-21 ("8,9,10,11,12,13,14,larni avtomatik ravishda bajar … r2 tugagandan ketin readme ga yoz va merje qil")
+
+### Added
+- Cabinet "Savdo jurnali" (F26): every online and till sale for a period (Tashkent days, up to a year) and channel, with items, discount and promo code, payment method, seller and refunds; totals and payment-method and channel shares; CSV download for Excel.
+- Cabinet "Mijozlar" (F33): only customers who ordered from this store, with numbers from this store only (orders, purchases, total, last purchase, returns, rating); CSV download only when the mall allows it (canExportCustomers).
+- Admin "Savdo hisoboti": sales of every store for a period, online share, refund share and rating; payment-method shares for the whole mall (analytics right).
+- Every sales or customer export is written to the audit log with its row count.
+
+### Changed
+- Staff, role, pay and PIN changes in the cabinet now need the owner's 2FA code, because the till runs in the owner's session (S18 review).
+- A phone typed at the till is no longer linked to a registered customer; linking waits for the customer's own consent (#94, S18 review).
+- Stores with the sales switch see "Qaytarishlar" even without online orders, so till returns are visible.
+
+### Fixed
+- Parallel SMS code requests for one phone from many addresses could each send a code; the limits are now checked under a lock per phone.
+- Two simultaneous "perform" calls for one payment now return the performed transaction instead of failing the second one.
+- The pickup-code try limit could be sidestepped by changing the letter case of the order id; there is also a per-store ceiling now.
+- The database now refuses a customer session that tries to approve or refund its own return (defence in depth; the app never did it).
+
+## 2026-12-21 — Stage 13: till, store staff and KPI (0.13.0)
+Source: developer, 2026-12-21 ("8,9,10,11,12,13,14,larni avtomatik ravishda bajar")
+
+### Added
+- Cabinet "Sotuv (kassa)" (F41): scan a barcode or search by SKU or name, a cart with quantities, a whole-percent discount, an optional customer phone, the payment method (cash, Uzcard, Humo, Visa, Mastercard on the terminal, Click QR, Payme QR), the seller and their PIN, then "To'landi".
+- "To'landi" writes the sale, its lines, the stock going out and the seller's KPI in one transaction; the same idempotency key (a double click, a retried request) returns the first sale instead of making a second one; two tills selling the last piece get one sale and one "not enough".
+- Returns at the counter by receipt number: pick the pieces, a reason, back on the shelf or not, the person's PIN with the "returns" right; card sales are refunded through the terminal, cash and QR sales in cash; the same database over-refund guard as online returns.
+- Cabinet "Xodimlar" (F42, F44): four starting roles (seller, cashier, stockkeeper, manager) plus the store's own, with switches (sell, discount and its limit, change price, see cost, receive, count, return, reports, payroll); people with a role, a PIN, pay type (fixed, KPI, both), base salary, KPI percent, monthly plan and bonus; deactivate and PIN reset.
+- Monthly pay report: till sales after discount minus that month's returns, the KPI fixed on each sale minus the KPI share of returns, the base salary and the plan bonus; months in Tashkent time.
+
+### Changed
+- Returns now point at the sale and its lines (online and till alike); the database money check counts per sale line and sale total.
+- A PIN is stored as a salted scrypt hash; 5 wrong tries lock the person for 15 minutes (audited).
+
+## 2026-12-21 — Stage 12: returns and store rating (0.12.0)
+Source: developer, 2026-12-21 ("8,9,10,11,12,13,14,larni avtomatik ravishda bajar")
+
+### Added
+- Return rules (F24): the mall sets the minimum days and general terms (superadmin, admin "Qaytarishlar"); a store may only make the period longer and add its own terms (cabinet "Qaytarishlar"). The store page shows the rule.
+- Return requests: on a collected order the customer picks the lines and pieces, a reason (did not like it, wrong size, defect, other), a description and an optional photo (made smaller in the browser, stored privately without EXIF); a request can be withdrawn while the store has not decided.
+- Cabinet "Qaytarishlar": the store sees the requests, accepts the goods (back on the shelf or not) and gives the money back in cash at once, or through the provider for a whole online order (Click: reversal call; Payme: cancel in the Payme cabinet, the webhook closes the return); or rejects with a reason.
+- The refund is computed from what was actually paid (discount spread over the lines); the database checks at commit that no line goes back more than it was bought and no order gives back more than its sale total.
+- Store rating and reviews (F25): only the customer who collected an order rates it, once; stars alone go live at once, words wait for the mall (admin "Moderatsiya" → "Sharhlar"); the store replies in the cabinet "Sharhlar"; the store page shows the average and the latest reviews.
+
+### Changed
+- A Payme cancellation of a collected order is refused unless the store accepted a whole return for it.
+
+## 2026-12-21 — Stage 11: automatic fiscal receipts (0.11.0)
+Source: developer, 2026-12-21 ("8,9,10,11,12,13,14,larni avtomatik ravishda bajar")
+
+### Added
+- Product receipt fields (F30): package code and VAT rate next to the MXIK code in the cabinet product form.
+- Online payment only for goods with all three receipt fields; the cart says so and offers pay-at-pickup instead.
+- Payme: the receipt lines ("detail") are sent with the payment check, so Payme issues the fiscal receipt; the lines always add up to the amount paid, discounts included.
+- Click: a receipt outbox (`fiscal_receipts`) filled in the same transaction as the payment; the reconcile job sends the lines to Click, retries with growing waits (1 min … 6 h, 8 tries) and fetches the receipt link.
+- The customer's order page shows "Open the fiscal receipt" once the link is known.
+- Admin "To'lovlar" lists receipts that failed, need the store's own cash register (card window, #92) or are stuck; "send again" and "the store issued it" buttons. The cabinet "Buyurtmalar" page warns the store about the same receipts.
+
+### Changed
+- The reconcile job (`npm run payments:reconcile`) also sends due Click receipts.
+
+## 2026-12-21 — Stage 10: customer account, cart, orders and the sales ledger (0.10.0)
+Source: developer, 2026-12-21 ("8,9,10,11,12,13,14,larni avtomatik ravishda bajar"; payment methods Click, Payme, Uzcard, Humo, Visa, Mastercard, cash)
+
+### Added
+- Customer sign-in on the site by phone and a 6-digit SMS code (F32, #37): no password; codes are stored only as HMACs, live 5 minutes, allow 5 tries and are used once; limits per phone, per IP and for the whole site against SMS pumping. SMS goes through an adapter (log in development, an HTTPS provider in production).
+- Cart (F26): "Savatga" with size/colour choice on the store page, one store per order, a cart page with quantities and a promo code; every price, discount and stock state comes from the server.
+- Checkout: pickup or delivery (delivery only with online payment, #91), pay online (Payme, Click — Uzcard, Humo; card window — Uzcard, Humo, Visa, Mastercard) or pay at pickup (cash, Uzcard, Humo, Visa, Mastercard, Click/Payme QR).
+- Orders hold their stock: 15 minutes to pay online, 72 hours to collect a pay-at-pickup order; then they are cancelled and the stock is freed (the reconcile job).
+- "My orders" pages with the status, a pay button, cancel, and a 6-digit pickup code with a QR (derived from the order, never stored).
+- Cabinet "Buyurtmalar": open and finished orders, "Ready", hand-over only with the customer's code (5 tries per 10 minutes), the payment method for pay-at-pickup, cancel with a reason, a sound when a new order arrives.
+- One sales ledger (`sales`, `sale_items`): every handed-over order becomes one sale with its channel and payment method; append-only for the app (the till joins it in Stage 13).
+
+### Changed
+- A Payme/Click payment for an order moves it from "waiting for payment" to "new"; money for an order that already expired or was cancelled is refused, and a refund before hand-over cancels the order and frees its stock.
+- The reconcile job (`npm run payments:reconcile`) also expires orders.
+
+## 2026-12-21 — Stage 9: stock ledger and product variants (0.9.0)
+Source: developer, 2026-12-21 ("8,9,10,11,12,13,14,larni avtomatik ravishda bajar")
+
+### Added
+- Product variants (F40): size, colour, SKU, barcode (EAN check digit), own price and a "few left" limit; every product has one default variant.
+- Stock ledger: deliveries (quantity, batch number, purchase price, date), stocktakes (counted number, the difference is recorded with a reason) and corrections; the history shows who did what and when.
+- Cabinet "Ombor" page: all variants with free and reserved quantities, "few left" and "out" filters, search by name, SKU or barcode, a phone-camera barcode scanner (where the browser supports it), and per-variant history.
+- Database rules: the level never goes below zero and never reserves more than is on hand (two tills cannot sell the last item twice); the ledger is append-only; a repeated delivery form is counted once.
+- Visitors see only "in stock / few left / out" per variant, never the numbers.
+
+### Changed
+- Once a product's stock is counted, its "in stock" flag follows the ledger (the checkbox in the product form becomes a note).
+- A product or store with stock history cannot be deleted (archive or hide it instead).
+
+## 2026-12-21 — Stage 8: store payment connections (0.8.0)
+Source: developer, 2026-12-21 ("Tolov usullari klik,payme uzcard,humo visa Mastercard / 8,9,10,11,12,13,14,larni avtomatik ravishda bajar")
+
+### Added
+- Cabinet "To'lovlar" page (F22, F31): a store connects its own Payme, Click or ATMOS merchant account in four steps (key → test payment of 1 000 so'm → activate), sees which cards each provider takes (Payme/Click: Uzcard, Humo; ATMOS: Uzcard, Humo, Visa, Mastercard), the webhook address to give the provider, its payments and the key history.
+- Key vault: merchant secrets are stored encrypted (AES-256-GCM envelope, master keys `PAYMENT_MASTER_KEYS` with an id for rotation); the browser only ever sees the last 4 characters; versions with one active key, a 72-hour grace for the old key, instant revoke; every change needs a fresh 2FA code.
+- Payme Merchant API webhook (`/api/pay/payme/<store>`) and Click SHOP API webhook (`/api/pay/click/<store>`): signature or key check, amounts in tiyin, idempotent repeats, one open transaction per payment (enforced by the database), optional IP allow-lists, rate limits and body caps.
+- ATMOS adapter for Visa/Mastercard (ASSUMPTION #89): invoice creation and server-side status checks (the redirect back is never trusted).
+- Admin "To'lovlar" page for the superadmin: every store's keys (metadata only) and an emergency revoke; the per-store "payments enabled" switch (off by default) in store permissions.
+- `npm run payments:reconcile`: asks ATMOS about pending payments and closes expired unpaid ones.
+
 ## 2026-12-20 — Stage 7: analytics, audit log, SEO, production stack (0.7.0)
 Source: developer, 2026-12-20 ("analitikadan boshla, a,b,c,d,e, tartib bilan qil va xar bir qismdan song commit push qil")
 

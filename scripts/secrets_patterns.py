@@ -15,8 +15,9 @@ PATTERNS = [
 ]
 
 # Frontend env prefixes that get bundled into the browser + a secret-ish name.
+# \b: the prefix must start the name (NON_PUBLIC_..., REPUBLIC_..., MY_VITE_... are not public).
 PUBLIC_SECRET_VAR = re.compile(
-    r"(?:NEXT_PUBLIC_|VITE_|REACT_APP_|VUE_APP_|EXPO_PUBLIC_|GATSBY_|PUBLIC_)[A-Z0-9_]*"
+    r"\b(?:NEXT_PUBLIC_|VITE_|REACT_APP_|VUE_APP_|EXPO_PUBLIC_|GATSBY_|PUBLIC_)[A-Z0-9_]*"
     r"(?:SECRET|API_?KEY|PRIVATE|TOKEN|PASSWORD|SERVICE_ROLE)",
     re.IGNORECASE,
 )
@@ -61,7 +62,15 @@ def find_secret(text: str, path: str = ""):
     return find_hardcoded(text, path)
 
 
+# Unquoted env-file lines (DB_PASSWORD=value, export BOT_TOKEN=value); used only by redact().
+ENV_ASSIGN = re.compile(
+    r"(?im)^(?P<pre>\s*(?:export\s+)?[A-Z0-9_]*(?:PASSWORD|PASSWD|SECRET|API_?KEY|TOKEN|PRIVATE_?KEY)[A-Z0-9_]*\s*=\s*)"
+    r"(?!\[REDACTED)(?P<value>[^\s\"'#]{8,})"
+)
+
+
 def redact(text: str) -> str:
     for label, rx in PATTERNS:
         text = rx.sub(f"[REDACTED {label}]", text)
+    text = ENV_ASSIGN.sub(lambda m: m.group("pre") + "[REDACTED]", text)
     return HARDCODED_ASSIGN.sub(lambda m: m.group(0).replace(m.group("value"), "[REDACTED]"), text)

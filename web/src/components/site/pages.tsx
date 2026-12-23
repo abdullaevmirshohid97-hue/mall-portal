@@ -11,9 +11,11 @@ import { matchesWords, MAX_QUERY, queryWords, searchKeyOf } from "@/lib/search";
 import * as publicData from "@/server/public";
 import { storeOnMap } from "@/server/public-map";
 import { ProductTile } from "./ProductTile";
+import { storeOrderInfo } from "@/server/orders";
 import { botUsername } from "@/lib/telegram";
 import { TelegramLink } from "./TelegramLink";
 import { StorePromotionsStrip } from "@/components/promotions/pages";
+import { StoreReviewsSection } from "@/components/returns/pages";
 import { TrackEvent } from "./Tracker";
 import { jsonLd, storeJsonLd } from "@/lib/seo";
 import { publicOrigin } from "@/server/seo";
@@ -197,6 +199,8 @@ export async function StoreBody({ locale, slug, q }: { locale: Locale; slug: str
   const tel = store.telegram?.replace(/^@/, "");
   // F4: the button shows only when the store is on the published map (#72).
   const onMap = await storeOnMap(store.id);
+  // Stage 10: live variants and whether the store takes orders at all.
+  const orderInfo = await storeOrderInfo(store.id);
   const m = await getTranslations("site.mapPage");
   const bot = botUsername(process.env.TELEGRAM_BOT_USERNAME);
 
@@ -311,10 +315,14 @@ export async function StoreBody({ locale, slug, q }: { locale: Locale; slug: str
               salePriceUzs={p.salePriceUzs}
               inStock={p.inStock}
               photos={p.photos}
+              order={orderInfo.canOrder ? { store: store.slug, variants: orderInfo.variants.get(p.id) ?? [] } : undefined}
             />
           ))}
         </ul>
       )}
+
+      {/* Stage 12: rating, reviews and the return rule (F24, F25). */}
+      <StoreReviewsSection locale={locale} storeId={store.id} />
     </div>
   );
 }

@@ -22,5 +22,5 @@ export default async function CabinetProducts({ params, searchParams }: PageProp
 
 async function Body({ locale, searchParams }: { locale: Locale; searchParams: Promise<Record<string, string | string[] | undefined>> }) {
   const sp = await searchParams;
-  return <ProductsBody locale={locale} query={{ q: one(sp.q), status: one(sp.status), new: one(sp.new), edit: one(sp.edit), created: one(sp.created) }} />;
+  return <ProductsBody locale={locale} query={{ q: one(sp.q), status: one(sp.status), new: one(sp.new), edit: one(sp.edit), created: one(sp.created), blocked: one(sp.blocked) }} />;
 }

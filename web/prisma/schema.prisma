@@ -104,6 +104,11 @@ model User {
   promoRedeemed     PromoRedemption[] @relation("PromoRedeemedBy")
   memberships       StoreMember[]
   telegramLink      TelegramLink?
+  paymentKeysAdded   PaymentCredential[] @relation("PaymentKeyCreatedBy")
+  paymentKeysRevoked PaymentCredential[] @relation("PaymentKeyRevokedBy")
+  paymentsCreated    Payment[]           @relation("PaymentCreatedBy")
+  stockMovements     StockMovement[]
+  salesMade          Sale[]
   telegramLinkCode  TelegramLinkCode?
   sessions          Session[]
   accounts          Account[]
@@ -265,6 +270,24 @@ model Store {
   screenStats ScreenStat[]
   siteStats   SiteStat[]
 
+  paymentCredentials PaymentCredential[]
+  paymentEvents      PaymentCredentialEvent[]
+  payments           Payment[]
+  productVariants    ProductVariant[]
+  stockLevels        StockLevel[]
+  stockMovements     StockMovement[]
+  orders             Order[]
+  orderItems         OrderItem[]
+  sales              Sale[]
+  saleItems          SaleItem[]
+  fiscalReceipts     FiscalReceipt[]
+  returnPolicy       ReturnPolicy?
+  roles              StoreRole[]
+  staffMembers       StoreStaff[]
+  returns            Return[]
+  returnItems        ReturnItem[]
+  reviews            Review[]
+
   @@map("stores")
 }
 
@@ -297,6 +320,8 @@ model StorePermission {
   deliveryEnabled    Boolean     @default(false) @map("delivery_enabled")
   /// New and changed products wait for mall approval before they go live (F9).
   requiresReview     Boolean     @default(true) @map("requires_review")
+  /// The mall's switch for real (order) payments; off until the lawyers agree (F22).
+  paymentsEnabled    Boolean     @default(false) @map("payments_enabled")
   /// Bumped on every change (S21).
   version            Int         @default(1)
   updatedAt          DateTime    @updatedAt @map("updated_at")
@@ -466,8 +491,7 @@ model AuditLog {
   @@map("audit_log")
 }
 
-/// Store catalog item (Stage 2B; PRD F21, F38, F39). Variants and stock quantity
-/// come with the stock ledger in Stage 12 (F40); until then only "in stock" yes/no.
+/// Store catalog item (Stage 2B; PRD F21, F38, F39). Variants and stock: Stage 9 (F40).
 model Product {
   id           String        @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
   storeId      String        @map("store_id") @db.Uuid
@@ -481,7 +505,13 @@ model Product {
   salePriceUzs Int?          @map("sale_price_uzs")
   /// MXIK (IKPU) code for fiscal receipts (F30); validated as 17 digits.
   mxik         String?
+  /// Package (unit) code from the MXIK catalogue, needed on receipts (Stage 11).
+  packageCode  String?       @map("package_code")
+  /// VAT rate in percent for receipts (0, 12, ...); null = not set (Stage 11).
+  vatPercent   Int?          @map("vat_percent") @db.SmallInt
   inStock      Boolean       @default(true) @map("in_stock")
+  /// Set by the first stock movement (Stage 9); from then on in_stock follows the ledger.
+  trackStock   Boolean       @default(false) @map("track_stock")
   status       PublishStatus @default(draft)
   /// Manual order set by dragging cards in the cabinet (F39); smaller = first.
   position     Int           @default(0)
@@ -495,6 +525,9 @@ model Product {
   category   Category?          @relation(fields: [categoryId], references: [id], onDelete: SetNull)
   images     ProductImage[]
   promotions PromotionProduct[]
+  variants   ProductVariant[]
+  orderItems OrderItem[]
+  saleItems  SaleItem[]
 
   @@index([storeId, position])
   @@index([status, updatedAt], map: "products_status_updated_idx")
@@ -581,6 +614,8 @@ model PromoCode {
   promotion   Promotion?        @relation(fields: [promotionId], references: [id], onDelete: SetNull)
   createdBy   User?             @relation("PromoCodesCreated", fields: [createdById], references: [id], onDelete: SetNull)
   redemptions PromoRedemption[]
+  orders      Order[]
+  sales       Sale[]
 
   @@index([storeId])
   @@index([promotionId])
@@ -867,4 +902,594 @@ model TelegramLinkCode {
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@map("telegram_link_codes")
+}
+
+enum PaymentProvider {
+  payme
+  click
+  atmos
+
+  @@map("payment_provider")
+}
+
+/// A store's merchant key for one provider (F31, ARCHITECTURE 5.1). The secret is
+/// stored only encrypted (src/server/payment-crypto.ts); never selected for the UI.
+model PaymentCredential {
+  id               String          @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  storeId          String          @map("store_id") @db.Uuid
+  provider         PaymentProvider
+  /// Set by the trigger: 1, 2, 3 ... per store and provider.
+  version          Int
+  /// pending | active | retired | revoked (forward only, trigger).
+  status           String          @default("pending")
+  /// Not secret: merchant / service / store ids the provider shows publicly.
+  publicConfig     Json            @default("{}") @map("public_config")
+  secretCiphertext String          @map("secret_ciphertext")
+  /// Last 4 characters of the secret, to tell versions apart.
+  fingerprint      String
+  masterKeyId      String          @map("master_key_id")
+  createdById      String?         @map("created_by_id")
+  createdAt        DateTime        @default(now()) @map("created_at")
+  testedAt         DateTime?       @map("tested_at")
+  activatedAt      DateTime?       @map("activated_at")
+  retiredAt        DateTime?       @map("retired_at")
+  graceUntil       DateTime?       @map("grace_until")
+  revokedAt        DateTime?       @map("revoked_at")
+  revokedById      String?         @map("revoked_by_id")
+  revokeReason     String?         @map("revoke_reason")
+
+  store        Store                    @relation(fields: [storeId], references: [id], onDelete: Restrict)
+  createdBy    User?                    @relation("PaymentKeyCreatedBy", fields: [createdById], references: [id], onDelete: SetNull)
+  revokedBy    User?                    @relation("PaymentKeyRevokedBy", fields: [revokedById], references: [id], onDelete: SetNull)
+  events       PaymentCredentialEvent[]
+  payments     Payment[]
+  transactions PaymentTransaction[]
+
+  @@unique([storeId, provider, version])
+  @@map("payment_credentials")
+}
+
+/// Append-only history of a key (created, tested, activated, retired, revoked).
+model PaymentCredentialEvent {
+  id           String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  credentialId String   @map("credential_id") @db.Uuid
+  storeId      String   @map("store_id") @db.Uuid
+  event        String
+  actorId      String?  @map("actor_id")
+  at           DateTime @default(now())
+  ip           String?
+  reason       String?
+
+  credential PaymentCredential @relation(fields: [credentialId], references: [id], onDelete: Cascade)
+  store      Store             @relation(fields: [storeId], references: [id], onDelete: Restrict)
+
+  @@index([storeId, at])
+  @@index([credentialId])
+  @@map("payment_credential_events")
+}
+
+/// One amount to collect (a test payment now, an order from Stage 10).
+model Payment {
+  id           String          @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  storeId      String          @map("store_id") @db.Uuid
+  provider     PaymentProvider
+  credentialId String          @map("credential_id") @db.Uuid
+  /// test | order
+  purpose      String
+  orderId      String?         @map("order_id") @db.Uuid
+  /// Whole so'm; providers get tiyin (x 100).
+  amountUzs    Int             @map("amount_uzs")
+  /// created | pending | paid | cancelled | refunded
+  status       String          @default("created")
+  /// The provider's own id for this invoice (ATMOS payment id).
+  providerRef  String?         @map("provider_ref")
+  checkoutUrl  String?         @map("checkout_url")
+  /// Fiscal receipt lines (Stage 11).
+  receipt      Json?
+  createdById  String?         @map("created_by_id")
+  createdAt    DateTime        @default(now()) @map("created_at")
+  updatedAt    DateTime        @default(now()) @map("updated_at")
+  expiresAt    DateTime        @map("expires_at")
+  paidAt       DateTime?       @map("paid_at")
+  cancelledAt  DateTime?       @map("cancelled_at")
+
+  store        Store                @relation(fields: [storeId], references: [id], onDelete: Restrict)
+  credential   PaymentCredential    @relation(fields: [credentialId], references: [id], onDelete: Restrict)
+  order        Order?               @relation(fields: [orderId], references: [id], onDelete: Restrict)
+  createdBy    User?                @relation("PaymentCreatedBy", fields: [createdById], references: [id], onDelete: SetNull)
+  transactions PaymentTransaction[]
+  fiscal       FiscalReceipt?
+
+  @@index([storeId, createdAt])
+  @@index([status, createdAt])
+  @@index([orderId])
+  @@map("payments")
+}
+
+/// One provider transaction (Payme transaction, Click click_trans_id, ATMOS invoice).
+/// state: 1 open, 2 performed, -1 cancelled before, -2 cancelled after (Payme's numbers).
+model PaymentTransaction {
+  id            String          @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  /// Click's merchant_prepare_id / merchant_confirm_id.
+  seq           BigInt          @unique @default(autoincrement())
+  paymentId     String          @map("payment_id") @db.Uuid
+  storeId       String          @map("store_id") @db.Uuid
+  provider      PaymentProvider
+  credentialId  String          @map("credential_id") @db.Uuid
+  providerTxnId String          @map("provider_txn_id")
+  state         Int
+  amountTiyin   BigInt          @map("amount_tiyin")
+  providerTime  BigInt?         @map("provider_time")
+  createTime    BigInt          @map("create_time")
+  performTime   BigInt          @default(0) @map("perform_time")
+  cancelTime    BigInt          @default(0) @map("cancel_time")
+  reason        Int?
+  createdAt     DateTime        @default(now()) @map("created_at")
+
+  payment    Payment           @relation(fields: [paymentId], references: [id], onDelete: Cascade)
+  credential PaymentCredential @relation(fields: [credentialId], references: [id], onDelete: Restrict)
+
+  @@unique([provider, providerTxnId])
+  @@index([storeId, createTime])
+  @@map("payment_transactions")
+}
+
+/// A sellable version of a product: size, colour, SKU, barcode (Stage 9, F40).
+/// Every product has one default variant (made by a trigger).
+model ProductVariant {
+  id         String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  productId  String   @map("product_id") @db.Uuid
+  storeId    String   @map("store_id") @db.Uuid
+  isDefault  Boolean  @default(false) @map("is_default")
+  size       String?
+  color      String?
+  sku        String?
+  barcode    String?
+  /// Own price in whole so'm; null = the product's price.
+  priceUzs   Int?     @map("price_uzs")
+  /// At or below this many available, the site says "few left".
+  lowStockAt Int      @default(2) @map("low_stock_at")
+  position   Int      @default(0)
+  archived   Boolean  @default(false)
+  createdAt  DateTime @default(now()) @map("created_at")
+  updatedAt  DateTime @default(now()) @map("updated_at")
+
+  product   Product         @relation(fields: [productId], references: [id], onDelete: Cascade)
+  store     Store           @relation(fields: [storeId], references: [id], onDelete: Cascade)
+  level      StockLevel?
+  movements  StockMovement[]
+  orderItems OrderItem[]
+  saleItems  SaleItem[]
+
+  @@index([productId])
+  @@map("product_variants")
+}
+
+/// Running total per variant, kept by the ledger trigger; read-only for the app.
+model StockLevel {
+  variantId String   @id @map("variant_id") @db.Uuid
+  storeId   String   @map("store_id") @db.Uuid
+  onHand    Int      @default(0) @map("on_hand")
+  reserved  Int      @default(0)
+  updatedAt DateTime @default(now()) @map("updated_at")
+
+  variant ProductVariant @relation(fields: [variantId], references: [id], onDelete: Cascade)
+  store   Store          @relation(fields: [storeId], references: [id], onDelete: Cascade)
+
+  @@index([storeId])
+  @@map("stock_levels")
+}
+
+/// The stock ledger (append-only). qty is signed: receipts add, sales subtract.
+model StockMovement {
+  id          String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  seq         BigInt    @unique @default(autoincrement())
+  storeId     String    @map("store_id") @db.Uuid
+  variantId   String    @map("variant_id") @db.Uuid
+  /// receipt | sale | return | adjust | count | reserve | release | fulfil
+  kind        String
+  qty         Int
+  batchNo     String?   @map("batch_no")
+  /// Purchase price per item (receipts only); not for cashiers (F41).
+  unitCostUzs Int?      @map("unit_cost_uzs")
+  receivedOn  DateTime? @map("received_on") @db.Date
+  reason      String?
+  refType     String?   @map("ref_type")
+  refId       String?   @map("ref_id") @db.Uuid
+  idemKey     String?   @map("idem_key")
+  actorId     String?   @map("actor_id")
+  createdAt   DateTime  @default(now()) @map("created_at")
+
+  store   Store          @relation(fields: [storeId], references: [id], onDelete: Restrict)
+  variant ProductVariant @relation(fields: [variantId], references: [id], onDelete: Restrict)
+  actor   User?          @relation(fields: [actorId], references: [id], onDelete: SetNull)
+
+  @@index([storeId, createdAt])
+  @@index([variantId])
+  @@index([refType, refId], map: "stock_movements_ref_idx")
+  @@map("stock_movements")
+}
+
+/// A shopper on the site: phone number + one-time code (Stage 10; F32, #37).
+model Customer {
+  id          String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  phone       String    @unique
+  name        String?
+  consentAt   DateTime  @map("consent_at")
+  createdAt   DateTime  @default(now()) @map("created_at")
+  lastLoginAt DateTime? @map("last_login_at")
+  disabledAt  DateTime? @map("disabled_at")
+
+  sessions CustomerSession[]
+  orders   Order[]
+  sales    Sale[]
+  returns  Return[]
+  reviews  Review[]
+
+  @@map("customers")
+}
+
+/// A one-time sign-in code; only its HMAC is stored.
+model CustomerOtp {
+  id         String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  phone      String
+  codeHash   String    @map("code_hash")
+  expiresAt  DateTime  @map("expires_at")
+  attempts   Int       @default(0)
+  consumedAt DateTime? @map("consumed_at")
+  ip         String?
+  createdAt  DateTime  @default(now()) @map("created_at")
+
+  @@index([phone, createdAt])
+  @@index([ip, createdAt])
+  @@map("customer_otps")
+}
+
+/// A site session; the cookie holds a random token, the table only its hash.
+model CustomerSession {
+  id         String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  customerId String   @map("customer_id") @db.Uuid
+  tokenHash  String   @unique @map("token_hash")
+  expiresAt  DateTime @map("expires_at")
+  ip         String?
+  userAgent  String?  @map("user_agent")
+  createdAt  DateTime @default(now()) @map("created_at")
+
+  customer Customer @relation(fields: [customerId], references: [id], onDelete: Cascade)
+
+  @@index([customerId])
+  @@map("customer_sessions")
+}
+
+/// One store, one customer (F23). Stock is reserved while the order is open.
+model Order {
+  id              String           @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  number          String           @unique
+  storeId         String           @map("store_id") @db.Uuid
+  customerId      String           @map("customer_id") @db.Uuid
+  /// pending_payment | new | ready | picked_up | cancelled
+  status          String
+  /// pickup | delivery
+  fulfilment      String           @default("pickup")
+  /// online | on_pickup
+  payMode         String           @map("pay_mode")
+  provider        PaymentProvider?
+  contactName     String           @map("contact_name")
+  contactPhone    String           @map("contact_phone")
+  deliveryAddress String?          @map("delivery_address")
+  note            String?
+  subtotalUzs     Int              @map("subtotal_uzs")
+  discountUzs     Int              @default(0) @map("discount_uzs")
+  totalUzs        Int              @map("total_uzs")
+  promoCodeId     String?          @map("promo_code_id") @db.Uuid
+  reservedUntil   DateTime         @map("reserved_until")
+  paidAt          DateTime?        @map("paid_at")
+  readyAt         DateTime?        @map("ready_at")
+  pickedUpAt      DateTime?        @map("picked_up_at")
+  cancelledAt     DateTime?        @map("cancelled_at")
+  cancelReason    String?          @map("cancel_reason")
+  createdAt       DateTime         @default(now()) @map("created_at")
+  updatedAt       DateTime         @default(now()) @map("updated_at")
+
+  store     Store       @relation(fields: [storeId], references: [id], onDelete: Restrict)
+  customer  Customer    @relation(fields: [customerId], references: [id], onDelete: Restrict)
+  promoCode PromoCode?  @relation(fields: [promoCodeId], references: [id], onDelete: SetNull)
+  items     OrderItem[]
+  payments  Payment[]
+  receipts  FiscalReceipt[]
+  sale      Sale?
+  returns   Return[]
+  review    Review?
+
+  @@index([storeId, status, createdAt])
+  @@index([customerId, createdAt])
+  @@index([status, reservedUntil])
+  @@map("orders")
+}
+
+model OrderItem {
+  id           String  @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  orderId      String  @map("order_id") @db.Uuid
+  storeId      String  @map("store_id") @db.Uuid
+  productId    String  @map("product_id") @db.Uuid
+  variantId    String  @map("variant_id") @db.Uuid
+  title        String
+  variantLabel String? @map("variant_label")
+  unitPriceUzs Int     @map("unit_price_uzs")
+  qty          Int
+  lineUzs      Int     @map("line_uzs")
+  /// True while this line holds stock (tracked products only).
+  reserved     Boolean @default(false)
+  /// Copies of the product's receipt fields at order time (Stage 11).
+  mxik         String?
+  packageCode  String? @map("package_code")
+  vatPercent   Int?    @map("vat_percent") @db.SmallInt
+
+  order   Order          @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  store   Store          @relation(fields: [storeId], references: [id], onDelete: Restrict)
+  product Product        @relation(fields: [productId], references: [id], onDelete: Restrict)
+  variant ProductVariant @relation(fields: [variantId], references: [id], onDelete: Restrict)
+  returns ReturnItem[]
+
+  @@unique([orderId, variantId], map: "order_items_order_variant")
+  @@index([orderId])
+  @@map("order_items")
+}
+
+/// The one sales ledger (F26): online orders when handed over, the till (Stage 13).
+model Sale {
+  id            String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  seq           BigInt   @unique @default(autoincrement())
+  storeId       String   @map("store_id") @db.Uuid
+  /// online | till
+  channel       String
+  orderId       String?  @unique @map("order_id") @db.Uuid
+  customerId    String?  @map("customer_id") @db.Uuid
+  sellerId      String?  @map("seller_id")
+  /// payme | click | atmos | cash | uzcard | humo | visa | mastercard | click_qr | payme_qr
+  paymentMethod String   @map("payment_method")
+  subtotalUzs   Int      @map("subtotal_uzs")
+  discountUzs   Int      @default(0) @map("discount_uzs")
+  totalUzs      Int      @map("total_uzs")
+  promoCodeId   String?  @map("promo_code_id") @db.Uuid
+  idemKey       String?  @map("idem_key")
+  /// Till seller (Stage 13); online sales have none.
+  staffId       String?  @map("staff_id") @db.Uuid
+  /// The seller's KPI percent and amount, fixed when the sale is made.
+  kpiPercent    Decimal? @map("kpi_percent") @db.Decimal(5, 2)
+  kpiUzs        Int?     @map("kpi_uzs")
+  createdAt     DateTime @default(now()) @map("created_at")
+
+  store     Store       @relation(fields: [storeId], references: [id], onDelete: Restrict)
+  staff     StoreStaff? @relation(fields: [staffId], references: [id], onDelete: Restrict)
+  returns   Return[]
+  order     Order?     @relation(fields: [orderId], references: [id], onDelete: Restrict)
+  customer  Customer?  @relation(fields: [customerId], references: [id], onDelete: SetNull)
+  seller    User?      @relation(fields: [sellerId], references: [id], onDelete: SetNull)
+  promoCode PromoCode? @relation(fields: [promoCodeId], references: [id], onDelete: SetNull)
+  items     SaleItem[]
+
+  @@index([storeId, createdAt])
+  @@index([customerId])
+  @@index([staffId, createdAt])
+  @@map("sales")
+}
+
+model SaleItem {
+  id           String  @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  saleId       String  @map("sale_id") @db.Uuid
+  storeId      String  @map("store_id") @db.Uuid
+  productId    String  @map("product_id") @db.Uuid
+  variantId    String  @map("variant_id") @db.Uuid
+  title        String
+  variantLabel String? @map("variant_label")
+  unitPriceUzs Int     @map("unit_price_uzs")
+  qty          Int
+  lineUzs      Int     @map("line_uzs")
+
+  sale    Sale           @relation(fields: [saleId], references: [id], onDelete: Restrict)
+  store   Store          @relation(fields: [storeId], references: [id], onDelete: Restrict)
+  product Product        @relation(fields: [productId], references: [id], onDelete: Restrict)
+  variant ProductVariant @relation(fields: [variantId], references: [id], onDelete: Restrict)
+  returns ReturnItem[]
+
+  @@index([saleId])
+  @@index([storeId])
+  @@index([variantId])
+  @@map("sale_items")
+}
+
+/// Fiscal receipt outbox (Stage 11; F30): one per paid order payment.
+/// status: provider (Payme makes it) | queued | sent | issued | failed | manual.
+model FiscalReceipt {
+  id            String          @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  storeId       String          @map("store_id") @db.Uuid
+  paymentId     String          @unique @map("payment_id") @db.Uuid
+  orderId       String          @map("order_id") @db.Uuid
+  provider      PaymentProvider
+  status        String
+  /// The receipt lines exactly as sent (never changed).
+  items         Json
+  totalTiyin    BigInt          @map("total_tiyin")
+  attempts      Int             @default(0)
+  nextAttemptAt DateTime        @default(now()) @map("next_attempt_at") @db.Timestamptz(3)
+  lastError     String?         @map("last_error")
+  receiptUrl    String?         @map("receipt_url")
+  createdAt     DateTime        @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt     DateTime        @default(now()) @map("updated_at") @db.Timestamptz(3)
+
+  store   Store   @relation(fields: [storeId], references: [id], onDelete: Restrict)
+  payment Payment @relation(fields: [paymentId], references: [id], onDelete: Restrict)
+  order   Order   @relation(fields: [orderId], references: [id], onDelete: Restrict)
+
+  @@index([storeId, createdAt], map: "fiscal_receipts_store_created")
+  @@map("fiscal_receipts")
+}
+
+/// Return rule (Stage 12; F24): one mall row (storeId null) = the minimum;
+/// a store row may only be longer (trigger). Effective days: return_days().
+model ReturnPolicy {
+  id        String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  storeId   String?  @unique @map("store_id") @db.Uuid
+  days      Int      @db.SmallInt
+  /// Extra conditions, LocalizedText.
+  terms     Json     @default("{}")
+  updatedBy String?  @map("updated_by")
+  updatedAt DateTime @default(now()) @map("updated_at")
+
+  store Store? @relation(fields: [storeId], references: [id], onDelete: Cascade)
+
+  @@map("return_policies")
+}
+
+/// A customer's return of a collected order (Stage 12; F24).
+/// status: requested | approved | rejected | refunded | withdrawn.
+model Return {
+  id           String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  storeId      String    @map("store_id") @db.Uuid
+  /// Online returns: the order and its customer. Till returns: null (staffId set).
+  orderId      String?   @map("order_id") @db.Uuid
+  customerId   String?   @map("customer_id") @db.Uuid
+  /// The sale being returned (online or till), Stage 13.
+  saleId       String    @map("sale_id") @db.Uuid
+  /// Till returns: who took the goods back.
+  staffId      String?   @map("staff_id") @db.Uuid
+  status       String    @default("requested")
+  /// disliked | size | defect | other
+  reason       String
+  description  String
+  photoId      String?   @map("photo_id") @db.Uuid
+  refundUzs    Int       @map("refund_uzs")
+  /// cash | provider | terminal (set when accepted)
+  refundMethod String?   @map("refund_method")
+  restock      Boolean?
+  decisionNote String?   @map("decision_note")
+  /// users.id (no foreign key: the audit log keeps who)
+  decidedBy    String?   @map("decided_by")
+  decidedAt    DateTime? @map("decided_at")
+  refundedAt   DateTime? @map("refunded_at")
+  createdAt    DateTime  @default(now()) @map("created_at")
+  updatedAt    DateTime  @default(now()) @map("updated_at")
+
+  store    Store        @relation(fields: [storeId], references: [id], onDelete: Restrict)
+  order    Order?       @relation(fields: [orderId], references: [id], onDelete: Restrict)
+  customer Customer?    @relation(fields: [customerId], references: [id], onDelete: Restrict)
+  sale     Sale         @relation(fields: [saleId], references: [id], onDelete: Restrict)
+  staff    StoreStaff?  @relation(fields: [staffId], references: [id], onDelete: Restrict)
+  items    ReturnItem[]
+
+  @@index([storeId, status, createdAt])
+  @@index([orderId])
+  @@index([saleId])
+  @@index([customerId, createdAt])
+  @@map("returns")
+}
+
+model ReturnItem {
+  id          String @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  returnId    String @map("return_id") @db.Uuid
+  storeId     String @map("store_id") @db.Uuid
+  orderItemId String? @map("order_item_id") @db.Uuid
+  saleItemId  String  @map("sale_item_id") @db.Uuid
+  qty         Int
+  amountUzs   Int     @map("amount_uzs")
+
+  ret       Return     @relation(fields: [returnId], references: [id], onDelete: Restrict)
+  store     Store      @relation(fields: [storeId], references: [id], onDelete: Restrict)
+  orderItem OrderItem? @relation(fields: [orderItemId], references: [id], onDelete: Restrict)
+  saleItem  SaleItem   @relation(fields: [saleItemId], references: [id], onDelete: Restrict)
+
+  @@unique([returnId, orderItemId], map: "return_items_return_line")
+  @@unique([returnId, saleItemId], map: "return_items_return_sale_line")
+  @@index([orderItemId])
+  @@index([saleItemId])
+  @@map("return_items")
+}
+
+/// Store rating and review (Stage 12; F25): one per collected order.
+/// status: pending | published | hidden.
+model Review {
+  id          String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  storeId     String    @map("store_id") @db.Uuid
+  orderId     String    @unique @map("order_id") @db.Uuid
+  customerId  String    @map("customer_id") @db.Uuid
+  /// First name only, from the order contact.
+  authorName  String    @map("author_name")
+  rating      Int       @db.SmallInt
+  body        String?
+  status      String    @default("pending")
+  hideReason  String?   @map("hide_reason")
+  moderatedBy String?   @map("moderated_by")
+  moderatedAt DateTime? @map("moderated_at")
+  reply       String?
+  repliedBy   String?   @map("replied_by")
+  repliedAt   DateTime? @map("replied_at")
+  createdAt   DateTime  @default(now()) @map("created_at")
+  updatedAt   DateTime  @default(now()) @map("updated_at")
+
+  store    Store    @relation(fields: [storeId], references: [id], onDelete: Cascade)
+  order    Order    @relation(fields: [orderId], references: [id], onDelete: Restrict)
+  customer Customer @relation(fields: [customerId], references: [id], onDelete: Restrict)
+
+  @@index([storeId, status, createdAt])
+  @@index([status, createdAt])
+  @@map("reviews")
+}
+
+/// A store's role for its own staff (Stage 13; F44). key: seller | cashier |
+/// stockkeeper | manager for the built-in ones, null for the owner's own roles.
+model StoreRole {
+  id               String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  storeId          String   @map("store_id") @db.Uuid
+  key              String?
+  name             String
+  canSell          Boolean  @default(false) @map("can_sell")
+  canDiscount      Boolean  @default(false) @map("can_discount")
+  discountLimitPct Int      @default(0) @map("discount_limit_pct") @db.SmallInt
+  canChangePrice   Boolean  @default(false) @map("can_change_price")
+  canSeeCost       Boolean  @default(false) @map("can_see_cost")
+  canReceive       Boolean  @default(false) @map("can_receive")
+  canCount         Boolean  @default(false) @map("can_count")
+  canReturn        Boolean  @default(false) @map("can_return")
+  canViewReports   Boolean  @default(false) @map("can_view_reports")
+  canManagePayroll Boolean  @default(false) @map("can_manage_payroll")
+  archived         Boolean  @default(false)
+  createdAt        DateTime @default(now()) @map("created_at")
+  updatedAt        DateTime @default(now()) @map("updated_at")
+
+  store Store        @relation(fields: [storeId], references: [id], onDelete: Cascade)
+  staff StoreStaff[]
+
+  @@unique([storeId, name], map: "store_roles_store_name")
+  @@map("store_roles")
+}
+
+/// A person working in a store (Stage 13; F41, F42, F44): the till asks for their PIN.
+/// pay_type: fixed | kpi | both. Only the store sees this table (salaries).
+model StoreStaff {
+  id            String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  storeId       String    @map("store_id") @db.Uuid
+  roleId        String    @map("role_id") @db.Uuid
+  name          String
+  phone         String?
+  /// scrypt$<salt>$<hash>; the PIN itself is never stored.
+  pinHash       String    @map("pin_hash")
+  pinFailed     Int       @default(0) @map("pin_failed") @db.SmallInt
+  lockedUntil   DateTime? @map("locked_until")
+  active        Boolean   @default(true)
+  payType       String    @default("fixed") @map("pay_type")
+  baseSalaryUzs Int       @default(0) @map("base_salary_uzs")
+  kpiPercent    Decimal   @default(0) @map("kpi_percent") @db.Decimal(5, 2)
+  planUzs       BigInt?   @map("plan_uzs")
+  bonusUzs      Int       @default(0) @map("bonus_uzs")
+  createdAt     DateTime  @default(now()) @map("created_at")
+  updatedAt     DateTime  @default(now()) @map("updated_at")
+
+  store   Store     @relation(fields: [storeId], references: [id], onDelete: Cascade)
+  role    StoreRole @relation(fields: [roleId], references: [id], onDelete: Restrict)
+  sales   Sale[]
+  returns Return[]
+
+  @@index([storeId])
+  @@map("store_staff")
 }

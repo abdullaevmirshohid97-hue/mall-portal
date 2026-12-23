@@ -11,6 +11,149 @@ Rejected: <alternatives and why not>
 Revisit when: <the condition that would change it>
 -->
 
+## 2026-12-23 — Phase 5 server: the Hostinger VPS the developer already bought, demo data only until the lawyers answer #36
+Why: Developer's decision on 2026-12-23 ("Hostingerdan server olganman, o'shanga o'rnatamiz"). It is already paid for, so the demo (5B) does not wait for a new provider. ASSUMPTION: it is a separate VPS used only by the mall portal, as decided on 2026-12-14 (#95 asks the developer to confirm). ASSUMPTION: the server is outside Uzbekistan, so it holds no real customer data until the lawyers confirm #36.
+Rejected: a Tashkent VPS for the demo (the research recommendation of 2026-12-22; it would cost extra while a paid server is idle). It stays the proposal for the customer's production server (#88).
+Revisit when: the customer chooses the production server (#88), the lawyers answer #36, or the VPS turns out to be shared or too small.
+
+## 2026-12-21 — Store switches for money and customer data need the superadmin's fresh 2FA code
+Why: ARCHITECTURE 5.0 asks for step-up on "kalit, ruxsat, rol o'zgarishi"; since R2 the permission matrix holds paymentsEnabled, canManagePayments, canViewSales and canExportCustomers, so a stolen admin session could open every customer's phone to a store. The four-angle review (2026-12-21) found only payment keys and till staff had step-up.
+Rejected: step-up for every permission change (content switches are routine and change often); no step-up (one stolen session is enough).
+Revisit when: admin sessions get a shorter life or device binding; also apply the same to admin staff role changes (TODOS).
+
+## 2026-12-21 — A Click-paid order that cannot be fulfilled is refunded by Click reversal from the cabinet; Payme in its own cabinet; ATMOS by hand
+Why: before, a paid online order could not be cancelled at all for Click and ATMOS, so its stock stayed reserved forever and the customer's money had no way back in the app. Click has a reversal call we already use for returns; Payme's cancel arrives by its webhook.
+Rejected: cancelling without refunding (the money would stay with the store); ATMOS reversal now (no sandbox, #89).
+Revisit when: ATMOS sandbox access arrives (#89).
+
+## 2026-12-21 — The database refuses cross-store and foreign-customer links (orders, sales, payments, receipts)
+Why: the R2 rule "kod xato qilsa ham baza ushlaydi"; the review showed a store context could insert an order or sale for any customer and then read that customer's phone, or a payment for another total. Policies and BEFORE INSERT triggers now hold it (migration 20270104090000). A till sale carries no customer for the app role until customer consent exists (#94).
+Rejected: app-only checks (one bug away from a leak).
+Revisit when: #94 (customer consent at the till) is built: relax the till rule in a new migration.
+
+## 2026-12-21 — Background jobs run as a 5-minute host cron (payments:reconcile: provider reconcile, order expiry, fiscal outbox), not pg-boss (supersedes the pg-boss part of the 2026-12-14 stack decision)
+Why: the code never added pg-boss (no dependency in `web/package.json`); the only scheduled work is `web/scripts/payments-reconcile.mts`, which asks ATMOS about pending payments, expires unpaid (15 min) and uncollected (72 h) orders, and sends the Click fiscal outbox with retries. `docs/DEPLOY.md` runs it from the host every 5 minutes as the `payments` compose service. Retry state lives in the database (`fiscal_receipts` attempts), so a missed run only delays work; promotions and promo codes expire by date filters at read time and need no job. The architecture doc still described a pg-boss worker; corrected to match the code.
+Rejected: pg-boss worker (one more always-on process for three short tasks every 5 minutes); Redis + BullMQ (extra service to run and back up, as in the 2026-12-14 entry).
+Revisit when: a job needs to run more often than every 5 minutes, takes longer than the cron interval, or there are many independent jobs (e.g. the F20 30-day reminder, promo messages for F33) — then add a queue such as pg-boss.
+
+## 2026-12-21 — S18 independent review of payments, auth, orders, refunds, till and reports: 0 critical, 0 high, 1 medium, 5 low — all fixed
+Why: AGENTS.md 7 and S18 ask for a fresh-session review of money and auth code before release. The reviewer got the file list only. Medium: the shared till session could change pay, discount limits and colleagues' PINs → staff page writes now need the owner's 2FA code. Low: OTP limits raced under parallel requests (advisory lock per phone); double perform answered an error (conditional update + payment row lock); pickup-code limit keyed on a case-sensitive id (lower-cased + per-store ceiling); typed phone linked any registered customer (link removed, `customer_by_phone` dropped); database let a customer session approve its own return (`returns_customer_guard` trigger). Each fix has a test. Checked and dropped: cancel/create race, perform expiry, empty IP allowlist, Click error field, Click double reversal, revoke without canManage, till PIN brute force, open redirect.
+Rejected: shipping 1.0.0 with the medium open (a cashier could raise their own KPI).
+Revisit when: staff get their own logins (#94) — then the 2FA step on the staff page may become a role right.
+
+## 2026-12-21 — A store reads its customers only through store_customers(), a SECURITY DEFINER function that checks the store
+Why: F33 says a store sees only its own customers and numbers from its own sales. RLS on `customers` lets in only the mall and the customer; opening it to stores would show every customer of the mall. The function takes one store id, refuses it unless it is among the caller's stores (`app_store_ids()`), and counts orders, sales, returns and reviews of that store only. The test calls it with another store's id and expects a refusal.
+Rejected: an RLS policy "customer has an order in one of my stores" (the store would then see the whole row, and any new column, for customers it shares with others — and it still could not count only its own sales); copying customers into a per-store table (two sources of truth).
+Revisit when: stores get subscribers who never bought (F33 "obuna bo'lgan") — they join the function's base set.
+
+## 2026-12-21 — Exports are CSV (UTF-8 with BOM) with formula-injection escaping, not .xlsx
+Why: CSV opens in Excel and LibreOffice, needs no library and streams easily; the BOM makes Excel read Cyrillic. Any text cell starting with = + - @ tab or CR gets a leading apostrophe (OWASP CSV injection advice), so a customer named "=HYPERLINK(…)" stays text; numbers stay numbers. Customer export needs the mall's canExportCustomers switch and every export (sales and customers) is written to the audit log with its row count.
+Rejected: .xlsx via a library (extra dependency in the server bundle, same injection risk in formulas); no export (F26 asks for it).
+Revisit when: stores ask for formatted workbooks (several sheets, totals).
+
+## 2026-12-21 — Store staff have no web login yet; the till runs in the owner's cabinet session and every sale or return needs the person's PIN
+Why: F44 asks for sellers with permissions, but a second kind of web account (invites, 2FA, sessions per seller) doubles the auth surface right before the S18 review. A PIN per person (salted scrypt, 5 tries then 15 minutes locked) still tells who sold what, which KPI needs, and the till never shows cost or pay. ASSUMPTION #94.
+Rejected: one shared till login (no per-seller KPI); full staff accounts now (more auth code to review; the desktop app in R3 is the natural place for it).
+Revisit when: stores want sellers to work on their own devices, or the desktop app (Stage 15) brings device login.
+
+## 2026-12-21 — A till sale is made idempotent by a client key with a unique index; KPI is fixed on the sale row
+Why: a slow network makes cashiers press "To'landi" twice; the till sends one random key per cart, a partial unique index on (store_id, idem_key) lets only one sale exist, the loser answers with the first sale. KPI percent and amount are written on the sale (a CHECK keeps `kpi_uzs = floor(total × pct / 100)`), so changing a seller's percent later does not rewrite past months; returns take back the KPI share at the sale's percent.
+Rejected: disabling the button only (a retry after a timeout still doubles); computing KPI at report time from the current percent (history changes).
+Revisit when: offline sales arrive (#62) — the key then comes from the device queue.
+
+## 2026-12-21 — Returns point at sales (supersedes part of "Return money rules live in the database")
+Why: the till has no order; making `returns.sale_id` and `return_items.sale_item_id` the anchor lets online and till returns share one deferred money check (per sale line, per sale total) and one advisory lock per sale. `order_id` stays for online returns.
+Rejected: a second returns table for the till (two guards to keep in step).
+Revisit when: exchanges (swap one size for another) are added as one operation.
+
+## 2026-12-21 — Return money rules live in the database (deferred constraint trigger), not only in the service
+Why: a refund is money leaving the store; the service computes the amount, but two requests at once or a bug could pass more than was paid. A deferred trigger checks at commit that each return equals the sum of its lines, no line goes back more than bought, and all live returns of an order stay within its sale total; an advisory lock per order makes two requests queue so the second sees the first. Tests insert an over-refund straight into the table and it is refused.
+Rejected: service-only checks (one bug = money lost); a CHECK constraint (cannot look at other rows); SERIALIZABLE isolation for every request (retries everywhere for one rare case).
+Revisit when: returns also come from the till (Stage 13) — the same tables and checks must be used there.
+
+## 2026-12-21 — A part of an online order is refunded in cash; only a whole online order goes back through the provider
+Why: Payme's merchant API cancels a whole transaction (CancelTransaction), and the Click reversal we know of is for the whole payment too; a partial refund through them is not documented for our integration. The store's "provider" option appears only when the return is the whole paid amount and the only live return of the order. ASSUMPTION #93.
+Rejected: partial provider refunds (not in the APIs we use); refusing partial returns of online orders (customers lose a right the law gives them).
+Revisit when: Payme/Click confirm partial refunds for merchants, or the mall prefers card transfers for parts.
+
+## 2026-12-21 — Reviews: one per collected order, stars publish at once, words wait for the mall
+Why: F25 says only buyers rate. Tying the review to a picked-up order (unique order_id, trigger checks owner and status) makes fake reviews need a real purchase. Words can insult or advertise, so they wait for moderation; stars carry no text risk. The store may only reply (the trigger blocks it from changing status or stars). ASSUMPTION #93.
+Rejected: reviews by any signed-in customer (fakes); moderating stars too (slow, nothing to check); letting the store hide reviews (conflict of interest).
+Revisit when: the mall wants edits of a review, or review volume makes manual moderation too slow.
+
+## 2026-12-21 — Fiscal receipts go through an outbox table written in the payment's transaction; a worker sends them with retries
+Why: the tax receipt must not be lost when the provider's fiscal API is slow or down, and the payment webhook must answer the provider within seconds. The row is written together with "paid" (same transaction), so a paid order without a receipt row cannot exist; the worker claims a row before sending, so two runs do not send twice. Waits grow 1, 2, 4 … minutes up to 6 h; after 8 tries the row is "failed" and shows on the mall's list.
+Rejected: calling Click inside the webhook (a timeout there would make Click repeat the payment request); a message queue service (one more server for a few hundred receipts a day).
+Revisit when: receipts per day grow past what a 5-minute cron handles, or Click offers a webhook for receipt results.
+
+## 2026-12-21 — No online payment for goods without MXIK, package code and VAT; pay-at-pickup still works
+Why: Payme and Click refuse or fail a receipt without these fields, and an online sale without a receipt breaks the law (F30). At the counter the store's own cash register prints the receipt, so pay-at-pickup does not need our data.
+Rejected: blocking the product from the site entirely (stores fill MXIK gradually; the catalogue must still work); sending receipts without the fields (the provider rejects them).
+Revisit when: the mall makes the fields mandatory for publishing (#92).
+
+## 2026-12-21 — Site customers sign in with a phone number and a one-time SMS code, with limits per phone, IP and site
+Why: a phone number is what a pickup counter and a delivery need anyway, and Uzbek shoppers expect it (#37). An SMS costs money, so an open "send code" endpoint is an SMS-pumping target: 3 codes per phone per 10 min, 1 per minute, 10 per IP per hour, 300 per hour site-wide; 5 tries per code, counted atomically before comparing; codes are HMACs, single use.
+Rejected: Telegram login only (not every shopper has it, and the bot is not created yet, #80); email + password (few use email here, passwords get reused); no account (anyone could see or cancel an order by its number).
+Revisit when: the SMS provider and its price are known (#37), or the bot is live and Telegram login can be offered next to SMS.
+
+## 2026-12-21 — The pickup code is an HMAC of the order id, never stored; the order number is not a secret
+Why: the 6 digits prove at the counter that the person is the customer. Derived with a server key, they cannot be read from a database dump, and they need no column to protect. Tries are limited (5 per order per 10 min), so 1 in 200 000 is the best guess.
+Rejected: storing the code (one more secret in the database and backups); using the order number (it is shown in URLs and to the store).
+Revisit when: hand-over moves to a scanned QR with a signed token (Stage 13 till).
+
+## 2026-12-21 — An order holds stock at checkout (15 min online, 72 h pay-at-pickup); every hand-over writes one row in an append-only sales ledger
+Why: without a hold two customers pay for the last jacket; the hold goes through the same stock ledger (reserve/release/fulfil) so the "never below zero" rule from Stage 9 covers orders too. The sales ledger (`sales`, `sale_items`) is the one table that reports, KPI and returns will read; the till (Stage 13) writes to it the same way.
+Rejected: reserving only after payment (the item can be sold at the till while the customer pays); a sale row per payment (pay-at-pickup orders have no payment row); editable sales (a report could be changed after the fact).
+Revisit when: stores ask for longer or shorter holds (#91).
+
+## 2026-12-21 — Delivery only with online payment; pay-at-pickup only at the counter
+Why: cash on delivery needs a courier who carries money and a way to record it, which no store has described yet (#91). Online payment confirms the order before anyone travels.
+Rejected: cash on delivery (no courier flow, high no-show risk).
+Revisit when: a store runs its own couriers and asks for it (#91).
+
+## 2026-12-21 — Stock: an append-only ledger plus a trigger-kept level with CHECKs, not a quantity column the app edits
+Why: two tills and an online order can touch the same last item within a second. The level row is
+updated under a row lock by one trigger, and `CHECK (on_hand >= 0 AND reserved <= on_hand)` refuses the
+second sale (tested: two parallel sales of the last item → exactly one succeeds). The ledger answers
+"where did 3 shirts go?" with who, when and why. The app role cannot write levels or change history.
+Rejected: `products.quantity` edited by the app (lost updates, no history); computing the level by summing
+the ledger on every read (slow on the site, same race on the write side).
+Revisit when: one store passes ~1 million movements a year; then add monthly snapshots for reports.
+
+## 2026-12-21 — Payment keys: envelope encryption with a master keyring in env, 2FA step-up for every key change
+Why: a store's merchant secret can move money back (refunds), so a database dump alone must not reveal it.
+Each secret gets its own data key (AES-256-GCM), wrapped by a master key from `PAYMENT_MASTER_KEYS`; the
+AAD binds the ciphertext to its store and provider, so a copied row does not work for another store.
+Changing, activating or revoking a key asks for a fresh TOTP code (5 tries a minute, a code works once).
+Rejected: plain columns (a backup leak = every store's key); a cloud KMS (no Uzbek-region KMS, adds a
+dependency for one table); pgcrypto in SQL (the key would travel in queries and logs).
+Revisit when: a hosting provider with an HSM/KMS in Uzbekistan is chosen, or more than one app server holds the keyring.
+
+## 2026-12-21 — ATMOS card payments are confirmed by our server asking ATMOS, not by a callback
+Why: ATMOS's callback signature algorithm is not in the public docs we could read (RESEARCH 2.4), and a
+redirect back to our site proves nothing. The cabinet's return page and `payments:reconcile` call
+`/checkout/invoice/get` with the store's key and accept "paid" only when the amount matches.
+Rejected: trusting the success redirect (forgeable); an unsigned callback (forgeable).
+Revisit when: ATMOS gives us its callback signature in the sandbox; then add the callback and keep polling as a fallback.
+
+## 2026-12-21 — The payment tables are append-only for the app; store deletion is blocked while it has payment history
+Why: money history must outlive mistakes. `db_app` has no DELETE or TRUNCATE on the four payment tables,
+triggers allow only forward status moves, and store foreign keys are `ON DELETE RESTRICT`
+(the cabinet's "delete store" says "has payments" instead).
+Rejected: soft delete flags (a bug can still flip them); cascading delete (wipes the audit trail).
+Revisit when: data retention rules from the lawyers (#88) require deleting old payment rows; then only the owner role does it, by script.
+
+## 2026-12-21 — R2 order: payments 8, stock 9, orders + one sales ledger 10, receipts 11, returns 12, POS 13, reports 14 (1.0.0)
+Why: developer accepted the proposal (2026-12-21). Online orders must reserve stock, so the stock ledger
+(old 12A) comes before orders; online orders and till sales write one `sales` ledger from the start, so
+reports (old 13) only read it. Payment methods set by the developer: Click, Payme, Uzcard, Humo, Visa,
+Mastercard (cash at the till). Payme's docs name only Uzcard and HUMO, so Visa/Mastercard get a third
+adapter, ATMOS (one window for all four card types, no bank account needed; Octo needs an Octobank
+account) — ASSUMPTION #89. The desktop app (R3) moves from Stage 14 to Stage 15.
+Rejected: the old order (orders before stock: a temporary stock flag to be rewritten in Stage 12);
+separate online and till sales tables (reports would merge two shapes); Octo as the Visa/MC default.
+Revisit when: #89 is answered (another Visa/MC provider), or the lawyers' answer (#31, #36) changes what we may take online.
+
 ## 2026-12-20 — Stage 7 independent review: all 2 high, 3 medium and 3 of 4 low findings fixed before 0.7.0
 Why: a fresh review agent read the Stage 7 diff (0 critical, 2 high, 3 medium, 4 low, 3 nit). Fixed:
 H1 the schema owner's URL (MIGRATION_DATABASE_URL) is now only in `tools.env`; the web image sets

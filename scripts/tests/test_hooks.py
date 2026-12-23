@@ -84,6 +84,24 @@ class SecurityCheckTest(unittest.TestCase):
     def test_blocks_secret_in_public_env_var(self):
         self.assertBlocked(check({"file_path": "web/.env.example", "content": "NEXT_PUBLIC_" + "API_SECRET=abc"}))
 
+    def test_blocks_secret_in_notebook_edit(self):
+        res = check({"notebook_path": "notes/a.ipynb", "new_source": f"key = '{FAKE_GITHUB}'"}, "NotebookEdit")
+        self.assertBlocked(res)
+        self.assertIn(b"notes/a.ipynb", res.stderr)
+
+    def test_envrc_is_not_a_real_env_file(self):
+        # .envrc is a committed direnv script, not a gitignored .env file.
+        self.assertBlocked(check({"file_path": ".envrc", "content": f"export KEY={FAKE_ANTHROPIC}"}))
+        self.assertEqual(check({"file_path": "web/.env.local", "content": f"KEY={FAKE_ANTHROPIC}"}).returncode, 0)
+
+    def test_public_prefix_only_at_name_start(self):
+        for name in ("NON_" + "PUBLIC_API_KEY", "RE" + "PUBLIC_TOKEN", "MY_" + "VITE_TOKEN"):
+            with self.subTest(name=name):
+                res = check({"file_path": "web/src/x.ts", "content": f"const v = process.env.{name};"})
+                self.assertEqual(res.returncode, 0, res.stderr)
+        self.assertBlocked(check({"file_path": "web/src/x.ts", "content": "const v = process.env." + "NEXT_" + "PUBLIC_API_KEY;"}))
+        self.assertBlocked(check({"file_path": "web/.env.example", "content": "VITE_" + "TOKEN=abc"}))
+
     def test_passes_normal_code(self):
         res = check({"file_path": "web/src/x.ts", "content": "export const sum = (a: number, b: number) => a + b;\npassword: string;"})
         self.assertEqual(res.returncode, 0, res.stderr)
@@ -188,6 +206,15 @@ class LogPromptTest(unittest.TestCase):
             self.assertNotIn(fake, text)
         self.assertIn("[REDACTED", text)
 
+    def test_redacts_unquoted_env_lines(self):
+        value = "Zq8" + "TESTONLY" + "v4abc"
+        self.send("DB_" + "PASSWORD=" + value + "\nexport BOT_" + "TOKEN=" + value + "x\nSHORT_" + "TOKEN=abc")
+        text = self.log_text()
+        self.assertNotIn(value, text)
+        self.assertIn("DB_" + "PASSWORD=[REDACTED]", text)
+        self.assertIn("export BOT_" + "TOKEN=[REDACTED]", text)
+        self.assertIn("SHORT_" + "TOKEN=abc", text)  # short values are not secrets
+
     def test_no_duplicate_when_hook_fires_twice(self):
         self.send("bir xil prompt")
         self.send("bir xil prompt")
@@ -285,9 +312,6 @@ class PreCommitTest(unittest.TestCase):
         self.assertNotEqual(res.returncode, 0)
 
 
-if __name__ == "__main__":
-    unittest.main()
-
 
 class DocsCheckHookTest(unittest.TestCase):
     """docs_check --hook must react only to a real `git commit` / `git push`,
@@ -345,3 +369,7 @@ class DocsCheckHookTest(unittest.TestCase):
             matcher = json.load(f)["hooks"]["PostToolUse"][0]["matcher"]
         for tool in ("Bash", "PowerShell"):
             self.assertIn(tool, matcher.split("|"))
+
+
+if __name__ == "__main__":
+    unittest.main()

@@ -6,7 +6,7 @@
     "dev": "next dev -H localhost",
     "build": "next build",
     "start": "next start -H localhost",
-    "lint": "eslint",
+    "lint": "eslint --max-warnings=0",
     "test": "vitest run",
     "test:db": "vitest run --config vitest.db.config.mts",
     "db:migrate": "prisma migrate dev",
@@ -14,7 +14,8 @@
     "db:generate": "prisma generate",
     "postinstall": "prisma generate",
     "staff:create": "tsx scripts/create-staff.mts",
-    "demo:map": "tsx scripts/seed-demo-map.mts"
+    "demo:map": "tsx scripts/seed-demo-map.mts",
+    "payments:reconcile": "tsx --conditions=react-server scripts/payments-reconcile.mts"
   },
   "dependencies": {
     "@prisma/adapter-pg": "^7.10.1",

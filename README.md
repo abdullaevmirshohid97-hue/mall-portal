@@ -2,7 +2,7 @@
 
 <p align="center">
   «Poytaxt» savdo majmuasi (Toshkent) uchun raqamli portal: xaridorlarga sayt, markaz xodimlariga superadmin paneli, do'konlarga kabinet.<br>
-  <sub>Versiya 0.7.0 · web · Next.js 16, PostgreSQL 16, Prisma 7, Better Auth</sub>
+  <sub>Versiya 1.0.2 · web · Next.js 16, PostgreSQL 16, Prisma 7, Better Auth</sub>
 </p>
 
 <p align="center"><a href="#2-qism-dasturchilar-uchun">Dasturchilar uchun</a> · Live demo: hali yo'q (Faza 5)</p>
@@ -15,9 +15,9 @@
 
 Savdo majmuasiga kelgan odam kerakli do'kon qaysi qavatda ekanini bilmaydi va qidirib vaqt yo'qotadi. Majmuada aksiyalarni e'lon qiladigan raqamli vitrina yo'q, ijarachilar o'z ma'lumotlarini o'zlari yangilay olmaydi, ma'muriyat esa qaysi do'kon va aksiya qiziqish uyg'otayotganini bilmaydi.
 
-Portal buni uch qismda hal qiladi: xaridor uchun sayt (do'konlar, xarita, aksiyalar), markaz uchun superadmin paneli va har do'kon uchun kabinet. Hozir (0.7.0) R1 ning 7 bosqichi ham kod sifatida tayyor: sayt, kabinet, admin panel, xarita, aksiyalar, ekranlar/kiosk, Telegram bot, analitika, audit jurnali, SEO va production stack. Qolgani — haqiqiy serverga qo'yish (server joyi buyurtmachi bilan hal bo'lgach, #88); quyidagi "Hozirgi holat" bo'limiga qarang.
+Portal buni uch qismda hal qiladi: xaridor uchun sayt (do'konlar, xarita, aksiyalar), markaz uchun superadmin paneli va har do'kon uchun kabinet. Hozir (1.0.x) R1 va R2 kod sifatida tayyor; qolgani — server (#88), ochiq savollar va R3. Quyidagi "Hozirgi holat" bo'limiga qarang.
 
-## Hozirgi holat (0.7.0, 2026-12-20)
+## Hozirgi holat (1.0.2, 2026-12-21)
 
 ### Hozirgacha qilingan ishlar
 
@@ -30,29 +30,41 @@ Portal buni uch qismda hal qiladi: xaridor uchun sayt (do'konlar, xarita, aksiya
 | 0.5.0 | 2026-12-20 | Raqamli ekranlar va kiosk: pleylistlar, qurilmani ulash va bloklash, offline kesh, statistika; kiosk qobig'i (Ubuntu 24.04 + cage + Chromium, systemd, watchdog) |
 | 0.6.0 | 2026-12-20 | Telegram bot (`bot/`): do'kon qidiruvi, aksiyalar, QR, ijarachi uchun "Mening do'konim"; kabinetdan bir martalik havola bilan bog'lash |
 | 0.7.0 | 2026-12-20 | Analitika (manbalar, do'konlar, qidiruvlar), audit jurnali sahifasi, SEO (robots, sitemap, JSON-LD) va markaz kanallari, production stack (Docker, Caddy, shifrlangan zaxira) — lokal sinovdan o'tgan |
+| 0.8.0 | 2026-12-21 | R2 boshlandi — to'lov ulanishlari: do'kon o'z Payme, Click (Uzcard, Humo) va ATMOS (Visa, Mastercard) hisobini ulaydi; kalitlar shifrlangan, o'zgartirish 2FA bilan, 1 000 so'mlik sinov to'lovi, webhooklar va solishtirish skripti |
+| 0.9.0 | 2026-12-21 | Ombor: tovar variantlari (o'lcham, rang, SKU, shtrix-kod), kirim / reviziya / tuzatish jurnali, kamera bilan skanerlash; qoldiq minusga tushmaydi, saytda faqat "bor / kam / yo'q" |
+| 0.10.0 | 2026-12-21 | Xarid: telefon + SMS kod bilan kirish, savat (bitta do'kon), promokod, buyurtma (olib ketish yoki yetkazib berish; onlayn yoki olishda to'lash), mahsulot bron qilinadi, olish kodi + QR, kabinetda "Buyurtmalar" (ovozli xabar), yagona savdo jurnali |
+| 0.11.0 | 2026-12-21 | Fiskal chek: tovarda MXIK, qadoq kodi, QQS; Payme chekni o'zi chiqaradi, Click cheki navbat orqali qayta urinish bilan yuboriladi; chek havolasi xaridorga, chiqmagan cheklar markaz va do'konga ko'rinadi |
+| 0.12.0 | 2026-12-21 | Qaytarish va reyting: markaz minimal qoidasi + do'kon uzaytiradi; xaridor so'rovi (sabab, tavsif, rasm), do'kon qabul qiladi — naqd yoki butun onlayn buyurtma provayder orqali; summa to'langandan oshmaydi (baza tekshiradi); faqat olib ketgan xaridor baho qo'yadi, matn moderatsiyadan o'tadi, do'kon javob yozadi |
+| 0.13.0 | 2026-12-21 | Kassa va xodimlar: skaner/qidiruv, savat, chegirma (rol chegarasi), to'lov usuli (naqd, Uzcard, Humo, Visa, Mastercard, Click/Payme QR), sotuvchi PIN i bilan "To'landi" — ikki marta bosish bitta sotuv; chek raqami bo'yicha qaytarish; rollar, xodimlar, oylik (oklad, KPI, reja bonusi) hisoboti |
+| 1.0.0 | 2026-12-21 | **R2 tugadi.** Savdo jurnali (sayt + kassa, davr va kanal, CSV), do'konning o'z mijozlari bazasi (eksport markaz ruxsati bilan, audit), markaz uchun barcha do'konlar savdo hisoboti; to'lov va auth kodining mustaqil xavfsizlik tekshiruvi — topilganlarning hammasi tuzatildi |
+| 1.0.2 | 2026-12-21 | To'rt yo'nalishli tekshiruv: savatda promokod kaliti va o'lcham chegarasi, Click bilan to'langan buyurtmani qaytarish, osilib qolgan Click to'lovlari yopiladi, baza himoyalari (begona mijoz, summa, kalit), ruxsat kalitlariga 2FA, hujjatlar kod bilan moslandi, `stay-on-plan` skill |
+| 1.0.1 | 2026-12-21 | R2 skrinshotlari README da; tanlangan tugma va filtr matni ko'rinmay qolgan xato tuzatildi; jurnal va mijozlar jadvalida ustunlar orasi ochildi |
 
-Testlar (0.7.0): web unit 247, baza (RLS va funksiyalar) 161, bot 12, deploydan keyingi `scripts/smoke.sh` — hammasi o'tadi; CI har push da `web` va `bot` ishlarini tekshiradi. Server deploy hali qilinmagan: faqat [docs/DEPLOY.md](docs/DEPLOY.md) yuritiladi (dasturchi qarori).
+Testlar (1.0.2): web unit 339, baza (RLS va funksiyalar) 237, bot 12, hook testlari 36, deploydan keyingi `scripts/smoke.sh` — hammasi o'tadi; CI har push da `web` va `bot` ishlarini tekshiradi. Server deploy hali qilinmagan: faqat [docs/DEPLOY.md](docs/DEPLOY.md) yuritiladi (dasturchi qarori).
 
 ### Talablar bajarilishi (PRD)
 
 | Holat | Talablar |
 |---|---|
-| Tayyor (R1) | F1–F12, F14, F15, F15a, F18–F20, F27–F29, F32, F34–F36, F38, F39, F47–F51 |
-| Qisman | F7/F8 — botda ijarachi R1 da faqat o'qiydi, yozish kabinetda (#86); F21 — katalog tayyor, buyurtma R2 da; F37 — dizayn tizimi qo'llangan, v4 tasdiq kutmoqda |
-| R2 / R3 | F22–F26, F30, F31, F33 (to'lov, buyurtma, qaytarish, reyting, fiskal chek, mijozlar bazasi), F40–F46 (ombor, kassa, oylik, xaridlar tarixi, do'kon xodimlari, gift karta, desktop ilova) |
+| Tayyor (R1) | F1–F12, F14, F15, F15a, F18, F19, F27–F29, F32, F34, F35, F38, F39, F47–F51 |
+| Tayyor (R2, 0.8.0–1.0.0) | F21, F22, F24–F26, F30, F31, F41, F44 (katalog, to'lov ulanishlari, qaytarish, reyting, savdo jurnali va hisobotlar, fiskal chek, kalit hayot sikli, kassa, do'kon xodimlari) |
+| Qisman (Must) | F20 (30 kunlik eslatma yo'q) · F23 (jarayon bosqichlari sozlanmaydi) · F33 (reklama xabari va obuna yo'q) · F36 (aksiya sahifasi va botda "Yo'lni ko'rsatish" va qavat yo'q) · F40 (donalab seriya raqami yo'q) · F42 (kategoriya bo'yicha KPI va oylik Excel eksporti yo'q) · F43 (kassa xaridi mijozga bog'lanmaydi, botda xaridlar tarixi yo'q) |
+| Qisman | F7/F8 — botda ijarachi R1 da faqat o'qiydi, yozish kabinetda (#86); F37 — dizayn tizimi qo'llangan, v4 tasdiq kutmoqda |
+| Keyingi (R3, taklif) | F45 gift/mijoz kartasi va F43 xaridlar tarixi — Stage 16 taklifi (#55, #94); F46 desktop ilova — Stage 15 |
 | Keyinroq | F13 CSV import (Should), F16 Mini App va tadbirlar (Could) |
 
 Batafsil: [docs/PRD.md](docs/PRD.md), bosqichlar: [docs/STAGES.md](docs/STAGES.md).
 
 ### Xavfsizlik natijalari
 
-Xavfsizlik ro'yxati ([docs/ARCHITECTURE.md](docs/ARCHITECTURE.md), S1–S30) bo'yicha R1 holati:
+Xavfsizlik ro'yxati ([docs/ARCHITECTURE.md](docs/ARCHITECTURE.md), S1–S30) bo'yicha holat (R1 + R2):
 
 | Holat | Bandlar |
 |---|---|
 | Bajarilgan, test bilan | S1 sirlar faqat `.env` da · S2 `__Host-` cookie lar · S3 admin 2FA · S4 rate limiting (login, takliflar, QR, kiosk, bot API) · S5/S19/S22 ruxsat serverda har so'rovda · S6 kiritilgan ma'lumot va rasm tekshiruvi · S8 bot webhook maxfiy tokeni · S20 ruxsat olinsa keyingi so'rov rad etiladi (web va bot) · S23 RLS, `db_app` da `BYPASSRLS` yo'q · S24 botda baza paroli yo'q, faqat ichki API · S25 audit log faqat INSERT + xesh zanjiri · S26 Better Auth testlari · S28 uch host cookie ajratilgan · S29 xodim faqat taklif bilan · S7 audit sahifasi (faqat superadmin, zanjir tekshiruvi) |
 | Lokal sinovdan o'tgan, serverda emas | S17 shifrlangan zaxira va tiklash mashqi, S27 server (firewall, ichki tarmoq, nomli volume, resurs limitlari) — `infra/prod`, [docs/DEPLOY.md](docs/DEPLOY.md) |
-| R2 da | S9–S16, S30 (to'lov kalitlari, webhook imzosi, shaxsiy ma'lumot, mijozlar bazasi) |
+| Bajarilgan, test bilan (R2) | S9–S15 (to'lov kalitlari shifrlangan, versiyalar, bekor qilish, 2FA bilan o'zgartirish, webhook imzosi va idempotentlik, summa serverda, karta ma'lumoti bizda yo'q) · S18 mustaqil review |
+| Qisman (R2) | S16 (rozilik bor, mijoz ma'lumotini o'chirish yo'q) · S30 (mijozlar bazasi faqat o'z do'koniga, eksport ruxsat va audit bilan; obuna/obunadan chiqish yo'q — F33 reklama xabarlari qurilmagan) |
 
 Mustaqil review lar (yangi sessiya, faqat kod berilgan; AGENTS.md 7-band):
 
@@ -63,16 +75,17 @@ Mustaqil review lar (yangi sessiya, faqat kod berilgan; AGENTS.md 7-band):
 | 2026-12-20 | Stage 5 (ekranlar, kiosk, statistika) | 2 o'rta, 5 past | Hammasi tuzatildi: statistika chegaralari, limit tartibi, ekran o'chsa tokenlar bekor, `PUBLIC` huquqi olindi |
 | 2026-12-20 | Stage 6 (bot, ichki API, bog'lash) | 1 o'rta, 5 past | Hammasi tuzatildi: ijarachi buyruqlari faqat shaxsiy chatda, poyga holati (upsert), so'rov hajmi chegarasi, umumiy limit |
 | 2026-12-20 | Stage 7 (analitika, audit, SEO, production stack) | 2 yuqori, 3 o'rta, 4 past | Hammasi tuzatildi: migratsiya paroli faqat `tools` konteynerida, zaxira xatoda hech narsani o'chirmaydi, qidiruv limiti alohida jadvalda, IPv6 /64, HSTS, audit sahifasida xeshlar yashirin |
+| 2026-12-21 | R2 (S18): to'lovlar va webhooklar, mijoz SMS kirishi, buyurtma, qaytarish va pul qaytarish, kassa, hisobotlar, SQL migratsiyalar | 1 o'rta, 5 past | Hammasi tuzatildi va test bilan: xodim/oylik o'zgarishi 2FA bilan, kassada terilgan telefon mijozga ulanmaydi, SMS limitlari qulf ostida, ikki marta "perform" bitta javob, olish kodi limiti kaliti, mijoz o'z qaytarishini baza darajasida tasdiqlay olmaydi |
 
 Kritik topilma hech bir review da chiqmadi; Stage 7 dagi 2 ta yuqori topilma (server konfiguratsiyasi) reliz oldidan tuzatildi va sinab ko'rildi. Ochiq qolganlar: reverse proxy da `X-Real-IP` sozlash (deploy da), kiosk qurilmasida haqiqiy tekshiruv ro'yxati ([infra/kiosk/README.md](infra/kiosk/README.md)). Har review ning to'liq matni: [docs/decisions.md](docs/decisions.md).
 
 ## Dizayn konsepti (kunduzgi)
 
-> Bu hali konsept: rasmlar dizayn yo'nalishini ko'rsatadi, ilovada keyingi bosqichda (Stage 2) quriladi. Do'kon nomlari to'qima, demo ma'lumot.
+> Konsept rasmlari (2026-12-14): dizayn yo'nalishini ko'rsatadi. Ilovaning hozirgi ko'rinishi — quyidagi Stage bo'limlaridagi skrinshotlarda. Do'kon nomlari to'qima, demo ma'lumot.
 
 <img src="docs/screenshots/design-v2-day-site.png" alt="Kunduzgi dizayn: saytning bosh sahifasi, ochiq fon, qidiruv va aksiya kartasi" width="100%">
 
-Ochiq fon, qora matn va yorqin urg'u ranglar; tugma va kartalar shaffof oyna (glass) uslubida. Har aksiyada do'kon, qavat va do'kon raqami yozilgan, "Yo'lni ko'rsatish" tugmasi xaritaga olib boradi.
+Ochiq fon, qora matn va yorqin urg'u ranglar; tugma va kartalar shaffof oyna (glass) uslubida. Konseptda har aksiyada "Yo'lni ko'rsatish" tugmasi bor; ilovada hozir ekran reklamalarida do'kon, raqam va qavat ko'rinadi, saytdagi aksiya sahifasi esa do'kon sahifasiga olib boradi (u yerdan "Xaritada ko'rish"); aksiyada to'g'ridan-to'g'ri yo'l tugmasi hali yo'q (F36).
 
 <table>
 <tr>
@@ -89,7 +102,7 @@ Konsept fayli: `docs/design/concept-v2-day.html` (`?view=site`, `?view=kiosk`, `
 
 ## Do'kon kabineti va admin paneli: dizayn v3 (ish rejimi)
 
-> Konsept: do'konchi va markaz xodimi kun bo'yi ishlaydigan ekranlar. Stage 2B dan boshlab ilovada quriladi; kassa, ombor jurnali va KPI — R2 (Stage 12). Do'kon va xodim nomlari to'qima.
+> Konsept: do'konchi va markaz xodimi kun bo'yi ishlaydigan ekranlar. Stage 2B dan boshlab ilovada quriladi; ombor jurnali — R2 Stage 9, kassa va KPI — Stage 13. Do'kon va xodim nomlari to'qima.
 
 To'q ramka, och neytral ish maydoni va har ekranda bitta yorqin tugma. Sof oq va sof qora o'rniga yumshoqroq ranglar, shunda ko'z charchamaydi; har bir rang juftining kontrasti WCAG AA dan yuqori.
 
@@ -136,7 +149,7 @@ Yana: ombor reviziyasi (`design-v3-stockcount.png`), rollar va ruxsatlar (`desig
 
 ## Do'kon: kassa va kirim — dizayn v4 (konsept, tasdiq kutilmoqda)
 
-Dasturchi bergan namunalar asosida: sensorli kassa (chapda menyu, o'rtada rasmli tovarlar va qoldiq belgisi, o'ngda doimiy chek, sotuvchi, mijoz va to'lov usuli), barmoq uchun katta variant oynasi (o'lcham, rang, partiya) va telefondan kirim (skaner → tasdiqlash → ro'yxat). Ranglar v3 "Lapis & Saffron"; hamma tugma kamida 48 px. Hali kod emas — kassa va kirim Stage 12 da quriladi.
+Dasturchi bergan namunalar asosida: sensorli kassa (chapda menyu, o'rtada rasmli tovarlar va qoldiq belgisi, o'ngda doimiy chek, sotuvchi, mijoz va to'lov usuli), barmoq uchun katta variant oynasi (o'lcham, rang, partiya) va telefondan kirim (skaner → tasdiqlash → ro'yxat). Ranglar v3 "Lapis & Saffron"; hamma tugma kamida 48 px. Hali kod emas — kirim Stage 9 da, kassa Stage 13 da quriladi.
 
 <table>
 <tr>
@@ -146,6 +159,62 @@ Dasturchi bergan namunalar asosida: sensorli kassa (chapda menyu, o'rtada rasmli
 </table>
 
 Yana: variant oynasi (`design-v4-variant.png`), tovar kartasining 4 holati (`design-v4-card.png`). Konsept fayli: `docs/design/concept-v4-store.html`.
+
+## R2 natijasi: savdo (1.0.0)
+
+R2 (Stage 8–14) bilan portal ma'lumot vitrinasidan savdo tizimiga aylandi: do'kon o'z Payme, Click yoki ATMOS hisobini ulaydi va pul to'g'ridan-to'g'ri unga tushadi; xaridor saytda savatga soladi, telefon + SMS kod bilan kirib onlayn yoki olishda to'laydi; har onlayn to'lovga fiskal chek chiqadi; olib ketilgan tovarni qaytarish mumkin va pul hech qachon to'langandan ko'p qaytmaydi (buni baza ham tekshiradi); do'kon ombori, kassasi (sotuvchi PIN i bilan), xodimlari va oyligi shu yerda; har sotuv — saytdami, kassadami — bitta savdo jurnaliga tushadi. To'lov va kirish kodi chiqishdan oldin mustaqil tekshiruvdan o'tdi (yuqoridagi jadval). Provayderlarning sandbox hisoblari hali olinmagan (#89, #92): protokollar testlar va lokal so'rovlar bilan tekshirilgan, jonli to'lov markaz har do'kon uchun yoqmaguncha o'chiq.
+
+## Hisobotlar va mijozlar bazasi (Stage 14)
+
+Kabinetdagi "Savdo jurnali" tanlangan davr (Toshkent kunlari, bir yilgacha) va kanal (sayt, kassa) bo'yicha har sotuvni ko'rsatadi: vaqt, tovarlar, chegirma va promokod, to'lov usuli, sotuvchi, qaytarilgan pul; tepada jami tushum, chegirmalar, qaytarishlar va to'lov usullari ulushi. "CSV (Excel) yuklab olish" shu ro'yxatni faylga beradi — faylda `=`, `+`, `-`, `@` bilan boshlanadigan matn formula bo'lib ishlamaydi. "Mijozlar" sahifasida faqat shu do'kondan buyurtma qilgan mijozlar va faqat shu do'kondagi raqamlari (xaridlar, summa, oxirgi xarid, qaytarishlar, baho) ko'rinadi; boshqa do'kondagi xaridlar ko'rinmaydi. Mijozlarni faylga olish faqat markaz ruxsat bersa, har yuklab olish audit jurnaliga yoziladi. Markaz admin panelidagi "Savdo hisoboti" da barcha do'konlar savdosi, sayt ulushi, qaytarishlar ulushi va reyting bir jadvalda.
+
+<table>
+<tr>
+<td colspan="2"><img src="docs/screenshots/stage14-journal-uz.png" alt="Kabinet: Savdo jurnali — davr va kanal filtri, tushum, chegirmalar, qaytarilgan pul, to'lov usullari ulushi va har bir sotuv qatori" width="100%"></td>
+</tr>
+<tr>
+<td width="50%"><img src="docs/screenshots/stage14-customers-uz.png" alt="Kabinet: Mijozlar — faqat shu do'kondagi xaridlar soni, jami summa va oxirgi xarid" width="100%"></td>
+<td width="50%"><img src="docs/screenshots/stage14-admin-sales-uz.png" alt="Admin: Savdo hisoboti — barcha do'konlar savdosi, to'lov usullari va qaytarishlar ulushi" width="100%"></td>
+</tr>
+</table>
+
+<img src="docs/screenshots/stage14-journal-mobile-uz.png" alt="Telefonda Savdo jurnali: CSV yuklab olish, filtrlar va jami ko'rsatkichlar" width="260">
+
+Rasmlardagi do'kon, xodim va mijozlar — lokal bazadagi namunaviy ma'lumot.
+
+## Kassa, xodimlar va oylik (Stage 13)
+
+Kabinetdagi "Sotuv (kassa)" sahifasida sotuvchi shtrix-kodni skanerlaydi (yoki SKU, nom bilan qidiradi), savatga soni bilan qo'shadi, kerak bo'lsa chegirma foizini (rolidagi chegaradan oshmaydi) kiritadi, to'lov usulini tanlaydi (naqd, Uzcard, Humo, Visa, Mastercard — terminal; Click yoki Payme QR), o'zini tanlab PIN kodini teradi va "To'landi" bosadi. Sotuv, ombordan ayirish va sotuvchining KPI si bitta amalda yoziladi; tugma ikki marta bosilsa ham sotuv bitta bo'ladi, ikki kassa oxirgi donani bir vaqtda sotsa biri "yetarli emas" deb javob oladi. "Qaytarish" bo'limida chek raqami bo'yicha qaytadigan tovar va soni belgilanadi; karta bilan to'langan bo'lsa pul terminal orqali, aks holda naqd qaytariladi. "Xodimlar" sahifasida do'kon egasi rollar (sotish, chegirma va chegarasi, qaytarish va boshqalar), xodimlar (rol, PIN, oylik turi, oklad, KPI foizi, oylik reja va bonus) va oylik hisobotini ko'radi: sotuv − qaytarish, KPI, oklad, reja bajarilsa bonus. Xodimlar hozircha kabinetga o'z logini bilan kirmaydi — har amal ularning PIN i bilan tasdiqlanadi; "Xodimlar" sahifasidagi har o'zgarish do'kon egasining 2FA kodi bilan (#94).
+
+<table>
+<tr>
+<td width="50%"><img src="docs/screenshots/stage13-till-sell-uz.png" alt="Kassa: savatda 3 tovar, sotuvchi tanlangan, PIN, 5% chegirma va Uzcard bilan to'lov" width="100%"></td>
+<td width="50%"><img src="docs/screenshots/stage13-till-return-uz.png" alt="Kassa: chek raqami bo'yicha qaytarish — tovar va soni, qaytaruvchi xodim" width="100%"></td>
+</tr>
+<tr>
+<td colspan="2"><img src="docs/screenshots/stage13-staff-uz.png" alt="Xodimlar sahifasi: xodimlar ro'yxati, oylik hisoboti (sotuv, KPI, oklad, bonus) va rollar" width="100%"></td>
+</tr>
+</table>
+
+## Qaytarish va reyting (Stage 12)
+
+Olib ketilgan buyurtma sahifasida xaridor qaytarish muddatini ko'radi va so'rov yuboradi: qaysi tovar va nechta, sabab (yoqmadi, o'lcham, nuqson, boshqa), tavsif va ixtiyoriy rasm (telefon rasmi yuborishdan oldin kichraytiriladi, joylashuv ma'lumoti o'chiriladi). Muddatni markaz belgilaydi (sukut 10 kun, #93), do'kon uni faqat uzaytira oladi. Do'kon kabinetdagi "Qaytarishlar" da tovarni ko'radi: qabul qiladi (tovar sotuvga qaytadimi — belgilaydi) va pulni naqd beradi yoki butun onlayn buyurtmani to'lov tizimi orqali qaytaradi; yoki sababini yozib rad etadi. Qaytariladigan summani tizim to'langan narxdan (chegirma bilan) hisoblaydi va baza uni yana tekshiradi — hech qachon to'langandan ko'p qaytmaydi. Baho va sharhni faqat buyurtmani olib ketgan xaridor qo'yadi: yulduzlar darhol chiqadi, matnni markaz tekshiradi, do'kon javob yozadi; do'kon sahifasida o'rtacha baho va so'nggi sharhlar ko'rinadi.
+
+## Fiskal chek (Stage 11)
+
+Onlayn to'langan har buyurtmaga soliq cheki chiqadi. Buning uchun tovarda MXIK kodi, qadoq kodi va QQS stavkasi bo'lishi kerak — ular to'ldirilmagan tovarni faqat olishda to'lash mumkin. Payme chekni o'zi chiqaradi (biz tovar qatorlarini beramiz, yig'indisi to'lovga aynan teng). Click uchun chek "chiqish qutisi" jadvaliga to'lov bilan bir vaqtda yoziladi va server uni yuboradi, xato bo'lsa qayta urinadi; chek havolasi xaridorning buyurtma sahifasida chiqadi. Chiqmagan cheklar admin "To'lovlar" sahifasida va do'kon "Buyurtmalar" sahifasida ko'rinadi. Click maydonlari va karta oynasi (ATMOS) cheki sandboxda tasdiqlanadi (#92).
+
+## Savat va buyurtmalar (Stage 10)
+
+Xaridor do'kon sahifasida o'lcham yoki rangni tanlab "Savatga" bosadi. Savatdagi narx, chegirma va "bor / yo'q" har safar serverdan olinadi — brauzerdagi savatni o'zgartirib narxni tushirib bo'lmaydi. Buyurtma uchun telefon raqami va SMS kod bilan kiradi (parol yo'q). To'lov: onlayn (Payme, Click — Uzcard, Humo; karta oynasi — Uzcard, Humo, Visa, Mastercard) yoki do'konda olishda (naqd, karta, Click/Payme QR). Buyurtma berilishi bilan mahsulot bron bo'ladi: onlayn to'lovga 15 daqiqa, olib ketishga 72 soat; vaqt o'tsa bron o'zi qaytadi. Xaridor "Buyurtmalarim" da holatni va 6 xonali olish kodini (QR bilan) ko'radi; do'kon kabinetdagi "Buyurtmalar" da yangi buyurtmani ovoz bilan eshitadi, "Tayyor" qiladi va faqat shu kod bilan topshiradi. Har topshirilgan buyurtma yagona savdo jurnaliga yoziladi (keyin kassa ham shu yerga yozadi). SMS provayderi hali tanlanmagan (#37): lokal muhitda kod server logiga chiqadi.
+
+## Ombor va variantlar (Stage 9)
+
+Kabinetdagi "Ombor" sahifasi har tovar va variant (o'lcham, rang) bo'yicha javondagi, bron qilingan va sotuvga bor sonni ko'rsatadi. Kirim (partiya raqami, tannarx, sana), reviziya (sanalgan son — farq sabab bilan yoziladi) va tuzatish shu yerda; telefonda shtrix-kodni kamera bilan skanerlash mumkin. Har o'zgarish jurnalga yoziladi va o'zgartirilmaydi; qoldiq minusga tushmaydi — ikki kassa oxirgi donani bir vaqtda sota olmaydi. Saytda xaridor raqamni emas, faqat "bor / kam qoldi / tugagan" ni ko'radi.
+
+## To'lov ulanishlari (Stage 8)
+
+Kabinetdagi "To'lovlar" sahifasida do'kon o'z merchant hisobini ulaydi: provayderni tanlaydi (Payme, Click — Uzcard va Humo; ATMOS — Uzcard, Humo, Visa, Mastercard), kalitni kiritadi, 1 000 so'mlik sinov to'lovini o'z kartasi bilan qiladi va kalitni faollashtiradi. Pul to'g'ridan-to'g'ri do'kon hisobiga tushadi — portal orqali o'tmaydi. Kalit bazada shifrlangan, brauzerga faqat oxirgi 4 belgisi chiqadi; har o'zgarish 2FA kodi bilan va tarixga yoziladi. Haqiqiy buyurtma to'lovlarini markaz har do'kon uchun alohida yoqadi (sukut: o'chiq). Provayderlarning sandbox hisoblari hali olinmagan (#89): protokollar testlar va lokal so'rovlar bilan tekshirildi.
 
 ## Analitika, audit jurnali, SEO va deploy rejasi (Stage 7)
 

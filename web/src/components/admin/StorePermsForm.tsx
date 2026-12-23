@@ -47,6 +47,12 @@ export function StorePermsForm({ id, perms, version, canEdit }: { id: string; pe
       </fieldset>
       {canEdit ? (
         <>
+          <label className="grid max-w-60 gap-1 text-sm font-semibold">
+            {t("stepUpCode")}
+            <input name="code" inputMode="numeric" autoComplete="one-time-code" pattern="\d{6}" maxLength={6} className="rounded-[9px] border border-line px-3 py-2 font-normal" />
+            <span className="text-xs font-normal text-ink-3">{t("stepUpHint")}</span>
+            {state.errors?.code && <span role="alert" className="text-xs text-coral-ink">{t("stepUpBad")}</span>}
+          </label>
           <FormMessage errors={state.errors} saved={state.saved} savedText={c("saved")} />
           <div>
             <SubmitButton label={t("save")} pendingLabel={c("saving")} />

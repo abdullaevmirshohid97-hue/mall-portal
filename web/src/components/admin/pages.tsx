@@ -6,7 +6,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 import { missingCardItems, pickText, storeStatus, type LocalizedText, type StoreInput, type StoreStatus } from "@/lib/catalog";
-import { canAnalytics, canAudit, canCatalog, canManageStaff, canMap, canPromotions, canReview, canScreens, type Access } from "@/lib/permissions";
+import { canAnalytics, canAudit, canCatalog, canPayments, canManageStaff, canMap, canPromotions, canReview, canScreens, type Access } from "@/lib/permissions";
 import { HTML_LANG, type Locale } from "@/lib/routing";
 import * as catalog from "@/server/catalog";
 import * as moderation from "@/server/moderation";
@@ -20,14 +20,16 @@ import { DeleteForm } from "./DeleteForm";
 import { StoreForm, type StoreFormValues } from "./StoreForm";
 import { StorePermsForm } from "./StorePermsForm";
 
-type Section = "home" | "moderation" | "stores" | "categories" | "map" | "qr" | "promotions" | "promoCodes" | "screens" | "analytics" | "audit" | "staff" | "security";
+type Section = "home" | "mallSales" | "returns" | "moderation" | "stores" | "categories" | "map" | "qr" | "promotions" | "promoCodes" | "screens" | "analytics" | "payments" | "audit" | "staff" | "security";
 
 /** Menu items a role may not open are left out (F48); the server refuses them anyway. */
-const GATED = ["moderation", "stores", "categories", "map", "qr", "promotions", "promoCodes", "screens", "analytics", "audit", "staff"] as const satisfies readonly NavKey[];
+const GATED = ["moderation", "returns", "mallSales", "stores", "categories", "map", "qr", "promotions", "promoCodes", "screens", "analytics", "payments", "audit", "staff"] as const satisfies readonly NavKey[];
 
 function hiddenFor(a: Access): NavKey[] {
   const open: Record<(typeof GATED)[number], boolean> = {
     moderation: canReview(a),
+    // Customer returns and reviews are watched by whoever moderates (Stage 12).
+    returns: canReview(a),
     stores: canCatalog(a, "view"),
     categories: canCatalog(a, "view"),
     map: canMap(a, "view"),
@@ -36,6 +38,8 @@ function hiddenFor(a: Access): NavKey[] {
     promoCodes: canPromotions(a, "view"),
     screens: canScreens(a, "view"),
     analytics: canAnalytics(a),
+    mallSales: canAnalytics(a),
+    payments: canPayments(a),
     audit: canAudit(a),
     staff: canManageStaff(a),
   };
