@@ -19,8 +19,9 @@ import {
   PIN_MAX_FAILS,
   ROLE_KEYS,
   discountFor,
-  kpiFor,
+  kpiForLines,
   monthRange,
+  parseCategoryKpi,
   parseRolePerms,
   parseStaffInput,
   parseTillSale,
@@ -76,7 +77,7 @@ async function pinMatches(pin: string, stored: string): Promise<boolean> {
   return got.length === want.length && timingSafeEqual(got, want);
 }
 
-type Seller = { id: string; name: string; kpiHundredths: number; role: { canSell: boolean; canDiscount: boolean; discountLimitPct: number; canReturn: boolean } };
+type Seller = { id: string; name: string; kpiHundredths: number; categoryKpi: Map<string, number>; role: { canSell: boolean; canDiscount: boolean; discountLimitPct: number; canReturn: boolean } };
 
 /**
  * Checks a person's PIN in its own transaction (so a wrong try is counted even
@@ -92,7 +93,7 @@ export async function checkPin(a: TillActor, staffId: unknown, pin: unknown, now
     await tx.$queryRaw`SELECT id FROM store_staff WHERE id = ${staffId}::uuid FOR UPDATE`;
     const s = await tx.storeStaff.findFirst({
       where: { id: staffId, storeId: a.storeId },
-      select: { id: true, name: true, active: true, pinHash: true, pinFailed: true, lockedUntil: true, kpiPercent: true, role: { select: { canSell: true, canDiscount: true, discountLimitPct: true, canReturn: true, archived: true } } },
+      select: { id: true, name: true, active: true, pinHash: true, pinFailed: true, lockedUntil: true, kpiPercent: true, categoryKpi: { select: { categoryId: true, percent: true } }, role: { select: { canSell: true, canDiscount: true, discountLimitPct: true, canReturn: true, archived: true } } },
     });
     if (!s || !s.active || s.role.archived) return { ok: false as const, errors: { staffId: "staff" } };
     if (s.lockedUntil && s.lockedUntil > now) return { ok: false as const, errors: { pin: "locked" } };
@@ -107,7 +108,7 @@ export async function checkPin(a: TillActor, staffId: unknown, pin: unknown, now
       return { ok: false as const, errors: { pin: lock ? "locked" : "badPin" } };
     }
     if (s.pinFailed > 0 || s.lockedUntil) await tx.storeStaff.update({ where: { id: s.id }, data: { pinFailed: 0, lockedUntil: null } });
-    return { ok: true as const, seller: { id: s.id, name: s.name, kpiHundredths: percentHundredths(s.kpiPercent.toString()) ?? 0, role: s.role } };
+    return { ok: true as const, seller: { id: s.id, name: s.name, kpiHundredths: percentHundredths(s.kpiPercent.toString()) ?? 0, categoryKpi: new Map(s.categoryKpi.map((c) => [c.categoryId, percentHundredths(c.percent.toString()) ?? 0])), role: s.role } };
   });
 }
 
@@ -148,6 +149,7 @@ const staffSelect = {
   kpiPercent: true,
   planUzs: true,
   bonusUzs: true,
+  categoryKpi: { select: { categoryId: true, percent: true } },
 } satisfies Prisma.StoreStaffSelect;
 
 export async function staffPage(a: TillActor) {
@@ -155,8 +157,9 @@ export async function staffPage(a: TillActor) {
     await ensureRoles(tx, a.storeId);
     const roles = await tx.storeRole.findMany({ where: { storeId: a.storeId }, select: roleSelect, orderBy: [{ archived: "asc" }, { createdAt: "asc" }] });
     const staff = await tx.storeStaff.findMany({ where: { storeId: a.storeId }, select: staffSelect, orderBy: [{ active: "desc" }, { name: "asc" }] });
+    const categories = await tx.category.findMany({ select: { id: true, name: true }, orderBy: [{ sortOrder: "asc" }, { slug: "asc" }] });
     const now = new Date();
-    return { roles, staff: staff.map(({ lockedUntil, ...s }) => ({ ...s, locked: !!lockedUntil && lockedUntil > now, kpiPercent: s.kpiPercent.toString(), planUzs: s.planUzs === null ? null : Number(s.planUzs) })) };
+    return { roles, categories: categories.map((c) => ({ id: c.id, name: c.name as LocalizedText })), staff: staff.map(({ lockedUntil, categoryKpi, ...s }) => ({ ...s, categoryKpi: Object.fromEntries(categoryKpi.map((c) => [c.categoryId, c.percent.toString()])), locked: !!lockedUntil && lockedUntil > now, kpiPercent: s.kpiPercent.toString(), planUzs: s.planUzs === null ? null : Number(s.planUzs) })) };
   });
 }
 
@@ -182,6 +185,15 @@ export async function saveRole(a: TillActor, id: unknown, raw: { name: unknown; 
   }
 }
 
+/** Replaces a person's category percents; a category that does not exist is an error. */
+async function writeCategoryKpi(tx: Tx, a: TillActor, staffId: string, list: { categoryId: string; hundredths: number }[]): Promise<boolean> {
+  const known = await tx.category.count({ where: { id: { in: list.map((c) => c.categoryId) } } });
+  if (known !== list.length) return false;
+  await tx.storeStaffKpi.deleteMany({ where: { staffId, storeId: a.storeId } });
+  await tx.storeStaffKpi.createMany({ data: list.map((c) => ({ staffId, categoryId: c.categoryId, storeId: a.storeId, percent: (c.hundredths / 100).toFixed(2) })) });
+  return true;
+}
+
 export async function addStaff(a: TillActor, raw: unknown, pin: unknown): Promise<TillResult> {
   const p = parseStaffInput(raw);
   if (!p.ok) return fail(p.errors);
@@ -201,15 +213,18 @@ export async function addStaff(a: TillActor, raw: unknown, pin: unknown): Promis
   }
 }
 
-export async function updateStaff(a: TillActor, id: unknown, raw: unknown): Promise<TillResult> {
+export async function updateStaff(a: TillActor, id: unknown, raw: unknown, rawCategoryKpi?: unknown): Promise<TillResult> {
   if (!isId(id)) return fail({ _form: "notFound" });
+  const categoryKpi = parseCategoryKpi(rawCategoryKpi);
+  if (!categoryKpi) return fail({ categoryKpi: "invalid" });
   const p = parseStaffInput(raw);
   if (!p.ok) return fail(p.errors);
   const { kpiHundredths, ...v } = p.value;
   return withDbContext(asStore(a), async (tx) => {
     const r = await tx.storeStaff.updateMany({ where: { id, storeId: a.storeId }, data: { ...v, kpiPercent: (kpiHundredths / 100).toFixed(2), planUzs: v.planUzs === null ? null : BigInt(v.planUzs) } });
     if (r.count === 0) return fail({ _form: "notFound" });
-    await audit(tx, a, "staff.update", "storeStaff", id, { roleId: v.roleId, payType: v.payType, kpi: kpiHundredths, base: v.baseSalaryUzs });
+    if (!(await writeCategoryKpi(tx, a, id, categoryKpi))) throw new Error("till: unknown category"); // rolls the update back
+    await audit(tx, a, "staff.update", "storeStaff", id, { roleId: v.roleId, payType: v.payType, kpi: kpiHundredths, categoryKpi, base: v.baseSalaryUzs });
     return { ok: true, id } as TillResult;
   });
 }
@@ -306,13 +321,14 @@ export async function tillSell(a: TillActor, raw: unknown): Promise<TillResult> 
     return await withDbContext(asStore(a), async (tx) => {
       const variants = await tx.productVariant.findMany({
         where: { id: { in: sale.lines.map((l) => l.variantId) }, storeId: a.storeId, archived: false },
-        select: { id: true, productId: true, size: true, color: true, priceUzs: true, product: { select: { name: true, priceUzs: true, salePriceUzs: true, trackStock: true } } },
+        select: { id: true, productId: true, size: true, color: true, priceUzs: true, product: { select: { name: true, priceUzs: true, salePriceUzs: true, trackStock: true, categoryId: true } } },
       });
       if (variants.length !== sale.lines.length) return fail({ lines: "invalid" });
       const lines = sale.lines.map((l) => {
         const v = variants.find((x) => x.id === l.variantId)!;
         const unit = unitPrice(v.product, v);
-        return { v, qty: l.qty, unit, line: unit * l.qty };
+        const own = v.product.categoryId ? seller.categoryKpi.get(v.product.categoryId) : undefined;
+        return { v, qty: l.qty, unit, line: unit * l.qty, own };
       });
       const subtotal = lines.reduce((s, l) => s + l.line, 0);
       const discount = discountFor(subtotal, sale.discountPct);
@@ -340,12 +356,12 @@ export async function tillSell(a: TillActor, raw: unknown): Promise<TillResult> 
           totalUzs: total,
           idemKey: sale.idemKey,
           kpiPercent: (seller.kpiHundredths / 100).toFixed(2),
-          kpiUzs: kpiFor(total, seller.kpiHundredths),
+          kpiUzs: kpiForLines(lines.map((l) => ({ lineUzs: l.line, hundredths: l.own ?? seller.kpiHundredths })), total),
         },
         select: { id: true, seq: true },
       });
       await tx.saleItem.createMany({
-        data: lines.map((l) => ({ saleId: s.id, storeId: a.storeId, productId: l.v.productId, variantId: l.v.id, title: (l.v.product.name as LocalizedText).uz ?? Object.values(l.v.product.name as LocalizedText)[0] ?? "—", variantLabel: variantLabel({ ...l.v, isDefault: false, sku: null }) || null, unitPriceUzs: l.unit, qty: l.qty, lineUzs: l.line })),
+        data: lines.map((l) => ({ saleId: s.id, storeId: a.storeId, productId: l.v.productId, variantId: l.v.id, title: (l.v.product.name as LocalizedText).uz ?? Object.values(l.v.product.name as LocalizedText)[0] ?? "—", variantLabel: variantLabel({ ...l.v, isDefault: false, sku: null }) || null, unitPriceUzs: l.unit, qty: l.qty, lineUzs: l.line, kpiPercent: l.own === undefined ? null : (l.own / 100).toFixed(2) })),
       });
       for (const l of lines) {
         if (l.v.product.trackStock) await moveStock(tx, { storeId: a.storeId, variantId: l.v.id, kind: "sale", qty: -l.qty, refType: "sale", refId: s.id, actorId: a.userId });
@@ -442,6 +458,13 @@ export async function tillReturn(a: TillActor, raw: { seq: unknown; staffId: unk
 
 export type PayrollRow = { id: string; name: string; payType: string; salesUzs: number; returnsUzs: number; netUzs: number; salesCount: number; pay: PayLine };
 
+/** The same report for a file; the download is written to the audit log (salaries). */
+export async function payrollExport(a: TillActor, month: string): Promise<PayrollRow[] | null> {
+  const rows = await payrollReport(a, month);
+  if (rows) await withDbContext(asStore(a), (tx) => audit(tx, a, "payroll.export", "store", a.storeId, { month, rows: rows.length }));
+  return rows;
+}
+
 /**
  * One month per person: till sales after discount, minus returns of their
  * sales made in the month, the KPI fixed on each sale minus the KPI share of
@@ -455,16 +478,17 @@ export async function payrollReport(a: TillActor, month: string): Promise<Payrol
     const sales = await tx.sale.groupBy({ by: ["staffId"], where: { storeId: a.storeId, channel: "till", createdAt: { gte: range.from, lt: range.to } }, _sum: { totalUzs: true, kpiUzs: true }, _count: { _all: true } });
     const rets = await tx.return.findMany({
       where: { storeId: a.storeId, status: "refunded", refundedAt: { gte: range.from, lt: range.to }, sale: { channel: "till" } },
-      select: { refundUzs: true, saleId: true },
+      select: { refundUzs: true, sale: { select: { staffId: true, kpiPercent: true } }, items: { select: { amountUzs: true, saleItem: { select: { kpiPercent: true } } } } },
     });
-    const retSales = await tx.sale.findMany({ where: { id: { in: [...new Set(rets.map((r) => r.saleId))] } }, select: { id: true, staffId: true, kpiPercent: true } });
     const minus = new Map<string, { uzs: number; kpi: number }>();
     for (const r of rets) {
-      const s = retSales.find((x) => x.id === r.saleId);
-      if (!s?.staffId) continue;
+      const s = r.sale;
+      if (!s.staffId) continue;
       const m = minus.get(s.staffId) ?? { uzs: 0, kpi: 0 };
       m.uzs += r.refundUzs;
-      m.kpi += kpiFor(r.refundUzs, percentHundredths(s.kpiPercent?.toString() ?? "0") ?? 0);
+      // The KPI goes back at the percent each returned line was sold with.
+      const back = r.items.map((i) => ({ lineUzs: i.amountUzs, hundredths: percentHundredths((i.saleItem.kpiPercent ?? s.kpiPercent ?? "0").toString()) ?? 0 }));
+      m.kpi += kpiForLines(back, r.refundUzs);
       minus.set(s.staffId, m);
     }
     return staff

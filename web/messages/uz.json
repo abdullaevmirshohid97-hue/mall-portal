@@ -319,7 +319,8 @@
         "imageTooSmall": "Logotip juda kichik: uzun tomoni kamida 200 px bo'lsin"
       }
     },
-    "noSections": "Rolingizga hali birorta bo'lim ochilmagan. Superadminga murojaat qiling."
+    "noSections": "Rolingizga hali birorta bo'lim ochilmagan. Superadminga murojaat qiling.",
+    "stale": "{n} kun yangilanmagan"
   },
   "work": {
     "menu": "Menyu",
@@ -490,7 +491,10 @@
       "tasks": "Tezkor ishlar",
       "addProduct": "Yangi tovar qo'shish",
       "sortProducts": "Tovarlar tartibini o'zgartirish",
-      "soonSales": "Sotuv, ombor va xodimlar — keyingi bosqichlarda"
+      "soonSales": "Sotuv, ombor va xodimlar — keyingi bosqichlarda",
+      "stale": "Ma'lumotingiz {n} kundan beri yangilanmagan",
+      "staleHint": "Narxlar, tovarlar, ish vaqti va telefonni tekshiring. Hammasi to'g'ri bo'lsa, tugmani bosing.",
+      "staleConfirm": "Hammasi to'g'ri"
     },
     "viewPhoto": "Rasmni katta ko'rish",
     "photoCount": "{n} rasm",
@@ -948,7 +952,9 @@
     "errors": {
       "network": "Internet aloqasi uzildi. Qayta urinib ko'ring."
     },
-    "codeLabel": "Promokod:"
+    "codeLabel": "Promokod:",
+    "floor": "{n}-qavat",
+    "route": "Yo'lni ko'rsatish"
   },
   "promoCodes": {
     "title": "Promokodlar",
@@ -2206,7 +2212,8 @@
       "bonusUzs": "Reja bonusi, so'm",
       "pin": "PIN",
       "discountLimitPct": "Chegirma chegarasi",
-      "code": "2FA kodi (do'kon egasi)"
+      "code": "2FA kodi (do'kon egasi)",
+      "categoryKpi": "Kategoriya foizi"
     },
     "errors": {
       "invalid": "Ma'lumot noto'g'ri.",
@@ -2238,7 +2245,11 @@
       "customerCode": "Mijoz kodi noto'g'ri yoki eskirgan. Yangi kod so'rang yoki maydonni bo'sh qoldiring."
     },
     "customerCode": "Mijoz kodi (ixtiyoriy)",
-    "customerCodeHint": "Mijoz telefonida: sayt → «Xaridlarim» → «Kodni ko'rsatish». Xarid uning tarixiga tushadi."
+    "customerCodeHint": "Mijoz telefonida: sayt → «Xaridlarim» → «Kodni ko'rsatish». Xarid uning tarixiga tushadi.",
+    "exportXlsx": "Excel yuklab olish",
+    "exportPdf": "PDF / chop etish",
+    "categoryKpi": "Kategoriya bo'yicha boshqa foiz: {n}",
+    "categoryKpiHint": "Bo'sh maydon — xodimning o'z foizi ({pct}%). Yangi foiz faqat keyingi sotuvlarga ta'sir qiladi."
   },
   "reports": {
     "sum": "so'm",

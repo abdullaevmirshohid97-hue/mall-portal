@@ -75,11 +75,19 @@ export function storeCardMessage(s: StoreCard, lang: Lang, links: Links): { text
 }
 
 export function promotionsMessage(list: Promotion[], lang: Lang, links: Links): { text: string; keyboard: InlineKeyboard } {
-  const keyboard = new InlineKeyboard().url(t(lang, "btnAllPromos"), links.promotions);
+  const keyboard = new InlineKeyboard();
+  // The way to each promotion's store (F36), one button per store.
+  const shown = new Set<string>();
+  for (const p of list) {
+    if (!p.store || p.store.floor === null || shown.has(p.store.slug)) continue;
+    shown.add(p.store.slug);
+    keyboard.url(`🧭 ${pick(p.store.name, lang)}`.slice(0, 60), links.route(p.store.slug)).row();
+  }
+  keyboard.url(t(lang, "btnAllPromos"), links.promotions);
   if (!list.length) return { text: esc(t(lang, "noPromos")), keyboard };
   const lines = [esc(t(lang, "promos")), ""];
   for (const p of list) {
-    const who = p.store ? pick(p.store.name, lang) + (p.store.unit ? ` · ${t(lang, "unit", { unit: p.store.unit })}` : "") : t(lang, "mallCampaign");
+    const who = p.store ? pick(p.store.name, lang) + (p.store.floor !== null ? ` · ${t(lang, "floor", { n: p.store.floor < 1 ? `B${1 - p.store.floor}` : p.store.floor })}` : "") + (p.store.unit ? ` · ${t(lang, "unit", { unit: p.store.unit })}` : "") : t(lang, "mallCampaign");
     lines.push(`• <b>${esc(pick(p.title, lang))}</b>`, `  ${esc(who)} — ${esc(t(lang, "until", { date: tashkentDate(p.endsAt) }))}`);
   }
   return { text: lines.join("\n"), keyboard };

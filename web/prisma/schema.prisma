@@ -287,6 +287,7 @@ model Store {
   returns            Return[]
   returnItems        ReturnItem[]
   reviews            Review[]
+  staffKpi           StoreStaffKpi[]
 
   @@map("stores")
 }
@@ -339,6 +340,7 @@ model Category {
 
   stores   StoreCategory[]
   products Product[]
+  staffKpi StoreStaffKpi[]
 
   @@map("categories")
 }
@@ -1278,16 +1280,18 @@ model Sale {
 }
 
 model SaleItem {
-  id           String  @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  saleId       String  @map("sale_id") @db.Uuid
-  storeId      String  @map("store_id") @db.Uuid
-  productId    String  @map("product_id") @db.Uuid
-  variantId    String  @map("variant_id") @db.Uuid
+  id           String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  saleId       String   @map("sale_id") @db.Uuid
+  storeId      String   @map("store_id") @db.Uuid
+  productId    String   @map("product_id") @db.Uuid
+  variantId    String   @map("variant_id") @db.Uuid
   title        String
-  variantLabel String? @map("variant_label")
-  unitPriceUzs Int     @map("unit_price_uzs")
+  variantLabel String?  @map("variant_label")
+  unitPriceUzs Int      @map("unit_price_uzs")
   qty          Int
-  lineUzs      Int     @map("line_uzs")
+  /// The percent this line was sold with; null = the sale's own (F42).
+  kpiPercent   Decimal? @map("kpi_percent") @db.Decimal(5, 2)
+  lineUzs      Int      @map("line_uzs")
 
   sale    Sale           @relation(fields: [saleId], references: [id], onDelete: Restrict)
   store   Store          @relation(fields: [storeId], references: [id], onDelete: Restrict)
@@ -1487,10 +1491,11 @@ model StoreStaff {
   createdAt     DateTime  @default(now()) @map("created_at")
   updatedAt     DateTime  @default(now()) @map("updated_at")
 
-  store   Store     @relation(fields: [storeId], references: [id], onDelete: Cascade)
-  role    StoreRole @relation(fields: [roleId], references: [id], onDelete: Restrict)
-  sales   Sale[]
-  returns Return[]
+  store       Store           @relation(fields: [storeId], references: [id], onDelete: Cascade)
+  role        StoreRole       @relation(fields: [roleId], references: [id], onDelete: Restrict)
+  sales       Sale[]
+  returns     Return[]
+  categoryKpi StoreStaffKpi[]
 
   @@index([storeId])
   @@map("store_staff")
@@ -1539,4 +1544,20 @@ model CustomerErasure {
   at         DateTime @default(now())
 
   @@map("customer_erasures")
+}
+
+/// A seller's KPI percent for one product category (1.2.0; F42). No row = StoreStaff.kpiPercent.
+model StoreStaffKpi {
+  staffId    String     @map("staff_id") @db.Uuid
+  categoryId String     @map("category_id") @db.Uuid
+  storeId    String     @map("store_id") @db.Uuid
+  percent    Decimal    @db.Decimal(5, 2)
+  staff      StoreStaff @relation(fields: [staffId], references: [id], onDelete: Cascade)
+  category   Category   @relation(fields: [categoryId], references: [id], onDelete: Cascade)
+  store      Store      @relation(fields: [storeId], references: [id], onDelete: Cascade)
+
+  @@id([staffId, categoryId])
+  @@index([storeId])
+  @@index([categoryId])
+  @@map("store_staff_kpi")
 }

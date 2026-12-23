@@ -14,7 +14,7 @@ export type StoreCard = {
   categories: Text[];
   promotions: number;
 };
-export type Promotion = { id: string; title: Text; endsAt: string; store: { slug: string; name: Text; unit: string | null } | null };
+export type Promotion = { id: string; title: Text; endsAt: string; store: { slug: string; name: Text; unit: string | null; floor: number | null } | null };
 export type QrPoint = { code: string; zoneKey: string | null; label: Text };
 export type Tenant = {
   store: { slug: string; name: Text; unit: string | null; status: "draft" | "published" | "hidden"; completeness: number; phone: string | null; hours: { open: string; close: string } | null };

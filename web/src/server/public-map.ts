@@ -164,3 +164,16 @@ export async function storeOnMap(storeId: string): Promise<{ floorKey: string } 
     return z ? { floorKey: z.floor.key } : null;
   });
 }
+
+type ZoneReader = { zone: { findMany: (a: { where: object; select: { storeId: true; floor: { select: { level: true } } }; orderBy: object }) => Promise<{ storeId: string | null; floor: { level: number } }[]> } };
+
+/** The floor of each store that is on the published map (F36: "where is this promotion?"). */
+export async function floorLevels(tx: ZoneReader, storeIds: string[]): Promise<Map<string, number>> {
+  if (!storeIds.length) return new Map();
+  const zones = await tx.zone.findMany({
+    where: { storeId: { in: storeIds }, mapVersion: { status: "published" } },
+    select: { storeId: true, floor: { select: { level: true } } },
+    orderBy: { floor: { level: "desc" } }, // a store on two floors: its lowest one wins below
+  });
+  return new Map(zones.map((z) => [z.storeId!, z.floor.level]));
+}

@@ -60,6 +60,26 @@ export function percentHundredths(raw: string | number): number | null {
 /** The seller's KPI on a sale: floor(total × percent / 100), the same as the database check. */
 export const kpiFor = (totalUzs: number, hundredths: number) => Math.floor((totalUzs * hundredths) / 10_000);
 
+/**
+ * The KPI of a sale whose lines have different percents (F42). The discount is
+ * shared by the lines' prices; each percent group is rounded down and the last
+ * group takes the rest of the total, so with one percent this equals kpiFor().
+ */
+export function kpiForLines(lines: readonly { lineUzs: number; hundredths: number }[], totalUzs: number): number {
+  const groups = new Map<number, number>();
+  for (const l of lines) groups.set(l.hundredths, (groups.get(l.hundredths) ?? 0) + l.lineUzs);
+  const subtotal = lines.reduce((s, l) => s + l.lineUzs, 0);
+  let left = totalUzs;
+  let kpi = 0;
+  const sorted = [...groups].sort((a, b) => b[0] - a[0]);
+  sorted.forEach(([hundredths, uzs], i) => {
+    const net = i === sorted.length - 1 ? left : Math.floor((totalUzs * uzs) / subtotal);
+    left -= net;
+    kpi += kpiFor(net, hundredths);
+  });
+  return kpi;
+}
+
 /** The till discount in so'm for a whole-percent discount. */
 export const discountFor = (subtotalUzs: number, pct: number) => Math.floor((subtotalUzs * pct) / 100);
 
@@ -162,6 +182,19 @@ export function parseStaffInput(raw: unknown): Parsed<StaffInput> {
   }
   if (Object.keys(errors).length) return { ok: false, errors };
   return { ok: true, value: { name: v.name, phone, roleId: v.roleId, payType: v.payType, baseSalaryUzs: v.baseSalaryUzs, kpiHundredths: kpi!, planUzs: plan, bonusUzs: v.bonusUzs } };
+}
+
+/** Category percents from the form: { categoryId: "2.5" }; an empty field = no exception. */
+export function parseCategoryKpi(raw: unknown): { categoryId: string; hundredths: number }[] | null {
+  if (!raw || typeof raw !== "object") return [];
+  const out: { categoryId: string; hundredths: number }[] = [];
+  for (const [categoryId, v] of Object.entries(raw)) {
+    if (typeof v !== "string" || !v.trim()) continue;
+    const hundredths = percentHundredths(v);
+    if (!UUID_RE.test(categoryId) || hundredths === null || out.length >= 100) return null;
+    out.push({ categoryId, hundredths });
+  }
+  return out;
 }
 
 export function parseRolePerms(raw: { name: unknown; discountLimitPct: unknown; flags: Record<string, unknown> }): Parsed<RolePerms & { name: string }> {

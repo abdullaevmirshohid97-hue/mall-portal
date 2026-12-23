@@ -21,6 +21,7 @@ import { LOGO_LIMITS, inspectImage, mediaQueueLength, removeLogoFiles, writeLogo
 import { randomUUID } from "node:crypto";
 import { DEFAULT_STORE_PERMS, needsStepUp, parseStorePerms, storePermsSelect, type StorePerms } from "@/lib/store-perms";
 import type { StepUpResult } from "./step-up";
+import { contentAge } from "./freshness";
 import { withDbContext, type DbContext } from "./db";
 
 /** A signed-in admin user; access comes from the session (their role row), never from a form. */
@@ -108,12 +109,14 @@ export type StoreRecord = Prisma.StoreGetPayload<{ select: typeof storeSelect }>
 
 export async function listStores(actor: Actor) {
   if (!allowed(actor, "view")) return null;
-  return withDbContext(contextFor(actor), (tx) =>
-    tx.store.findMany({
+  return withDbContext(contextFor(actor), async (tx) => {
+    const rows = await tx.store.findMany({
       select: { id: true, slug: true, name: true, unit: true, status: true, completeness: true, updatedAt: true },
       orderBy: { updatedAt: "desc" },
-    }),
-  );
+    });
+    const age = await contentAge(tx, rows.map((r) => r.id));
+    return rows.map((r) => ({ ...r, contentDays: age.get(r.id) ?? 0 }));
+  });
 }
 
 export async function getStore(actor: Actor, id: string): Promise<StoreRecord | null> {

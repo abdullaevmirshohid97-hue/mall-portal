@@ -2,7 +2,7 @@
 // the database checks again (KPI floor, discount), the PIN rules, the month
 // edges in Tashkent time and what a messy till input turns into.
 import { describe, expect, it } from "vitest";
-import { currentMonth, discountFor, kpiFor, monthRange, parseRolePerms, parseStaffInput, parseTillSale, payFor, percentHundredths, pinProblem, refundMethodFor } from "./till";
+import { currentMonth, discountFor, kpiFor, monthRange, parseRolePerms, parseStaffInput, parseTillSale, payFor, percentHundredths, pinProblem, refundMethodFor, kpiForLines, parseCategoryKpi } from "./till";
 
 const V = "0b6f1c1e-6f0d-4f44-9c39-1b8f7d6a9a01";
 const S = "7a1d2c3b-1111-4222-8333-944455556666";
@@ -94,5 +94,22 @@ describe("input", () => {
     expect(parseRolePerms({ name: "Stajyor", discountLimitPct: "20", flags: { canSell: "on" } })).toMatchObject({ ok: true, value: { canSell: true, canDiscount: false, discountLimitPct: 0 } });
     expect(parseRolePerms({ name: "", discountLimitPct: "0", flags: {} }).ok).toBe(false);
     expect(parseRolePerms({ name: "X", discountLimitPct: "91", flags: { canDiscount: "on" } }).ok).toBe(false);
+  });
+});
+
+describe("kpiForLines (F42)", () => {
+  it("equals kpiFor with one percent, whatever the lines and the discount", () => {
+    for (const total of [1, 99_999, 269_999, 300_000]) expect(kpiForLines([{ lineUzs: 100_000, hundredths: 250 }, { lineUzs: 200_000, hundredths: 250 }], total)).toBe(kpiFor(total, 250));
+  });
+  it("splits the total by price and never loses a so'm of it", () => {
+    expect(kpiForLines([{ lineUzs: 100_000, hundredths: 1000 }, { lineUzs: 200_000, hundredths: 200 }], 270_000)).toBe(9_000 + 3_600);
+    expect(kpiForLines([{ lineUzs: 1, hundredths: 5000 }, { lineUzs: 2, hundredths: 0 }], 2)).toBe(0);
+  });
+  it("reads the category fields: empty = no exception, a bad one refuses all", () => {
+    const id = "11111111-1111-4111-8111-111111111111";
+    expect(parseCategoryKpi({ [id]: " 2,5 ", "x": "" })).toEqual([{ categoryId: id, hundredths: 250 }]);
+    expect(parseCategoryKpi({ [id]: "51" })).toBeNull();
+    expect(parseCategoryKpi({ nope: "5" })).toBeNull();
+    expect(parseCategoryKpi(undefined)).toEqual([]);
   });
 });

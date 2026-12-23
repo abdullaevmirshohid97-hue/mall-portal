@@ -109,7 +109,7 @@ export async function addStaffAction(prev: TillFormState, fd: FormData): Promise
 export async function updateStaffAction(prev: TillFormState, fd: FormData): Promise<TillFormState> {
   const a = await owner(prev, fd);
   if (!isActor(a)) return a;
-  return done(prev, await till.updateStaff(a, str(fd, "id"), staffFrom(fd)));
+  return done(prev, await till.updateStaff(a, str(fd, "id"), staffFrom(fd), Object.fromEntries([...fd].flatMap(([k, v]) => (k.startsWith("cat.") && typeof v === "string" ? [[k.slice(4), v]] : [])))));
 }
 
 export async function setStaffActiveAction(prev: TillFormState, fd: FormData): Promise<TillFormState> {

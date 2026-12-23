@@ -68,7 +68,7 @@ export function RoleForm({ role }: { role: RoleRow | null }) {
   );
 }
 
-export type StaffRow = { id: string; name: string; phone: string | null; roleId: string; payType: string; baseSalaryUzs: number; kpiPercent: string; planUzs: number | null; bonusUzs: number };
+export type StaffRow = { id: string; name: string; phone: string | null; roleId: string; payType: string; baseSalaryUzs: number; kpiPercent: string; planUzs: number | null; bonusUzs: number; categoryKpi: Record<string, string> };
 
 function StaffFields({ roles, staff }: { roles: { id: string; label: string }[]; staff: StaffRow | null }) {
   const t = useTranslations("till");
@@ -143,7 +143,27 @@ export function AddStaffForm({ roles }: { roles: { id: string; label: string }[]
   );
 }
 
-export function EditStaffForm({ roles, staff, active }: { roles: { id: string; label: string }[]; staff: StaffRow; active: boolean }) {
+/** Another percent for some categories; an empty field = the person's own percent. */
+function CategoryKpiFields({ categories, staff }: { categories: { id: string; label: string }[]; staff: StaffRow }) {
+  const t = useTranslations("till");
+  const set = Object.keys(staff.categoryKpi).length;
+  return (
+    <details className="rounded-[10px] border border-line p-3" data-category-kpi>
+      <summary className="cursor-pointer text-sm font-semibold">{t("categoryKpi", { n: set })}</summary>
+      <p className="mt-1 text-xs text-ink-3">{t("categoryKpiHint", { pct: staff.kpiPercent })}</p>
+      <div className="mt-2 grid gap-2 sm:grid-cols-2">
+        {categories.map((c) => (
+          <label key={c.id} className="flex items-center justify-between gap-3 text-sm">
+            {c.label}
+            <input name={`cat.${c.id}`} inputMode="decimal" defaultValue={staff.categoryKpi[c.id] ?? ""} placeholder={staff.kpiPercent} className={`${inputClass} mt-0 w-24`} />
+          </label>
+        ))}
+      </div>
+    </details>
+  );
+}
+
+export function EditStaffForm({ roles, categories, staff, active }: { roles: { id: string; label: string }[]; categories: { id: string; label: string }[]; staff: StaffRow; active: boolean }) {
   const t = useTranslations("till");
   const [s, act, busy] = useActionState(updateStaffAction, INIT);
   const [ps, pinAct, pinBusy] = useActionState(resetPinAction, INIT);
@@ -153,6 +173,7 @@ export function EditStaffForm({ roles, staff, active }: { roles: { id: string; l
       <form action={act} className="grid gap-3">
         <input type="hidden" name="id" value={staff.id} />
         <StaffFields roles={roles} staff={staff} />
+        <CategoryKpiFields categories={categories} staff={staff} />
         <CodeField />
         <button disabled={busy} className="justify-self-start rounded-full bg-ink px-4 py-2 text-sm font-bold text-surface disabled:opacity-50">
           {t("save")}
@@ -181,5 +202,15 @@ export function EditStaffForm({ roles, staff, active }: { roles: { id: string; l
         <Result s={as} />
       </form>
     </div>
+  );
+}
+
+/** The browser's print window saves the pay table as PDF (or prints it). */
+export function PrintButton() {
+  const t = useTranslations("till");
+  return (
+    <button type="button" onClick={() => window.print()} className="rounded-full border border-line px-4 py-1.5 text-sm font-semibold hover:bg-ink/5" data-print-pay>
+      {t("exportPdf")}
+    </button>
   );
 }
