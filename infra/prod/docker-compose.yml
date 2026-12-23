@@ -17,8 +17,10 @@ services:
     environment:
       DOMAIN: ${DOMAIN:?set DOMAIN in infra/prod/.env}
       ACME_EMAIL: ${ACME_EMAIL:?set ACME_EMAIL in infra/prod/.env}
+      ROBOTS_TAG: ${ROBOTS_TAG:-all}
     volumes:
       - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - ./Caddyfile.app:/etc/caddy/Caddyfile.app:ro
       - caddy_data:/data
       - caddy_config:/config
     networks: [edge]
@@ -92,6 +94,22 @@ services:
     # one-off container gets it; the long-running web container never does.
     env_file: [web.env, tools.env]
     networks: [data]
+    depends_on:
+      db:
+        condition: service_healthy
+
+  # Sample stores for a test server (Phase 5 B): needs the media volume for pictures.
+  #   docker compose --env-file .env run --rm demo
+  demo:
+    image: poytaxt-web-tools:${TAG}
+    profiles: [tools]
+    env_file: [web.env, tools.env]
+    environment:
+      MEDIA_ROOT: /data/media
+    volumes:
+      - media:/data/media
+    networks: [data]
+    command: ["sh", "-c", "npm run demo:map; npm run demo:seed"]
     depends_on:
       db:
         condition: service_healthy

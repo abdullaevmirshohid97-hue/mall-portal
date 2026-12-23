@@ -1,0 +1,17 @@
+# Shared VPS (Phase 5 B): our Caddy listens on one private address instead of the
+# public ports 80 and 443, which belong to the server's own proxy.
+#   docker compose --env-file .env -f docker-compose.yml -f docker-compose.shared.yml up -d
+# or put COMPOSE_FILE=docker-compose.yml:docker-compose.shared.yml into .env.
+# Needs Docker Compose 2.24 or newer (!override).
+services:
+  proxy:
+    ports: !override
+      # 127.0.0.1 = the outer proxy runs on the host itself. If it runs in Docker,
+      # use the Docker bridge address (usually 172.17.0.1). Never 0.0.0.0: then
+      # anyone could reach this port without HTTPS and invent X-Forwarded-For.
+      - "${PROXY_BIND:-127.0.0.1:8088}:80"
+    volumes: !override
+      - ./Caddyfile.shared:/etc/caddy/Caddyfile:ro
+      - ./Caddyfile.app:/etc/caddy/Caddyfile.app:ro
+      - caddy_data:/data
+      - caddy_config:/config

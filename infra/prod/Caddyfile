@@ -2,42 +2,17 @@
 # certificates itself (Let's Encrypt). Requirements: docs/DEPLOY.md.
 {
 	email {$ACME_EMAIL}
+	servers {
+		# A visitor who opens a connection and sends nothing does not hold it (load protection).
+		timeouts {
+			read_header 10s
+			idle 2m
+		}
+	}
 	# No trusted_proxies: visitors' own X-Forwarded-* headers are never believed.
 }
 
-(app) {
-	encode zstd gzip
-	header -Server
-	# HTTPS only from now on, for a year, subdomains too (review L2). No
-	# "preload": that list is hard to leave, decide it after launch.
-	header Strict-Transport-Security "max-age=31536000; includeSubDomains"
-	# The bot's internal API is reached only inside the server (S24).
-	@internal path /api/internal/*
-	respond @internal 404
-	# Body limits: 100 MB for screen ads, 32 MB for photo uploads (30 MB,
-	# ASSUMPTION #51), 2 MB for everything else. The matchers do not overlap.
-	@ads path /api/admin/ads
-	request_body @ads {
-		max_size 100MB
-	}
-	@uploads {
-		path /api/admin/* /api/cabinet/*
-		not path /api/admin/ads
-	}
-	request_body @uploads {
-		max_size 32MB
-	}
-	@small not path /api/admin/* /api/cabinet/*
-	request_body @small {
-		max_size 2MB
-	}
-	header /screen-sw.js Cache-Control "no-cache"
-	reverse_proxy web:3000 {
-		# The app reads the visitor's address and host from these two, set here, never passed through.
-		header_up X-Real-IP {remote_host}
-		header_up X-Forwarded-Host {host}
-	}
-}
+import Caddyfile.app
 
 {$DOMAIN} {
 	import app
