@@ -70,14 +70,14 @@ describe("input", () => {
   const sale = { staffId: S, pin: "4071", lines: [{ variantId: V, qty: 1 }], discountPct: 0, method: "cash", idemKey: "abcdef12-3456" };
 
   it("merges the same product, normalizes the phone", () => {
-    const r = parseTillSale({ ...sale, lines: [{ variantId: V, qty: 1 }, { variantId: V, qty: 2 }], customerPhone: "90 123 45 67" });
-    expect(r).toEqual({ ok: true, value: { ...sale, lines: [{ variantId: V, qty: 3 }], customerPhone: "+998901234567" } });
+    const r = parseTillSale({ ...sale, lines: [{ variantId: V, qty: 1 }, { variantId: V, qty: 2 }], customerCode: "1234 5678" });
+    expect(r).toEqual({ ok: true, value: { ...sale, lines: [{ variantId: V, qty: 3 }], customerCode: "12345678" } });
   });
 
   it("refuses an empty cart, a bad method, a bad phone, a huge discount", () => {
     expect(parseTillSale({ ...sale, lines: [] })).toMatchObject({ ok: false, errors: { lines: "empty" } });
     expect(parseTillSale({ ...sale, method: "payme" })).toMatchObject({ ok: false, errors: { method: "method" } });
-    expect(parseTillSale({ ...sale, customerPhone: "12" })).toMatchObject({ ok: false, errors: { customerPhone: "phone" } });
+    expect(parseTillSale({ ...sale, customerCode: "12" })).toMatchObject({ ok: false, errors: { customerCode: "customerCode" } });
     expect(parseTillSale({ ...sale, discountPct: 95 }).ok).toBe(false);
     expect(parseTillSale({ ...sale, idemKey: "x" }).ok).toBe(false);
   });

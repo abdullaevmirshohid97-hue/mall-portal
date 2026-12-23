@@ -5,6 +5,17 @@ export const LANGS = ["uz", "cy", "ru"] as const;
 export type Lang = (typeof LANGS)[number];
 
 const uz = {
+  menuPurchases: "🧾 Xaridlarim",
+  purchases: "Oxirgi xaridlaringiz:",
+  purchasesNone: "Hali xarid yo'q. Do'kon kassasida saytdagi kodingizni ko'rsating — xarid shu yerga tushadi.",
+  purchasesLink: "Bu Telegram hali saytdagi raqamingizga ulanmagan. Saytga kiring → «Xaridlarim» → «Botni ulash».",
+  btnPurchases: "Saytda ochish",
+  receipt: "chek № {n}",
+  returnUntil: "qaytarish {date} gacha",
+  refunded: "qaytarilgan {sum} so'm",
+  sum: "{sum} so'm",
+  customerLinked: "Tayyor: xaridlaringizni shu yerda ko'rasiz. /xaridlar — ro'yxat, /unlink — uzish.",
+  customerLinkInvalid: "Havola noto'g'ri yoki muddati tugagan. Saytdagi «Xaridlarim» sahifasida yangisini oling.",
   langName: "O'zbekcha",
   chooseLang: "Tilni tanlang:",
   welcome: "Assalomu alaykum! POYTAXT savdo markazi boti.\nDo'kon nomini yozing yoki pastdagi tugmalardan foydalaning.",
@@ -71,6 +82,17 @@ export type Key = keyof typeof uz;
 type Texts = Record<Key, string>;
 
 const cy: Texts = {
+  menuPurchases: "🧾 Харидларим",
+  purchases: "Охирги харидларингиз:",
+  purchasesNone: "Ҳали харид ёъқ. Дўкон кассасида сайтдаги кодингизни кўрсатинг — харид шу ерга тушади.",
+  purchasesLink: "Бу Телеграм ҳали сайтдаги рақамингизга уланмаган. Сайтга киринг → «Харидларим» → «Ботни улаш».",
+  btnPurchases: "Сайтда очиш",
+  receipt: "чек № {n}",
+  returnUntil: "қайтариш {date} гача",
+  refunded: "қайтарилган {sum} сўм",
+  sum: "{sum} сўм",
+  customerLinked: "Тайёр: харидларингизни шу ерда кўрасиз. /xaridlar — рўйхат, /unlink — узиш.",
+  customerLinkInvalid: "Ҳавола нотўғри ёки муддати тугаган. Сайтдаги «Харидларим» саҳифасида янгисини олинг.",
   langName: "Ўзбекча",
   chooseLang: "Тилни танланг:",
   welcome: "Ассалому алайкум! POYTAXT савдо маркази боти.\nДўкон номини ёзинг ёки пастдаги тугмалардан фойдаланинг.",
@@ -134,6 +156,17 @@ const cy: Texts = {
 };
 
 const ru: Texts = {
+  menuPurchases: "🧾 Мои покупки",
+  purchases: "Ваши последние покупки:",
+  purchasesNone: "Покупок пока нет. Покажите на кассе свой код с сайта — покупка появится здесь.",
+  purchasesLink: "Этот Telegram ещё не связан с вашим номером на сайте. Войдите на сайт → «Мои покупки» → «Подключить бота».",
+  btnPurchases: "Открыть на сайте",
+  receipt: "чек № {n}",
+  returnUntil: "возврат до {date}",
+  refunded: "возвращено {sum} сум",
+  sum: "{sum} сум",
+  customerLinked: "Готово: покупки видны здесь. /xaridlar — список, /unlink — отключить.",
+  customerLinkInvalid: "Ссылка неверна или устарела. Получите новую на странице «Мои покупки» на сайте.",
   langName: "Русский",
   chooseLang: "Выберите язык:",
   welcome: "Здравствуйте! Бот торгового центра POYTAXT.\nНапишите название магазина или воспользуйтесь кнопками ниже.",

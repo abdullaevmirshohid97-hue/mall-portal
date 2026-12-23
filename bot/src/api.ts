@@ -22,6 +22,16 @@ export type Tenant = {
   promotions: { id: string; title: Text; status: string; startsAt: string; endsAt: string }[] | null;
 };
 
+export type Purchase = {
+  receipt: string;
+  createdAt: string;
+  totalUzs: number;
+  refundedUzs: number;
+  returnUntil: string | null;
+  store: { slug: string; name: Text; unit: string | null };
+  items: { title: string; variantLabel: string | null; qty: number }[];
+};
+
 /** What the bot needs from the web app; tests pass a fake. */
 export interface WebApi {
   searchStores(tg: number, q: string): Promise<{ total: number; stores: StoreHit[] }>;
@@ -31,6 +41,10 @@ export interface WebApi {
   me(tg: number): Promise<{ ok: true; tenant: Tenant } | { ok: false; error: "notLinked" | "noAccess" }>;
   link(tg: number, code: string): Promise<boolean>;
   unlink(tg: number): Promise<boolean>;
+  /** A customer's purchases, newest first; null when this Telegram user is not linked to one. */
+  purchases(tg: number): Promise<Purchase[] | null>;
+  linkCustomer(tg: number, code: string): Promise<boolean>;
+  unlinkCustomer(tg: number): Promise<boolean>;
 }
 
 export class WebApiError extends Error {
@@ -82,6 +96,18 @@ export function httpWebApi(base: string, serviceToken: string, timeoutMs = 8000)
     },
     async unlink(tg) {
       const { data } = await call("POST", "unlink", { tg });
+      return data.unlinked === true;
+    },
+    async purchases(tg) {
+      const { status, data } = await get("purchases", tg);
+      return status === 200 ? ((data.purchases as Purchase[]) ?? []) : null;
+    },
+    async linkCustomer(tg, code) {
+      const { status } = await call("POST", "me-link", { tg, code });
+      return status === 200;
+    },
+    async unlinkCustomer(tg) {
+      const { data } = await call("POST", "me-unlink", { tg });
       return data.unlinked === true;
     },
   };

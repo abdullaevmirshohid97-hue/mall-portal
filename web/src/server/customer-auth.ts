@@ -12,7 +12,7 @@ import { sendSms } from "./sms";
 export const SITE_COOKIE = "__Host-site_session";
 
 /** Per-purpose key from the one app secret (like areaSecret for staff). */
-export function customerSecret(purpose: "otp" | "pickup"): string {
+export function customerSecret(purpose: "otp" | "pickup" | "till"): string {
   const secret = process.env.BETTER_AUTH_SECRET;
   if (!secret) throw new Error("BETTER_AUTH_SECRET is not set");
   return createHmac("sha256", secret).update(`poytaxt-customer:${purpose}`).digest("base64url");
@@ -20,10 +20,9 @@ export function customerSecret(purpose: "otp" | "pickup"): string {
 
 const tokenHash = (token: string) => createHash("sha256").update(token).digest("base64url");
 
-// Limits (ASSUMPTION #37: tuned after the SMS provider and its price are known).
-const PER_PHONE = { n: 3, minutes: 10 };
-const PER_IP = { n: 10, minutes: 60 };
-const SITE_WIDE = { n: 300, minutes: 60 };
+// The numbers are the superadmin's (mall_settings); the windows are fixed.
+const PHONE_MINUTES = 10;
+const HOUR = 60;
 const RESEND_SECONDS = 60;
 
 export type OtpRequest = { ok: true; phone: string } | { ok: false; error: "phone" | "tooSoon" | "tooMany" | "busy" | "smsUnavailable" };
@@ -38,13 +37,13 @@ export async function requestOtp(rawPhone: unknown, ip: string, locale: string):
   // requests (from N addresses) cannot all pass "60 s / 3 per phone" (S18 review).
   const row = await prisma.$transaction(async (tx) => {
     await tx.$queryRaw`SELECT pg_advisory_xact_lock(hashtextextended(${`otp:${phone}`}, 0))::text`;
+    const limit = await tx.mallSettings.findUniqueOrThrow({ where: { id: 1 }, select: { otpPerPhone: true, otpPerIp: true, otpSite: true } });
     const last = await tx.customerOtp.findFirst({ where: { phone }, orderBy: { createdAt: "desc" }, select: { createdAt: true } });
     if (last && now - last.createdAt.getTime() < RESEND_SECONDS * 1000) return "tooSoon" as const;
-    const byPhone = await tx.customerOtp.count({ where: { phone, createdAt: { gte: since(PER_PHONE.minutes) } } });
-    const byIp = await tx.customerOtp.count({ where: { ip, createdAt: { gte: since(PER_IP.minutes) } } });
-    if (byPhone >= PER_PHONE.n || byIp >= PER_IP.n) return "tooMany" as const;
-    const all = await tx.customerOtp.count({ where: { createdAt: { gte: since(SITE_WIDE.minutes) } } });
-    if (all >= SITE_WIDE.n) return "busy" as const;
+    const byPhone = await tx.customerOtp.count({ where: { phone, createdAt: { gte: since(PHONE_MINUTES) } } });
+    const byIp = await tx.customerOtp.count({ where: { ip, createdAt: { gte: since(HOUR) } } });
+    if (byPhone >= limit.otpPerPhone || (limit.otpPerIp > 0 && byIp >= limit.otpPerIp)) return "tooMany" as const;
+    if (limit.otpSite > 0 && (await tx.customerOtp.count({ where: { createdAt: { gte: since(HOUR) } } })) >= limit.otpSite) return "busy" as const;
     return tx.customerOtp.create({
       data: { phone, codeHash: otpHash(customerSecret("otp"), phone, code), expiresAt: new Date(now + OTP_TTL_MIN * 60_000), ip },
       select: { id: true },

@@ -69,6 +69,9 @@ export async function OrdersBody({ locale }: { locale: Locale }) {
     <Panel title={t("myOrders")}>
       <div className="mb-4 flex flex-wrap items-center gap-3 text-sm text-ink-2">
         <span>{formatPhone(c.phone)}</span>
+        <Link href={`/${locale}/profile`} className="font-semibold text-sky underline-offset-4 hover:underline" data-profile-link>
+          {t("profile.title")}
+        </Link>
         <form action={signOutAction}>
           <input type="hidden" name="locale" value={locale} />
           <button className="font-semibold text-sky underline-offset-4 hover:underline">{t("signOut")}</button>

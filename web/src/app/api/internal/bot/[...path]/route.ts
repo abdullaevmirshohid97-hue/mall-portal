@@ -11,10 +11,14 @@
 //   GET  me?tg=…                  tenant view (404 notLinked, 403 noAccess)
 //   POST link   {tg, code}        link with a cabinet code
 //   POST unlink {tg}
+//   GET  purchases?tg=…          a linked customer's purchases (404 notLinked)
+//   POST me-link {tg, code}      link a customer with a code from their profile
+//   POST me-unlink {tg}
 import { normalizeTerm } from "@/lib/analytics";
 import { cleanSlug } from "@/lib/directory";
 import { MAX_QUERY } from "@/lib/search";
 import { botPromotions, botQr, botSearchStores, botStore, botTenant, claimTelegramLink, serviceAuthorized, telegramId, unlinkTelegramUser } from "@/server/bot";
+import { claimCustomerTelegram, purchasesForTelegram, unlinkCustomerTelegramUser } from "@/server/customer-rights";
 import { recordQuietly } from "@/server/analytics";
 import { takeToken } from "@/server/rate-limit";
 import { readCapped } from "@/server/upload";
@@ -77,6 +81,10 @@ export async function GET(request: Request, { params }: Ctx): Promise<Response> 
     if (r.ok) return json(200, r);
     return json(r.error === "notLinked" ? 404 : 403, r);
   }
+  if (head === "purchases" && arg === undefined) {
+    const list = await purchasesForTelegram(tg);
+    return list ? json(200, { ok: true, purchases: list }) : json(404, { ok: false, error: "notLinked" });
+  }
   return json(404, { ok: false, error: "notFound" });
 }
 
@@ -101,5 +109,9 @@ export async function POST(request: Request, { params }: Ctx): Promise<Response>
     return (await claimTelegramLink(body.code, tg)) ? json(200, { ok: true }) : json(400, { ok: false, error: "codeInvalid" });
   }
   if (path.length === 1 && path[0] === "unlink") return json(200, { ok: true, unlinked: await unlinkTelegramUser(tg) });
+  if (path.length === 1 && path[0] === "me-link") {
+    return (await claimCustomerTelegram(body.code, tg)) ? json(200, { ok: true }) : json(400, { ok: false, error: "codeInvalid" });
+  }
+  if (path.length === 1 && path[0] === "me-unlink") return json(200, { ok: true, unlinked: await unlinkCustomerTelegramUser(tg) });
   return json(404, { ok: false, error: "notFound" });
 }

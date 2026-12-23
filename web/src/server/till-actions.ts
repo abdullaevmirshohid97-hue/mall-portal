@@ -38,6 +38,8 @@ export async function tillSellAction(input: unknown): Promise<till.TillResult> {
   if (!a?.enabled) return FORBIDDEN;
   // A busy counter sells a lot; this only stops a script or a stuck key.
   if (!takeToken(`till-sell:${a.storeId}`, 60, 60_000)) return TOO_MANY;
+  // Customer codes are 8 digits for 5 minutes: 20 tries per store in 10 minutes cannot guess one.
+  if ((input as { customerCode?: unknown } | null)?.customerCode && !takeToken(`till-customer:${a.storeId}`, 20, 600_000)) return TOO_MANY;
   const r = await till.tillSell(a, input);
   if (r.ok) refresh();
   return r;

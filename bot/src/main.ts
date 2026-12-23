@@ -12,6 +12,7 @@ async function main() {
   await bot.api
     .setMyCommands([
       { command: "start", description: "POYTAXT" },
+      { command: "xaridlar", description: "Xaridlarim / Мои покупки" },
       { command: "lang", description: "Til / Тил / Язык" },
       { command: "mystore", description: "Do'konim (ijarachi)" },
     ])

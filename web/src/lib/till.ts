@@ -104,24 +104,22 @@ const saleShape = z.object({
     .max(100, "invalid"),
   discountPct: z.number().int().min(0).max(90),
   method: z.enum(TILL_METHODS, "method"),
-  customerPhone: z.string().max(30).optional(),
+  /** The one-time code the customer shows on their phone (#94); empty = no customer. */
+  customerCode: z.string().max(20).optional(),
   idemKey: z.string().regex(/^[A-Za-z0-9-]{8,80}$/, "invalid"),
 });
-export type TillSaleInput = Omit<z.infer<typeof saleShape>, "customerPhone"> & { customerPhone: string | null };
+export type TillSaleInput = Omit<z.infer<typeof saleShape>, "customerCode"> & { customerCode: string | null };
 
 export function parseTillSale(raw: unknown): Parsed<TillSaleInput> {
   const r = saleShape.safeParse(raw);
   if (!r.success) return { ok: false, errors: firstErrors(r.error) };
-  const { customerPhone, ...rest } = r.data;
+  const { customerCode, ...rest } = r.data;
   // Same variant twice = one line.
   const merged = new Map<string, number>();
   for (const l of rest.lines) merged.set(l.variantId, (merged.get(l.variantId) ?? 0) + l.qty);
-  let phone: string | null = null;
-  if (customerPhone && customerPhone.trim()) {
-    phone = normalizePhone(customerPhone);
-    if (!phone) return { ok: false, errors: { customerPhone: "phone" } };
-  }
-  return { ok: true, value: { ...rest, lines: [...merged].map(([variantId, qty]) => ({ variantId, qty })), customerPhone: phone } };
+  const code = customerCode?.replace(/\s/g, "") || null;
+  if (code && !/^\d{8}$/.test(code)) return { ok: false, errors: { customerCode: "customerCode" } };
+  return { ok: true, value: { ...rest, lines: [...merged].map(([variantId, qty]) => ({ variantId, qty })), customerCode: code } };
 }
 
 function firstErrors(error: z.ZodError): FieldErrors {

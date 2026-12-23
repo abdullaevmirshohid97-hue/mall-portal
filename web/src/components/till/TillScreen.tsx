@@ -1,5 +1,5 @@
 "use client";
-// The till (Stage 13; F41): scan or search, the cart, discount, customer phone,
+// The till (Stage 13; F41): scan or search, the cart, discount, customer code,
 // how it was paid, the seller's PIN, "To'landi". A return at the counter by
 // receipt number. Prices, limits and stock are checked again on the server.
 import { useRef, useState, useTransition } from "react";
@@ -24,7 +24,7 @@ function useErr() {
   return (code?: string) => (code ? (t.has(`errors.${code}`) ? t(`errors.${code}`) : t("errors.invalid")) : undefined);
 }
 
-const firstError = (e: Record<string, string>) => e._form ?? e.pin ?? e.staffId ?? e.discountPct ?? e.lines ?? e.customerPhone ?? e.method ?? e.seq ?? e.reason ?? Object.values(e)[0];
+const firstError = (e: Record<string, string>) => e._form ?? e.pin ?? e.staffId ?? e.discountPct ?? e.lines ?? e.customerCode ?? e.method ?? e.seq ?? e.reason ?? Object.values(e)[0];
 
 function PersonPin({ people, staffId, setStaffId, pin, setPin, label }: { people: Person[]; staffId: string; setStaffId: (v: string) => void; pin: string; setPin: (v: string) => void; label: string }) {
   const t = useTranslations("till");
@@ -63,6 +63,7 @@ export function TillScreen({ locale, people }: { locale: Locale; people: Person[
   const [method, setMethod] = useState<string>("cash");
   const [staffId, setStaffId] = useState("");
   const [pin, setPin] = useState("");
+  const [customerCode, setCustomerCode] = useState("");
   const [idemKey, setIdemKey] = useState(newKey);
   const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
   const [busy, start] = useTransition();
@@ -98,12 +99,13 @@ export function TillScreen({ locale, people }: { locale: Locale; people: Person[
 
   const pay = () =>
     start(async () => {
-      const r = await tillSellAction({ staffId, pin, lines: cart.map((l) => ({ variantId: l.variantId, qty: l.qty })), discountPct, method, idemKey });
+      const r = await tillSellAction({ staffId, pin, lines: cart.map((l) => ({ variantId: l.variantId, qty: l.qty })), discountPct, method, customerCode, idemKey });
       setPin("");
       if (r.ok) {
         setMsg({ ok: true, text: t("paid", { n: r.seq ?? "", sum: sum(r.totalUzs ?? 0) }) });
         setCart([]);
         setDiscountPct(0);
+        setCustomerCode("");
         setFound([]);
         setIdemKey(newKey());
         searchRef.current?.focus();
@@ -226,6 +228,11 @@ export function TillScreen({ locale, people }: { locale: Locale; people: Person[
                 ))}
               </div>
             </fieldset>
+            <label className="text-sm font-semibold">
+              {t("customerCode")}
+              <input value={customerCode} onChange={(e) => setCustomerCode(e.target.value.replace(/\D/g, "").slice(0, 8))} inputMode="numeric" autoComplete="off" className={`${inputClass} tabular-nums`} data-till-customer />
+              <span className="mt-1 block text-xs font-normal text-ink-3">{t("customerCodeHint")}</span>
+            </label>
             <dl className="grid grid-cols-2 gap-1 text-sm">
               <dt className="text-ink-2">{t("subtotal")}</dt>
               <dd className="text-right">{sum(subtotal)}</dd>

@@ -862,6 +862,22 @@
         "accepted": "Bu havola allaqachon ishlatilgan. Kirish sahifasidan kiring.",
         "revoked": "Bu taklif bekor qilingan. Superadminga murojaat qiling."
       }
+    },
+    "stepUp": {
+      "label": "2FA kodi",
+      "badCode": "Kod noto'g'ri yoki ishlatilgan. Yangisini kuting.",
+      "tooMany": "Juda ko'p urinish. Bir daqiqadan keyin.",
+      "noTwoFactor": "Avval «Xavfsizlik» sahifasida 2FA ni yoqing."
+    },
+    "sms": {
+      "title": "SMS limitlari",
+      "intro": "Xaridorlarning kirish kodlari uchun. Har SMS pul turadi: limitlar begona odam savdo markazi hisobidan minglab SMS yuborishini to'xtatadi. Oxirgi soatda {hour} ta, 24 soatda {day} ta kod yuborildi.",
+      "otpPerPhone": "Bir raqamga, 10 daqiqada",
+      "otpPerPhoneHint": "1 dan 20 gacha",
+      "otpPerIp": "Bir internet manzildan, soatiga",
+      "otpPerIpHint": "0 — cheklanmagan. Markaz Wi-Fi si bitta manzil",
+      "otpSite": "Butun sayt, soatiga",
+      "otpSiteHint": "0 — cheklanmagan"
     }
   },
   "promotions": {
@@ -1808,10 +1824,41 @@
       "paymentInProgress": "To'lov jarayonda. Bir daqiqadan keyin urining.",
       "address": "Manzilni to'liq yozing.",
       "tooLong": "Juda uzun.",
-      "fiscalMissing": "Bu do'kon tovarlarini hozircha faqat olishda to'lash mumkin."
+      "fiscalMissing": "Bu do'kon tovarlarini hozircha faqat olishda to'lash mumkin.",
+      "phone4": "Raqamning oxirgi 4 ta raqami mos emas.",
+      "openOrder": "Ochiq buyurtma yoki qaytarish so'rovi bor. Avval u yakunlansin.",
+      "eraseSure": "Belgini qo'ying.",
+      "noBot": "Bot hali ishga tushmagan."
     },
     "noOnlineFiscal": "Onlayn to'lov bu tovarlar uchun hali yoqilmagan (chek ma'lumotlari to'ldirilmagan).",
-    "receipt": "Fiskal chekni ochish"
+    "receipt": "Fiskal chekni ochish",
+    "profile": {
+      "title": "Xaridlarim",
+      "purchases": "Xaridlar tarixi",
+      "none": "Hali xarid yo'q. Do'konda to'lashdan oldin kodni ko'rsating — xarid shu yerda saqlanadi.",
+      "online": "Sayt",
+      "till": "Do'kon kassasi",
+      "refunded": "Qaytarilgan: {sum}.",
+      "returnUntil": "Qaytarish muddati: {date} gacha.",
+      "returnOnline": "Qaytarish so'rovi",
+      "returnTill": "Do'konga boring va chek raqamini ayting: № {n}.",
+      "tillCode": "Kassa uchun kod",
+      "tillCodeIntro": "Do'konda to'lashdan oldin kassirga ko'rsating: xarid tarixingizda saqlanadi. Kod 5 daqiqa va faqat bir marta ishlaydi. Shundan keyin bu do'kon ismingiz va raqamingizni o'z mijozlari ro'yxatida ko'radi.",
+      "showCode": "Kodni ko'rsatish",
+      "newCode": "Yangi kod",
+      "codeLeft": "Yana {m}:{s} ishlaydi",
+      "bot": "Telegram bot",
+      "botIntro": "Xaridlaringizni botda ham ko'ring.",
+      "botLinked": "Bot ulangan: {date}. Botda /xaridlar buyrug'i.",
+      "connectBot": "Botni ulash",
+      "openBot": "Botni ochish",
+      "unlinkBot": "Botni uzish",
+      "erase": "Ma'lumotlarimni o'chirish",
+      "eraseIntro": "Telefon raqamingiz, ismingiz, manzillaringiz, sharh matnlari va qaytarish rasmlari o'chiriladi, barcha qurilmalardan chiqasiz. Do'konlarning savdo yozuvlari ismsiz qoladi. Buni ortga qaytarib bo'lmaydi.",
+      "last4": "Raqamingizning oxirgi 4 ta raqami",
+      "eraseSure": "Tushundim, xaridlar tarixim ham yo'qoladi.",
+      "eraseButton": "Butunlay o'chirish"
+    }
   },
   "orders": {
     "status": {
@@ -2187,8 +2234,11 @@
       "refused": "Baza qaytarishni rad etdi (summa sotuvdan oshadi).",
       "taken": "Bunday nom bor.",
       "badCode": "2FA kodi noto'g'ri.",
-      "noTwoFactor": "Avval «Xavfsizlik» sahifasida 2FA ni yoqing."
-    }
+      "noTwoFactor": "Avval «Xavfsizlik» sahifasida 2FA ni yoqing.",
+      "customerCode": "Mijoz kodi noto'g'ri yoki eskirgan. Yangi kod so'rang yoki maydonni bo'sh qoldiring."
+    },
+    "customerCode": "Mijoz kodi (ixtiyoriy)",
+    "customerCodeHint": "Mijoz telefonida: sayt → «Xaridlarim» → «Kodni ko'rsatish». Xarid uning tarixiga tushadi."
   },
   "reports": {
     "sum": "so'm",
@@ -2231,7 +2281,7 @@
       "store": "Do'kon"
     },
     "customersTitle": "Mijozlar",
-    "customersIntro": "Faqat sizning do'koningizdan buyurtma bergan yoki kassada telefonini aytgan mijozlar; raqamlar faqat sizning do'koningiz bo'yicha. Boshqa do'konlardagi xaridlar ko'rinmaydi.",
+    "customersIntro": "Faqat sizning do'koningizdan buyurtma bergan yoki kassada o'z kodini ko'rsatgan mijozlar; raqamlar faqat sizning do'koningiz bo'yicha. Boshqa do'konlardagi xaridlar ko'rinmaydi.",
     "exportOff": "Eksport savdo markazi ruxsati bilan",
     "noCustomers": "Hali mijoz yo'q.",
     "ordersN": "{n} ta buyurtma",

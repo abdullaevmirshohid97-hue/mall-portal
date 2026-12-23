@@ -5,7 +5,7 @@ import { useActionState, useState } from "react";
 import { useTranslations } from "next-intl";
 import type { Locale } from "@/lib/routing";
 import { createInvitationAction, revokeInvitationAction, type InviteFormState } from "@/server/invite-actions";
-import { Field, FormMessage, SubmitButton, inputClass, useErrorText } from "./fields";
+import { Field, FormMessage, StepUpField, SubmitButton, inputClass, useErrorText } from "./fields";
 
 export function InviteForm({ locale, roles }: { locale: Locale; roles: { id: string; name: string }[] }) {
   const t = useTranslations("staff.invite");
@@ -41,7 +41,8 @@ export function InviteForm({ locale, roles }: { locale: Locale; roles: { id: str
           )}
         </Field>
         <p className="text-xs text-ink-3">{t("hint")}</p>
-        <div className="flex justify-end">
+        <div className="flex flex-wrap items-end justify-between gap-3">
+          <StepUpField error={e.code} />
           <SubmitButton label={t("create")} pendingLabel={c("saving")} />
         </div>
       </form>

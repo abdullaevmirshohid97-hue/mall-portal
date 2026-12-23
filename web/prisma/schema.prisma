@@ -91,28 +91,28 @@ model User {
   createdAt        DateTime  @default(now()) @map("created_at")
   updatedAt        DateTime  @updatedAt @map("updated_at")
 
-  accessRole        Role?             @relation("UserRole", fields: [roleId], references: [id], onDelete: Restrict)
-  rolesCreated      Role[]            @relation("RoleCreator")
-  invitesSent       Invitation[]      @relation("InviteSender")
-  inviteUsed        Invitation[]      @relation("InviteAccepted")
-  promotionsCreated Promotion[]       @relation("PromotionsCreated")
-  promoCodesCreated PromoCode[]       @relation("PromoCodesCreated")
-  qrPointsCreated   QrPoint[]         @relation("QrPointCreatedBy")
-  screensCreated    Screen[]          @relation("ScreenCreatedBy")
-  adsCreated        AdItem[]          @relation("AdCreatedBy")
-  playlistsCreated  Playlist[]        @relation("PlaylistCreatedBy")
-  promoRedeemed     PromoRedemption[] @relation("PromoRedeemedBy")
-  memberships       StoreMember[]
-  telegramLink      TelegramLink?
+  accessRole         Role?               @relation("UserRole", fields: [roleId], references: [id], onDelete: Restrict)
+  rolesCreated       Role[]              @relation("RoleCreator")
+  invitesSent        Invitation[]        @relation("InviteSender")
+  inviteUsed         Invitation[]        @relation("InviteAccepted")
+  promotionsCreated  Promotion[]         @relation("PromotionsCreated")
+  promoCodesCreated  PromoCode[]         @relation("PromoCodesCreated")
+  qrPointsCreated    QrPoint[]           @relation("QrPointCreatedBy")
+  screensCreated     Screen[]            @relation("ScreenCreatedBy")
+  adsCreated         AdItem[]            @relation("AdCreatedBy")
+  playlistsCreated   Playlist[]          @relation("PlaylistCreatedBy")
+  promoRedeemed      PromoRedemption[]   @relation("PromoRedeemedBy")
+  memberships        StoreMember[]
+  telegramLink       TelegramLink?
   paymentKeysAdded   PaymentCredential[] @relation("PaymentKeyCreatedBy")
   paymentKeysRevoked PaymentCredential[] @relation("PaymentKeyRevokedBy")
   paymentsCreated    Payment[]           @relation("PaymentCreatedBy")
   stockMovements     StockMovement[]
   salesMade          Sale[]
-  telegramLinkCode  TelegramLinkCode?
-  sessions          Session[]
-  accounts          Account[]
-  twoFactors        TwoFactor[]
+  telegramLinkCode   TelegramLinkCode?
+  sessions           Session[]
+  accounts           Account[]
+  twoFactors         TwoFactor[]
 
   @@index([roleId])
   @@map("users")
@@ -1054,8 +1054,8 @@ model ProductVariant {
   createdAt  DateTime @default(now()) @map("created_at")
   updatedAt  DateTime @default(now()) @map("updated_at")
 
-  product   Product         @relation(fields: [productId], references: [id], onDelete: Cascade)
-  store     Store           @relation(fields: [storeId], references: [id], onDelete: Cascade)
+  product    Product         @relation(fields: [productId], references: [id], onDelete: Cascade)
+  store      Store           @relation(fields: [storeId], references: [id], onDelete: Cascade)
   level      StockLevel?
   movements  StockMovement[]
   orderItems OrderItem[]
@@ -1125,6 +1125,8 @@ model Customer {
   sales    Sale[]
   returns  Return[]
   reviews  Review[]
+  tillCode CustomerTillCode?
+  telegram CustomerTelegram?
 
   @@map("customers")
 }
@@ -1191,9 +1193,9 @@ model Order {
   createdAt       DateTime         @default(now()) @map("created_at")
   updatedAt       DateTime         @default(now()) @map("updated_at")
 
-  store     Store       @relation(fields: [storeId], references: [id], onDelete: Restrict)
-  customer  Customer    @relation(fields: [customerId], references: [id], onDelete: Restrict)
-  promoCode PromoCode?  @relation(fields: [promoCodeId], references: [id], onDelete: SetNull)
+  store     Store           @relation(fields: [storeId], references: [id], onDelete: Restrict)
+  customer  Customer        @relation(fields: [customerId], references: [id], onDelete: Restrict)
+  promoCode PromoCode?      @relation(fields: [promoCodeId], references: [id], onDelete: SetNull)
   items     OrderItem[]
   payments  Payment[]
   receipts  FiscalReceipt[]
@@ -1263,10 +1265,10 @@ model Sale {
   store     Store       @relation(fields: [storeId], references: [id], onDelete: Restrict)
   staff     StoreStaff? @relation(fields: [staffId], references: [id], onDelete: Restrict)
   returns   Return[]
-  order     Order?     @relation(fields: [orderId], references: [id], onDelete: Restrict)
-  customer  Customer?  @relation(fields: [customerId], references: [id], onDelete: SetNull)
-  seller    User?      @relation(fields: [sellerId], references: [id], onDelete: SetNull)
-  promoCode PromoCode? @relation(fields: [promoCodeId], references: [id], onDelete: SetNull)
+  order     Order?      @relation(fields: [orderId], references: [id], onDelete: Restrict)
+  customer  Customer?   @relation(fields: [customerId], references: [id], onDelete: SetNull)
+  seller    User?       @relation(fields: [sellerId], references: [id], onDelete: SetNull)
+  promoCode PromoCode?  @relation(fields: [promoCodeId], references: [id], onDelete: SetNull)
   items     SaleItem[]
 
   @@index([storeId, createdAt])
@@ -1386,9 +1388,9 @@ model Return {
 }
 
 model ReturnItem {
-  id          String @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  returnId    String @map("return_id") @db.Uuid
-  storeId     String @map("store_id") @db.Uuid
+  id          String  @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  returnId    String  @map("return_id") @db.Uuid
+  storeId     String  @map("store_id") @db.Uuid
   orderItemId String? @map("order_item_id") @db.Uuid
   saleItemId  String  @map("sale_item_id") @db.Uuid
   qty         Int
@@ -1492,4 +1494,49 @@ model StoreStaff {
 
   @@index([storeId])
   @@map("store_staff")
+}
+
+/// The mall's own settings, one row (1.1.0; #37). 0 in otp_per_ip / otp_site = no limit.
+model MallSettings {
+  id          Int      @id @default(1)
+  otpPerPhone Int      @default(3) @map("otp_per_phone")
+  otpPerIp    Int      @default(30) @map("otp_per_ip")
+  otpSite     Int      @default(0) @map("otp_site")
+  updatedBy   String?  @map("updated_by")
+  updatedAt   DateTime @default(now()) @map("updated_at")
+
+  @@map("mall_settings")
+}
+
+/// The one-time code a customer shows at a till (#94). Reached only through SQL functions.
+model CustomerTillCode {
+  customerId   String   @id @map("customer_id") @db.Uuid
+  codeHash     String   @unique @map("code_hash")
+  expiresAt    DateTime @map("expires_at")
+  claimedStore String?  @map("claimed_store") @db.Uuid
+  claimedTx    String?  @map("claimed_tx")
+  customer     Customer @relation(fields: [customerId], references: [id], onDelete: Cascade)
+
+  @@map("customer_till_codes")
+}
+
+/// A customer's Telegram (purchase history in the bot, F43). Written only through SQL functions.
+model CustomerTelegram {
+  customerId    String    @id @map("customer_id") @db.Uuid
+  codeHash      String?   @unique @map("code_hash")
+  codeExpiresAt DateTime? @map("code_expires_at")
+  telegramId    BigInt?   @unique @map("telegram_id")
+  linkedAt      DateTime? @map("linked_at")
+  customer      Customer  @relation(fields: [customerId], references: [id], onDelete: Cascade)
+
+  @@map("customer_telegram")
+}
+
+/// Erased customers (S16); written only by customer_erase().
+model CustomerErasure {
+  customerId String   @id @map("customer_id") @db.Uuid
+  tx         String
+  at         DateTime @default(now())
+
+  @@map("customer_erasures")
 }

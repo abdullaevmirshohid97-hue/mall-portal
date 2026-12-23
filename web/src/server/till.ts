@@ -31,6 +31,7 @@ import {
   type PayLine,
 } from "@/lib/till";
 import { unitPrice } from "@/lib/orders";
+import { tillCodeHash } from "./customer-rights";
 import { withDbContext } from "./db";
 import { planReturnLines } from "./returns";
 import { isNotEnough, moveStock } from "./stock";
@@ -317,10 +318,15 @@ export async function tillSell(a: TillActor, raw: unknown): Promise<TillResult> 
       const discount = discountFor(subtotal, sale.discountPct);
       const total = subtotal - discount;
       if (subtotal <= 0 || total <= 0 || subtotal > 2_000_000_000) return fail({ lines: "invalid" });
-      // A typed phone is NOT linked to a registered customer (S18 review): anyone could
-      // type any number, put a stranger into this store's customer base and probe who
-      // is registered. Linking waits for the customer's own consent (bot QR or SMS code, #94).
-      const customerId = null;
+      // Only the customer's own one-time code links the sale to them (#94): a phone
+      // number could be anybody's. A wrong code stops the sale, so nobody is told
+      // "saved to your history" when it was not; a failed sale leaves the code usable.
+      let customerId: string | null = null;
+      if (sale.customerCode) {
+        const [c] = await tx.$queryRaw<{ id: string | null }[]>`SELECT customer_till_claim(${a.storeId}::uuid, ${tillCodeHash(sale.customerCode)}) AS id`;
+        if (!c?.id) return fail({ customerCode: "customerCode" });
+        customerId = c.id;
+      }
       const s = await tx.sale.create({
         data: {
           storeId: a.storeId,
@@ -344,7 +350,7 @@ export async function tillSell(a: TillActor, raw: unknown): Promise<TillResult> 
       for (const l of lines) {
         if (l.v.product.trackStock) await moveStock(tx, { storeId: a.storeId, variantId: l.v.id, kind: "sale", qty: -l.qty, refType: "sale", refId: s.id, actorId: a.userId });
       }
-      await audit(tx, a, "till.sale", "sale", s.id, { seq: s.seq.toString(), staff: seller.id, total, method: sale.method, discountPct: sale.discountPct });
+      await audit(tx, a, "till.sale", "sale", s.id, { seq: s.seq.toString(), staff: seller.id, total, method: sale.method, discountPct: sale.discountPct, customer: customerId !== null });
       return { ok: true, id: s.id, seq: s.seq.toString(), totalUzs: total } as TillResult;
     });
   } catch (e) {

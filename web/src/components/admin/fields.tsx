@@ -65,6 +65,32 @@ export function Section({ title, children }: { title: string; children: ReactNod
   );
 }
 
+/** The superadmin's fresh 2FA code (server/step-up.ts): needed for changes to who may do what. */
+export function StepUpField({ error, compact = false }: { error?: string; compact?: boolean }) {
+  const t = useTranslations("staff");
+  const text = error ? (t.has(`stepUp.${error}`) ? t(`stepUp.${error}`) : t("stepUp.badCode")) : undefined;
+  return (
+    <label className={compact ? "grid gap-1 text-xs text-ink-2" : "grid max-w-48 gap-1 text-sm font-semibold"}>
+      <span className={compact ? "sr-only" : undefined}>{t("stepUp.label")}</span>
+      <input
+        name="code"
+        inputMode="numeric"
+        autoComplete="one-time-code"
+        pattern="\d{6}"
+        maxLength={6}
+        required
+        placeholder={compact ? t("stepUp.label") : undefined}
+        className={compact ? "w-28 rounded-lg border border-line bg-surface px-2 py-1.5 text-sm" : `${inputClass} font-normal`}
+      />
+      {text && (
+        <span role="alert" className="text-xs font-semibold text-coral-ink">
+          {text}
+        </span>
+      )}
+    </label>
+  );
+}
+
 export function SubmitButton({
   label,
   pendingLabel,

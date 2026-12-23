@@ -5,7 +5,7 @@ import { useActionState } from "react";
 import { useTranslations } from "next-intl";
 import type { FormState } from "@/server/catalog-actions";
 import { setStaffDisabledAction, setStaffRoleAction } from "@/server/staff-actions";
-import { FormMessage } from "./fields";
+import { FormMessage, StepUpField } from "./fields";
 
 const small = "rounded-lg border border-line-strong px-3 py-1.5 text-sm font-semibold hover:bg-ink/5 disabled:opacity-60";
 
@@ -35,6 +35,7 @@ export function StaffRoleSelect({
           {t("changeRole")}
         </button>
       </span>
+      <StepUpField compact error={state.errors?.code} />
       <FormMessage errors={state.errors} savedText="" />
     </form>
   );
@@ -53,6 +54,7 @@ export function StaffAccessButton({ userId, disabled }: { userId: string; disabl
     >
       <input type="hidden" name="userId" value={userId} />
       <input type="hidden" name="disabled" value={disabled ? "0" : "1"} />
+      <StepUpField compact error={state.errors?.code} />
       <button type="submit" disabled={pending} className={`${small} ${disabled ? "" : "border-coral/60 text-coral-ink hover:bg-coral/10"}`}>
         {disabled ? t("enable") : t("disable")}
       </button>

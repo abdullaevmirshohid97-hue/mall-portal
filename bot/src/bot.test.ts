@@ -53,6 +53,9 @@ function harness(api: Partial<WebApi> = {}) {
     me: async () => ({ ok: false, error: "notLinked" }),
     link: async () => false,
     unlink: async () => false,
+    purchases: async () => null,
+    linkCustomer: async () => false,
+    unlinkCustomer: async () => false,
     ...api,
   };
   const spy = new Proxy(full, {
@@ -215,6 +218,36 @@ describe("tenant flows", () => {
     } as never);
     expect(h.messages().at(-1)).toBe(TEXTS.uz.privateOnly);
     expect(h.calls.length).toBe(before);
+  });
+});
+
+describe("the customer's purchases (F43)", () => {
+  const purchase = {
+    receipt: "139",
+    createdAt: "2026-12-20T20:30:00.000Z",
+    totalUzs: 1776500,
+    refundedUzs: 0,
+    returnUntil: "2026-12-30T20:30:00.000Z",
+    store: { slug: "sharq-libos", name: { uz: "Sharq <Libos>" }, unit: "214" },
+    items: [{ title: "Ipak ko'ylak", variantLabel: "M", qty: 1 }],
+  };
+  it("links with the code from the site, then lists the purchases", async () => {
+    const h = harness({ linkCustomer: async () => true, purchases: async () => [purchase] });
+    await h.text(`/start me-${"B".repeat(24)}`);
+    await h.text("/xaridlar");
+    expect(h.calls).toEqual([`linkCustomer(777,${"B".repeat(24)})`, "purchases(777)"]);
+    const msg = h.messages().at(-1)!;
+    expect(msg).toContain("Sharq &lt;Libos&gt;");
+    expect(msg).toContain("1 776 500 so'm");
+    expect(msg).toContain("2026-12-21 · chek № 139 · qaytarish 2026-12-31 gacha"); // Tashkent days
+  });
+  it("tells an unlinked person how to connect and /unlink ends both links", async () => {
+    const h = harness({ unlinkCustomer: async () => true });
+    await h.text(TEXTS.uz.menuPurchases);
+    expect(h.messages().at(-1)).toContain("Botni ulash");
+    await h.text("/unlink");
+    expect(h.calls).toEqual(["purchases(777)", "unlink(777)", "unlinkCustomer(777)"]);
+    expect(h.messages().at(-1)).toBe(TEXTS.uz.unlinked);
   });
 });
 
