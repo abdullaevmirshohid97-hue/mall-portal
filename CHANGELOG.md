@@ -17,6 +17,14 @@ Source: <who asked>, <date> (<their words or the reason>)
 Then: git tag -a vX.Y.Z -m "Short description" && git push --tags
 -->
 
+## 2026-12-24 — Order steps per store and serial numbers per unit (1.3.0)
+Source: developer, 2026-12-23 (F23, F40)
+
+### Added
+- The superadmin chooses extra order steps for each store ("Ko'rib chiqildi", "Yig'ilmoqda", "Yo'lda"); the store moves the order on and the customer sees it. A handed-over delivery shows as "Yetkazildi".
+- Serial numbers: typed in with a delivery, scanned at the till, sold only once, picked on a partial return; the stock page shows one unit's way from the delivery to the receipt and seller.
+- The customer sees the serial numbers of their purchases.
+
 ## 2026-12-24 — Category KPI, pay report files, the way to a promotion, content reminder (1.2.0)
 Source: developer, 2026-12-23 (F20, F36, F42 with Excel and PDF)
 

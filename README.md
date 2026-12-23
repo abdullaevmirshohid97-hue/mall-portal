@@ -2,7 +2,7 @@
 
 <p align="center">
   «Poytaxt» savdo majmuasi (Toshkent) uchun raqamli portal: xaridorlarga sayt, markaz xodimlariga superadmin paneli, do'konlarga kabinet.<br>
-  <sub>Versiya 1.2.0 · web · Next.js 16, PostgreSQL 16, Prisma 7, Better Auth</sub>
+  <sub>Versiya 1.3.0 · web · Next.js 16, PostgreSQL 16, Prisma 7, Better Auth</sub>
 </p>
 
 <p align="center"><a href="#2-qism-dasturchilar-uchun">Dasturchilar uchun</a> · Live demo: hali yo'q (Faza 5)</p>
@@ -17,7 +17,7 @@ Savdo majmuasiga kelgan odam kerakli do'kon qaysi qavatda ekanini bilmaydi va qi
 
 Portal buni uch qismda hal qiladi: xaridor uchun sayt (do'konlar, xarita, aksiyalar), markaz uchun superadmin paneli va har do'kon uchun kabinet. Hozir (1.0.x) R1 va R2 kod sifatida tayyor; qolgani — server (#88), ochiq savollar va R3. Quyidagi "Hozirgi holat" bo'limiga qarang.
 
-## Hozirgi holat (1.2.0, 2026-12-24)
+## Hozirgi holat (1.3.0, 2026-12-24)
 
 ### Hozirgacha qilingan ishlar
 
@@ -42,17 +42,18 @@ Portal buni uch qismda hal qiladi: xaridor uchun sayt (do'konlar, xarita, aksiya
 | 1.0.4 | 2026-12-23 | Sinov serveriga tayyor: Eskiz.uz SMS, boshqa loyihalar bor VPS da ishlash, namunaviy ma'lumot skripti, `noindex`, to'liqroq smoke test |
 | 1.1.0 | 2026-12-24 | Xaridor o'z xaridlari va ma'lumotiga ega: "Xaridlarim" (sayt va bot), kassada bir martalik mijoz kodi, ma'lumotni o'chirish; admin rollari 2FA kodi bilan; SMS limitlari superadmin sozlamasida |
 | 1.2.0 | 2026-12-24 | Kategoriya bo'yicha KPI foizi, oylik hisoboti Excel va PDF da, aksiyada qavat va "Yo'lni ko'rsatish" (sayt va bot), 30 kun yangilanmagan kontentga eslatma |
+| 1.3.0 | 2026-12-24 | Buyurtmaning qo'shimcha bosqichlari (superadmin har do'kon uchun tanlaydi), donalab seriya raqamlari: kirim, kassa, qaytarish va bir donaning butun yo'li |
 | 1.0.1 | 2026-12-21 | R2 skrinshotlari README da; tanlangan tugma va filtr matni ko'rinmay qolgan xato tuzatildi; jurnal va mijozlar jadvalida ustunlar orasi ochildi |
 
-Testlar (1.2.0): web unit 352, baza (RLS va funksiyalar) 253, bot 15, hook testlari 36, deploydan keyingi `scripts/smoke.sh` — hammasi o'tadi; CI har push da `web` va `bot` ishlarini tekshiradi. Server deploy hali qilinmagan: faqat [docs/DEPLOY.md](docs/DEPLOY.md) yuritiladi (dasturchi qarori).
+Testlar (1.3.0): web unit 358, baza (RLS va funksiyalar) 257, bot 15, hook testlari 36, deploydan keyingi `scripts/smoke.sh` — hammasi o'tadi; CI har push da `web` va `bot` ishlarini tekshiradi. Server deploy hali qilinmagan: faqat [docs/DEPLOY.md](docs/DEPLOY.md) yuritiladi (dasturchi qarori).
 
 ### Talablar bajarilishi (PRD)
 
 | Holat | Talablar |
 |---|---|
 | Tayyor (R1) | F1–F12, F14, F15, F15a, F18, F19, F27–F29, F32, F34, F35, F38, F39, F47–F51 |
-| Tayyor (R2, 0.8.0–1.0.0) | F21, F22, F24–F26, F30, F31, F20, F36, F41–F44 (katalog, to'lov ulanishlari, qaytarish, reyting, savdo jurnali va hisobotlar, fiskal chek, kalit hayot sikli, kassa, do'kon xodimlari) |
-| Qisman (Must) | F23 (jarayon bosqichlari sozlanmaydi) · F33 (reklama xabari va obuna yo'q) · F40 (donalab seriya raqami yo'q) |
+| Tayyor (R2, 0.8.0–1.0.0) | F21, F22, F24–F26, F30, F31, F20, F36, F23, F40–F44 (katalog, to'lov ulanishlari, qaytarish, reyting, savdo jurnali va hisobotlar, fiskal chek, kalit hayot sikli, kassa, do'kon xodimlari) |
+| Qisman (Must) | F33 (reklama xabari va obuna yo'q) |
 | Qisman | F7/F8 — botda ijarachi R1 da faqat o'qiydi, yozish kabinetda (#86); F37 — dizayn tizimi qo'llangan, v4 tasdiq kutmoqda |
 | Keyingi (R3, taklif) | F45 gift/mijoz kartasi va F43 xaridlar tarixi — Stage 16 taklifi (#55, #94); F46 desktop ilova — Stage 15 |
 | Keyinroq | F13 CSV import (Should), F16 Mini App va tadbirlar (Could) |

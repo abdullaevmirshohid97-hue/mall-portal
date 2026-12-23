@@ -11,6 +11,17 @@ Rejected: <alternatives and why not>
 Revisit when: <the condition that would change it>
 -->
 
+## 2026-12-24 — Extra order steps only inform; money and stock follow the five statuses (F23)
+Why: The superadmin wants the process configurable per store. Payment, expiry, refund and hand-over code depend on `orders.status`, reviewed several times. A separate `step` column gives stores their own process without touching those rules; the database allows a step only in the right status, forward, and only if the store uses it.
+Rejected: free status names per store (every money rule would have to understand them).
+Revisit when: a step must do something (send a message, hold a courier's code).
+
+## 2026-12-24 — Serial numbers are optional and live beside the stock ledger (F40)
+Why: Most goods have none. A number is entered with its delivery and marked sold on the sale line; a partial unique index lets one unit be in one open sale only. The quantity ledger stays the single source for "how many".
+Rejected: one ledger row per unit (thousands of rows for socks); making numbers required (stops the counter when a label is torn).
+Known gap: an online order's hand-over does not ask for numbers yet (TODOS).
+Revisit when: a store sells mainly numbered goods (phones), then make them required per product.
+
 ## 2026-12-24 — Pay report files: our own small .xlsx writer, PDF through the browser's print window
 Why: The report is one table. An .xlsx with one sheet is six short XML files in a ZIP, about 100 lines with Node's zlib, checked by opening it with openpyxl. Text cells cannot become formulas. The browser already makes a PDF with the right fonts for all three scripts.
 Rejected: exceljs / SheetJS (large dependencies for one table); a server PDF library (fonts for Cyrillic to ship, more code in the image).
