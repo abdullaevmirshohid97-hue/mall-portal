@@ -17,6 +17,20 @@ Source: <who asked>, <date> (<their words or the reason>)
 Then: git tag -a vX.Y.Z -m "Short description" && git push --tags
 -->
 
+## 2026-12-24 — Customers own their purchases and data (1.1.0)
+Source: developer, 2026-12-23 (F43, admin roles with 2FA, SMS limits set by the superadmin, customers can delete their data)
+
+### Added
+- "Xaridlarim" on the site: every purchase, online and at a till, with pictures, the receipt number, refunds and the last day to return it.
+- One-time customer code for the till (8 digits or QR, 5 minutes, one use): the sale is saved in the customer's history only with their own consent.
+- Bot: `/xaridlar` and a menu button show the last purchases after the customer connects the bot from the site.
+- Customers can erase their personal data; the stores' sales records stay without a name. Refused while an order or a return is open.
+- Superadmin page for the SMS sign-in limits, with the number of codes sent.
+
+### Changed
+- Creating, changing or deleting an admin role, moving or switching off a staff member and inviting one need the superadmin's fresh 2FA code.
+- The site-wide limit of 300 codes an hour is off by default and the limit per address is 30 an hour (was 10); both are settings now.
+
 ## 2026-12-23 — Ready for the test server: Eskiz SMS, shared VPS, demo data (1.0.4)
 Source: developer, 2026-12-23 (Hostinger VPS with other projects, korobka.uz subdomains, SMS by eskiz.uz)
 

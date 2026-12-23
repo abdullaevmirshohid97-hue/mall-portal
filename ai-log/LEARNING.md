@@ -558,3 +558,11 @@
 - **Muqobil:** Demosiz to'g'ridan-to'g'ri productionga chiqish — bitta server kam, lekin birinchi deploy xatolari buyurtmachining haqiqiy serverida chiqadi. Yevropa VPS — arzonroq va kuchliroq, lekin yurist tasdig'i va Toshkentdan sekinroq.
 - **Tekshiruv savoli:** Nega demo serverdagi ma'lumotni keyin production serverga ko'chirmaymiz, toza o'rnatamiz?
 - **Holat:** needs review
+
+## 2026-12-24 — Rozilik (consent) kodi: kod emas, baza kafolat beradi
+- **Faza / stage:** 4 (1.1.0)
+- **Qaror / vaziyat:** Kassadagi xarid mijozga faqat u telefonida ko'rsatgan bir martalik kod bilan bog'lanadi. Kod savdo bilan bitta tranzaksiyada ishlatiladi, trigger esa "shu tranzaksiyada kod ishlatilganmi" deb tekshiradi.
+- **Nega:** Kassir telefon raqamini yozsa, istalgan odamni bog'lay olardi. Kod mijozning roziligi. Tekshiruv bazada bo'lgani uchun ilovada xato bo'lsa ham begona odam bog'lanmaydi. Savdo bekor bo'lsa, tranzaksiya kodni ham "ishlatilmagan" holatiga qaytaradi.
+- **Muqobil:** SMS kod — har savdoda pul va vaqt. Faqat ilovada tekshirish — bitta xato yoki yangi yo'l butun himoyani chetlab o'tadi.
+- **Tekshiruv savoli:** Nega kod va savdo bitta tranzaksiyada bo'lishi muhim?
+- **Holat:** needs review

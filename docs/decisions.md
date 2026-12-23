@@ -11,6 +11,21 @@ Rejected: <alternatives and why not>
 Revisit when: <the condition that would change it>
 -->
 
+## 2026-12-24 — A till sale is linked to a customer only by a one-time code from the customer's phone (#94)
+Why: The S18 review removed linking by a typed phone: anybody could type any number. The customer makes an 8-digit code on their page (5 minutes, one use, HMAC in the database); the till uses it inside the sale's transaction, and a trigger refuses a customer on a till sale without a code used in that same transaction, even if the app has a bug.
+Rejected: an SMS code at the till (costs money for each sale and takes time at the counter); the Telegram user as proof (the bot is not live yet; it can be added as a second way to get the same code).
+Revisit when: the gift card (Stage 16, #55) comes: a card number is another way to identify the customer.
+
+## 2026-12-24 — Erasing a customer keeps the row and the sales, without the person (S16)
+Why: Sales, receipts and refunds are accounting records and stores need their totals. The row keeps only an id; phone, name, addresses, order notes, review words, return texts and photos go. Old backups hold the data until they expire (14 days).
+Rejected: deleting rows (breaks the ledger); refusing erasure to anyone who bought something (no real customer could then be erased).
+Revisit when: the lawyers name a minimum time for keeping personal data of buyers (#36, #38).
+
+## 2026-12-24 — SMS limits are the superadmin's settings; the site-wide limit is off by default
+Why: Developer's wish on 2026-12-23 ("better remove the SMS limits, or per store; the superadmin sets them"). A sign-in code belongs to no store, so the settings are per phone, per address and for the site. The limit per phone stays at 1-20: without it one person can be flooded and the mall pays for each message.
+Rejected: no limits at all (one script could spend the whole Eskiz balance in minutes).
+Revisit when: real SMS costs are known, or an attack from many addresses happens (then set the site-wide limit).
+
 ## 2026-12-23 — Test server: a shared Hostinger VPS in Germany, mall.korobka.uz, behind the server's own proxy (supersedes "separate VPS" of 2026-12-14 for the test only)
 Why: Developer's answers to #95: the VPS holds other projects and has plenty of room; the domain is korobka.uz with subdomains, for the test; after the test the portal moves to Tashkent. korobka.uz itself serves a live WordPress site on another server (checked 2026-12-23), so only names under mall.korobka.uz are used. Ports 80/443 belong to the server's proxy, so our Caddy listens on a private address and trusts X-Forwarded-For only there. Rehearsed locally with an outer Caddy: smoke test, spoofed addresses, backup and restore.
 Rejected: taking over ports 80/443 (breaks the other projects); dropping our Caddy (its rules would have to be copied into a proxy we do not own); separate host for customers (they sign in on the site itself, with their own cookie; the cart must stay on one host).
