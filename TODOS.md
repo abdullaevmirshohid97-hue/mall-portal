@@ -1,10 +1,9 @@
 ## Now
-Phase 4 (Build): R2 is done — 1.0.2 is on main (four-angle review fixed). PR #8 (7 older review findings, one P1) is still open.
+Phase 4 (Build): R2 is done — 1.0.3 (all review findings so far are fixed).
 Phase 5 (Ship): plan in docs/STAGES.md; the server is the developer's Hostinger VPS (#95). Nothing is deployed yet.
-Next: merge PR #8, do 5A (preparation), then 5B on the VPS with demo data when the developer says "deploy".
+Next: do 5A (preparation), then 5B on the VPS with demo data when the developer says "deploy".
 
 ## Open
-- [ ] Phase 5 A: merge PR #8 (analytics row limit P1 and six P2 fixes) before any deploy; add its CHANGELOG entry and patch version
 - [ ] Phase 5 A: demo data script (npm run demo:seed) with stores, products, promotions and till sales, no real people
 - [ ] Phase 5 A: smoke.sh also covers the cart, customer login and Click webhook (Payme webhook and CSV export are covered since 1.0.2)
 - [ ] Phase 5 A: a "first day" env table in DEPLOY.md (what is required, what turns off when empty)
@@ -60,7 +59,6 @@ Next: merge PR #8, do 5A (preparation), then 5B on the VPS with demo data when t
 - [ ] Public store page: pagination or "load more" (now capped at 240 products per page)
 - [ ] Ask the customer #65 (what mall review covers; price edits live; keep the old version visible while pending?)
 - [ ] Retake the cabinet product screenshots with the review states for the README
-- [ ] Build warning: media.ts mediaRoot() path.resolve(process.env.MEDIA_ROOT) makes Turbopack trace the whole project; find the documented fix before deploy (Phase 5)
 
 ## Phases
 - [ ] 4. Build: stage by stage, VERSION + CHANGELOG + git tag per stage
@@ -68,6 +66,7 @@ Next: merge PR #8, do 5A (preparation), then 5B on the VPS with demo data when t
 - [ ] 6. Reflect: PORTFOLIO.md, ai-log/PROGRESS.md
 
 ## Done
+- [x] Phase 5 A: seven older review findings (PR #8, analytics P1) and the Turbopack media warning fixed (1.0.3)
 - [x] Four-angle review of 1.0.x (plan, correctness, security and database, tests and tooling): 2 high and 20 medium/low findings fixed with tests, docs made true, `stay-on-plan` skill (1.0.2)
 - [x] R2 screenshots in the README (till, return, staff, journal, customers, mall sales, mobile); invisible active-button text fixed (1.0.1)
 - [x] Stage 14: sales journal and CSV, store customer base with permitted and audited export, mall sales overview, S18 review fixes (1.0.0)

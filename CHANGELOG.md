@@ -17,6 +17,19 @@ Source: <who asked>, <date> (<their words or the reason>)
 Then: git tag -a vX.Y.Z -m "Short description" && git push --tags
 -->
 
+## 2026-12-23 — Seven older review findings fixed, analytics table bounded (1.0.3)
+Source: developer, 2026-12-23 (merge PR #8, re-run the tests first, check the P1)
+
+### Fixed
+- Analytics (P1): the public counter could be made to add up to 1.44 million rows a day; a day now opens at most 20,000 new rows and the overflow is counted in one coarse row per hour and kind.
+- Promotion review: a decision sent without the "seen" version is treated as changed, not accepted.
+- A promo code is refused at checkout when the mall has switched promo codes off for the store.
+- The paired screen's device cookie is renewed while the screen works.
+- The kiosk installer accepts plain http only for localhost.
+- Screen statistics are capped per screen and hour, not per advertisement row.
+- Telegram webhook bodies are capped while they are read; the 413 answer now reaches the client instead of a reset connection.
+- The build no longer traces the whole project because of the media folder path.
+
 ## 2026-12-21 — Four-angle review of 1.0.x: fixes, database guards and the plan made true (1.0.2)
 Source: developer, 2026-12-21 ("loyiha ni shuyergacha qilingan ishlarini kamchiligini 4 ta agent bilan tekshir va qanday during kamchiligi bolsa tuzatio ket … loyihani chizig'idan chiqmasin skill yoz")
 
