@@ -1,6 +1,7 @@
 // Orders and customer sign-in rules (Stage 10; PRD F23, F32, #37). Pure: no
 // database. The database repeats the limits (migration 20261229090000_orders).
 
+import { ORDER_STEPS, type OrderStep } from "./cart";
 import { createHmac } from "node:crypto";
 
 import { MAX_CART_LINES, MAX_LINE_QTY } from "./cart";
@@ -123,4 +124,19 @@ export function parseCheckout(raw: Record<string, unknown>): Parsed<CheckoutInpu
   if (promo && !/^[A-Z0-9-]{4,20}$/.test(promo)) errors.promoCode = "promoFormat";
   if (Object.keys(errors).length) return { ok: false, errors };
   return { ok: true, value: { name, phone: phone!, fulfilment, address: fulfilment === "delivery" ? address : null, payMode, provider: payMode === "online" ? provider : null, note, promoCode: promo } };
+}
+
+// ------------------------------------------------------------------ extra steps (F23)
+
+/** Form values -> a clean list in the fixed order (unknown ones dropped). */
+export const parseOrderSteps = (raw: readonly unknown[]): OrderStep[] => ORDER_STEPS.filter((s) => raw.includes(s));
+
+/** The step an order can move to now, or null. */
+export function nextStep(o: { status: string; step: string | null; fulfilment: string }, steps: readonly string[]): OrderStep | null {
+  const open: readonly OrderStep[] = o.status === "new" ? ["accepted", "packing"] : o.status === "ready" && o.fulfilment === "delivery" ? ["on_the_way"] : [];
+  const usable = open.filter((s) => steps.includes(s));
+  const at = o.step === null ? -1 : usable.indexOf(o.step as OrderStep);
+  // A step the store no longer uses: carry on with whatever comes after it.
+  if (o.step !== null && at === -1) return usable.find((s) => ORDER_STEPS.indexOf(s) > ORDER_STEPS.indexOf(o.step as OrderStep)) ?? null;
+  return usable[at + 1] ?? null;
 }

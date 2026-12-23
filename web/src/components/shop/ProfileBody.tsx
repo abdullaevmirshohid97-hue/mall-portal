@@ -102,6 +102,7 @@ async function PurchaseCard({ p, locale }: { p: Purchase; locale: Locale }) {
               {i.title}
               {i.variantLabel && <span className="text-ink-3"> · {i.variantLabel}</span>}
               <span className="text-ink-3"> × {i.qty}</span>
+              {i.serials.length > 0 && <span className="block font-mono text-xs text-ink-3">S/N {i.serials.join(", ")}</span>}
             </span>
             <span className="tabular-nums">{sum(i.lineUzs)}</span>
           </li>

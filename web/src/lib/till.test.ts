@@ -69,9 +69,9 @@ describe("months in Tashkent time", () => {
 describe("input", () => {
   const sale = { staffId: S, pin: "4071", lines: [{ variantId: V, qty: 1 }], discountPct: 0, method: "cash", idemKey: "abcdef12-3456" };
 
-  it("merges the same product, normalizes the phone", () => {
+  it("merges the same product, cleans the customer code", () => {
     const r = parseTillSale({ ...sale, lines: [{ variantId: V, qty: 1 }, { variantId: V, qty: 2 }], customerCode: "1234 5678" });
-    expect(r).toEqual({ ok: true, value: { ...sale, lines: [{ variantId: V, qty: 3 }], customerCode: "12345678" } });
+    expect(r).toEqual({ ok: true, value: { ...sale, lines: [{ variantId: V, qty: 3, serials: [] }], customerCode: "12345678" } });
   });
 
   it("refuses an empty cart, a bad method, a bad phone, a huge discount", () => {
@@ -112,4 +112,12 @@ describe("kpiForLines (F42)", () => {
     expect(parseCategoryKpi({ nope: "5" })).toBeNull();
     expect(parseCategoryKpi(undefined)).toEqual([]);
   });
+});
+
+it("merges serial numbers with their line; a repeat or more numbers than pieces is refused (F40)", () => {
+  const V = "11111111-1111-4111-8111-111111111111";
+  const base = { staffId: V, pin: "4071", discountPct: 0, method: "cash", idemKey: "abcdefgh1" };
+  const r = parseTillSale({ ...base, lines: [{ variantId: V, qty: 1, serials: ["a100"] }, { variantId: V, qty: 1, serials: ["A101"] }] });
+  expect(r.ok && r.value.lines).toEqual([{ variantId: V, qty: 2, serials: ["A100", "A101"] }]);
+  for (const lines of [[{ variantId: V, qty: 2, serials: ["A100", "a100"] }], [{ variantId: V, qty: 1, serials: ["A100", "A101"] }]]) expect(parseTillSale({ ...base, lines })).toEqual({ ok: false, errors: { serials: "serial" } });
 });

@@ -121,7 +121,8 @@ export async function OrderBody({ locale, number }: { locale: Locale; number: st
       <div className="grid gap-6 lg:grid-cols-[1fr_340px]" data-order={o.number} data-status={o.status}>
         <section className="glass grid content-start gap-4 rounded-[22px] p-5 sm:p-6">
           <p className="flex flex-wrap items-center gap-2">
-            <span className={`rounded-full px-3 py-1 text-sm font-bold ${TONE[o.status]}`}>{t(`status.${o.status}`)}</span>
+            <span className={`rounded-full px-3 py-1 text-sm font-bold ${TONE[o.status]}`}>{t(o.status === "picked_up" && o.fulfilment === "delivery" ? "status.delivered" : `status.${o.status}`)}</span>
+            {o.step && <span className="rounded-full bg-ink/8 px-3 py-1 text-sm font-bold" data-order-step={o.step}>{t(`step.${o.step}`)}</span>}
             <span className="text-sm text-ink-2">{t(`statusHint.${o.status}`, { until: time.format(o.reservedUntil) })}</span>
           </p>
           <ul className="divide-y divide-line">

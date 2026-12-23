@@ -7,7 +7,7 @@ import "server-only";
 import { Prisma } from "@/generated/prisma/client";
 import type { FieldErrors } from "@/lib/catalog";
 import { catalogEditable } from "@/lib/store-perms";
-import { normalizeCode, parseAdjust, parseCount, parseReceipt, parseVariantInput, type MovementKind } from "@/lib/stock";
+import { normalizeCode, normalizeSerial, parseSerials, parseAdjust, parseCount, parseReceipt, parseVariantInput, type MovementKind } from "@/lib/stock";
 import { withDbContext } from "./db";
 import type { TenantContext } from "./tenant";
 
@@ -302,6 +302,8 @@ export async function receiveStock(a: StockActor, raw: Record<string, unknown>, 
   const parsed = parseReceipt(raw, tashkentToday());
   if (!parsed.ok) return fail(parsed.errors);
   const r = parsed.value;
+  const serials = parseSerials(raw.serials, Math.min(r.qty, 1000));
+  if (!serials) return fail({ serials: "serials" });
   try {
     return await withDbContext(ctx(a), async (tx) => {
       const v = await ownVariant(tx, a, r.variantId);
@@ -318,12 +320,65 @@ export async function receiveStock(a: StockActor, raw: Record<string, unknown>, 
         receivedOn: r.receivedOn,
         idemKey: idemKey && idemKey.length >= 8 ? idemKey.slice(0, 80) : null,
       });
+      // After the movement: the same form sent twice stops at its key above, not here.
+      if (serials.length) {
+        if (await tx.productSerial.count({ where: { storeId: a.storeId, serial: { in: serials } } })) throw new SerialTakenError();
+        await tx.productSerial.createMany({ data: serials.map((serial) => ({ storeId: a.storeId, variantId: r.variantId, serial, receiptId: m.id })) });
+      }
       return { ok: true, id: m.id, delta: r.qty } as StockResult;
     });
   } catch (e) {
-    if (isUnique(e)) return { ok: true, delta: 0 }; // the same form sent twice: already counted
+    if (e instanceof SerialTakenError) return fail({ serials: "serialTaken" });
+    if (isUnique(e)) {
+      // Either this form was already counted, or two people entered one number at the same moment.
+      const seen = idemKey ? await withDbContext(ctx(a), (tx) => tx.stockMovement.count({ where: { storeId: a.storeId, idemKey: idemKey.slice(0, 80) } })) : 0;
+      return seen ? { ok: true, delta: 0 } : fail({ serials: "serialTaken" });
+    }
     throw e;
   }
+}
+
+/** A number already in this store: the whole delivery is rolled back. */
+class SerialTakenError extends Error {}
+
+export type SerialTrace = {
+  serial: string;
+  variantId: string;
+  productName: Prisma.JsonValue;
+  size: string | null;
+  color: string | null;
+  active: boolean;
+  receipt: { at: Date; batchNo: string | null; receivedOn: Date | null };
+  sales: { soldAt: Date; returnedAt: Date | null; seq: string; staffName: string | null }[];
+};
+
+/** One unit's way from the delivery to the sale, its seller and receipt (F40). */
+export async function traceSerial(a: StockActor, raw: unknown): Promise<SerialTrace | null> {
+  const serial = normalizeSerial(raw);
+  if (!serial) return null;
+  const u = await withDbContext(ctx(a), (tx) =>
+    tx.productSerial.findFirst({
+      where: { storeId: a.storeId, serial },
+      select: {
+        variantId: true,
+        active: true,
+        variant: { select: { size: true, color: true, product: { select: { name: true } } } },
+        receipt: { select: { createdAt: true, batchNo: true, receivedOn: true } },
+        sales: { orderBy: { soldAt: "asc" }, select: { soldAt: true, returnedAt: true, saleItem: { select: { sale: { select: { seq: true, staff: { select: { name: true } } } } } } } },
+      },
+    }),
+  );
+  if (!u) return null;
+  return {
+    serial,
+    variantId: u.variantId,
+    productName: u.variant.product.name,
+    size: u.variant.size,
+    color: u.variant.color,
+    active: u.active,
+    receipt: { at: u.receipt.createdAt, batchNo: u.receipt.batchNo, receivedOn: u.receipt.receivedOn },
+    sales: u.sales.map((s) => ({ soldAt: s.soldAt, returnedAt: s.returnedAt, seq: s.saleItem.sale.seq.toString(), staffName: s.saleItem.sale.staff?.name ?? null })),
+  };
 }
 
 /** A stocktake line: the counted number replaces the level; the difference is recorded with the reason. */

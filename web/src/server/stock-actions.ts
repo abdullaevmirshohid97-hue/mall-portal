@@ -49,7 +49,7 @@ export async function archiveVariantAction(prev: StockFormState, fd: FormData): 
 }
 
 export async function receiveAction(prev: StockFormState, fd: FormData): Promise<StockFormState> {
-  const values = fields(fd, ["variantId", "qty", "batchNo", "unitCost", "receivedOn"]);
+  const values = fields(fd, ["variantId", "qty", "batchNo", "unitCost", "receivedOn", "serials"]);
   return run(prev, values, (a) => stock.receiveStock(a, values, str(fd, "idem")));
 }
 

@@ -288,6 +288,8 @@ model Store {
   returnItems        ReturnItem[]
   reviews            Review[]
   staffKpi           StoreStaffKpi[]
+  serials            ProductSerial[]
+  serialSales        SerialSale[]
 
   @@map("stores")
 }
@@ -327,7 +329,9 @@ model StorePermission {
   version            Int         @default(1)
   updatedAt          DateTime    @updatedAt @map("updated_at")
 
-  store Store @relation(fields: [storeId], references: [id], onDelete: Cascade)
+  store      Store    @relation(fields: [storeId], references: [id], onDelete: Cascade)
+  /// Extra order steps (F23), a subset of lib/orders ORDER_STEPS.
+  orderSteps String[] @default([]) @map("order_steps")
 
   @@map("store_permissions")
 }
@@ -1062,6 +1066,7 @@ model ProductVariant {
   movements  StockMovement[]
   orderItems OrderItem[]
   saleItems  SaleItem[]
+  serials    ProductSerial[]
 
   @@index([productId])
   @@map("product_variants")
@@ -1102,9 +1107,10 @@ model StockMovement {
   actorId     String?   @map("actor_id")
   createdAt   DateTime  @default(now()) @map("created_at")
 
-  store   Store          @relation(fields: [storeId], references: [id], onDelete: Restrict)
-  variant ProductVariant @relation(fields: [variantId], references: [id], onDelete: Restrict)
-  actor   User?          @relation(fields: [actorId], references: [id], onDelete: SetNull)
+  store   Store           @relation(fields: [storeId], references: [id], onDelete: Restrict)
+  variant ProductVariant  @relation(fields: [variantId], references: [id], onDelete: Restrict)
+  actor   User?           @relation(fields: [actorId], references: [id], onDelete: SetNull)
+  serials ProductSerial[]
 
   @@index([storeId, createdAt])
   @@index([variantId])
@@ -1204,6 +1210,8 @@ model Order {
   sale      Sale?
   returns   Return[]
   review    Review?
+  /// accepted | packing | on_the_way; only informs (F23).
+  step      String?
 
   @@index([storeId, status, createdAt])
   @@index([customerId, createdAt])
@@ -1298,6 +1306,7 @@ model SaleItem {
   product Product        @relation(fields: [productId], references: [id], onDelete: Restrict)
   variant ProductVariant @relation(fields: [variantId], references: [id], onDelete: Restrict)
   returns ReturnItem[]
+  serials SerialSale[]
 
   @@index([saleId])
   @@index([storeId])
@@ -1560,4 +1569,44 @@ model StoreStaffKpi {
   @@index([storeId])
   @@index([categoryId])
   @@map("store_staff_kpi")
+}
+
+/// One numbered unit of a variant (1.3.0; F40), entered with its delivery.
+model ProductSerial {
+  id        String         @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  storeId   String         @map("store_id") @db.Uuid
+  variantId String         @map("variant_id") @db.Uuid
+  serial    String
+  receiptId String         @map("receipt_id") @db.Uuid
+  /// False after a return that did not go back on the shelf.
+  active    Boolean        @default(true)
+  createdAt DateTime       @default(now()) @map("created_at")
+  store     Store          @relation(fields: [storeId], references: [id], onDelete: Restrict)
+  variant   ProductVariant @relation(fields: [variantId], references: [id], onDelete: Restrict)
+  receipt   StockMovement  @relation(fields: [receiptId], references: [id], onDelete: Restrict)
+  sales     SerialSale[]
+
+  @@unique([storeId, serial])
+  @@index([variantId])
+  @@index([receiptId])
+  @@map("product_serials")
+}
+
+/// Each time a numbered unit was sold; at most one open (partial unique index serial_sales_open).
+model SerialSale {
+  id         String        @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  storeId    String        @map("store_id") @db.Uuid
+  serialId   String        @map("serial_id") @db.Uuid
+  serial     String
+  saleItemId String        @map("sale_item_id") @db.Uuid
+  soldAt     DateTime      @default(now()) @map("sold_at")
+  returnedAt DateTime?     @map("returned_at")
+  store      Store         @relation(fields: [storeId], references: [id], onDelete: Restrict)
+  unit       ProductSerial @relation(fields: [serialId], references: [id], onDelete: Restrict)
+  saleItem   SaleItem      @relation(fields: [saleItemId], references: [id], onDelete: Restrict)
+
+  @@index([serialId])
+  @@index([saleItemId])
+  @@index([storeId])
+  @@map("serial_sales")
 }

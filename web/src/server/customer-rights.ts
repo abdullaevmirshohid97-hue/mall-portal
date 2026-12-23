@@ -32,7 +32,7 @@ export type Purchase = {
   refundedUzs: number;
   returnUntil: Date | null;
   store: { slug: string; name: LocalizedText; unit: string | null };
-  items: { title: string; variantLabel: string | null; qty: number; lineUzs: number; image: string | null }[];
+  items: { title: string; variantLabel: string | null; qty: number; lineUzs: number; serials: string[]; image: string | null }[];
 };
 
 /** The newest purchases of one customer from every store (RLS: their own rows only). */
@@ -51,7 +51,7 @@ export async function listPurchases(customerId: string, limit = 100, now = new D
         storeId: true,
         store: { select: { slug: true, name: true, unit: true } },
         order: { select: { number: true } },
-        items: { select: { title: true, variantLabel: true, qty: true, lineUzs: true, productId: true } },
+        items: { select: { title: true, variantLabel: true, qty: true, lineUzs: true, productId: true, serials: { where: { returnedAt: null }, select: { serial: true } } } },
       },
     });
     if (rows.length === 0) return [];
@@ -80,9 +80,9 @@ export async function listPurchases(customerId: string, limit = 100, now = new D
         refundedUzs: back.find((b) => b.saleId === r.id)?._sum.refundUzs ?? 0,
         returnUntil: until > now ? until : null,
         store: { ...r.store, name: r.store.name as LocalizedText },
-        items: r.items.map(({ productId, ...i }) => {
+        items: r.items.map(({ productId, serials, ...i }) => {
           const p = pics.find((x) => x.productId === productId);
-          return { ...i, image: p ? `/media/p/${p.id}/${Math.min(...p.widths)}.webp` : null };
+          return { ...i, serials: serials.map((x) => x.serial), image: p ? `/media/p/${p.id}/${Math.min(...p.widths)}.webp` : null };
         }),
       };
     });

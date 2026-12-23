@@ -249,7 +249,7 @@ export async function StoreEditBody({ locale, id, created }: { locale: Locale; i
                 <span className="text-xs text-ink-3">{perms.version === 0 ? p("defaults") : p("version", { n: perms.version })}</span>
               </div>
               <p className="mt-1 mb-4 text-sm text-ink-3">{p("intro")}</p>
-              <StorePermsForm id={store.id} perms={perms.perms} version={perms.version} canEdit={canCatalog(access, "permissions")} />
+              <StorePermsForm id={store.id} perms={perms.perms} steps={perms.steps} version={perms.version} canEdit={canCatalog(access, "permissions")} />
             </section>
           )}
         </div>

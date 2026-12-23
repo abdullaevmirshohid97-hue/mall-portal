@@ -19,6 +19,7 @@ import { canCatalog, type Access, type CatalogAction } from "@/lib/permissions";
 import { logoUrl } from "@/lib/images";
 import { LOGO_LIMITS, inspectImage, mediaQueueLength, removeLogoFiles, writeLogoFiles } from "./media";
 import { randomUUID } from "node:crypto";
+import { parseOrderSteps } from "@/lib/orders";
 import { DEFAULT_STORE_PERMS, needsStepUp, parseStorePerms, storePermsSelect, type StorePerms } from "@/lib/store-perms";
 import type { StepUpResult } from "./step-up";
 import { contentAge } from "./freshness";
@@ -302,16 +303,16 @@ export async function removeStoreLogo(actor: Actor, storeId: string): Promise<Ac
 
 // ----------------------------------------------------- permission matrix (F29)
 
-export type StorePermsRecord = { perms: StorePerms; version: number };
+export type StorePermsRecord = { perms: StorePerms; steps: string[]; version: number };
 
 /** The store's permission row, or the defaults (version 0) when the mall never set one. */
 export async function getStorePerms(actor: Actor, storeId: string): Promise<StorePermsRecord | null> {
   if (!allowed(actor, "view") || !UUID.test(storeId)) return null;
   return withDbContext(contextFor(actor), async (tx) => {
-    const row = await tx.storePermission.findUnique({ where: { storeId }, select: { ...storePermsSelect, version: true } });
-    if (!row) return { perms: DEFAULT_STORE_PERMS, version: 0 };
-    const { version, ...perms } = row;
-    return { perms, version };
+    const row = await tx.storePermission.findUnique({ where: { storeId }, select: { ...storePermsSelect, orderSteps: true, version: true } });
+    if (!row) return { perms: DEFAULT_STORE_PERMS, steps: [], version: 0 };
+    const { version, orderSteps, ...perms } = row;
+    return { perms, steps: orderSteps, version };
   });
 }
 
@@ -323,7 +324,7 @@ export async function getStorePerms(actor: Actor, storeId: string): Promise<Stor
 export async function updateStorePerms(
   actor: Actor,
   storeId: string,
-  raw: { contentMode?: unknown; flags: Partial<Record<string, unknown>> },
+  raw: { contentMode?: unknown; flags: Partial<Record<string, unknown>>; steps?: readonly unknown[] },
   expectedVersion: unknown,
   /** Checks the superadmin's fresh 2FA code; asked only when a money or data switch changes. */
   confirm?: () => Promise<StepUpResult>,
@@ -343,16 +344,18 @@ export async function updateStorePerms(
     const current = row?.version ?? 0;
     if (current !== expected) return fail({ _form: "stale" });
 
-    const before = current === 0 ? null : await tx.storePermission.findUnique({ where: { storeId }, select: storePermsSelect });
+    // Only the form sends steps; another caller leaves them as they are.
+    const orderSteps = raw.steps ? { orderSteps: parseOrderSteps(raw.steps) as string[] } : {};
+    const before = current === 0 ? null : await tx.storePermission.findUnique({ where: { storeId }, select: { ...storePermsSelect, orderSteps: true } });
     if (needsStepUp((before as StorePerms | null) ?? DEFAULT_STORE_PERMS, perms)) {
       const r = confirm ? await confirm() : "badCode";
       if (r !== "ok") return fail(r === "badCode" ? { code: "badCode" } : { _form: r === "noTwoFactor" ? "twoFactorRequired" : "tooManyAttempts" });
     }
     const after = await tx.storePermission.upsert({
       where: { storeId },
-      create: { storeId, ...perms },
-      update: { ...perms, version: { increment: 1 } },
-      select: { ...storePermsSelect, version: true },
+      create: { storeId, ...perms, ...orderSteps },
+      update: { ...perms, ...orderSteps, version: { increment: 1 } },
+      select: { ...storePermsSelect, orderSteps: true, version: true },
     });
     await audit(tx, actor, "store.permissions.update", "store", storeId, before, after);
     return { ok: true, id: storeId } as const;

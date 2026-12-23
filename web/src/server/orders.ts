@@ -8,7 +8,7 @@ import { Prisma } from "@/generated/prisma/client";
 import type { FieldErrors, LocalizedText } from "@/lib/catalog";
 import { HANDOVER_METHODS, type PublicVariant } from "@/lib/cart";
 import { fiscalReady } from "@/lib/fiscal";
-import { ONLINE_HOLD_MIN, PICKUP_HOLD_HOURS, orderNumber, parseCart, parseCheckout, pickupCode, unitPrice, type CartLine, type OrderStatus } from "@/lib/orders";
+import { ONLINE_HOLD_MIN, PICKUP_HOLD_HOURS, nextStep, orderNumber, parseCart, parseCheckout, pickupCode, unitPrice, type CartLine, type OrderStatus } from "@/lib/orders";
 import { PROVIDERS, type Provider } from "@/lib/payments";
 import { discountFor, normalizeCode } from "@/lib/promo-codes";
 import { siteOrigin } from "@/lib/routing";
@@ -319,6 +319,7 @@ const orderView = {
   id: true,
   number: true,
   status: true,
+  step: true,
   fulfilment: true,
   payMode: true,
   provider: true,
@@ -412,6 +413,30 @@ export async function storeOrderPulse(a: OrderActor): Promise<{ waiting: number;
 
 async function audit(tx: Tx, a: OrderActor, action: string, orderId: string, after: unknown) {
   await tx.auditLog.createMany({ data: [{ actorId: a.userId, actorKind: "staff", action, entity: "order", entityId: orderId, storeId: a.storeId, after: JSON.parse(JSON.stringify(after)) }] });
+}
+
+/** The extra steps this store's orders go through (superadmin's choice, F23). */
+export async function storeOrderSteps(a: OrderActor): Promise<string[]> {
+  const p = await withDbContext(asStore(a.storeId), (tx) => tx.storePermission.findUnique({ where: { storeId: a.storeId }, select: { orderSteps: true } }));
+  return p?.orderSteps ?? [];
+}
+
+/** Moves an order to its next extra step; the customer sees it. Status, money and stock stay. */
+export async function advanceStep(a: OrderActor, id: unknown): Promise<OrderResult> {
+  if (!a.enabled) return fail({ _form: "forbidden" });
+  if (typeof id !== "string" || !UUID.test(id)) return fail({ _form: "notFound" });
+  const steps = await storeOrderSteps(a);
+  return withDbContext(asStore(a.storeId), async (tx) => {
+    const o = await tx.order.findFirst({ where: { id, storeId: a.storeId }, select: { id: true, number: true, status: true, step: true, fulfilment: true } });
+    if (!o) return fail({ _form: "notFound" });
+    const step = nextStep(o, steps);
+    if (!step) return fail({ _form: "wrongStatus" });
+    // Only from the step we saw: two clicks move it once.
+    const moved = await tx.order.updateMany({ where: { id, status: o.status, step: o.step }, data: { step } });
+    if (moved.count === 0) return fail({ _form: "wrongStatus" });
+    await audit(tx, a, "order.step", id, { number: o.number, step });
+    return { ok: true, number: o.number } as OrderResult;
+  });
 }
 
 /** new -> ready: the goods are packed and wait at the counter. */

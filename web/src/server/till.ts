@@ -7,12 +7,12 @@ import "server-only";
 //     ONE transaction; the idempotency key turns a double click into one sale.
 //   * A till sale is returned at the counter with the same over-refund guard
 //     as online returns (returns point at the sale).
-import { randomBytes, scrypt as scryptCb, timingSafeEqual, type ScryptOptions } from "node:crypto";
+import { randomBytes, randomUUID, scrypt as scryptCb, timingSafeEqual, type ScryptOptions } from "node:crypto";
 import { Prisma } from "@/generated/prisma/client";
 import type { FieldErrors, LocalizedText } from "@/lib/catalog";
 import { RETURN_REASONS } from "@/lib/returns";
 import { matchesWords, queryWords, searchKeyOf } from "@/lib/search";
-import { variantLabel } from "@/lib/stock";
+import { normalizeSerial, variantLabel } from "@/lib/stock";
 import {
   DEFAULT_ROLES,
   PIN_LOCK_MINUTES,
@@ -262,7 +262,7 @@ export async function tillPeople(a: TillActor) {
   });
 }
 
-export type TillItem = { variantId: string; title: LocalizedText; label: string; priceUzs: number; available: number | null; barcode: string | null; sku: string | null };
+export type TillItem = { variantId: string; title: LocalizedText; label: string; priceUzs: number; available: number | null; barcode: string | null; sku: string | null; /** Found by this unit's serial number (F40). */ serial: string | null };
 
 /** Barcode or SKU exactly, otherwise words of the name (up to 20 results). */
 export async function tillSearch(a: TillActor, raw: unknown): Promise<TillItem[]> {
@@ -279,6 +279,10 @@ export async function tillSearch(a: TillActor, raw: unknown): Promise<TillItem[]
       product: { select: { name: true, priceUzs: true, salePriceUzs: true, trackStock: true } },
     } satisfies Prisma.ProductVariantSelect;
     let rows = await tx.productVariant.findMany({ where: { storeId: a.storeId, archived: false, OR: [{ barcode: q }, { sku: q }] }, select, take: 20 });
+    const typed = rows.length === 0 ? normalizeSerial(q) : null;
+    // Only a unit that is on the shelf: not sold, not written off.
+    const unit = typed ? await tx.productSerial.findFirst({ where: { storeId: a.storeId, serial: typed, active: true, sales: { none: { returnedAt: null } } }, select: { serial: true, variantId: true } }) : null;
+    if (unit) rows = await tx.productVariant.findMany({ where: { id: unit.variantId, storeId: a.storeId, archived: false }, select });
     if (rows.length === 0) {
       const words = queryWords(q);
       const all = await tx.productVariant.findMany({ where: { storeId: a.storeId, archived: false }, select, take: 2000, orderBy: { createdAt: "desc" } });
@@ -295,6 +299,7 @@ export async function tillSearch(a: TillActor, raw: unknown): Promise<TillItem[]
         available: v.product.trackStock && l ? l.onHand - l.reserved : null,
         barcode: v.barcode,
         sku: v.sku,
+        serial: unit?.serial ?? null,
       };
     });
   });
@@ -328,7 +333,7 @@ export async function tillSell(a: TillActor, raw: unknown): Promise<TillResult> 
         const v = variants.find((x) => x.id === l.variantId)!;
         const unit = unitPrice(v.product, v);
         const own = v.product.categoryId ? seller.categoryKpi.get(v.product.categoryId) : undefined;
-        return { v, qty: l.qty, unit, line: unit * l.qty, own };
+        return { v, qty: l.qty, serials: l.serials, id: randomUUID(), unit, line: unit * l.qty, own };
       });
       const subtotal = lines.reduce((s, l) => s + l.line, 0);
       const discount = discountFor(subtotal, sale.discountPct);
@@ -361,21 +366,31 @@ export async function tillSell(a: TillActor, raw: unknown): Promise<TillResult> 
         select: { id: true, seq: true },
       });
       await tx.saleItem.createMany({
-        data: lines.map((l) => ({ saleId: s.id, storeId: a.storeId, productId: l.v.productId, variantId: l.v.id, title: (l.v.product.name as LocalizedText).uz ?? Object.values(l.v.product.name as LocalizedText)[0] ?? "—", variantLabel: variantLabel({ ...l.v, isDefault: false, sku: null }) || null, unitPriceUzs: l.unit, qty: l.qty, lineUzs: l.line, kpiPercent: l.own === undefined ? null : (l.own / 100).toFixed(2) })),
+        data: lines.map((l) => ({ id: l.id, saleId: s.id, storeId: a.storeId, productId: l.v.productId, variantId: l.v.id, title: (l.v.product.name as LocalizedText).uz ?? Object.values(l.v.product.name as LocalizedText)[0] ?? "—", variantLabel: variantLabel({ ...l.v, isDefault: false, sku: null }) || null, unitPriceUzs: l.unit, qty: l.qty, lineUzs: l.line, kpiPercent: l.own === undefined ? null : (l.own / 100).toFixed(2) })),
       });
       for (const l of lines) {
         if (l.v.product.trackStock) await moveStock(tx, { storeId: a.storeId, variantId: l.v.id, kind: "sale", qty: -l.qty, refType: "sale", refId: s.id, actorId: a.userId });
+      }
+      for (const l of lines.filter((x) => x.serials.length)) {
+        const units = await tx.productSerial.findMany({ where: { storeId: a.storeId, variantId: l.v.id, serial: { in: l.serials }, active: true, sales: { none: { returnedAt: null } } }, select: { id: true, serial: true } });
+        if (units.length !== l.serials.length) throw new SerialError(); // rolls the sale back
+        await tx.serialSale.createMany({ data: units.map((u) => ({ storeId: a.storeId, serialId: u.id, serial: u.serial, saleItemId: l.id })) });
       }
       await audit(tx, a, "till.sale", "sale", s.id, { seq: s.seq.toString(), staff: seller.id, total, method: sale.method, discountPct: sale.discountPct, customer: customerId !== null });
       return { ok: true, id: s.id, seq: s.seq.toString(), totalUzs: total } as TillResult;
     });
   } catch (e) {
+    if (e instanceof SerialError) return fail({ serials: "serial" });
     // The same key at the same moment: the first one won; answer with it.
-    if (isUnique(e)) return (await findByKey(a, sale.idemKey)) ?? fail({ _form: "retry" });
+    // No such sale: another till took the same numbered unit first.
+    if (isUnique(e)) return (await findByKey(a, sale.idemKey)) ?? fail(sale.lines.some((l) => l.serials.length) ? { serials: "serial" } : { _form: "retry" });
     if (isNotEnough(e)) return fail({ lines: "notEnough" });
     throw e;
   }
 }
+
+/** A serial number that is not on this store's shelf (sold, written off, unknown). */
+class SerialError extends Error {}
 
 async function findByKey(a: TillActor, key: string): Promise<TillResult | null> {
   const s = await withDbContext(asStore(a), (tx) => tx.sale.findFirst({ where: { storeId: a.storeId, idemKey: key }, select: { id: true, seq: true, totalUzs: true } }));
@@ -389,7 +404,7 @@ export async function tillReceipt(a: TillActor, rawSeq: unknown) {
   return withDbContext(asStore(a), async (tx) => {
     const s = await tx.sale.findFirst({
       where: { storeId: a.storeId, channel: "till", seq: BigInt(seq) },
-      select: { id: true, seq: true, createdAt: true, totalUzs: true, paymentMethod: true, items: { select: { id: true, title: true, variantLabel: true, qty: true, lineUzs: true }, orderBy: { id: "asc" } } },
+      select: { id: true, seq: true, createdAt: true, totalUzs: true, paymentMethod: true, items: { select: { id: true, title: true, variantLabel: true, qty: true, lineUzs: true, serials: { where: { returnedAt: null }, select: { serial: true } } }, orderBy: { id: "asc" } } },
     });
     if (!s) return null;
     const back = await tx.returnItem.groupBy({ by: ["saleItemId"], where: { ret: { saleId: s.id, status: { notIn: ["rejected", "withdrawn"] } } }, _sum: { qty: true } });
@@ -399,7 +414,7 @@ export async function tillReceipt(a: TillActor, rawSeq: unknown) {
       createdAt: s.createdAt,
       totalUzs: s.totalUzs,
       paymentMethod: s.paymentMethod,
-      items: s.items.map((i) => ({ ...i, returnable: i.qty - (back.find((b) => b.saleItemId === i.id)?._sum.qty ?? 0) })),
+      items: s.items.map((i) => ({ ...i, serials: i.serials.map((x) => x.serial), returnable: i.qty - (back.find((b) => b.saleItemId === i.id)?._sum.qty ?? 0) })),
     };
   });
 }
@@ -408,7 +423,7 @@ export async function tillReceipt(a: TillActor, rawSeq: unknown) {
  * A return at the counter: the person's PIN with the "returns" right; the money
  * goes back the way it came (cash, or the card terminal for card payments).
  */
-export async function tillReturn(a: TillActor, raw: { seq: unknown; staffId: unknown; pin: unknown; reason: unknown; note: unknown; restock: unknown; qty: Record<string, unknown> }): Promise<TillResult> {
+export async function tillReturn(a: TillActor, raw: { seq: unknown; staffId: unknown; pin: unknown; reason: unknown; note: unknown; restock: unknown; qty: Record<string, unknown>; serials?: unknown }): Promise<TillResult> {
   if (!a.enabled) return fail({ _form: "forbidden" });
   const reason = RETURN_REASONS.find((r) => r === raw.reason);
   if (!reason) return fail({ reason: "required" });
@@ -423,12 +438,24 @@ export async function tillReturn(a: TillActor, raw: { seq: unknown; staffId: unk
   const restock = raw.restock === true || raw.restock === "on";
   const seq = typeof raw.seq === "string" ? raw.seq.replace(/\D/g, "") : "";
   if (!seq || seq.length > 15) return fail({ seq: "notFound" });
+  const picked = new Set((Array.isArray(raw.serials) ? raw.serials.slice(0, 1000) : []).map(normalizeSerial));
   try {
     return await withDbContext(asStore(a), async (tx) => {
-      const s = await tx.sale.findFirst({ where: { storeId: a.storeId, channel: "till", seq: BigInt(seq) }, select: { id: true, discountUzs: true, customerId: true, paymentMethod: true, items: { select: { id: true, qty: true, lineUzs: true, variantId: true } } } });
+      const s = await tx.sale.findFirst({ where: { storeId: a.storeId, channel: "till", seq: BigInt(seq) }, select: { id: true, discountUzs: true, customerId: true, paymentMethod: true, items: { select: { id: true, qty: true, lineUzs: true, variantId: true, serials: { where: { returnedAt: null }, select: { id: true, serial: true, serialId: true } } } } } });
       if (!s) return fail({ seq: "notFound" });
       const plan = await planReturnLines(tx, s, wants);
       if (!plan.ok) return fail(plan.errors);
+      // Which numbered units came back: all of them when the whole line does, otherwise the
+      // picked ones; a line where some units have no number may come back without one.
+      const units: { id: string; serialId: string }[] = [];
+      for (const l of plan.lines) {
+        const line = s.items.find((i) => i.id === l.saleItemId)!;
+        const gone = await tx.returnItem.aggregate({ where: { saleItemId: line.id, ret: { status: { notIn: ["rejected", "withdrawn"] } } }, _sum: { qty: true } });
+        const stay = line.qty - (gone._sum.qty ?? 0) - l.qty; // pieces the customer keeps
+        const chosen = stay === 0 ? line.serials : line.serials.filter((x) => picked.has(x.serial));
+        if (chosen.length > l.qty || line.serials.length - chosen.length > stay) return fail({ serials: "serialPick" });
+        units.push(...chosen);
+      }
       const method = refundMethodFor(s.paymentMethod);
       const ret = await tx.return.create({
         data: { storeId: a.storeId, saleId: s.id, customerId: s.customerId, staffId: pin.seller.id, reason, description: note.length >= 10 ? note : `${reason}: kassada qaytarildi`, refundUzs: plan.refundUzs },
@@ -443,6 +470,10 @@ export async function tillReturn(a: TillActor, raw: { seq: unknown; staffId: unk
           const variantId = s.items.find((i) => i.id === l.saleItemId)!.variantId;
           if (tracked.some((t) => t.id === variantId)) await moveStock(tx, { storeId: a.storeId, variantId, kind: "return", qty: l.qty, refType: "return", refId: ret.id, actorId: a.userId });
         }
+      }
+      if (units.length) {
+        await tx.serialSale.updateMany({ where: { id: { in: units.map((u) => u.id) } }, data: { returnedAt: now } });
+        if (!restock) await tx.productSerial.updateMany({ where: { id: { in: units.map((u) => u.serialId) } }, data: { active: false } });
       }
       await audit(tx, a, "till.return", "return", ret.id, { seq, staff: pin.seller.id, refundUzs: plan.refundUzs, method, restock });
       return { ok: true, id: ret.id, refundUzs: plan.refundUzs, method } as TillResult;

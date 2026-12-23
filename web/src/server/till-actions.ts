@@ -52,7 +52,7 @@ export async function tillReceiptAction(seq: string) {
   return till.tillReceipt(a, seq);
 }
 
-export async function tillReturnAction(input: { seq: string; staffId: string; pin: string; reason: string; note: string; restock: boolean; qty: Record<string, number> }): Promise<till.TillResult> {
+export async function tillReturnAction(input: { seq: string; staffId: string; pin: string; reason: string; note: string; restock: boolean; qty: Record<string, number>; serials: string[] }): Promise<till.TillResult> {
   const a = await actor();
   if (!a?.enabled) return FORBIDDEN;
   if (!takeToken(`till-return:${a.storeId}`, 20, 600_000)) return TOO_MANY;

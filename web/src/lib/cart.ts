@@ -101,3 +101,7 @@ export function subscribeCart(cb: () => void) {
     window.removeEventListener(EVENT, cb);
   };
 }
+
+/** Extra order steps the superadmin may switch on per store (F23), in order. They inform; money and stock follow the status. */
+export const ORDER_STEPS = ["accepted", "packing", "on_the_way"] as const;
+export type OrderStep = (typeof ORDER_STEPS)[number];

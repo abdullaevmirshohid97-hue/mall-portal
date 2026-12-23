@@ -593,7 +593,9 @@
     "defaults": "Hali sozlanmagan — standart qiymatlar",
     "stepUpCode": "2FA kodi",
     "stepUpHint": "To'lov, savdo bo'limi yoki mijozlar ro'yxatini yoqish/o'chirish uchun ilovadagi 6 xonali kod kerak.",
-    "stepUpBad": "Kod noto'g'ri yoki eskirgan."
+    "stepUpBad": "Kod noto'g'ri yoki eskirgan.",
+    "steps": "Buyurtmaning qo'shimcha bosqichlari",
+    "stepsHint": "Xaridor buyurtma sahifasida ko'radi. «Yo'lda» faqat yetkazib berishda. To'lov va topshirish kodi o'zgarmaydi."
   },
   "map": {
     "title": "Xarita muharriri",
@@ -1642,7 +1644,9 @@
       "price": "O'z narxi, so'm",
       "priceHint": "Bo'sh = tovar narxi",
       "lowStockAt": "\"Kam qoldi\" chegarasi",
-      "lowStockHint": "Shuncha yoki kamroq qolsa ogohlantiradi"
+      "lowStockHint": "Shuncha yoki kamroq qolsa ogohlantiradi",
+      "serials": "Seriya raqamlari",
+      "serialsHint": "Ixtiyoriy: har qatorda bittadan yoki vergul bilan, sonidan ko'p emas"
     },
     "receive": "Kirimni saqlash",
     "received": "Kirim saqlandi: +{n}",
@@ -1700,7 +1704,18 @@
       "forbidden": "Ruxsat yo'q.",
       "notFound": "Topilmadi.",
       "unauthorized": "Qaytadan kiring.",
-      "tooManyRequests": "Juda ko'p so'rov. Bir daqiqadan keyin urinib ko'ring."
+      "tooManyRequests": "Juda ko'p so'rov. Bir daqiqadan keyin urinib ko'ring.",
+      "serials": "Seriya raqamlari noto'g'ri, takrorlangan yoki sonidan ko'p (3–40 ta lotin harfi, raqam, . _ / -).",
+      "serialTaken": "Bu seriya raqamlaridan biri do'koningizda allaqachon bor."
+    },
+    "serial": {
+      "title": "Seriya",
+      "received": "kirim",
+      "sold": "sotildi, chek № {n}",
+      "returned": "qaytarildi",
+      "isSold": "Holati: sotilgan",
+      "inStock": "Holati: omborda",
+      "off": "Holati: qaytgan, sotuvda emas"
     }
   },
   "shop": {
@@ -1775,7 +1790,8 @@
       "new": "Qabul qilindi",
       "ready": "Tayyor",
       "picked_up": "Topshirildi",
-      "cancelled": "Bekor qilindi"
+      "cancelled": "Bekor qilindi",
+      "delivered": "Yetkazildi"
     },
     "statusHint": {
       "pending_payment": "{until} gacha to'lang.",
@@ -1864,6 +1880,11 @@
       "last4": "Raqamingizning oxirgi 4 ta raqami",
       "eraseSure": "Tushundim, xaridlar tarixim ham yo'qoladi.",
       "eraseButton": "Butunlay o'chirish"
+    },
+    "step": {
+      "accepted": "Ko'rib chiqildi",
+      "packing": "Yig'ilmoqda",
+      "on_the_way": "Yo'lda"
     }
   },
   "orders": {
@@ -1872,7 +1893,8 @@
       "new": "Qabul qilindi",
       "ready": "Tayyor",
       "picked_up": "Topshirildi",
-      "cancelled": "Bekor qilindi"
+      "cancelled": "Bekor qilindi",
+      "delivered": "Yetkazildi"
     },
     "cancelReasons": {
       "customer": "mijoz bekor qildi",
@@ -1949,7 +1971,12 @@
     },
     "refundCancel": "Pulni qaytarib bekor qilish",
     "refundCancelConfirm": "Pulni Click orqali qaytarib, bekor qilish",
-    "paidNoCancelManual": "Onlayn to'langan (karta oynasi): pulni to'lov tizimi kabinetida qaytaring va markazga yozing. Olib ketilgandan keyin — «Qaytarishlar»."
+    "paidNoCancelManual": "Onlayn to'langan (karta oynasi): pulni to'lov tizimi kabinetida qaytaring va markazga yozing. Olib ketilgandan keyin — «Qaytarishlar».",
+    "step": {
+      "accepted": "Ko'rib chiqildi",
+      "packing": "Yig'ilmoqda",
+      "on_the_way": "Yo'lda"
+    }
   },
   "returns": {
     "title": "Qaytarish",
@@ -2242,14 +2269,17 @@
       "taken": "Bunday nom bor.",
       "badCode": "2FA kodi noto'g'ri.",
       "noTwoFactor": "Avval «Xavfsizlik» sahifasida 2FA ni yoqing.",
-      "customerCode": "Mijoz kodi noto'g'ri yoki eskirgan. Yangi kod so'rang yoki maydonni bo'sh qoldiring."
+      "customerCode": "Mijoz kodi noto'g'ri yoki eskirgan. Yangi kod so'rang yoki maydonni bo'sh qoldiring.",
+      "serial": "Bu seriya raqami omborda yo'q yoki sotilgan. Savatni tekshiring.",
+      "serialPick": "Qaytgan dona(lar)ning seriya raqamini belgilang."
     },
     "customerCode": "Mijoz kodi (ixtiyoriy)",
     "customerCodeHint": "Mijoz telefonida: sayt → «Xaridlarim» → «Kodni ko'rsatish». Xarid uning tarixiga tushadi.",
     "exportXlsx": "Excel yuklab olish",
     "exportPdf": "PDF / chop etish",
     "categoryKpi": "Kategoriya bo'yicha boshqa foiz: {n}",
-    "categoryKpiHint": "Bo'sh maydon — xodimning o'z foizi ({pct}%). Yangi foiz faqat keyingi sotuvlarga ta'sir qiladi."
+    "categoryKpiHint": "Bo'sh maydon — xodimning o'z foizi ({pct}%). Yangi foiz faqat keyingi sotuvlarga ta'sir qiladi.",
+    "serials": "Qaytgan seriya:"
   },
   "reports": {
     "sum": "so'm",
