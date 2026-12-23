@@ -53,7 +53,7 @@ Testlar (1.4.0): web unit 358, baza (RLS va funksiyalar) 263, bot 16, hook testl
 | Holat | Talablar |
 |---|---|
 | Tayyor (R1) | F1–F12, F14, F15, F15a, F18, F19, F27–F29, F32, F34, F35, F38, F39, F47–F51 |
-| Tayyor (R2, 0.8.0–1.0.0) | F21, F22, F24–F26, F30, F31, F20, F36, F23, F40–F44 (katalog, to'lov ulanishlari, qaytarish, reyting, savdo jurnali va hisobotlar, fiskal chek, kalit hayot sikli, kassa, do'kon xodimlari) |
+| Tayyor (R2, 0.8.0–1.4.0) | F20–F26, F30, F31, F33, F36, F40–F44 (katalog, to'lov ulanishlari, qaytarish, reyting, savdo jurnali va hisobotlar, fiskal chek, kalit hayot sikli, kassa, do'kon xodimlari) |
 | Qisman | F7/F8 — botda ijarachi R1 da faqat o'qiydi, yozish kabinetda (#86); F37 — dizayn tizimi qo'llangan, v4 tasdiq kutmoqda |
 | Keyingi (R3, taklif) | F45 gift/mijoz kartasi va F43 xaridlar tarixi — Stage 16 taklifi (#55, #94); F46 desktop ilova — Stage 15 |
 | Keyinroq | F13 CSV import (Should), F16 Mini App va tadbirlar (Could) |
