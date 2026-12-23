@@ -17,6 +17,15 @@ Source: <who asked>, <date> (<their words or the reason>)
 Then: git tag -a vX.Y.Z -m "Short description" && git push --tags
 -->
 
+## 2026-12-24 — Category KPI, pay report files, the way to a promotion, content reminder (1.2.0)
+Source: developer, 2026-12-23 (F20, F36, F42 with Excel and PDF)
+
+### Added
+- A seller can have another KPI percent for some product categories; a return takes back the percent the line was sold with.
+- The monthly pay report downloads as Excel and prints or saves as PDF; each Excel download is written to the audit log.
+- Promotions show the store's floor and "Yo'lni ko'rsatish" on the site; the bot shows the floor and a route button per store.
+- The cabinet reminds the store when its content has not changed for 30 days, with a "Hammasi to'g'ri" button; the mall sees how many days in the store list.
+
 ## 2026-12-24 — Customers own their purchases and data (1.1.0)
 Source: developer, 2026-12-23 (F43, admin roles with 2FA, SMS limits set by the superadmin, customers can delete their data)
 

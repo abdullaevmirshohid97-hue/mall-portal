@@ -8,6 +8,7 @@ that prevents it next time. Newest first.
   e.g. 2026-12-20 — Deploy failed because .env was missing on the server → Rule: every new env var goes into .env.example in the same commit.
 -->
 
+- 2026-12-24 — A new CHECK computed `total_uzs * 50` in 32-bit integers and would have refused every sale above 43 million so'm; an unrelated test with a big quantity found it → Rule: money arithmetic in SQL is cast to numeric or bigint first, and each new money rule gets one test with a very large amount.
 - 2026-12-23 — The install guide looked right, but the first full rehearsal on an empty server showed photos could not be saved: the first container to mount a volume decides its owner → Rule: rehearse the whole install from zero volumes before the real server, not only each image.
 - 2026-12-23 — A server that answers 413 and closes the socket with unread bytes resets it, so the client may never see the answer (always on Windows, sometimes on Linux) → Rule: drain and discard the rest of the body for a bounded time before closing.
 - 2026-12-23 — A DB test compared the app clock with the database clock exactly and failed by 0.2 s → Rule: tests that cross two clocks allow a small tolerance.

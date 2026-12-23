@@ -11,6 +11,16 @@ Rejected: <alternatives and why not>
 Revisit when: <the condition that would change it>
 -->
 
+## 2026-12-24 — Pay report files: our own small .xlsx writer, PDF through the browser's print window
+Why: The report is one table. An .xlsx with one sheet is six short XML files in a ZIP, about 100 lines with Node's zlib, checked by opening it with openpyxl. Text cells cannot become formulas. The browser already makes a PDF with the right fonts for all three scripts.
+Rejected: exceljs / SheetJS (large dependencies for one table); a server PDF library (fonts for Cyrillic to ship, more code in the image).
+Revisit when: a report needs several sheets, charts, or a PDF that is sent by e-mail without a person.
+
+## 2026-12-24 — A category KPI percent is stored on the sale line; the database checks the KPI amount at commit
+Why: A percent can change tomorrow, what was sold must not. The discount is shared by line price, each percent group is rounded down. The exact rule needs the lines, so it is a deferred constraint trigger; the row check keeps only the bounds.
+Rejected: computing pay from today's percents (changes past months); a percent on the product (it belongs to the person).
+Revisit when: stores want percents per product or per brand.
+
 ## 2026-12-24 — A till sale is linked to a customer only by a one-time code from the customer's phone (#94)
 Why: The S18 review removed linking by a typed phone: anybody could type any number. The customer makes an 8-digit code on their page (5 minutes, one use, HMAC in the database); the till uses it inside the sale's transaction, and a trigger refuses a customer on a till sale without a code used in that same transaction, even if the app has a bug.
 Rejected: an SMS code at the till (costs money for each sale and takes time at the counter); the Telegram user as proof (the bot is not live yet; it can be added as a second way to get the same code).
