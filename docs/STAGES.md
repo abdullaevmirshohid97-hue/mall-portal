@@ -214,6 +214,45 @@ Talab qaysi F-raqamdan kelgani qavsda (`docs/PRD.md` v0.6).
 
 **Har R2 stage uchun Definition of Done:** sandbox yoki soxta provayder bilan tekshirildi; to'lov, ruxsat va izolyatsiya testlari bor; ARCHITECTURE 5.2 dagi shu stage bandlari belgilandi; VERSION, CHANGELOG, `git tag`; commit + push.
 
+## Faza 5 — Ship: serverga chiqarish (reja, dasturchi 2026-12-22) · 1.0.x
+
+**Maqsad:** portal internetda ishlaydi, jonli havola README da, har reliz va orqaga qaytarish `docs/DEPLOY.md` bo'yicha takrorlanadi. Kod va deploy fayllari (`infra/prod`, `web/Dockerfile`, Caddy, zaxira, tiklash mashqi) Stage 7 C da lokal sinovdan o'tgan; bu fazada ular **haqiqiy serverda** ishlatiladi.
+
+**Qoida:** serverga deploy faqat dasturchi alohida aytganda (2026-12-16 qarori kuchda). Bu bo'lim — reja; har qadam boshlanishidan oldin dasturchi tasdiqlaydi.
+
+**Bog'liqliklar:** #88 (server qayerda, domen), #36 (shaxsiy ma'lumot joyi — yuristlar), #10 (server va domen kimning nomida, byudjet), #37 (SMS provayderi), #80 (bot), #89 va #92 (to'lov va chek sandboxi), #95 (server tafsilotlari). Server: dasturchining Hostinger VPS i (2026-12-23). PR #11 (1.0.2) main da; PR #8 (7 ta eski topilma, bittasi P1) deploydan oldin main ga tushishi kerak.
+
+- **5A. Tayyorgarlik, serversiz (~1 kun).**
+  1. ✅ PR #11 merge (1.0.2, 2026-12-23). Qoldi: PR #8 — deploy qilinadigan versiyada ma'lum xatolar qolmasin.
+  2. Build ogohlantirishi: `media.ts` dagi `path.resolve(process.env.MEDIA_ROOT)` Turbopack ga butun loyihani kuzatishga majbur qiladi — hujjatdagi yechimni topib tuzatish (TODOS).
+  3. `docs/DEPLOY.md` ga yuklama himoyasi bo'limi (Caddy rate limit yoki bot/DoS uchun provayder firewall, `/media` kesh) — TODOS dagi band.
+  4. `scripts/smoke.sh` ga qolgan R2 yo'llari: `/uz/cart`, `/uz/login`, Click webhook (Payme webhook va CSV eksport 1.0.2 da qo'shilgan).
+  5. "Birinchi kun" ro'yxati: qaysi env majburiy, qaysi biri bo'sh qolsa nima o'chadi (SMS, bot, to'lov) — DEPLOY.md boshida bitta jadval.
+  6. Demo ma'lumot skripti (`npm run demo:seed`, tools image da ishlaydi): do'konlar, tovarlar va rasmlar, aksiyalar, kassa sotuvlari — hozir faqat `demo:map` bor. Haqiqiy odam ma'lumoti yo'q; ikki marta ishga tushsa ham dublikat qilmaydi.
+- **5B. Demo server — faqat namunaviy ma'lumot bilan (~1 kun, dasturchining Hostinger VPS ida).**
+  1. Hostinger VPS: talab — kamida 2 vCPU, 4 GB, 40+ GB SSD, Ubuntu 24.04, faqat mall portal uchun (#95 da tasdiqlanadi); domen yoki subdomen; DNS (DEPLOY.md "Server tayyorlash").
+  2. DEPLOY.md bo'yicha noldan ishga tushirish — hujjat haqiqatda ishlashini birinchi marta tekshiradi; topilgan har xato DEPLOY.md ga tuzatiladi.
+  3. `demo:map` va `demo:seed` (5A.6) bilan namunaviy markaz; haqiqiy shaxsiy ma'lumot yo'q.
+  4. Xavfsiz demo sozlamalari: to'lovlar o'chiq (markaz tugmasi), `SMS_PROVIDER=log` + `SMS_DEV_LOG=1` (kod faqat server logida), Caddy da `X-Robots-Tag: noindex` (demo qidiruvga chiqmasin), admin hostiga IP ro'yxati (ixtiyoriy).
+  5. Deploydan keyingi tekshiruv (DEPLOY.md) + `scripts/smoke.sh` `PROXY=1` bilan; `/health` UptimeRobot ga.
+  6. Rollback mashqi: oldingi teg bilan `TAG` ni qaytarish, `/health` dagi versiya o'zgarganini ko'rish; tiklash mashqi `restore-check: ok`.
+- **5C. Production — buyurtmachi serveri (#88, #36, #10 hal bo'lgach).**
+  1. Server va domen buyurtmachi nomida (TZ 6: kod, domen, baza buyurtmachiniki); kirish kalitlari dasturchida emas, buyurtmachida ham nusxada.
+  2. Toza o'rnatish (demo serverdan ma'lumot ko'chirilmaydi), yangi sirlar (`openssl rand`), zaxira kaliti buyurtmachi seyfida.
+  3. Serverdan tashqariga zaxira (`rclone`, boshqa joy), birinchi tiklash mashqi.
+  4. Mustaqil review: server sozlamalari va `infra/prod` (S17, S25, S27 — firewall, portlar, sirlar, zaxira) — yangi sessiya yoki boshqa vosita.
+  5. Haqiqiy SMS (#37), bot tokeni (#80), keyin do'konma-do'kon to'lovlar (#89, #92 sandbox tekshiruvidan keyin).
+- **5D. Birinchi hafta kuzatuv.** Har kuni `backup: ok` va `/health`; disk; `payments` cron logi; buyurtmachi va 2–3 do'kon bilan demo; topilganlar 1.0.x patch relizlari bilan (har biri DEPLOY.md "Har reliz" bo'yicha).
+
+**Tayyor deb hisoblanadi:**
+- [ ] jonli URL README da (`/health` → `{"status":"ok","version":...,"db":"ok"}`)
+- [ ] DEPLOY.md bo'yicha boshqa odam (yoki toza server) noldan ko'tara oldi; topilgan xatolar hujjatga tuzatildi
+- [ ] rollback mashqi bajarildi (versiya qaytdi, `/health` ko'rsatdi) va `restore-check: ok`
+- [ ] `scripts/smoke.sh` `PROXY=1` serverda o'tdi; DEPLOY.md dagi har "Tekshiruv" bandi o'tdi
+- [ ] server sozlamalari mustaqil review dan o'tdi (topilmalar decisions.md da)
+
+---
+
 ## R3 — Desktop ilova, offline, mijoz kartasi (taklif, dasturchi 2026-12-14; Stage 16 — 2026-12-21) · 1.1.0 → 1.2.0
 
 ### Stage 15 — Xodimlar uchun desktop ilova · 1.1.0 · 4–5 kun

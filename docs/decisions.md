@@ -11,6 +11,11 @@ Rejected: <alternatives and why not>
 Revisit when: <the condition that would change it>
 -->
 
+## 2026-12-23 — Phase 5 server: the Hostinger VPS the developer already bought, demo data only until the lawyers answer #36
+Why: Developer's decision on 2026-12-23 ("Hostingerdan server olganman, o'shanga o'rnatamiz"). It is already paid for, so the demo (5B) does not wait for a new provider. ASSUMPTION: it is a separate VPS used only by the mall portal, as decided on 2026-12-14 (#95 asks the developer to confirm). ASSUMPTION: the server is outside Uzbekistan, so it holds no real customer data until the lawyers confirm #36.
+Rejected: a Tashkent VPS for the demo (the research recommendation of 2026-12-22; it would cost extra while a paid server is idle). It stays the proposal for the customer's production server (#88).
+Revisit when: the customer chooses the production server (#88), the lawyers answer #36, or the VPS turns out to be shared or too small.
+
 ## 2026-12-21 — Store switches for money and customer data need the superadmin's fresh 2FA code
 Why: ARCHITECTURE 5.0 asks for step-up on "kalit, ruxsat, rol o'zgarishi"; since R2 the permission matrix holds paymentsEnabled, canManagePayments, canViewSales and canExportCustomers, so a stolen admin session could open every customer's phone to a store. The four-angle review (2026-12-21) found only payment keys and till staff had step-up.
 Rejected: step-up for every permission change (content switches are routine and change often); no step-up (one stolen session is enough).

@@ -109,6 +109,28 @@ fiskal chekni kim chiqaradi (provayder yoki do'kon kassasi); Soliq qo'mitasining
 
 **Tavsiya (fikr):** kassa monobloki va kiosk uchun Tauri 2 qobig'i; veb-sayt o'zi PWA keshini oladi (internet qisqa uzilsa ham ochiladi). Bot rasmlari uchun `file_id` keshi (Stage 6). Qaror dasturchida (#59).
 
+### 6a. Faza 5: hosting joyi va narxi (2026-12-22)
+
+**Faktlar (manba bilan):**
+- O'zbekistonning "Shaxsiy ma'lumotlar to'g'risida"gi qonuniga 2026-yil mart o'zgarishi (O'RQ-1125, 26.03.2026): majburiy mamlakat ichida saqlash endi faqat biometrik, genetik va O'zbekistondagi telekom operatorlari foydalanuvchilari ma'lumotiga tegishli; qolgan shaxsiy ma'lumot chet elda saqlanishi mumkin — himoya darajasi yetarli deb tan olingan davlatda yoki davlat ro'yxatidagi xalqaro standartlarga muvofiq ([kun.uz](https://kun.uz/en/news/2026/03/27/uzbekistan-amends-personal-data-law-to-facilitate-global-payment-systems), [Bondstone](https://bondstonelaw.com/data-localisation-in-uzbekistan/), [The Diplomat](https://thediplomat.com/2026/10/from-data-localization-to-digital-openness-uzbekistans-regulatory-shift/)). Bir manba 2026-yil iyulda 49 davlat ro'yxati e'lon qilinganini yozadi ([Settle Advisory](https://settleadvisory.com/news-en/localization-of-personal-data-in-uzbekistan-transition-to-a-more-flexible-regulatory-model/)) — faqat bitta manba, yurist tasdiqlashi kerak.
+- Bizning ma'lumot: xaridor ismi va telefoni, xaridlar, xodim e-pochtasi — biometrik yoki genetik emas. Ya'ni yangi qoida bo'yicha chet el serveri **mumkin bo'lishi** ehtimoli yuqori; yakuniy javob — buyurtmachining yuristlari (#36).
+- Toshkentdagi VPS narxlari (2 vCPU, 4 GB; sahifalar sanasi har xil, ba'zilari 1–2 yil eski — sotib olishdan oldin saytda qayta tekshiring): UzCloud Basic 258 000 so'm/oy, QQS bilan, 20 GB SSD ([uzcloud.uz](https://uzcloud.uz/en/solutions/vps-vds)); MyCloud ~300 000 so'm/oy (kunlik hisob, 60 GB) ([mycloud.uz](https://mycloud.uz/en/vps-servers)); Airnet ~200 000 so'm/oy, Servercore ~293 000 so'm/oy, 50 GB (benchmark sharhi, [hostbor.com](https://hostbor.com/best-vps-in-uzbekistan/)); HostFirst Toshkent $28/oy, 80 GB ([hostfirst.com](https://www.hostfirst.com/uzbekistan-cloud-server-country)).
+- Xorij (Yevropa): Hetzner 2026-yil aprel va iyunda narxlarni oshirgan, arzon CX rejalari ba'zan "hozircha mavjud emas" ([Tom's Hardware](https://www.tomshardware.com/tech-industry/hetzner-to-raise-prices-by-up-to-37-percent-from-april-1), [bitdoze](https://www.bitdoze.com/hetzner-cloud-cost-optimized-plans/)); uchinchi tomon saytlarida 4 vCPU / 8 GB ~$8–11/oy, raqamlar bir-biriga mos emas — rasmiy sahifada tekshirish kerak.
+
+**Taqqoslash:**
+
+| | Toshkent VPS | Yevropa VPS (Hetzner va h.k.) |
+|---|---|---|
+| Narx (2 vCPU / 4 GB) | ~200–300 ming so'm/oy ($16–24) | ~$8–15/oy, ko'proq resurs |
+| Toshkentdan tezlik (ping) | eng yaxshi (mamlakat ichida) | ~60–100 ms (taxmin, o'lchanmagan) |
+| Qonun (#36) | muammo yo'q | 2026 o'zgarishidan keyin ehtimol mumkin, yurist tasdig'i kerak |
+| Payme / Click webhooklari | mahalliy tarmoq | ishlaydi, lekin provayder IP ro'yxati bo'lsa tekshirish kerak |
+| Hujjat va barqarorlik | provayderga qarab har xil; benchmark kam | yaxshi hujjatlangan, katta jamoa |
+
+**Tavsiya (fikr):** production uchun Toshkentdagi VPS — qonuniy savol yopiladi, xaridorlarga tez, to'lov provayderlari bilan bir tarmoq; narx farqi oyiga ~$10. Demo (5B) uchun ham **o'sha provayderdan** eng kichik VPS: demo bir vaqtda productionning mashqi bo'ladi (provayder paneli, tarmoq, disk tezligi oldindan ma'lum). Aniq provayderni sotib olishdan oldin 1 kunlik sinov (kunlik hisobli provayderda): `docker build` vaqti, disk tezligi, Toshkentdan ping. Qaror — dasturchi va buyurtmachida (#88, #95).
+
+**Natija (2026-12-23):** dasturchi allaqachon olingan Hostinger VPS ni tanladi (decisions.md). Yuqoridagi tavsiya buyurtmachining production serveri (#88) uchun taklif bo'lib qoladi.
+
 ## Manbalar
 - [Tauri vs Electron: performance, bundle size (dev.to/gethopp)](https://dev.to/gethopp/tauri-vs-electron-performance-bundle-size-and-the-real-trade-offs-1el4) — tekshirildi 2026-12-14
 - [Tauri vs Electron 2026 (tech-insider.org)](https://tech-insider.org/tauri-vs-electron-2026/) — tekshirildi 2026-12-14
@@ -129,3 +151,13 @@ fiskal chekni kim chiqaradi (provayder yoki do'kon kassasi); Soliq qo'mitasining
 - [worldnewsam.com — online stores registry](https://worldnewsam.com/story/76850) — tekshirildi 2026-12-14
 - [epos.uz](https://epos.uz/en) — tekshirildi 2026-12-14
 - [gazeta.uz](https://www.gazeta.uz/en/2026/10/27/google-apple-pay-uzbekistan), [spot.uz](https://www.spot.uz/en/2026/11/17/apple-pay-cards), [kun.uz](https://kun.uz/en/news/2026/06/23/uzbekistan-rolls-out-mandatory-qr-payment-system-charging-merchants-on-each-transaction-a21a28) — tekshirildi 2026-12-14
+- [kun.uz — personal data law amendments (2026-03-27)](https://kun.uz/en/news/2026/03/27/uzbekistan-amends-personal-data-law-to-facilitate-global-payment-systems) — tekshirildi 2026-12-22
+- [Bondstone — Data localisation in Uzbekistan](https://bondstonelaw.com/data-localisation-in-uzbekistan/) — tekshirildi 2026-12-22
+- [The Diplomat — Uzbekistan's regulatory shift (2026-10)](https://thediplomat.com/2026/10/from-data-localization-to-digital-openness-uzbekistans-regulatory-shift/) — tekshirildi 2026-12-22
+- [Settle Advisory — localization of personal data](https://settleadvisory.com/news-en/localization-of-personal-data-in-uzbekistan-transition-to-a-more-flexible-regulatory-model/) — tekshirildi 2026-12-22
+- [UzCloud VPS/VDS](https://uzcloud.uz/en/solutions/vps-vds) — tekshirildi 2026-12-22
+- [MyCloud VPS](https://mycloud.uz/en/vps-servers) — tekshirildi 2026-12-22
+- [Hostbor — Airnet vs Servercore benchmarks](https://hostbor.com/best-vps-in-uzbekistan/) — tekshirildi 2026-12-22
+- [HostFirst — Uzbekistan cloud server](https://www.hostfirst.com/uzbekistan-cloud-server-country) — tekshirildi 2026-12-22
+- [Tom's Hardware — Hetzner price increase](https://www.tomshardware.com/tech-industry/hetzner-to-raise-prices-by-up-to-37-percent-from-april-1) — tekshirildi 2026-12-22
+- [bitdoze — Hetzner 2026 pricing and CX availability](https://www.bitdoze.com/hetzner-cloud-cost-optimized-plans/) — tekshirildi 2026-12-22

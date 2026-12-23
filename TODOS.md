@@ -1,8 +1,14 @@
 ## Now
-Phase 4 (Build): R2 is done — 1.0.2 (four-angle review fixed: cart promo switch, Click refunds, database guards, 2FA switches, docs made true). Merge PR #10, then the 1.0.2 PR.
-Next: ask the customer and stores the open R2 questions (#89–#94) then Phase 5 (deploy, #88) or R3 (desktop app).
+Phase 4 (Build): R2 is done — 1.0.2 is on main (four-angle review fixed). PR #8 (7 older review findings, one P1) is still open.
+Phase 5 (Ship): plan in docs/STAGES.md; the server is the developer's Hostinger VPS (#95). Nothing is deployed yet.
+Next: merge PR #8, do 5A (preparation), then 5B on the VPS with demo data when the developer says "deploy".
 
 ## Open
+- [ ] Phase 5 A: merge PR #8 (analytics row limit P1 and six P2 fixes) before any deploy; add its CHANGELOG entry and patch version
+- [ ] Phase 5 A: demo data script (npm run demo:seed) with stores, products, promotions and till sales, no real people
+- [ ] Phase 5 A: smoke.sh also covers the cart, customer login and Click webhook (Payme webhook and CSV export are covered since 1.0.2)
+- [ ] Phase 5 A: a "first day" env table in DEPLOY.md (what is required, what turns off when empty)
+- [ ] Developer #95: confirm the Hostinger VPS is only for the mall portal, its plan (CPU, RAM, disk), OS and location, and choose the domain; then Phase 5 B
 - [ ] Promo-code uses are spent by orders that are never paid or are cancelled: add a reversing redemption row (append-only) on cancel, or count the use only at payment
 - [ ] Admin staff roles: changing a person's role or a role's sections needs the superadmin's 2FA code too (like store permissions in 1.0.2)
 - [ ] customer_sign_in(): take the phone from a just-consumed SMS code instead of an argument, so db_app cannot register any phone
