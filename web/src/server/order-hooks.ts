@@ -46,8 +46,13 @@ export async function orderRefunded(tx: Tx, orderId: string, at: Date) {
 /**
  * A paid order may be refunded through the provider until it is handed over;
  * after that only when the store accepted a whole return for it (Stage 12).
+ * Takes a row lock on the order until the caller's transaction ends.
  */
 export async function orderRefundable(tx: Tx, orderId: string): Promise<boolean> {
+  // Lock the order row for the rest of this transaction, so a refund and a
+  // hand-over cannot both pass: the hand-over's UPDATE waits for this one, and
+  // a refund that waited sees "picked_up" (Codex review of PR #9).
+  await tx.$queryRaw`SELECT id FROM orders WHERE id = ${orderId}::uuid FOR UPDATE`;
   const o = await tx.order.findUnique({ where: { id: orderId }, select: { status: true } });
   if (!o) return false;
   if (o.status !== "picked_up") return true;

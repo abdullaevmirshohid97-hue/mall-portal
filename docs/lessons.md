@@ -8,6 +8,9 @@ that prevents it next time. Newest first.
   e.g. 2026-12-20 — Deploy failed because .env was missing on the server → Rule: every new env var goes into .env.example in the same commit.
 -->
 
+- 2026-12-21 — `REVOKE ... FROM PUBLIC` left db_app able to run a SECURITY DEFINER function, because `01-roles.sh` grants EXECUTE on new functions by default → Rule: close a definer function with `REVOKE ALL ... FROM PUBLIC, db_app` and test it with `has_function_privilege`.
+- 2026-12-21 — Stage 6's "done" list held three lines copied from Stage 5, and ARCHITECTURE still named a bot library and a job worker the code never used → Rule: before and after every stage, run the `stay-on-plan` skill and hold each doc line against the code.
+- 2026-12-21 — The cart and the till checked promo codes differently (the cart ignored the mall's switch and did not normalise spaces) → Rule: one rule, one function; when two paths do the same check, share it or test both paths with the same case.
 - 2026-12-21 — Active buttons used `text-paper`, a Tailwind colour the theme never defined, so their text was invisible and no build or test noticed → Rule: use only colour tokens from `globals.css` `@theme`; look at a screenshot of every new screen before release.
 - 2026-12-21 — DB tests left their stores and customers in the dev database and they showed up in the screenshots → Rule: every DB test that creates rows deletes them in `afterAll` (`dropTestStore`).
 - 2026-12-21 — "Read the counts, then insert" for OTP limits let N parallel requests all pass the per-phone limit → Rule: a limit read and the write it guards go in one transaction under a lock (advisory lock on the key being limited).

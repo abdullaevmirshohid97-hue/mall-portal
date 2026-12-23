@@ -25,7 +25,12 @@ TEMPLATE_SUFFIXES = (".example", ".sample", ".template", ".dist")
 
 
 def new_text(tool_input: dict) -> str:
-    parts = [tool_input.get("content"), tool_input.get("new_string"), tool_input.get("command")]
+    parts = [
+        tool_input.get("content"),
+        tool_input.get("new_string"),
+        tool_input.get("new_source"),  # NotebookEdit
+        tool_input.get("command"),
+    ]
     for edit in tool_input.get("edits") or []:
         parts.append(edit.get("new_string"))
     return "\n".join(p for p in parts if isinstance(p, str))
@@ -47,9 +52,10 @@ def main() -> int:
     tool_input = data.get("tool_input") or {}
     if not isinstance(tool_input, dict):
         return block("tool_input is not a JSON object.")
-    path = tool_input.get("file_path") or tool_input.get("path") or ""
+    path = tool_input.get("file_path") or tool_input.get("notebook_path") or tool_input.get("path") or ""
     base = os.path.basename(path).lower()
-    if base.startswith(".env") and not base.endswith(TEMPLATE_SUFFIXES):
+    is_env = base == ".env" or base.startswith(".env.")  # not .envrc (a committed direnv script)
+    if is_env and not base.endswith(TEMPLATE_SUFFIXES):
         print("{}")
         return 0  # real .env: secrets belong here (it is gitignored)
     text = new_text(tool_input)

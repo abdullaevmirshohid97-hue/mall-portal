@@ -129,6 +129,8 @@ fiskal chekni kim chiqaradi (provayder yoki do'kon kassasi); Soliq qo'mitasining
 
 **Tavsiya (fikr):** production uchun Toshkentdagi VPS — qonuniy savol yopiladi, xaridorlarga tez, to'lov provayderlari bilan bir tarmoq; narx farqi oyiga ~$10. Demo (5B) uchun ham **o'sha provayderdan** eng kichik VPS: demo bir vaqtda productionning mashqi bo'ladi (provayder paneli, tarmoq, disk tezligi oldindan ma'lum). Aniq provayderni sotib olishdan oldin 1 kunlik sinov (kunlik hisobli provayderda): `docker build` vaqti, disk tezligi, Toshkentdan ping. Qaror — dasturchi va buyurtmachida (#88, #95).
 
+**Natija (2026-12-23):** dasturchi allaqachon olingan Hostinger VPS ni tanladi (decisions.md). Yuqoridagi tavsiya buyurtmachining production serveri (#88) uchun taklif bo'lib qoladi.
+
 ## Manbalar
 - [Tauri vs Electron: performance, bundle size (dev.to/gethopp)](https://dev.to/gethopp/tauri-vs-electron-performance-bundle-size-and-the-real-trade-offs-1el4) — tekshirildi 2026-12-14
 - [Tauri vs Electron 2026 (tech-insider.org)](https://tech-insider.org/tauri-vs-electron-2026/) — tekshirildi 2026-12-14

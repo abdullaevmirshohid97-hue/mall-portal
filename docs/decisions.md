@@ -11,6 +11,31 @@ Rejected: <alternatives and why not>
 Revisit when: <the condition that would change it>
 -->
 
+## 2026-12-23 — Phase 5 server: the Hostinger VPS the developer already bought, demo data only until the lawyers answer #36
+Why: Developer's decision on 2026-12-23 ("Hostingerdan server olganman, o'shanga o'rnatamiz"). It is already paid for, so the demo (5B) does not wait for a new provider. ASSUMPTION: it is a separate VPS used only by the mall portal, as decided on 2026-12-14 (#95 asks the developer to confirm). ASSUMPTION: the server is outside Uzbekistan, so it holds no real customer data until the lawyers confirm #36.
+Rejected: a Tashkent VPS for the demo (the research recommendation of 2026-12-22; it would cost extra while a paid server is idle). It stays the proposal for the customer's production server (#88).
+Revisit when: the customer chooses the production server (#88), the lawyers answer #36, or the VPS turns out to be shared or too small.
+
+## 2026-12-21 — Store switches for money and customer data need the superadmin's fresh 2FA code
+Why: ARCHITECTURE 5.0 asks for step-up on "kalit, ruxsat, rol o'zgarishi"; since R2 the permission matrix holds paymentsEnabled, canManagePayments, canViewSales and canExportCustomers, so a stolen admin session could open every customer's phone to a store. The four-angle review (2026-12-21) found only payment keys and till staff had step-up.
+Rejected: step-up for every permission change (content switches are routine and change often); no step-up (one stolen session is enough).
+Revisit when: admin sessions get a shorter life or device binding; also apply the same to admin staff role changes (TODOS).
+
+## 2026-12-21 — A Click-paid order that cannot be fulfilled is refunded by Click reversal from the cabinet; Payme in its own cabinet; ATMOS by hand
+Why: before, a paid online order could not be cancelled at all for Click and ATMOS, so its stock stayed reserved forever and the customer's money had no way back in the app. Click has a reversal call we already use for returns; Payme's cancel arrives by its webhook.
+Rejected: cancelling without refunding (the money would stay with the store); ATMOS reversal now (no sandbox, #89).
+Revisit when: ATMOS sandbox access arrives (#89).
+
+## 2026-12-21 — The database refuses cross-store and foreign-customer links (orders, sales, payments, receipts)
+Why: the R2 rule "kod xato qilsa ham baza ushlaydi"; the review showed a store context could insert an order or sale for any customer and then read that customer's phone, or a payment for another total. Policies and BEFORE INSERT triggers now hold it (migration 20270104090000). A till sale carries no customer for the app role until customer consent exists (#94).
+Rejected: app-only checks (one bug away from a leak).
+Revisit when: #94 (customer consent at the till) is built: relax the till rule in a new migration.
+
+## 2026-12-21 — Background jobs run as a 5-minute host cron (payments:reconcile: provider reconcile, order expiry, fiscal outbox), not pg-boss (supersedes the pg-boss part of the 2026-12-14 stack decision)
+Why: the code never added pg-boss (no dependency in `web/package.json`); the only scheduled work is `web/scripts/payments-reconcile.mts`, which asks ATMOS about pending payments, expires unpaid (15 min) and uncollected (72 h) orders, and sends the Click fiscal outbox with retries. `docs/DEPLOY.md` runs it from the host every 5 minutes as the `payments` compose service. Retry state lives in the database (`fiscal_receipts` attempts), so a missed run only delays work; promotions and promo codes expire by date filters at read time and need no job. The architecture doc still described a pg-boss worker; corrected to match the code.
+Rejected: pg-boss worker (one more always-on process for three short tasks every 5 minutes); Redis + BullMQ (extra service to run and back up, as in the 2026-12-14 entry).
+Revisit when: a job needs to run more often than every 5 minutes, takes longer than the cron interval, or there are many independent jobs (e.g. the F20 30-day reminder, promo messages for F33) — then add a queue such as pg-boss.
+
 ## 2026-12-21 — S18 independent review of payments, auth, orders, refunds, till and reports: 0 critical, 0 high, 1 medium, 5 low — all fixed
 Why: AGENTS.md 7 and S18 ask for a fresh-session review of money and auth code before release. The reviewer got the file list only. Medium: the shared till session could change pay, discount limits and colleagues' PINs → staff page writes now need the owner's 2FA code. Low: OTP limits raced under parallel requests (advisory lock per phone); double perform answered an error (conditional update + payment row lock); pickup-code limit keyed on a case-sensitive id (lower-cased + per-store ceiling); typed phone linked any registered customer (link removed, `customer_by_phone` dropped); database let a customer session approve its own return (`returns_customer_guard` trigger). Each fix has a test. Checked and dropped: cancel/create race, perform expiry, empty IP allowlist, Click error field, Click double reversal, revoke without canManage, till PIN brute force, open redirect.
 Rejected: shipping 1.0.0 with the medium open (a cashier could raise their own KPI).

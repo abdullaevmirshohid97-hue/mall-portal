@@ -4,9 +4,9 @@
 
 **Tuzilma:** Reliz (R1, R2) → Stage (1–3 kunlik bosqich, o'z versiyasi bilan) → A/B/C/D qadamlar
 (har qadam — bitta kichik, ishlaydigan commit yoki commitlar to'plami).
-Talab qaysi F-raqamdan kelgani qavsda (`docs/PRD.md` v0.4).
+Talab qaysi F-raqamdan kelgani qavsda (`docs/PRD.md` v0.6).
 
-> **Holat:** reja (draft). Stack tafsilotlari `docs/ARCHITECTURE.md` tugagach aniqlashtiriladi.
+> **Holat:** R1 va R2 bajarildi (1.0.x); R3 — taklif.
 
 ---
 
@@ -96,9 +96,6 @@ Talab qaysi F-raqamdan kelgani qavsda (`docs/PRD.md` v0.4).
 - [x] botda `DATABASE_URL` yo'q; ruxsati olingan ijarachining bot orqali keyingi so'rovi rad etiladi (S20, S24) — DB test: akkaunt o'chirilsa yoki do'kondan olinsa keyingi `me` "noAccess"
 - [x] mustaqil xavfsizlik review (2026-12-20): kritik/yuqori yo'q; 1 o'rta va 5 past topilma tuzatildi (decisions.md)
 - [x] VERSION = 0.6.0, CHANGELOG, `git tag -a v0.6.0`
-- [x] kiosk qobig'i (B3): Ubuntu 24.04 + cage + Chromium kiosk + systemd, `infra/kiosk`; shellcheck toza, toza `ubuntu:24.04` konteynerida o'rnatish va `systemd-analyze verify` o'tdi. Haqiqiy qurilmadagi tekshiruv ro'yxati `infra/kiosk/README.md` da (qurilma hali yo'q)
-- [x] mustaqil xavfsizlik review (2026-12-20): kritik/yuqori yo'q; 2 o'rta va 5 past topilma tuzatildi (decisions.md)
-- [ ] VERSION = 0.5.0, CHANGELOG, `git tag -a v0.5.0`
 
 ### Stage 7 — Analitika, audit, ishga tushirish · 0.7.0 (R1) · 2 kun
 **Maqsad:** R1 serverda ishlaydi, orqaga qaytarish (rollback) yozilgan.
@@ -200,7 +197,7 @@ Talab qaysi F-raqamdan kelgani qavsda (`docs/PRD.md` v0.4).
 - **D.** Oylik turlari va KPI (F42): sotuvchi foizi chegirmadan keyingi summadan; oy hisoboti.
 - **Xavfsizlik:** PIN xeshlanadi va urinishlar cheklanadi; kassir tannarx va foizni ko'rmaydi; chegirma chegarasi serverda.
 
-**Amalda:** xodimlarning veb logini yo'q — kassa egasining kabinetida, har sotuv va qaytarish xodim PIN i bilan (#94); mijoz telefon bilan, bot QR (F43) keyin; rollarning tannarx/kirim/reviziya ruxsatlari saqlanadi, xodim logini bilan kuchga kiradi (#94).
+**Amalda:** xodimlarning veb logini yo'q — kassa egasining kabinetida, har sotuv va qaytarish xodim PIN i bilan (#94); mijoz kassada aniqlanmaydi (S18: yozilgan telefon bog'lanmaydi); bot QR yoki SMS kod bilan rozilik — #94, keyin; rollarning tannarx/kirim/reviziya ruxsatlari saqlanadi, xodim logini bilan kuchga kiradi (#94).
 
 **Tayyor:** [x] ikki marta "To'landi" va oxirgi donani ikki kassa testlari · [x] VERSION = 0.13.0, CHANGELOG, tag
 
@@ -223,17 +220,17 @@ Talab qaysi F-raqamdan kelgani qavsda (`docs/PRD.md` v0.4).
 
 **Qoida:** serverga deploy faqat dasturchi alohida aytganda (2026-12-16 qarori kuchda). Bu bo'lim — reja; har qadam boshlanishidan oldin dasturchi tasdiqlaydi.
 
-**Bog'liqliklar:** #88 (server qayerda, domen), #36 (shaxsiy ma'lumot joyi — yuristlar), #10 (server va domen kimning nomida, byudjet), #37 (SMS provayderi), #80 (bot), #89 va #92 (to'lov va chek sandboxi), #95 (demo server). Ochiq PR #11 (1.0.2, review tuzatishlari) deploydan oldin main ga tushishi kerak.
+**Bog'liqliklar:** #88 (server qayerda, domen), #36 (shaxsiy ma'lumot joyi — yuristlar), #10 (server va domen kimning nomida, byudjet), #37 (SMS provayderi), #80 (bot), #89 va #92 (to'lov va chek sandboxi), #95 (server tafsilotlari). Server: dasturchining Hostinger VPS i (2026-12-23). PR #11 (1.0.2) main da; PR #8 (7 ta eski topilma, bittasi P1) deploydan oldin main ga tushishi kerak.
 
 - **5A. Tayyorgarlik, serversiz (~1 kun).**
-  1. PR #11 ni yakunlash va merge (1.0.2): deploy qilinadigan versiyada ma'lum xatolar qolmasin.
+  1. ✅ PR #11 merge (1.0.2, 2026-12-23). Qoldi: PR #8 — deploy qilinadigan versiyada ma'lum xatolar qolmasin.
   2. Build ogohlantirishi: `media.ts` dagi `path.resolve(process.env.MEDIA_ROOT)` Turbopack ga butun loyihani kuzatishga majbur qiladi — hujjatdagi yechimni topib tuzatish (TODOS).
   3. `docs/DEPLOY.md` ga yuklama himoyasi bo'limi (Caddy rate limit yoki bot/DoS uchun provayder firewall, `/media` kesh) — TODOS dagi band.
-  4. `scripts/smoke.sh` ga R2 yo'llari: `/uz/cart`, `/uz/login`, to'lov webhooklari (`-32504`, `405`), CSV eksport sessiyasiz → 401/redirect.
+  4. `scripts/smoke.sh` ga qolgan R2 yo'llari: `/uz/cart`, `/uz/login`, Click webhook (Payme webhook va CSV eksport 1.0.2 da qo'shilgan).
   5. "Birinchi kun" ro'yxati: qaysi env majburiy, qaysi biri bo'sh qolsa nima o'chadi (SMS, bot, to'lov) — DEPLOY.md boshida bitta jadval.
   6. Demo ma'lumot skripti (`npm run demo:seed`, tools image da ishlaydi): do'konlar, tovarlar va rasmlar, aksiyalar, kassa sotuvlari — hozir faqat `demo:map` bor. Haqiqiy odam ma'lumoti yo'q; ikki marta ishga tushsa ham dublikat qilmaydi.
-- **5B. Demo server — faqat namunaviy ma'lumot bilan (~1 kun, #95 tasdiqlansa).**
-  1. Kichik VPS (2 vCPU, 4 GB, 40+ GB SSD, Ubuntu 24.04) va demo domen yoki subdomen; DNS (DEPLOY.md "Server tayyorlash").
+- **5B. Demo server — faqat namunaviy ma'lumot bilan (~1 kun, dasturchining Hostinger VPS ida).**
+  1. Hostinger VPS: talab — kamida 2 vCPU, 4 GB, 40+ GB SSD, Ubuntu 24.04, faqat mall portal uchun (#95 da tasdiqlanadi); domen yoki subdomen; DNS (DEPLOY.md "Server tayyorlash").
   2. DEPLOY.md bo'yicha noldan ishga tushirish — hujjat haqiqatda ishlashini birinchi marta tekshiradi; topilgan har xato DEPLOY.md ga tuzatiladi.
   3. `demo:map` va `demo:seed` (5A.6) bilan namunaviy markaz; haqiqiy shaxsiy ma'lumot yo'q.
   4. Xavfsiz demo sozlamalari: to'lovlar o'chiq (markaz tugmasi), `SMS_PROVIDER=log` + `SMS_DEV_LOG=1` (kod faqat server logida), Caddy da `X-Robots-Tag: noindex` (demo qidiruvga chiqmasin), admin hostiga IP ro'yxati (ixtiyoriy).
@@ -256,7 +253,7 @@ Talab qaysi F-raqamdan kelgani qavsda (`docs/PRD.md` v0.4).
 
 ---
 
-## R3 — Desktop ilova va offline (taklif, dasturchi 2026-12-14) · 1.1.0
+## R3 — Desktop ilova, offline, mijoz kartasi (taklif, dasturchi 2026-12-14; Stage 16 — 2026-12-21) · 1.1.0 → 1.2.0
 
 ### Stage 15 — Xodimlar uchun desktop ilova · 1.1.0 · 4–5 kun
 **Maqsad:** kabinet va admin panel kompyuterga o'rnatiladi, ma'lumot va rasmlar lokal turadi, internet uzilsa ham ishlaydi (F46).
@@ -269,3 +266,15 @@ Talab qaysi F-raqamdan kelgani qavsda (`docs/PRD.md` v0.4).
 - [ ] internet o'chirilganda tovarlar va rasmlar ochiladi; ulanganda navbat yuboriladi (test bilan)
 - [ ] ikkinchi ochilishda rasm tarmoqdan qayta yuklanmaydi (o'lchov bilan)
 - [ ] VERSION = 1.1.0, CHANGELOG, `git tag -a v1.1.0`
+
+### Stage 16 — Mijoz kartasi va xaridlar tarixi · 1.2.0 · taklif
+> Taklif (2026-12-21): #55 (sovg'a/mijoz kartasi qoidalari) va #94 (kassada mijoz roziligi) javobini kutadi.
+
+**Maqsad:** xaridor sovg'a yoki mijoz kartasidan foydalanadi va o'z xaridlari tarixini botda va profilda ko'radi (F45, F43).
+- **A.** Sovg'a/mijoz kartasi (F45, #55): markaz chiqaradi, karta (raqam yoki QR) mijoz akkauntiga bog'lanadi va kassada mijozni aniqlaydi; pul balansi bo'lsa (#55 javobiga qarab) — faqat qo'shiladigan harakatlar jurnali, balans minusga tushmaydi (baza).
+- **B.** Xaridlar tarixi (F43): saytdagi profilda va botda o'z buyurtmalari va kassa xaridlari; kassa xaridi mijozga faqat uning roziligi bilan (bot QR yoki SMS kod, #94) bog'lanadi.
+
+**Tayyor deb hisoblanadi:**
+- [ ] begona yoki bekor qilingan karta ishlatilmaydi; balans bo'lsa minusga tushmaydi (test bilan)
+- [ ] mijoz faqat o'z xaridlarini ko'radi; roziliksiz kassa xaridi bog'lanmaydi (test bilan)
+- [ ] VERSION = 1.2.0, CHANGELOG, `git tag -a v1.2.0`

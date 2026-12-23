@@ -24,6 +24,17 @@ export type PermFlag = (typeof PERM_FLAGS)[number];
 
 export type StorePerms = { contentMode: ContentMode } & Record<PermFlag, boolean>;
 
+/**
+ * Switches that open money or customers' personal data to a store. Changing any
+ * of them needs the superadmin's fresh 2FA code (ARCHITECTURE 5.0: "kalit, ruxsat,
+ * rol o'zgarishi"), like payment keys do.
+ */
+export const STEP_UP_FLAGS = ["paymentsEnabled", "canManagePayments", "canViewSales", "canExportCustomers"] as const satisfies readonly PermFlag[];
+
+export function needsStepUp(before: StorePerms, after: StorePerms): boolean {
+  return STEP_UP_FLAGS.some((f) => before[f] !== after[f]);
+}
+
 export const DEFAULT_STORE_PERMS: StorePerms = {
   contentMode: "both",
   canEditInfo: true,

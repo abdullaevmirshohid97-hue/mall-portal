@@ -26,6 +26,7 @@ import {
 } from "@/lib/payments";
 import { atmosCreateInvoice, atmosInvoiceState, type AtmosKeys } from "./atmos";
 import { withDbContext } from "./db";
+import { takeToken } from "./rate-limit";
 import { queueReceipt } from "./fiscal";
 import { OrderClosedError, orderPaid, orderRefundable, orderRefunded } from "./order-hooks";
 import { keyringFromEnv, openSecret, sealSecret, secretAad } from "./payment-crypto";
@@ -305,13 +306,17 @@ export async function syncAtmosPayment(storeId: string, paymentId: string): Prom
  * The periodic clean-up (npm run payments:reconcile, every few minutes):
  *   * an ATMOS payment still pending is asked about again (we never trust the redirect);
  *   * a payment nobody started paying before it expired is closed as cancelled.
- * A Payme or Click transaction that is open is left alone: the provider cancels it.
+ *   * a Click transaction prepared but never completed is closed an hour after its
+ *     payment expired (a late Complete then gets -9), so its order can expire too.
+ * A Payme transaction that is open is left alone: Payme cancels it (12 h timeout).
+ * `storeIds` limits the run to some stores (tests); the timer runs it for all.
  */
-export async function reconcilePayments(now = new Date()): Promise<{ atmosChecked: number; atmosFailed: number; expired: number }> {
+export async function reconcilePayments(now = new Date(), storeIds?: string[]): Promise<{ atmosChecked: number; atmosFailed: number; expired: number; clickClosed: number }> {
   const system = { userId: null, storeIds: [], isMallStaff: true };
+  const scope = storeIds ? { storeId: { in: storeIds } } : {};
   const pendingAtmos = await withDbContext(system, (tx) =>
     tx.payment.findMany({
-      where: { provider: "atmos", status: "pending", createdAt: { gte: new Date(now.getTime() - 7 * 86_400_000) } },
+      where: { ...scope, provider: "atmos", status: "pending", createdAt: { gte: new Date(now.getTime() - 7 * 86_400_000) } },
       select: { id: true, storeId: true },
       take: 200,
     }),
@@ -325,12 +330,28 @@ export async function reconcilePayments(now = new Date()): Promise<{ atmosChecke
     }
   }
   const expired = await withDbContext(system, async (tx) => {
-    const stale = await tx.payment.findMany({ where: { status: "created", expiresAt: { lt: now } }, select: { id: true, storeId: true }, take: 1000 });
+    const stale = await tx.payment.findMany({ where: { ...scope, status: "created", expiresAt: { lt: now } }, select: { id: true, storeId: true }, take: 1000 });
     if (stale.length === 0) return 0;
     const r = await tx.payment.updateMany({ where: { id: { in: stale.map((s) => s.id) }, status: "created" }, data: { status: "cancelled", cancelledAt: now } });
     return r.count;
   });
-  return { atmosChecked: pendingAtmos.length, atmosFailed, expired };
+  const hungClick = await withDbContext(system, (tx) =>
+    tx.paymentTransaction.findMany({
+      where: { ...scope, provider: "click", state: 1, payment: { expiresAt: { lt: new Date(now.getTime() - 3_600_000) } } },
+      select: { id: true, storeId: true },
+      take: 200,
+    }),
+  );
+  let clickClosed = 0;
+  for (const h of hungClick) {
+    clickClosed += await withDbContext(asStore(h.storeId), async (tx) => {
+      const t = await tx.paymentTransaction.findFirst({ where: { id: h.id, storeId: h.storeId, state: 1 }, select: TXN_SELECT });
+      if (!t) return 0;
+      await prismaRepo(tx, h.storeId, "click").cancelTxn(t, BigInt(now.getTime()), 4);
+      return 1;
+    });
+  }
+  return { atmosChecked: pendingAtmos.length, atmosFailed, expired, clickClosed };
 }
 
 /** For the cabinet's "?p=" return page: the payment's status after the provider sent the shopper back. */
@@ -486,6 +507,9 @@ export async function paymeWebhook(storeId: string, authorization: string | null
       const keys = await signerKeys(tx, storeId, "payme");
       const signer = keys.find((k) => sameText(decryptKey(k), given));
       if (!signer) return paymeAuthError(id);
+      // The store's budget is spent only by calls that carry its key, so a flood of
+      // unsigned requests cannot starve Payme's real calls (the route limits per IP).
+      if (!takeToken(`pay:payme:${storeId}`, 600, 60_000)) return paymeSystemError(id);
       return handlePayme(body, prismaRepo(tx, storeId, "payme"), signer);
     });
   } catch (e) {
@@ -505,6 +529,7 @@ export async function clickWebhook(storeId: string, params: ClickParams): Promis
       const signer = keys.find((k) => clickSignValid(params, decryptKey(k)));
       if (!signer) return clickError(params, -1);
       if ((signer.publicConfig as { serviceId?: string }).serviceId !== params.service_id) return clickError(params, -8);
+      if (!takeToken(`pay:click:${storeId}`, 600, 60_000)) return clickError(params, -7);
       return handleClick(params, prismaRepo(tx, storeId, "click"), signer);
     });
   } catch (e) {

@@ -17,6 +17,34 @@ Source: <who asked>, <date> (<their words or the reason>)
 Then: git tag -a vX.Y.Z -m "Short description" && git push --tags
 -->
 
+## 2026-12-21 — Four-angle review of 1.0.x: fixes, database guards and the plan made true (1.0.2)
+Source: developer, 2026-12-21 ("loyiha ni shuyergacha qilingan ishlarini kamchiligini 4 ta agent bilan tekshir va qanday during kamchiligi bolsa tuzatio ket … loyihani chizig'idan chiqmasin skill yoz")
+
+### Added
+- Project skill `.claude/skills/stay-on-plan`: how any session checks a change against AGENTS.md, STAGES, PRD, ARCHITECTURE 5.2 and TODOS before and after, and how progress is measured from the code.
+- A store can return the money of a Click-paid order it cannot fulfil ("Pulni qaytarib bekor qilish"): Click reversal, then the order is cancelled and its stock freed.
+- STAGES: Stage 16 proposal (customer card F45 and purchase history F43, waiting on #55 and #94).
+- Smoke test: the Payme webhook refuses an unknown store, and the cabinet sales export needs a session.
+
+### Changed
+- Turning online payment, payment management, the sales section or the customer export on or off for a store needs the superadmin's fresh 2FA code.
+- A payment webhook spends the store's rate budget only after its key or signature matched, so unsigned floods cannot block real payments.
+- Each next 5 wrong till PINs lock the person twice as long (15 min, 30 min, … up to a day); the count resets only with the right PIN or a new PIN.
+- A payment key revoked or past its grace is no longer used for Click refunds: the store's active key signs them.
+- Lint fails on any warning; CI also runs the docs check.
+- Docs now match the code: bot is Node + grammY, jobs run from a 5-minute cron (not pg-boss), ARCHITECTURE 5.2 uses today's stage numbers, S16 and S30 are partial, README lists the partial Must items, the folder tree is real, DEPLOY describes Caddy.
+
+### Fixed
+- The cart ignored the mall's promo-code switch for a store; it now refuses the code ("promoOff") as the till does, and reads codes the same way (spaces and case).
+- A cart above 100 million so'm (or a line above the database integer) ended in an error page at checkout; the cart now says it is too large.
+- A hand-over did not take stock for a product that started being counted after the order was placed.
+- An online order whose Click payment was prepared but never completed never expired and kept its stock; such payments close an hour after they expire, and the expiry job takes the oldest orders first.
+- ATMOS: an answer "paid" without an amount was accepted; the amount must now match.
+- A Payme refund arriving while the store hands the order over could both pass; the refund check now locks the order, so one of them waits and the other is refused (Codex review of PR #9).
+- Database: an order is written only for the signed-in customer, a till sale cannot carry a customer (until #94), an order payment must equal the order total, a receipt must match its payment, `product_sync_stock()` is closed to the app role, a key cannot be activated without the store's switch, key events cannot be updated or name another author.
+- Secret hook: names with a public prefix inside a word are no longer flagged, NotebookEdit and `.envrc` are checked, unquoted `PASSWORD=` lines are redacted in the prompt log.
+- Backup loop and kiosk watchdog fail clearly or back off instead of restarting in a loop; mentor commands point at AGENTS.md section 8.
+
 ## 2026-12-21 — R2 screenshots and readable active buttons (1.0.1)
 Source: developer, 2026-12-21 ("R2 skrinshotlarini olib readme ga qo'sh")
 
