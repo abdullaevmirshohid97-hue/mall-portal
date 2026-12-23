@@ -1,8 +1,24 @@
 ## Now
-Phase 4 (Build): R2 is done — 1.0.1 (payments, stock, orders, fiscal receipts, returns, till and staff, reports; S18 review fixed). R2 merged into main.
+Phase 4 (Build): R2 is done — 1.0.2 (four-angle review fixed: cart promo switch, Click refunds, database guards, 2FA switches, docs made true). Merge PR #10, then the 1.0.2 PR.
 Next: ask the customer and stores the open R2 questions (#89–#94) then Phase 5 (deploy, #88) or R3 (desktop app).
 
 ## Open
+- [ ] Promo-code uses are spent by orders that are never paid or are cancelled: add a reversing redemption row (append-only) on cancel, or count the use only at payment
+- [ ] Admin staff roles: changing a person's role or a role's sections needs the superadmin's 2FA code too (like store permissions in 1.0.2)
+- [ ] customer_sign_in(): take the phone from a just-consumed SMS code instead of an argument, so db_app cannot register any phone
+- [ ] SMS sign-in limits: add a per-/24 IPv4 limit and turn the site-wide stop into an alert plus a check step, so one attacker cannot block everyone's sign-in
+- [ ] ATMOS: a refund call for paid but unfulfilled orders (today the store refunds in the ATMOS cabinet), after the sandbox (#89)
+- [ ] Production: make PAYME_ALLOWED_IPS and CLICK_ALLOWED_IPS required (Payme and Click publish their addresses) and document them in DEPLOY.md
+- [ ] Sales journal: totals over the whole period in SQL, and a note row in the CSV when the 5000-row limit cut it
+- [ ] F45 gift/customer card: R3 Stage 16 proposal, waits on #55 (who issues it, money balance or not)
+- [ ] F43 purchase history in the bot and the customer profile (online orders, and till sales once #94 consent exists)
+- [ ] F33 promo messages to customers with subscribe/unsubscribe (also closes S30)
+- [ ] F20 reminder for content older than 30 days (needs a daily job)
+- [ ] F23 superadmin-configurable order steps per store, and a "delivered" state for delivery orders
+- [ ] F42 per-category KPI percent and Excel export of the monthly pay report
+- [ ] F40 per-unit serial numbers (#53)
+- [ ] F36 "Yo'lni ko'rsatish" route button and the floor on the promotion page and in the bot
+- [ ] S16 customer data deletion (customer deletes their account and personal data)
 - [ ] Customer consent at the till (#94): link a sale to a customer by the bot QR or an SMS code
 - [ ] Ask the stores #94 (staff logins or PIN at the owner's till, refunds of card and QR till sales, customer by bot QR, when cost/receive/count rights take effect)
 - [ ] Ask the customer and stores #93 (mall minimum return days, partial refunds of online orders, Click reversal API, refund receipts, review moderation)
@@ -26,7 +42,7 @@ Next: ask the customer and stores the open R2 questions (#89–#94) then Phase 5
 - [ ] Tune route timings after the pilot (#81: lift wait, escalator/stairs per floor, one-way escalators)
 - [ ] Map editor: refactor its pan/zoom onto the shared useViewport hook
 - [ ] Measure touch timings on a production build (dev numbers: tap→photo 22 ms, swipe 17 ms)
-- [ ] Write docs/DEPLOY.md load-protection part: nginx limit_req, static /media, CDN
+- [ ] Write docs/DEPLOY.md load-protection part for Caddy (infra/prod/Caddyfile): request rate limits, static /media, CDN
 - [ ] Developer: clarify "only desktop" (#60)
 - [ ] Ask the customer #62 (offline sales), #63 (playlist rules), and the kiosk screen size and touch panel model (#61 follow-up)
 - [ ] Before the repo goes public: add gitleaks (or similar) in CI as a second secret scanner
@@ -34,9 +50,7 @@ Next: ask the customer and stores the open R2 questions (#89–#94) then Phase 5
 - [ ] Ask the customer #41 (screens and kiosks: count, size, devices), #43 (who places ads, marketing role), #44 (video requirements)
 - [ ] Ask the customer OPEN_QUESTIONS #31 (what "automatic cash register" means) and #32 (which payment providers each store has)
 - [ ] Ask the customer's lawyers #36 (server location for personal data) and #38 (which customer data a store may see and export)
-- [ ] Decide customer signup method (#37: phone SMS code or Telegram)
-- [ ] Decide remaining stack proposals: Tailwind UI, aiogram, media on volume, monitoring (OPEN_QUESTIONS #34)
-- [ ] RESEARCH part 2: map editor approach, bot library, similar products
+- [ ] RESEARCH part 2: full comparison of similar products (map editor and bot library are decided and built)
 - [ ] Public store page: pagination or "load more" (now capped at 240 products per page)
 - [ ] Ask the customer #65 (what mall review covers; price edits live; keep the old version visible while pending?)
 - [ ] Retake the cabinet product screenshots with the review states for the README
@@ -48,10 +62,13 @@ Next: ask the customer and stores the open R2 questions (#89–#94) then Phase 5
 - [ ] 6. Reflect: PORTFOLIO.md, ai-log/PROGRESS.md
 
 ## Done
+- [x] Four-angle review of 1.0.x (plan, correctness, security and database, tests and tooling): 2 high and 20 medium/low findings fixed with tests, docs made true, `stay-on-plan` skill (1.0.2)
 - [x] R2 screenshots in the README (till, return, staff, journal, customers, mall sales, mobile); invisible active-button text fixed (1.0.1)
 - [x] Stage 14: sales journal and CSV, store customer base with permitted and audited export, mall sales overview, S18 review fixes (1.0.0)
 - [x] Stage 13: till with PIN, idempotent sales and KPI, counter returns, store roles and staff, monthly pay report (0.13.0)
 - [x] Stage 12: return rules, return requests with photo, store decision with cash or provider refund, database over-refund guard, store reviews with moderation and replies (0.12.0)
+- [x] Stage 11: automatic fiscal receipts — receipt fields, Payme detail, Click receipt outbox with retries, problem lists (0.11.0)
+- [x] Stage 10: customer SMS sign-in, cart, orders with stock holds, pickup code, sales ledger (0.10.0)
 - [x] Stage 9: product variants, stock ledger, cabinet "Ombor" with barcode scanner (0.9.0)
 - [x] Stage 8: store payment connections — key vault, Payme, Click, ATMOS, cabinet and admin pages, reconcile script (0.8.0)
 - [x] R1 merged into main: PR #5 (stage-5), #6 (stage-6), #7 (stage-7), CI green on each (0.7.0)

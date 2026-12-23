@@ -4,9 +4,9 @@
 
 **Tuzilma:** Reliz (R1, R2) → Stage (1–3 kunlik bosqich, o'z versiyasi bilan) → A/B/C/D qadamlar
 (har qadam — bitta kichik, ishlaydigan commit yoki commitlar to'plami).
-Talab qaysi F-raqamdan kelgani qavsda (`docs/PRD.md` v0.4).
+Talab qaysi F-raqamdan kelgani qavsda (`docs/PRD.md` v0.6).
 
-> **Holat:** reja (draft). Stack tafsilotlari `docs/ARCHITECTURE.md` tugagach aniqlashtiriladi.
+> **Holat:** R1 va R2 bajarildi (1.0.x); R3 — taklif.
 
 ---
 
@@ -96,9 +96,6 @@ Talab qaysi F-raqamdan kelgani qavsda (`docs/PRD.md` v0.4).
 - [x] botda `DATABASE_URL` yo'q; ruxsati olingan ijarachining bot orqali keyingi so'rovi rad etiladi (S20, S24) — DB test: akkaunt o'chirilsa yoki do'kondan olinsa keyingi `me` "noAccess"
 - [x] mustaqil xavfsizlik review (2026-12-20): kritik/yuqori yo'q; 1 o'rta va 5 past topilma tuzatildi (decisions.md)
 - [x] VERSION = 0.6.0, CHANGELOG, `git tag -a v0.6.0`
-- [x] kiosk qobig'i (B3): Ubuntu 24.04 + cage + Chromium kiosk + systemd, `infra/kiosk`; shellcheck toza, toza `ubuntu:24.04` konteynerida o'rnatish va `systemd-analyze verify` o'tdi. Haqiqiy qurilmadagi tekshiruv ro'yxati `infra/kiosk/README.md` da (qurilma hali yo'q)
-- [x] mustaqil xavfsizlik review (2026-12-20): kritik/yuqori yo'q; 2 o'rta va 5 past topilma tuzatildi (decisions.md)
-- [ ] VERSION = 0.5.0, CHANGELOG, `git tag -a v0.5.0`
 
 ### Stage 7 — Analitika, audit, ishga tushirish · 0.7.0 (R1) · 2 kun
 **Maqsad:** R1 serverda ishlaydi, orqaga qaytarish (rollback) yozilgan.
@@ -200,7 +197,7 @@ Talab qaysi F-raqamdan kelgani qavsda (`docs/PRD.md` v0.4).
 - **D.** Oylik turlari va KPI (F42): sotuvchi foizi chegirmadan keyingi summadan; oy hisoboti.
 - **Xavfsizlik:** PIN xeshlanadi va urinishlar cheklanadi; kassir tannarx va foizni ko'rmaydi; chegirma chegarasi serverda.
 
-**Amalda:** xodimlarning veb logini yo'q — kassa egasining kabinetida, har sotuv va qaytarish xodim PIN i bilan (#94); mijoz telefon bilan, bot QR (F43) keyin; rollarning tannarx/kirim/reviziya ruxsatlari saqlanadi, xodim logini bilan kuchga kiradi (#94).
+**Amalda:** xodimlarning veb logini yo'q — kassa egasining kabinetida, har sotuv va qaytarish xodim PIN i bilan (#94); mijoz kassada aniqlanmaydi (S18: yozilgan telefon bog'lanmaydi); bot QR yoki SMS kod bilan rozilik — #94, keyin; rollarning tannarx/kirim/reviziya ruxsatlari saqlanadi, xodim logini bilan kuchga kiradi (#94).
 
 **Tayyor:** [x] ikki marta "To'landi" va oxirgi donani ikki kassa testlari · [x] VERSION = 0.13.0, CHANGELOG, tag
 
@@ -217,7 +214,7 @@ Talab qaysi F-raqamdan kelgani qavsda (`docs/PRD.md` v0.4).
 
 **Har R2 stage uchun Definition of Done:** sandbox yoki soxta provayder bilan tekshirildi; to'lov, ruxsat va izolyatsiya testlari bor; ARCHITECTURE 5.2 dagi shu stage bandlari belgilandi; VERSION, CHANGELOG, `git tag`; commit + push.
 
-## R3 — Desktop ilova va offline (taklif, dasturchi 2026-12-14) · 1.1.0
+## R3 — Desktop ilova, offline, mijoz kartasi (taklif, dasturchi 2026-12-14; Stage 16 — 2026-12-21) · 1.1.0 → 1.2.0
 
 ### Stage 15 — Xodimlar uchun desktop ilova · 1.1.0 · 4–5 kun
 **Maqsad:** kabinet va admin panel kompyuterga o'rnatiladi, ma'lumot va rasmlar lokal turadi, internet uzilsa ham ishlaydi (F46).
@@ -230,3 +227,15 @@ Talab qaysi F-raqamdan kelgani qavsda (`docs/PRD.md` v0.4).
 - [ ] internet o'chirilganda tovarlar va rasmlar ochiladi; ulanganda navbat yuboriladi (test bilan)
 - [ ] ikkinchi ochilishda rasm tarmoqdan qayta yuklanmaydi (o'lchov bilan)
 - [ ] VERSION = 1.1.0, CHANGELOG, `git tag -a v1.1.0`
+
+### Stage 16 — Mijoz kartasi va xaridlar tarixi · 1.2.0 · taklif
+> Taklif (2026-12-21): #55 (sovg'a/mijoz kartasi qoidalari) va #94 (kassada mijoz roziligi) javobini kutadi.
+
+**Maqsad:** xaridor sovg'a yoki mijoz kartasidan foydalanadi va o'z xaridlari tarixini botda va profilda ko'radi (F45, F43).
+- **A.** Sovg'a/mijoz kartasi (F45, #55): markaz chiqaradi, karta (raqam yoki QR) mijoz akkauntiga bog'lanadi va kassada mijozni aniqlaydi; pul balansi bo'lsa (#55 javobiga qarab) — faqat qo'shiladigan harakatlar jurnali, balans minusga tushmaydi (baza).
+- **B.** Xaridlar tarixi (F43): saytdagi profilda va botda o'z buyurtmalari va kassa xaridlari; kassa xaridi mijozga faqat uning roziligi bilan (bot QR yoki SMS kod, #94) bog'lanadi.
+
+**Tayyor deb hisoblanadi:**
+- [ ] begona yoki bekor qilingan karta ishlatilmaydi; balans bo'lsa minusga tushmaydi (test bilan)
+- [ ] mijoz faqat o'z xaridlarini ko'radi; roziliksiz kassa xaridi bog'lanmaydi (test bilan)
+- [ ] VERSION = 1.2.0, CHANGELOG, `git tag -a v1.2.0`

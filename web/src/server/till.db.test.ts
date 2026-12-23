@@ -81,6 +81,19 @@ describe("staff", () => {
     expect((await resetPin(a, keeper, "9014")).ok).toBe(true);
     expect((await checkPin(a, keeper, "9014")).ok).toBe(true);
   });
+
+  it("each next 5 wrong PINs lock twice as long, so a PIN cannot be walked through", async () => {
+    for (let i = 0; i < 5; i++) await checkPin(a, keeper, "0000");
+    // The first lock (15 min) runs out; the count is kept.
+    await owner.query("UPDATE store_staff SET locked_until = now() - interval '1 second' WHERE id = $1", [keeper]);
+    for (let i = 0; i < 4; i++) expect(await checkPin(a, keeper, "0000")).toMatchObject({ ok: false, errors: { pin: "badPin" } });
+    expect(await checkPin(a, keeper, "0000")).toMatchObject({ ok: false, errors: { pin: "locked" } });
+    const { rows } = await owner.query("SELECT pin_failed, extract(epoch FROM locked_until - now()) / 60 AS minutes FROM store_staff WHERE id = $1", [keeper]);
+    expect(rows[0].pin_failed).toBe(10);
+    expect(Number(rows[0].minutes)).toBeGreaterThan(25);
+    expect((await resetPin(a, keeper, "9014")).ok).toBe(true);
+    expect((await owner.query("SELECT pin_failed FROM store_staff WHERE id = $1", [keeper])).rows[0].pin_failed).toBe(0);
+  });
 });
 
 describe("the till", () => {

@@ -19,7 +19,8 @@ import { canCatalog, type Access, type CatalogAction } from "@/lib/permissions";
 import { logoUrl } from "@/lib/images";
 import { LOGO_LIMITS, inspectImage, mediaQueueLength, removeLogoFiles, writeLogoFiles } from "./media";
 import { randomUUID } from "node:crypto";
-import { DEFAULT_STORE_PERMS, parseStorePerms, storePermsSelect, type StorePerms } from "@/lib/store-perms";
+import { DEFAULT_STORE_PERMS, needsStepUp, parseStorePerms, storePermsSelect, type StorePerms } from "@/lib/store-perms";
+import type { StepUpResult } from "./step-up";
 import { withDbContext, type DbContext } from "./db";
 
 /** A signed-in admin user; access comes from the session (their role row), never from a form. */
@@ -321,6 +322,8 @@ export async function updateStorePerms(
   storeId: string,
   raw: { contentMode?: unknown; flags: Partial<Record<string, unknown>> },
   expectedVersion: unknown,
+  /** Checks the superadmin's fresh 2FA code; asked only when a money or data switch changes. */
+  confirm?: () => Promise<StepUpResult>,
 ): Promise<ActionResult> {
   if (!allowed(actor, "permissions")) return FORBIDDEN;
   if (!UUID.test(storeId)) return NOT_FOUND;
@@ -338,6 +341,10 @@ export async function updateStorePerms(
     if (current !== expected) return fail({ _form: "stale" });
 
     const before = current === 0 ? null : await tx.storePermission.findUnique({ where: { storeId }, select: storePermsSelect });
+    if (needsStepUp((before as StorePerms | null) ?? DEFAULT_STORE_PERMS, perms)) {
+      const r = confirm ? await confirm() : "badCode";
+      if (r !== "ok") return fail(r === "badCode" ? { code: "badCode" } : { _form: r === "noTwoFactor" ? "twoFactorRequired" : "tooManyAttempts" });
+    }
     const after = await tx.storePermission.upsert({
       where: { storeId },
       create: { storeId, ...perms },

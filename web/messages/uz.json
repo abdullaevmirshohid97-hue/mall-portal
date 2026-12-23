@@ -297,7 +297,9 @@
       "daysNone": "Kamida bitta kunni tanlang.",
       "colorInvalid": "Rang noto'g'ri.",
       "hasPayments": "Bu do'konda to'lov tarixi bor: uni o'chirib bo'lmaydi, yashiring.",
-      "hasStock": "Bu do'konda ombor tarixi bor: uni o'chirib bo'lmaydi, yashiring."
+      "hasStock": "Bu do'konda ombor tarixi bor: uni o'chirib bo'lmaydi, yashiring.",
+      "twoFactorRequired": "Avval o'zingizga 2FA ni yoqing.",
+      "tooManyAttempts": "Juda ko'p urinish. Bir daqiqadan keyin urining."
     },
     "homeIntro": "Markaz kontentini boshqarish",
     "storesCount": "{count} ta do'kon",
@@ -584,7 +586,10 @@
     "save": "Ruxsatlarni saqlash",
     "superadminOnly": "Ruxsatlarni faqat superadmin o'zgartiradi",
     "version": "Versiya {n}",
-    "defaults": "Hali sozlanmagan — standart qiymatlar"
+    "defaults": "Hali sozlanmagan — standart qiymatlar",
+    "stepUpCode": "2FA kodi",
+    "stepUpHint": "To'lov, savdo bo'limi yoki mijozlar ro'yxatini yoqish/o'chirish uchun ilovadagi 6 xonali kod kerak.",
+    "stepUpBad": "Kod noto'g'ri yoki eskirgan."
   },
   "map": {
     "title": "Xarita muharriri",
@@ -1788,6 +1793,8 @@
       "promoUnknown": "Bunday promokod yo'q.",
       "promoNotNow": "Promokod hozir amal qilmaydi.",
       "promoUsedUp": "Promokod tugagan.",
+      "promoOff": "Bu do'konda promokodlar hozir o'chiq.",
+      "tooLarge": "Buyurtma juda katta (100 mln so'mdan oshmasin). Uni bo'lib bering.",
       "promoFormat": "Promokod 4–20 ta harf yoki raqam.",
       "notOffered": "Bu do'kon hozir buyurtma qabul qilmaydi.",
       "deliveryOnline": "Yetkazib berishda faqat onlayn to'lov.",
@@ -1865,13 +1872,17 @@
       "tooManyRequests": "Juda tez. Birozdan keyin urining.",
       "notFound": "Buyurtma topilmadi.",
       "wrongStatus": "Holat o'zgargan. Sahifani yangilang.",
+      "stockMismatch": "Ombordagi qoldiq bu buyurtmaga yetmaydi. Avval «Ombor»da qoldiqni tuzating.",
       "badCode": "Kod noto'g'ri.",
       "tooMany": "Kod 5 marta xato. 10 daqiqadan keyin urining.",
       "required": "To'lov usulini tanlang.",
       "reasonRequired": "Sababni yozing (kamida 3 harf).",
       "paidOnline": "Onlayn to'langan buyurtma bekor qilinmaydi.",
       "notCancellable": "Endi bekor qilib bo'lmaydi.",
-      "paymentInProgress": "Mijoz hozir to'layapti. Bir daqiqadan keyin urining."
+      "paymentInProgress": "Mijoz hozir to'layapti. Bir daqiqadan keyin urining.",
+      "paidPayme": "Payme orqali to'langan: to'lovni Payme kabinetida qaytaring — buyurtma o'zi bekor bo'ladi.",
+      "paidManual": "Bu to'lovni avtomatik qaytarib bo'lmaydi: to'lov tizimi kabinetida qaytaring.",
+      "providerFailed": "To'lov tizimi pulni qaytarmadi. Keyinroq urining."
     },
     "fiscalProblems": "{n} ta onlayn to'lov uchun fiskal chek hali chiqmagan",
     "fiscalProblemsHint": "Chekni o'z kassangizda chiqaring yoki savdo markaziga yozing. Ro'yxat chek chiqqach yo'qoladi.",
@@ -1882,7 +1893,10 @@
       "issued": "chiqarildi",
       "failed": "chiqmadi",
       "manual": "do'kon kassasida chiqarilsin"
-    }
+    },
+    "refundCancel": "Pulni qaytarib bekor qilish",
+    "refundCancelConfirm": "Pulni Click orqali qaytarib, bekor qilish",
+    "paidNoCancelManual": "Onlayn to'langan (karta oynasi): pulni to'lov tizimi kabinetida qaytaring va markazga yozing. Olib ketilgandan keyin — «Qaytarishlar»."
   },
   "returns": {
     "title": "Qaytarish",

@@ -86,7 +86,8 @@ export async function atmosInvoiceState(cacheKey: string, k: AtmosKeys, paymentI
   });
   const s = InvoiceStateSchema.parse(raw);
   if (s.final && s.success) {
-    if (s.amount !== undefined && s.amount !== expectTiyin) throw new Error("atmos: paid amount differs from the invoice");
+    // No amount in the answer is not proof of payment: we never mark money we could not check (S14).
+    if (s.amount === undefined || s.amount !== expectTiyin) throw new Error("atmos: paid amount missing or differs from the invoice");
     return "paid";
   }
   if (s.final) return "failed";

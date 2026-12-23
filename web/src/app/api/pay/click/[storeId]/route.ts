@@ -14,7 +14,8 @@ export async function POST(request: Request, { params }: RouteContext<"/api/pay/
   const { storeId } = await params;
   const ip = clientIp(request.headers);
   if (!UUID.test(storeId) || !ipAllowed(ip, parseIpList(process.env.CLICK_ALLOWED_IPS))) return new Response(null, { status: 404 });
-  if (!takeToken(`pay:click:${ip}`, 120, 60_000) || !takeToken(`pay:click:${storeId}`, 600, 60_000)) return new Response(null, { status: 429 });
+  // Per IP here; the per-store budget only after the signature matched (clickWebhook).
+  if (!takeToken(`pay:click:${ip}`, 120, 60_000)) return new Response(null, { status: 429 });
   const body = await readCapped(request, MAX_BODY);
   if (!body) return new Response(null, { status: 413 });
   const form = new URLSearchParams(body.toString("utf8"));

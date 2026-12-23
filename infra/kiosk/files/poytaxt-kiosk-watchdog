@@ -6,6 +6,7 @@ set -u
 
 unit=poytaxt-kiosk.service
 min_free_mb=${KIOSK_MIN_FREE_MB:-200}
+min_uptime_s=600  # no low-memory restart within 10 minutes of the last start
 
 log() { logger -t poytaxt-watchdog -- "$*"; }
 
@@ -26,6 +27,15 @@ fi
 # picks something at random.
 free_mb=$(awk '/^MemAvailable:/ {print int($2 / 1024)}' /proc/meminfo)
 if [ "${free_mb:-0}" -lt "$min_free_mb" ]; then
+  # Backoff: if memory stays low right after a restart (something else uses it),
+  # do not restart the kiosk every minute; give it 10 minutes first.
+  active_since_us=$(systemctl show -p ActiveEnterTimestampMonotonic --value "$unit" 2>/dev/null)
+  uptime_us=$(awk '{printf "%d", $1 * 1000000}' /proc/uptime)
+  if [ -n "${active_since_us:-}" ] && [ "$active_since_us" -gt 0 ] 2>/dev/null &&
+    [ $((uptime_us - active_since_us)) -lt $((min_uptime_s * 1000000)) ]; then
+    log "low memory (${free_mb} MB available), but $unit started less than ${min_uptime_s}s ago: skipping restart"
+    exit 0
+  fi
   log "low memory (${free_mb} MB available): restarting $unit"
   systemctl restart "$unit"
 fi

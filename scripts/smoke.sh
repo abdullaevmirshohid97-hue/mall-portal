@@ -22,6 +22,17 @@ check() { # name, expected, actual
 }
 code() { curl -s -o /dev/null -w '%{http_code}' --max-time 20 "$@"; }
 body() { curl -s --max-time 20 "$@"; }
+# Payme always answers HTTP 200 (JSON-RPC); without the store's key the answer is
+# error -32504. With PAYME_ALLOWED_IPS set, a non-Payme caller gets 404 instead.
+payme_refused() { # url
+  local out status
+  out="$(curl -s --max-time 20 -w '\n%{http_code}' -X POST -H 'Content-Type: application/json' \
+    --data '{"id":1,"method":"CheckPerformTransaction","params":{}}' "$1")"
+  status="${out##*$'\n'}"; out="${out%$'\n'*}"
+  if [[ "$status" == 404 || ( "$status" == 200 && "$out" == *'"code":-32504'* ) ]]; then echo refused
+  else echo "$status ${out:0:80}"; fi
+}
+random_uuid() { cat /proc/sys/kernel/random/uuid 2>/dev/null || uuidgen | tr 'A-F' 'a-f'; }
 
 echo "smoke: $site"
 health="$(body "$site/health")"
@@ -43,7 +54,9 @@ check "admin login page" 200 "$(code "$admin/uz/login")"
 check "admin robots closed" 1 "$(body "$admin/robots.txt" | grep -c '^Disallow: /$')"
 check "admin has no sitemap" 404 "$(code "$admin/sitemap.xml")"
 check "cabinet without session -> login" 307 "$(code "$cabinet/uz")"
+check "cabinet sales export without session" 404 "$(code "$cabinet/api/cabinet/sales-export")"
 check "screen state without device" 401 "$(code "$ekran/api/screen/state")"
+check "payme webhook, unknown store, no key" refused "$(payme_refused "$site/api/pay/payme/$(random_uuid)")"
 if [[ "${PROXY:-0}" == 1 ]]; then
   check "proxy closes /api/internal" 404 "$(code "$site/api/internal/bot/promotions?tg=1")"
 else
