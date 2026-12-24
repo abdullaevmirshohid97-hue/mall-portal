@@ -1,7 +1,7 @@
 ## Now
-Phase 4 (Build): every Must gap of R2 is closed in 1.1.0-1.4.0 (PR #14, on top of PR #13). Nothing is deployed yet.
+Phase 4 (Build): every Must gap of R2 is closed in 1.1.0-1.4.0. Nothing is deployed yet.
 Phase 5 (Ship): the stack is ready for the Hostinger VPS (mall.korobka.uz); it waits for the server address, an SSH user and DNS.
-Next: merge PR #13 and #14, independent review of 1.1.0-1.4.0, then 5B. In the queue: R3 (desktop app, customer card), Phase 6 (PORTFOLIO.md with the developer).
+Next: independent review of 1.1.0-1.4.0, then 5B. In the queue: R3 (desktop app, customer card), Phase 6 (PORTFOLIO.md with the developer).
 
 ## Open
 - [ ] Before the first real customer: independent review of 1.1.0-1.4.0 (customer code, erasure, promo messages, serials) in a fresh session
