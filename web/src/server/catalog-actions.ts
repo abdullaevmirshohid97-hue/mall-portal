@@ -99,7 +99,7 @@ export async function updateStorePermsAction(prev: FormState, fd: FormData): Pro
   const who = await actor();
   if (!who) return UNAUTHORIZED(prev);
   const flags = Object.fromEntries(PERM_FLAGS.map((f) => [f, str(fd, `perm.${f}`)]));
-  const result = await catalog.updateStorePerms(who, str(fd, "id") ?? "", { contentMode: str(fd, "contentMode"), flags }, str(fd, "version"), () =>
+  const result = await catalog.updateStorePerms(who, str(fd, "id") ?? "", { contentMode: str(fd, "contentMode"), flags, steps: fd.getAll("steps"), promoSmsMonthly: str(fd, "promoSmsMonthly") }, str(fd, "version"), () =>
     verifyStepUp("admin", who.userId, str(fd, "code")),
   );
   if (!result.ok) return failed(prev, result);

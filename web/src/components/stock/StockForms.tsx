@@ -102,6 +102,11 @@ function ReceiveForm({ variantId, canSeeCost, today }: { variantId: string; canS
         <Field name="receivedOn" label={t("field.receivedOn")} hint={t("field.optional")} error={err(e.receivedOn)}>
           {(p) => <input {...p} name="receivedOn" type="date" max={today} defaultValue={v.receivedOn ?? today} className={inputClass} />}
         </Field>
+        <div className="sm:col-span-2">
+          <Field name="serials" label={t("field.serials")} hint={t("field.serialsHint")} error={err(e.serials)}>
+            {(p) => <textarea {...p} name="serials" rows={2} defaultValue={v.serials ?? ""} className={`${inputClass} font-mono text-sm`} />}
+          </Field>
+        </div>
       </fieldset>
       <button type="submit" className="btn btn-primary justify-self-start" disabled={pending}>
         {pending ? t("saving") : t("receive")}

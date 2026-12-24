@@ -2,7 +2,7 @@
 // the database checks again (KPI floor, discount), the PIN rules, the month
 // edges in Tashkent time and what a messy till input turns into.
 import { describe, expect, it } from "vitest";
-import { currentMonth, discountFor, kpiFor, monthRange, parseRolePerms, parseStaffInput, parseTillSale, payFor, percentHundredths, pinProblem, refundMethodFor } from "./till";
+import { currentMonth, discountFor, kpiFor, monthRange, parseRolePerms, parseStaffInput, parseTillSale, payFor, percentHundredths, pinProblem, refundMethodFor, kpiForLines, parseCategoryKpi } from "./till";
 
 const V = "0b6f1c1e-6f0d-4f44-9c39-1b8f7d6a9a01";
 const S = "7a1d2c3b-1111-4222-8333-944455556666";
@@ -69,15 +69,15 @@ describe("months in Tashkent time", () => {
 describe("input", () => {
   const sale = { staffId: S, pin: "4071", lines: [{ variantId: V, qty: 1 }], discountPct: 0, method: "cash", idemKey: "abcdef12-3456" };
 
-  it("merges the same product, normalizes the phone", () => {
-    const r = parseTillSale({ ...sale, lines: [{ variantId: V, qty: 1 }, { variantId: V, qty: 2 }], customerPhone: "90 123 45 67" });
-    expect(r).toEqual({ ok: true, value: { ...sale, lines: [{ variantId: V, qty: 3 }], customerPhone: "+998901234567" } });
+  it("merges the same product, cleans the customer code", () => {
+    const r = parseTillSale({ ...sale, lines: [{ variantId: V, qty: 1 }, { variantId: V, qty: 2 }], customerCode: "1234 5678" });
+    expect(r).toEqual({ ok: true, value: { ...sale, lines: [{ variantId: V, qty: 3, serials: [] }], customerCode: "12345678" } });
   });
 
   it("refuses an empty cart, a bad method, a bad phone, a huge discount", () => {
     expect(parseTillSale({ ...sale, lines: [] })).toMatchObject({ ok: false, errors: { lines: "empty" } });
     expect(parseTillSale({ ...sale, method: "payme" })).toMatchObject({ ok: false, errors: { method: "method" } });
-    expect(parseTillSale({ ...sale, customerPhone: "12" })).toMatchObject({ ok: false, errors: { customerPhone: "phone" } });
+    expect(parseTillSale({ ...sale, customerCode: "12" })).toMatchObject({ ok: false, errors: { customerCode: "customerCode" } });
     expect(parseTillSale({ ...sale, discountPct: 95 }).ok).toBe(false);
     expect(parseTillSale({ ...sale, idemKey: "x" }).ok).toBe(false);
   });
@@ -95,4 +95,29 @@ describe("input", () => {
     expect(parseRolePerms({ name: "", discountLimitPct: "0", flags: {} }).ok).toBe(false);
     expect(parseRolePerms({ name: "X", discountLimitPct: "91", flags: { canDiscount: "on" } }).ok).toBe(false);
   });
+});
+
+describe("kpiForLines (F42)", () => {
+  it("equals kpiFor with one percent, whatever the lines and the discount", () => {
+    for (const total of [1, 99_999, 269_999, 300_000]) expect(kpiForLines([{ lineUzs: 100_000, hundredths: 250 }, { lineUzs: 200_000, hundredths: 250 }], total)).toBe(kpiFor(total, 250));
+  });
+  it("splits the total by price and never loses a so'm of it", () => {
+    expect(kpiForLines([{ lineUzs: 100_000, hundredths: 1000 }, { lineUzs: 200_000, hundredths: 200 }], 270_000)).toBe(9_000 + 3_600);
+    expect(kpiForLines([{ lineUzs: 1, hundredths: 5000 }, { lineUzs: 2, hundredths: 0 }], 2)).toBe(0);
+  });
+  it("reads the category fields: empty = no exception, a bad one refuses all", () => {
+    const id = "11111111-1111-4111-8111-111111111111";
+    expect(parseCategoryKpi({ [id]: " 2,5 ", "x": "" })).toEqual([{ categoryId: id, hundredths: 250 }]);
+    expect(parseCategoryKpi({ [id]: "51" })).toBeNull();
+    expect(parseCategoryKpi({ nope: "5" })).toBeNull();
+    expect(parseCategoryKpi(undefined)).toEqual([]);
+  });
+});
+
+it("merges serial numbers with their line; a repeat or more numbers than pieces is refused (F40)", () => {
+  const V = "11111111-1111-4111-8111-111111111111";
+  const base = { staffId: V, pin: "4071", discountPct: 0, method: "cash", idemKey: "abcdefgh1" };
+  const r = parseTillSale({ ...base, lines: [{ variantId: V, qty: 1, serials: ["a100"] }, { variantId: V, qty: 1, serials: ["A101"] }] });
+  expect(r.ok && r.value.lines).toEqual([{ variantId: V, qty: 2, serials: ["A100", "A101"] }]);
+  for (const lines of [[{ variantId: V, qty: 2, serials: ["A100", "a100"] }], [{ variantId: V, qty: 1, serials: ["A100", "A101"] }]]) expect(parseTillSale({ ...base, lines })).toEqual({ ok: false, errors: { serials: "serial" } });
 });

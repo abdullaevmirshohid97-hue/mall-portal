@@ -3,15 +3,20 @@
 import { httpWebApi } from "./api.js";
 import { createBot } from "./bot.js";
 import { loadConfig } from "./config.js";
+import { createOutbox } from "./outbox.js";
 import { createServerFor } from "./server.js";
 
 async function main() {
   const config = loadConfig();
-  const bot = createBot({ config, api: httpWebApi(config.webInternalUrl, config.serviceToken) });
+  const api = httpWebApi(config.webInternalUrl, config.serviceToken);
+  const bot = createBot({ config, api });
+  const outbox = createOutbox(bot, api);
+  setInterval(() => void outbox.tick().catch((e: unknown) => console.error("bot: outbox", e instanceof Error ? e.message : e)), 30_000);
   // The command menu is a nicety: a Telegram hiccup at start must not stop the bot.
   await bot.api
     .setMyCommands([
       { command: "start", description: "POYTAXT" },
+      { command: "xaridlar", description: "Xaridlarim / Мои покупки" },
       { command: "lang", description: "Til / Тил / Язык" },
       { command: "mystore", description: "Do'konim (ijarachi)" },
     ])

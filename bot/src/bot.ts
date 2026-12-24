@@ -5,7 +5,7 @@
 // only each chat's language in memory.
 import { Bot, InlineKeyboard, Keyboard, type Context } from "grammy";
 import type { BotConfig } from "grammy";
-import { WebApiError, type Promotion, type StoreCard, type Tenant, type Text, type WebApi } from "./api.js";
+import { WebApiError, type Promotion, type Purchase, type StoreCard, type Tenant, type Text, type WebApi } from "./api.js";
 import type { Config } from "./config.js";
 import { LANGS, TEXTS, langFromTelegram, t, type Key, type Lang } from "./i18n.js";
 import { parseStart } from "./payload.js";
@@ -44,6 +44,7 @@ export function linksFor(site: string, lang: Lang) {
     home: `${site}/${lang}?src=bot`,
     map: `${site}/${lang}/map?src=bot`,
     promotions: `${site}/${lang}/promotions?src=bot`,
+    purchases: `${site}/${lang}/profile?src=bot`,
     store: (slug: string) => `${site}/${lang}/stores/${slug}?src=bot`,
     route: (slug: string) => `${site}/${lang}/map?${new URLSearchParams({ store: slug, src: "bot" })}`,
     here: (zoneKey: string | null, code: string) => {
@@ -74,14 +75,41 @@ export function storeCardMessage(s: StoreCard, lang: Lang, links: Links): { text
 }
 
 export function promotionsMessage(list: Promotion[], lang: Lang, links: Links): { text: string; keyboard: InlineKeyboard } {
-  const keyboard = new InlineKeyboard().url(t(lang, "btnAllPromos"), links.promotions);
+  const keyboard = new InlineKeyboard();
+  // The way to each promotion's store (F36), one button per store.
+  const shown = new Set<string>();
+  for (const p of list) {
+    if (!p.store || p.store.floor === null || shown.has(p.store.slug)) continue;
+    shown.add(p.store.slug);
+    keyboard.url(`🧭 ${pick(p.store.name, lang)}`.slice(0, 60), links.route(p.store.slug)).row();
+  }
+  keyboard.url(t(lang, "btnAllPromos"), links.promotions);
   if (!list.length) return { text: esc(t(lang, "noPromos")), keyboard };
   const lines = [esc(t(lang, "promos")), ""];
   for (const p of list) {
-    const who = p.store ? pick(p.store.name, lang) + (p.store.unit ? ` · ${t(lang, "unit", { unit: p.store.unit })}` : "") : t(lang, "mallCampaign");
+    const who = p.store ? pick(p.store.name, lang) + (p.store.floor !== null ? ` · ${t(lang, "floor", { n: p.store.floor < 1 ? `B${1 - p.store.floor}` : p.store.floor })}` : "") + (p.store.unit ? ` · ${t(lang, "unit", { unit: p.store.unit })}` : "") : t(lang, "mallCampaign");
     lines.push(`• <b>${esc(pick(p.title, lang))}</b>`, `  ${esc(who)} — ${esc(t(lang, "until", { date: tashkentDate(p.endsAt) }))}`);
   }
   return { text: lines.join("\n"), keyboard };
+}
+
+const money = (n: number) => String(n).replace(/\B(?=(\d{3})+$)/g, " ");
+
+/** The customer's last purchases (F43): where, when, what, the receipt and until when it can go back. */
+export function purchasesMessage(list: Purchase[], lang: Lang): string {
+  if (!list.length) return esc(t(lang, "purchasesNone"));
+  const lines = [`<b>${esc(t(lang, "purchases"))}</b>`];
+  for (const p of list) {
+    lines.push("", `<b>${esc(pick(p.store.name, lang))}</b> — ${esc(t(lang, "sum", { sum: money(p.totalUzs) }))}`);
+    // A Telegram message holds 4096 characters: at most 4 lines per purchase.
+    for (const i of p.items.slice(0, 4)) lines.push(esc(`• ${i.title}${i.variantLabel ? ` (${i.variantLabel})` : ""} × ${i.qty}`.slice(0, 80)));
+    if (p.items.length > 4) lines.push(`… +${p.items.length - 4}`);
+    const facts = [tashkentDate(p.createdAt), t(lang, "receipt", { n: p.receipt })];
+    if (p.refundedUzs > 0) facts.push(t(lang, "refunded", { sum: money(p.refundedUzs) }));
+    if (p.returnUntil) facts.push(t(lang, "returnUntil", { date: tashkentDate(p.returnUntil) }));
+    lines.push(esc(facts.join(" · ")));
+  }
+  return lines.join("\n");
 }
 
 export function tenantMessage(tn: Tenant, lang: Lang): string {
@@ -109,12 +137,14 @@ export function tenantMessage(tn: Tenant, lang: Lang): string {
   return lines.join("\n");
 }
 
-const MENU: Key[] = ["menuSearch", "menuPromos", "menuAddress", "menuContact", "menuSite", "menuLang"];
+const MENU: Key[] = ["menuSearch", "menuPromos", "menuPurchases", "menuAddress", "menuContact", "menuSite", "menuLang"];
 
 export function mainMenu(lang: Lang): Keyboard {
   return new Keyboard()
     .text(t(lang, "menuSearch"))
     .text(t(lang, "menuPromos"))
+    .row()
+    .text(t(lang, "menuPurchases"))
     .row()
     .text(t(lang, "menuAddress"))
     .text(t(lang, "menuContact"))
@@ -193,6 +223,14 @@ export function createBot({ config, api, langs = new LangStore(), botInfo }: Bot
     return ctx.reply(tenantMessage(r.tenant, lang), html);
   };
 
+  const myPurchases = async (ctx: Context, lang: Lang) => {
+    if (!privateOnly(ctx, lang)) return;
+    const links = linksFor(config.siteOrigin, lang);
+    const list = await api.purchases(tgOf(ctx));
+    const reply_markup = new InlineKeyboard().url(t(lang, "btnPurchases"), links.purchases);
+    return ctx.reply(list ? purchasesMessage(list, lang) : esc(t(lang, "purchasesLink")), { ...html, reply_markup });
+  };
+
   bot.command(
     "start",
     guarded(async (ctx, lang) => {
@@ -213,17 +251,25 @@ export function createBot({ config, api, langs = new LangStore(), botInfo }: Bot
         const ok = await api.link(tgOf(ctx), p.code);
         return ctx.reply(t(lang, ok ? "linked" : "linkInvalid"), { reply_markup: mainMenu(lang) });
       }
+      if (p.kind === "me") {
+        if (!privateOnly(ctx, lang)) return;
+        const ok = await api.linkCustomer(tgOf(ctx), p.code);
+        return ctx.reply(t(lang, ok ? "customerLinked" : "customerLinkInvalid"), { reply_markup: mainMenu(lang) });
+      }
       return ctx.reply(t(lang, "welcome"), { reply_markup: mainMenu(lang) });
     }),
   );
+  bot.command("xaridlar", guarded(myPurchases));
   bot.command("lang", guarded(chooseLang));
   bot.command("mystore", guarded(myStore));
   bot.command(
     "unlink",
     guarded(async (ctx, lang) => {
       if (!privateOnly(ctx, lang)) return;
-      const done = await api.unlink(tgOf(ctx));
-      return ctx.reply(t(lang, done ? "unlinked" : "notLinked"));
+      // One Telegram user may be a store's and a customer's at once: both end.
+      const store = await api.unlink(tgOf(ctx));
+      const customer = await api.unlinkCustomer(tgOf(ctx));
+      return ctx.reply(t(lang, store || customer ? "unlinked" : "notLinked"));
     }),
   );
   bot.command(
@@ -263,6 +309,8 @@ export function createBot({ config, api, langs = new LangStore(), botInfo }: Bot
           const { text: msg, keyboard } = promotionsMessage(await api.promotions(tgOf(ctx)), lang, links);
           return ctx.reply(msg, { ...html, reply_markup: keyboard });
         }
+        case "menuPurchases":
+          return myPurchases(ctx, lang);
         case "menuAddress": {
           const { address, hours } = config.mall;
           const lines = [address && t(lang, "address", { address }), hours && t(lang, "mallHours", { hours })].filter(Boolean);

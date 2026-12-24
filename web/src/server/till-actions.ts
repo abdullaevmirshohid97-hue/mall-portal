@@ -38,6 +38,8 @@ export async function tillSellAction(input: unknown): Promise<till.TillResult> {
   if (!a?.enabled) return FORBIDDEN;
   // A busy counter sells a lot; this only stops a script or a stuck key.
   if (!takeToken(`till-sell:${a.storeId}`, 60, 60_000)) return TOO_MANY;
+  // Customer codes are 8 digits for 5 minutes: 20 tries per store in 10 minutes cannot guess one.
+  if ((input as { customerCode?: unknown } | null)?.customerCode && !takeToken(`till-customer:${a.storeId}`, 20, 600_000)) return TOO_MANY;
   const r = await till.tillSell(a, input);
   if (r.ok) refresh();
   return r;
@@ -50,7 +52,7 @@ export async function tillReceiptAction(seq: string) {
   return till.tillReceipt(a, seq);
 }
 
-export async function tillReturnAction(input: { seq: string; staffId: string; pin: string; reason: string; note: string; restock: boolean; qty: Record<string, number> }): Promise<till.TillResult> {
+export async function tillReturnAction(input: { seq: string; staffId: string; pin: string; reason: string; note: string; restock: boolean; qty: Record<string, number>; serials: string[] }): Promise<till.TillResult> {
   const a = await actor();
   if (!a?.enabled) return FORBIDDEN;
   if (!takeToken(`till-return:${a.storeId}`, 20, 600_000)) return TOO_MANY;
@@ -107,7 +109,7 @@ export async function addStaffAction(prev: TillFormState, fd: FormData): Promise
 export async function updateStaffAction(prev: TillFormState, fd: FormData): Promise<TillFormState> {
   const a = await owner(prev, fd);
   if (!isActor(a)) return a;
-  return done(prev, await till.updateStaff(a, str(fd, "id"), staffFrom(fd)));
+  return done(prev, await till.updateStaff(a, str(fd, "id"), staffFrom(fd), Object.fromEntries([...fd].flatMap(([k, v]) => (k.startsWith("cat.") && typeof v === "string" ? [[k.slice(4), v]] : [])))));
 }
 
 export async function setStaffActiveAction(prev: TillFormState, fd: FormData): Promise<TillFormState> {

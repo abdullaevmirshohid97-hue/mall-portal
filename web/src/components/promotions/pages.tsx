@@ -9,6 +9,7 @@ import { pickText, type LocalizedText } from "@/lib/catalog";
 import { imageUrl, pickWidth, srcSet } from "@/lib/images";
 import { canPromotions, canReview } from "@/lib/permissions";
 import { BANNER_SIZES, daysLeft, lastDay, promotionPhase, tashkentDay, type PromotionPhase } from "@/lib/promotions";
+import { levelLabel } from "@/lib/map/doc";
 import { HTML_LANG, type Locale } from "@/lib/routing";
 import * as promos from "@/server/promotions";
 import { codesForPromotion } from "@/server/promo-codes";
@@ -400,7 +401,7 @@ async function PublicCard({ locale, p }: { locale: Locale; p: promos.LivePromoti
       <Link href={`/${locale}/promotions/${p.id}`} className="block">
         <Banner id={p.bannerId} widths={p.bannerWidths} alt={title} />
         <span className="grid gap-1 p-5">
-          <span className="text-xs font-bold tracking-wide text-ink-3 uppercase">{p.store ? pickText(p.store.name, locale) : t("mallCampaign")}</span>
+          <span className="text-xs font-bold tracking-wide text-ink-3 uppercase">{p.store ? `${pickText(p.store.name, locale)}${p.store.floor !== null ? ` · ${t("floor", { n: levelLabel(p.store.floor) })}` : ""}` : t("mallCampaign")}</span>
           <span className="text-lg leading-snug font-extrabold">{title}</span>
           <span className="text-sm text-ink-2">
             {dayRange(locale, p.startsAt, p.endsAt)} · <b className="text-ink">{t("daysLeft", { n: left })}</b>
@@ -480,6 +481,7 @@ export async function SitePromotionBody({ locale, id }: { locale: Locale; id: st
               <Link href={`/${locale}/stores/${p.store.slug}`} className="hover:text-ink">
                 {pickText(p.store.name, locale)}
                 {p.store.unit ? ` · ${p.store.unit}` : ""}
+                {p.store.floor !== null && ` · ${t("floor", { n: levelLabel(p.store.floor) })}`}
               </Link>
             ) : (
               t("mallCampaign")
@@ -490,6 +492,13 @@ export async function SitePromotionBody({ locale, id }: { locale: Locale; id: st
             {dayRange(locale, p.startsAt, p.endsAt)} · <b className="text-ink">{t("daysLeft", { n: daysLeft(p.endsAt, new Date()) })}</b>
           </p>
           {terms && <p className="leading-relaxed whitespace-pre-line text-ink-2">{terms}</p>}
+          {p.store && p.store.floor !== null && (
+            <p>
+              <Link href={`/${locale}/map?store=${p.store.slug}`} className="btn btn-primary inline-flex" data-track="contact_route" data-store={p.store.slug} data-promo-route>
+                {t("route")}
+              </Link>
+            </p>
+          )}
           {codeList.map((c) => (
             <p key={c.code} className="flex flex-wrap items-center gap-2 text-sm">
               {t("codeLabel")}

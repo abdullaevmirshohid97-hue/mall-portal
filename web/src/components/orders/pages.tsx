@@ -4,14 +4,14 @@
 import Link from "next/link";
 import { getTranslations } from "next-intl/server";
 import { pickText, type LocalizedText } from "@/lib/catalog";
-import { formatPhone } from "@/lib/orders";
+import { formatPhone, nextStep } from "@/lib/orders";
 import { formatUzs } from "@/lib/products";
 import { HTML_LANG, type Locale } from "@/lib/routing";
 import { storeFiscalProblems } from "@/server/fiscal";
 import * as orders from "@/server/orders";
 import { NoStore, requireTenant } from "@/components/cabinet/pages";
 import { PageHead } from "@/components/admin/pages";
-import { CancelOrderForm, HandOverForm, OrderPulse, ReadyButton } from "./OrderForms";
+import { CancelOrderForm, HandOverForm, OrderPulse, ReadyButton, StepButton } from "./OrderForms";
 
 const TONE: Record<string, string> = {
   pending_payment: "bg-warning-soft text-warning",
@@ -28,7 +28,7 @@ export async function CabinetOrdersBody({ locale, filter }: { locale: Locale; fi
   const a = orders.orderActor(tenant);
   if (!a) return <NoStore text={w("noStore")} />;
   if (!a.enabled) return <NoStore text={t("switchedOff")} />;
-  const [list, pulse, receipts] = await Promise.all([orders.listStoreOrders(a, filter), orders.storeOrderPulse(a), storeFiscalProblems(a.storeId)]);
+  const [list, pulse, receipts, steps] = await Promise.all([orders.listStoreOrders(a, filter), orders.storeOrderPulse(a), storeFiscalProblems(a.storeId), orders.storeOrderSteps(a)]);
   const time = new Intl.DateTimeFormat(HTML_LANG[locale], { dateStyle: "short", timeStyle: "short", timeZone: "Asia/Tashkent" });
   const sum = (n: number) => `${formatUzs(n)} ${t("sum")}`;
 
@@ -73,7 +73,8 @@ export async function CabinetOrdersBody({ locale, filter }: { locale: Locale; fi
               <div className="grid content-start gap-2">
                 <p className="flex flex-wrap items-center gap-2">
                   <b className="font-mono text-lg">{o.number}</b>
-                  <span className={`rounded-full px-2.5 py-0.5 text-xs font-bold ${TONE[o.status]}`}>{t(`status.${o.status}`)}</span>
+                  <span className={`rounded-full px-2.5 py-0.5 text-xs font-bold ${TONE[o.status]}`}>{t(o.status === "picked_up" && o.fulfilment === "delivery" ? "status.delivered" : `status.${o.status}`)}</span>
+                  {o.step && <span className="rounded-full bg-ink/8 px-2.5 py-0.5 text-xs font-bold" data-order-step={o.step}>{t(`step.${o.step}`)}</span>}
                   <span className="text-sm text-ink-3">{time.format(o.createdAt)}</span>
                 </p>
                 <p className="text-sm">
@@ -96,6 +97,7 @@ export async function CabinetOrdersBody({ locale, filter }: { locale: Locale; fi
                 {o.cancelReason && <p className="text-sm text-coral-ink">{t("cancelReason", { reason: t.has(`cancelReasons.${o.cancelReason}`) ? t(`cancelReasons.${o.cancelReason}`) : o.cancelReason })}</p>}
               </div>
               <div className="grid content-start gap-3">
+                {nextStep(o, steps) && <StepButton id={o.id} step={nextStep(o, steps)!} />}
                 {o.status === "new" && <ReadyButton id={o.id} />}
                 {o.status === "ready" && <HandOverForm id={o.id} needsMethod={o.payMode !== "online"} />}
                 {(o.paidAt ? o.provider === "click" && ["new", "ready"].includes(o.status) : ["pending_payment", "new", "ready"].includes(o.status)) && <CancelOrderForm id={o.id} refund={!!o.paidAt} />}

@@ -113,6 +113,10 @@ export async function markReadyAction(prev: SiteFormState, fd: FormData): Promis
   return storeRun(prev, (a) => orders.markReady(a, str(fd, "id")));
 }
 
+export async function orderStepAction(prev: SiteFormState, fd: FormData): Promise<SiteFormState> {
+  return storeRun(prev, (a) => orders.advanceStep(a, str(fd, "id")));
+}
+
 const ORDER_ID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
 
 export async function handOverAction(prev: SiteFormState, fd: FormData): Promise<SiteFormState> {

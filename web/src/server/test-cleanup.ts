@@ -4,11 +4,14 @@
 import type { Client } from "pg";
 
 const BY_STORE = [
+  "DELETE FROM campaigns WHERE store_id = $1",
   "DELETE FROM reviews WHERE store_id = $1",
   "DELETE FROM return_items WHERE store_id = $1",
   "DELETE FROM returns WHERE store_id = $1",
   "DELETE FROM return_policies WHERE store_id = $1",
   "DELETE FROM fiscal_receipts WHERE store_id = $1",
+  "DELETE FROM serial_sales WHERE store_id = $1",
+  "DELETE FROM product_serials WHERE store_id = $1",
   "DELETE FROM sale_items WHERE store_id = $1",
   "DELETE FROM sales WHERE store_id = $1",
   "DELETE FROM store_staff WHERE store_id = $1",

@@ -1,27 +1,24 @@
 ## Now
-Phase 4 (Build): R2 is done — 1.0.4 (review findings fixed, test server prepared).
-Phase 5 (Ship): plan in docs/STAGES.md; the server is the developer's Hostinger VPS (#95). Nothing is deployed yet.
-Next: the Must gaps the developer asked for (1.1.0), then 5B on the VPS as soon as its address and DNS are ready.
+Phase 4 (Build): every Must gap of R2 is closed in 1.1.0-1.4.0. Nothing is deployed yet.
+Phase 5 (Ship): the stack is ready for the Hostinger VPS (mall.korobka.uz); it waits for the server address, an SSH user and DNS.
+Next: independent review of 1.1.0-1.4.0, then 5B. In the queue: R3 (desktop app, customer card), Phase 6 (PORTFOLIO.md with the developer).
 
 ## Open
+- [ ] Before the first real customer: independent review of 1.1.0-1.4.0 (customer code, erasure, promo messages, serials) in a fresh session
+- [ ] Queue: Stage 15 desktop app (Tauri, #59, #62), Stage 16 customer card (#55)
+- [ ] Queue: Phase 6, the developer answers questions and PORTFOLIO.md is written in their words
+- [ ] Ask the customer #96 (promo message hours, how often, SMS per store and who pays)
+- [ ] Screenshots of 1.1.0-1.4.0 for the README (purchases, till code, pay report, promo messages)
+- [ ] F40: ask for serial numbers when an online order is handed over
+- [ ] F20: the bot also sends the 30-day reminder to the linked store account (after the bot token, #80)
 - [ ] Phase 5 B: the developer sends the VPS address and an SSH user (key, never in chat), adds DNS A records for mall, admin.mall, kabinet.mall, ekran.mall and bot.mall under korobka.uz; then install by DEPLOY.md "Umumiy VPS"
 - [ ] Promo-code uses are spent by orders that are never paid or are cancelled: add a reversing redemption row (append-only) on cancel, or count the use only at payment
-- [ ] Admin staff roles: changing a person's role or a role's sections needs the superadmin's 2FA code too (like store permissions in 1.0.2)
 - [ ] customer_sign_in(): take the phone from a just-consumed SMS code instead of an argument, so db_app cannot register any phone
-- [ ] SMS sign-in limits: add a per-/24 IPv4 limit and turn the site-wide stop into an alert plus a check step, so one attacker cannot block everyone's sign-in
+- [ ] SMS sign-in: an alert when an unusual number of codes goes out (the limits are settings since 1.1.0)
 - [ ] ATMOS: a refund call for paid but unfulfilled orders (today the store refunds in the ATMOS cabinet), after the sandbox (#89)
 - [ ] Production: make PAYME_ALLOWED_IPS and CLICK_ALLOWED_IPS required (Payme and Click publish their addresses) and document them in DEPLOY.md
 - [ ] Sales journal: totals over the whole period in SQL, and a note row in the CSV when the 5000-row limit cut it
 - [ ] F45 gift/customer card: R3 Stage 16 proposal, waits on #55 (who issues it, money balance or not)
-- [ ] F43 purchase history in the bot and the customer profile (online orders, and till sales once #94 consent exists)
-- [ ] F33 promo messages to customers with subscribe/unsubscribe (also closes S30)
-- [ ] F20 reminder for content older than 30 days (needs a daily job)
-- [ ] F23 superadmin-configurable order steps per store, and a "delivered" state for delivery orders
-- [ ] F42 per-category KPI percent and Excel export of the monthly pay report
-- [ ] F40 per-unit serial numbers (#53)
-- [ ] F36 "Yo'lni ko'rsatish" route button and the floor on the promotion page and in the bot
-- [ ] S16 customer data deletion (customer deletes their account and personal data)
-- [ ] Customer consent at the till (#94): link a sale to a customer by the bot QR or an SMS code
 - [ ] Ask the stores #94 (staff logins or PIN at the owner's till, refunds of card and QR till sales, customer by bot QR, when cost/receive/count rights take effect)
 - [ ] Ask the customer and stores #93 (mall minimum return days, partial refunds of online orders, Click reversal API, refund receipts, review moderation)
 - [ ] Check #92 in the Click sandbox (submit_items fields, payment_id) and how ATMOS issues receipts; until then card-window receipts go to the store's cash register
@@ -61,6 +58,10 @@ Next: the Must gaps the developer asked for (1.1.0), then 5B on the VPS as soon 
 - [ ] 6. Reflect: PORTFOLIO.md, ai-log/PROGRESS.md
 
 ## Done
+- [x] Promo messages with opt-in, approval and unsubscribe (1.4.0)
+- [x] Order steps per store, serial numbers per unit (1.3.0)
+- [x] Category KPI, pay report as Excel and PDF, promotion floor and route, 30-day content reminder (1.2.0)
+- [x] Customer purchase history on the site and in the bot, one-time till code, data erasure, 2FA for admin roles, SMS limit settings (1.1.0)
 - [x] Phase 5 A: Eskiz SMS, shared VPS stack, demo data, smoke and DEPLOY.md guides, local install rehearsal (1.0.4)
 - [x] Phase 5 A: seven older review findings (PR #8, analytics P1) and the Turbopack media warning fixed (1.0.3)
 - [x] Four-angle review of 1.0.x (plan, correctness, security and database, tests and tooling): 2 high and 20 medium/low findings fixed with tests, docs made true, `stay-on-plan` skill (1.0.2)

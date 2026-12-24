@@ -1,5 +1,5 @@
 "use client";
-// The till (Stage 13; F41): scan or search, the cart, discount, customer phone,
+// The till (Stage 13; F41): scan or search, the cart, discount, customer code,
 // how it was paid, the seller's PIN, "To'landi". A return at the counter by
 // receipt number. Prices, limits and stock are checked again on the server.
 import { useRef, useState, useTransition } from "react";
@@ -13,7 +13,7 @@ import { tillReceiptAction, tillReturnAction, tillSearchAction, tillSellAction }
 import type { TillItem } from "@/server/till";
 
 type Person = { id: string; name: string; canSell: boolean; canReturn: boolean; discountLimitPct: number };
-type Line = { variantId: string; title: LocalizedText; label: string; priceUzs: number; qty: number; available: number | null };
+type Line = { variantId: string; title: LocalizedText; label: string; priceUzs: number; qty: number; available: number | null; serials: string[] };
 type Receipt = NonNullable<Awaited<ReturnType<typeof tillReceiptAction>>>;
 type Locale = "uz" | "cy" | "ru";
 
@@ -24,7 +24,7 @@ function useErr() {
   return (code?: string) => (code ? (t.has(`errors.${code}`) ? t(`errors.${code}`) : t("errors.invalid")) : undefined);
 }
 
-const firstError = (e: Record<string, string>) => e._form ?? e.pin ?? e.staffId ?? e.discountPct ?? e.lines ?? e.customerPhone ?? e.method ?? e.seq ?? e.reason ?? Object.values(e)[0];
+const firstError = (e: Record<string, string>) => e._form ?? e.pin ?? e.staffId ?? e.discountPct ?? e.lines ?? e.serials ?? e.customerCode ?? e.method ?? e.seq ?? e.reason ?? Object.values(e)[0];
 
 function PersonPin({ people, staffId, setStaffId, pin, setPin, label }: { people: Person[]; staffId: string; setStaffId: (v: string) => void; pin: string; setPin: (v: string) => void; label: string }) {
   const t = useTranslations("till");
@@ -63,6 +63,7 @@ export function TillScreen({ locale, people }: { locale: Locale; people: Person[
   const [method, setMethod] = useState<string>("cash");
   const [staffId, setStaffId] = useState("");
   const [pin, setPin] = useState("");
+  const [customerCode, setCustomerCode] = useState("");
   const [idemKey, setIdemKey] = useState(newKey);
   const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
   const [busy, start] = useTransition();
@@ -75,20 +76,22 @@ export function TillScreen({ locale, people }: { locale: Locale; people: Person[
 
   const add = (it: TillItem) => {
     setCart((c) => {
+      const serials = it.serial ? [it.serial] : [];
       const i = c.findIndex((l) => l.variantId === it.variantId);
-      if (i >= 0) return c.map((l, k) => (k === i ? { ...l, qty: l.qty + 1 } : l));
-      return [...c, { variantId: it.variantId, title: it.title, label: it.label, priceUzs: it.priceUzs, qty: 1, available: it.available }];
+      // The same numbered unit scanned twice is still one piece.
+      if (i >= 0) return c.map((l, k) => (k === i && !(it.serial && l.serials.includes(it.serial)) ? { ...l, qty: l.qty + 1, serials: [...l.serials, ...serials] } : l));
+      return [...c, { variantId: it.variantId, title: it.title, label: it.label, priceUzs: it.priceUzs, qty: 1, available: it.available, serials }];
     });
     setMsg(null);
   };
-  const setQty = (id: string, qty: number) => setCart((c) => (qty <= 0 ? c.filter((l) => l.variantId !== id) : c.map((l) => (l.variantId === id ? { ...l, qty: Math.min(qty, 10_000) } : l))));
+  const setQty = (id: string, qty: number) => setCart((c) => (qty <= 0 ? c.filter((l) => l.variantId !== id) : c.map((l) => (l.variantId === id ? { ...l, qty: Math.min(qty, 10_000), serials: l.serials.slice(0, qty) } : l))));
 
   const search = () =>
     start(async () => {
       const text = q.trim();
       const rows = await tillSearchAction(text);
       // A scanner types the barcode and Enter: one exact hit goes straight into the cart.
-      if (rows.length === 1 && (rows[0]!.barcode === text || rows[0]!.sku === text)) {
+      if (rows.length === 1 && (rows[0]!.barcode === text || rows[0]!.sku === text || rows[0]!.serial)) {
         add(rows[0]!);
         setQ("");
         setFound([]);
@@ -98,12 +101,13 @@ export function TillScreen({ locale, people }: { locale: Locale; people: Person[
 
   const pay = () =>
     start(async () => {
-      const r = await tillSellAction({ staffId, pin, lines: cart.map((l) => ({ variantId: l.variantId, qty: l.qty })), discountPct, method, idemKey });
+      const r = await tillSellAction({ staffId, pin, lines: cart.map((l) => ({ variantId: l.variantId, qty: l.qty, serials: l.serials })), discountPct, method, customerCode, idemKey });
       setPin("");
       if (r.ok) {
         setMsg({ ok: true, text: t("paid", { n: r.seq ?? "", sum: sum(r.totalUzs ?? 0) }) });
         setCart([]);
         setDiscountPct(0);
+        setCustomerCode("");
         setFound([]);
         setIdemKey(newKey());
         searchRef.current?.focus();
@@ -114,6 +118,7 @@ export function TillScreen({ locale, people }: { locale: Locale; people: Person[
   const [seq, setSeq] = useState("");
   const [receipt, setReceipt] = useState<Receipt | null | undefined>(undefined);
   const [back, setBack] = useState<Record<string, number>>({});
+  const [backSerials, setBackSerials] = useState<string[]>([]);
   const [reason, setReason] = useState<string>("disliked");
   const [note, setNote] = useState("");
   const [restock, setRestock] = useState(true);
@@ -126,17 +131,19 @@ export function TillScreen({ locale, people }: { locale: Locale; people: Person[
       const r = await tillReceiptAction(seq);
       setReceipt(r);
       setBack({});
+      setBackSerials([]);
       setRMsg(null);
     });
   const doReturn = () =>
     start(async () => {
       const qty = Object.fromEntries(Object.entries(back).filter(([, n]) => n > 0));
-      const r = await tillReturnAction({ seq, staffId: rStaff, pin: rPin, reason, note, restock, qty });
+      const r = await tillReturnAction({ seq, staffId: rStaff, pin: rPin, reason, note, restock, qty, serials: backSerials });
       setRPin("");
       if (r.ok) {
         setRMsg({ ok: true, text: t(r.method === "terminal" ? "refundTerminal" : "refundCash", { sum: sum(r.refundUzs ?? 0) }) });
         setReceipt(await tillReceiptAction(seq));
         setBack({});
+        setBackSerials([]);
         setNote("");
       } else setRMsg({ ok: false, text: err(firstError(r.errors)) ?? "" });
     });
@@ -197,6 +204,7 @@ export function TillScreen({ locale, people }: { locale: Locale; people: Person[
                       <td className="py-2">
                         {pickText(l.title, locale)}
                         {l.label && <span className="text-ink-3"> · {l.label}</span>}
+                        {l.serials.length > 0 && <span className="block font-mono text-xs text-ink-3">{l.serials.join(", ")}</span>}
                         {l.available !== null && l.qty > l.available && <span className="block text-xs font-semibold text-coral-ink">{t("left", { n: l.available })}</span>}
                       </td>
                       <td className="w-28 py-2">
@@ -226,6 +234,11 @@ export function TillScreen({ locale, people }: { locale: Locale; people: Person[
                 ))}
               </div>
             </fieldset>
+            <label className="text-sm font-semibold">
+              {t("customerCode")}
+              <input value={customerCode} onChange={(e) => setCustomerCode(e.target.value.replace(/\D/g, "").slice(0, 8))} inputMode="numeric" autoComplete="off" className={`${inputClass} tabular-nums`} data-till-customer />
+              <span className="mt-1 block text-xs font-normal text-ink-3">{t("customerCodeHint")}</span>
+            </label>
             <dl className="grid grid-cols-2 gap-1 text-sm">
               <dt className="text-ink-2">{t("subtotal")}</dt>
               <dd className="text-right">{sum(subtotal)}</dd>
@@ -278,6 +291,18 @@ export function TillScreen({ locale, people }: { locale: Locale; people: Person[
                         <td className="py-2">
                           {i.title}
                           {i.variantLabel && <span className="text-ink-3"> · {i.variantLabel}</span>} × {i.qty}
+                          {/* Part of a numbered line goes back: which units? The whole line needs no choice. */}
+                          {i.serials.length > 0 && (back[i.id] ?? 0) > 0 && (back[i.id] ?? 0) < i.returnable && (
+                            <span className="mt-1 flex flex-wrap gap-x-3 gap-y-1 text-xs">
+                              {t("serials")}
+                              {i.serials.map((s) => (
+                                <label key={s} className="flex items-center gap-1 font-mono">
+                                  <input type="checkbox" checked={backSerials.includes(s)} onChange={(e) => setBackSerials((l) => (e.target.checked ? [...l, s] : l.filter((x) => x !== s)))} />
+                                  {s}
+                                </label>
+                              ))}
+                            </span>
+                          )}
                         </td>
                         <td className="w-28 py-2">
                           <input

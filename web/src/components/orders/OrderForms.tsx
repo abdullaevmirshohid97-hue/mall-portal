@@ -6,7 +6,7 @@ import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { inputClass } from "@/components/admin/fields";
 import { HANDOVER_METHODS } from "@/lib/cart";
-import { cancelOrderAction, handOverAction, markReadyAction, orderPulseAction, type SiteFormState } from "@/server/order-actions";
+import { cancelOrderAction, handOverAction, markReadyAction, orderPulseAction, orderStepAction, type SiteFormState } from "@/server/order-actions";
 
 function useErr() {
   const t = useTranslations("orders");
@@ -30,6 +30,22 @@ export function ReadyButton({ id }: { id: string }) {
       <input type="hidden" name="id" value={id} />
       <button disabled={busy} className="rounded-full bg-ink px-4 py-2 text-sm font-bold text-surface disabled:opacity-50">
         {t("markReady")}
+      </button>
+      <Alert text={err(s.errors?._form)} />
+    </form>
+  );
+}
+
+/** The store's next extra step (F23): "Qabul qildik", "Yig'ilmoqda", "Yo'lda". */
+export function StepButton({ id, step }: { id: string; step: string }) {
+  const t = useTranslations("orders");
+  const [s, act, busy] = useActionState(orderStepAction, { attempt: 0 } as SiteFormState);
+  const err = useErr();
+  return (
+    <form action={act} className="grid gap-1" data-step={step}>
+      <input type="hidden" name="id" value={id} />
+      <button disabled={busy} className="rounded-full border border-ink px-4 py-2 text-sm font-bold disabled:opacity-50">
+        → {t(`step.${step}`)}
       </button>
       <Alert text={err(s.errors?._form)} />
     </form>

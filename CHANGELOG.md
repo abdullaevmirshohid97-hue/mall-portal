@@ -17,6 +17,46 @@ Source: <who asked>, <date> (<their words or the reason>)
 Then: git tag -a vX.Y.Z -m "Short description" && git push --tags
 -->
 
+## 2026-12-24 — Promo messages to subscribed customers (1.4.0)
+Source: developer, 2026-12-23 (F33)
+
+### Added
+- Customers subscribe to promo messages on "Xaridlarim" and leave with one press there or through the link in every message.
+- A store writes a short message to its own subscribed customers; the mall approves it before it goes out. The superadmin can write to all subscribers with a 2FA code.
+- Messages go by the bot to people who connected it, otherwise by SMS, only between 9:00 and 21:00.
+- The superadmin sets how many promo SMS each store may send in a month (0 = none, the default).
+
+## 2026-12-24 — Order steps per store and serial numbers per unit (1.3.0)
+Source: developer, 2026-12-23 (F23, F40)
+
+### Added
+- The superadmin chooses extra order steps for each store ("Ko'rib chiqildi", "Yig'ilmoqda", "Yo'lda"); the store moves the order on and the customer sees it. A handed-over delivery shows as "Yetkazildi".
+- Serial numbers: typed in with a delivery, scanned at the till, sold only once, picked on a partial return; the stock page shows one unit's way from the delivery to the receipt and seller.
+- The customer sees the serial numbers of their purchases.
+
+## 2026-12-24 — Category KPI, pay report files, the way to a promotion, content reminder (1.2.0)
+Source: developer, 2026-12-23 (F20, F36, F42 with Excel and PDF)
+
+### Added
+- A seller can have another KPI percent for some product categories; a return takes back the percent the line was sold with.
+- The monthly pay report downloads as Excel and prints or saves as PDF; each Excel download is written to the audit log.
+- Promotions show the store's floor and "Yo'lni ko'rsatish" on the site; the bot shows the floor and a route button per store.
+- The cabinet reminds the store when its content has not changed for 30 days, with a "Hammasi to'g'ri" button; the mall sees how many days in the store list.
+
+## 2026-12-24 — Customers own their purchases and data (1.1.0)
+Source: developer, 2026-12-23 (F43, admin roles with 2FA, SMS limits set by the superadmin, customers can delete their data)
+
+### Added
+- "Xaridlarim" on the site: every purchase, online and at a till, with pictures, the receipt number, refunds and the last day to return it.
+- One-time customer code for the till (8 digits or QR, 5 minutes, one use): the sale is saved in the customer's history only with their own consent.
+- Bot: `/xaridlar` and a menu button show the last purchases after the customer connects the bot from the site.
+- Customers can erase their personal data; the stores' sales records stay without a name. Refused while an order or a return is open.
+- Superadmin page for the SMS sign-in limits, with the number of codes sent.
+
+### Changed
+- Creating, changing or deleting an admin role, moving or switching off a staff member and inviting one need the superadmin's fresh 2FA code.
+- The site-wide limit of 300 codes an hour is off by default and the limit per address is 30 an hour (was 10); both are settings now.
+
 ## 2026-12-23 — Ready for the test server: Eskiz SMS, shared VPS, demo data (1.0.4)
 Source: developer, 2026-12-23 (Hostinger VPS with other projects, korobka.uz subdomains, SMS by eskiz.uz)
 

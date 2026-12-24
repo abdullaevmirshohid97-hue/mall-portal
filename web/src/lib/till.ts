@@ -4,6 +4,7 @@
 import { z } from "zod";
 import type { FieldErrors, Parsed } from "./catalog";
 import { HANDOVER_METHODS } from "./cart";
+import { normalizeSerial } from "./stock";
 
 /** Same rule as lib/orders normalizePhone (that module uses node:crypto, so it stays off the till screen). */
 function normalizePhone(raw: string): string | null {
@@ -60,6 +61,26 @@ export function percentHundredths(raw: string | number): number | null {
 /** The seller's KPI on a sale: floor(total × percent / 100), the same as the database check. */
 export const kpiFor = (totalUzs: number, hundredths: number) => Math.floor((totalUzs * hundredths) / 10_000);
 
+/**
+ * The KPI of a sale whose lines have different percents (F42). The discount is
+ * shared by the lines' prices; each percent group is rounded down and the last
+ * group takes the rest of the total, so with one percent this equals kpiFor().
+ */
+export function kpiForLines(lines: readonly { lineUzs: number; hundredths: number }[], totalUzs: number): number {
+  const groups = new Map<number, number>();
+  for (const l of lines) groups.set(l.hundredths, (groups.get(l.hundredths) ?? 0) + l.lineUzs);
+  const subtotal = lines.reduce((s, l) => s + l.lineUzs, 0);
+  let left = totalUzs;
+  let kpi = 0;
+  const sorted = [...groups].sort((a, b) => b[0] - a[0]);
+  sorted.forEach(([hundredths, uzs], i) => {
+    const net = i === sorted.length - 1 ? left : Math.floor((totalUzs * uzs) / subtotal);
+    left -= net;
+    kpi += kpiFor(net, hundredths);
+  });
+  return kpi;
+}
+
 /** The till discount in so'm for a whole-percent discount. */
 export const discountFor = (subtotalUzs: number, pct: number) => Math.floor((subtotalUzs * pct) / 100);
 
@@ -99,29 +120,37 @@ const saleShape = z.object({
   staffId: z.string().regex(UUID_RE, "staff"),
   pin: z.string().regex(/^\d{4,6}$/, "pin"),
   lines: z
-    .array(z.object({ variantId: z.string().regex(UUID_RE, "invalid"), qty: z.number().int().min(1).max(10_000) }))
+    .array(z.object({ variantId: z.string().regex(UUID_RE, "invalid"), qty: z.number().int().min(1).max(10_000), serials: z.array(z.string().max(60)).max(100).optional() }))
     .min(1, "empty")
     .max(100, "invalid"),
   discountPct: z.number().int().min(0).max(90),
   method: z.enum(TILL_METHODS, "method"),
-  customerPhone: z.string().max(30).optional(),
+  /** The one-time code the customer shows on their phone (#94); empty = no customer. */
+  customerCode: z.string().max(20).optional(),
   idemKey: z.string().regex(/^[A-Za-z0-9-]{8,80}$/, "invalid"),
 });
-export type TillSaleInput = Omit<z.infer<typeof saleShape>, "customerPhone"> & { customerPhone: string | null };
+export type TillSaleInput = Omit<z.infer<typeof saleShape>, "customerCode" | "lines"> & { customerCode: string | null; lines: { variantId: string; qty: number; serials: string[] }[] };
 
 export function parseTillSale(raw: unknown): Parsed<TillSaleInput> {
   const r = saleShape.safeParse(raw);
   if (!r.success) return { ok: false, errors: firstErrors(r.error) };
-  const { customerPhone, ...rest } = r.data;
+  const { customerCode, ...rest } = r.data;
   // Same variant twice = one line.
-  const merged = new Map<string, number>();
-  for (const l of rest.lines) merged.set(l.variantId, (merged.get(l.variantId) ?? 0) + l.qty);
-  let phone: string | null = null;
-  if (customerPhone && customerPhone.trim()) {
-    phone = normalizePhone(customerPhone);
-    if (!phone) return { ok: false, errors: { customerPhone: "phone" } };
+  const merged = new Map<string, { qty: number; serials: string[] }>();
+  for (const l of rest.lines) {
+    const m = merged.get(l.variantId) ?? { qty: 0, serials: [] };
+    m.qty += l.qty;
+    for (const raw of l.serials ?? []) {
+      const serial = normalizeSerial(raw);
+      if (!serial || m.serials.includes(serial)) return { ok: false, errors: { serials: "serial" } };
+      m.serials.push(serial);
+    }
+    merged.set(l.variantId, m);
   }
-  return { ok: true, value: { ...rest, lines: [...merged].map(([variantId, qty]) => ({ variantId, qty })), customerPhone: phone } };
+  if ([...merged.values()].some((m) => m.serials.length > m.qty)) return { ok: false, errors: { serials: "serial" } };
+  const code = customerCode?.replace(/\s/g, "") || null;
+  if (code && !/^\d{8}$/.test(code)) return { ok: false, errors: { customerCode: "customerCode" } };
+  return { ok: true, value: { ...rest, lines: [...merged].map(([variantId, m]) => ({ variantId, ...m })), customerCode: code } };
 }
 
 function firstErrors(error: z.ZodError): FieldErrors {
@@ -164,6 +193,19 @@ export function parseStaffInput(raw: unknown): Parsed<StaffInput> {
   }
   if (Object.keys(errors).length) return { ok: false, errors };
   return { ok: true, value: { name: v.name, phone, roleId: v.roleId, payType: v.payType, baseSalaryUzs: v.baseSalaryUzs, kpiHundredths: kpi!, planUzs: plan, bonusUzs: v.bonusUzs } };
+}
+
+/** Category percents from the form: { categoryId: "2.5" }; an empty field = no exception. */
+export function parseCategoryKpi(raw: unknown): { categoryId: string; hundredths: number }[] | null {
+  if (!raw || typeof raw !== "object") return [];
+  const out: { categoryId: string; hundredths: number }[] = [];
+  for (const [categoryId, v] of Object.entries(raw)) {
+    if (typeof v !== "string" || !v.trim()) continue;
+    const hundredths = percentHundredths(v);
+    if (!UUID_RE.test(categoryId) || hundredths === null || out.length >= 100) return null;
+    out.push({ categoryId, hundredths });
+  }
+  return out;
 }
 
 export function parseRolePerms(raw: { name: unknown; discountLimitPct: unknown; flags: Record<string, unknown> }): Parsed<RolePerms & { name: string }> {

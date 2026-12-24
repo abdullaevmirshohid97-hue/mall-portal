@@ -2,7 +2,7 @@
 // negative or reserves more than is on hand, a visitor sees only in/low/out,
 // and the forms refuse bad quantities, barcodes and missing reasons.
 import { describe, expect, it } from "vitest";
-import { availabilityOf, barcodeValid, canApply, effectOf, normalizeCode, parseAdjust, parseCount, parseReceipt, parseVariantInput, variantLabel } from "./stock";
+import { availabilityOf, barcodeValid, canApply, effectOf, normalizeCode, parseAdjust, parseCount, parseReceipt, parseVariantInput, variantLabel, parseSerials } from "./stock";
 
 const V = "11111111-1111-4111-8111-111111111111";
 
@@ -59,5 +59,19 @@ describe("forms", () => {
     expect(variantLabel({ isDefault: true, size: null, color: null, sku: null })).toBe("");
     expect(normalizeCode(" 4006 3813 33931 ")).toBe("4006381333931");
     expect(normalizeCode("<script>")).toBeNull();
+  });
+});
+
+describe("serial numbers (F40)", () => {
+  it("reads one per line or separated, upper-cased", () => {
+    expect(parseSerials(" 1132ab\n1133AB, x-9/1 ", 5)).toEqual(["1132AB", "1133AB", "X-9/1"]);
+    expect(parseSerials("", 5)).toEqual([]);
+    expect(parseSerials(undefined, 5)).toEqual([]);
+  });
+  it("refuses repeats (also in another case), bad ones and too many", () => {
+    expect(parseSerials("A100 a100", 5)).toBeNull();
+    expect(parseSerials("ab", 5)).toBeNull();
+    expect(parseSerials("Ўзб123", 5)).toBeNull();
+    expect(parseSerials("A100 A101", 1)).toBeNull();
   });
 });

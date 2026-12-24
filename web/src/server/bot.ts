@@ -85,7 +85,7 @@ export async function botStore(slug: string): Promise<BotStoreCard | null> {
   };
 }
 
-export type BotPromotion = { id: string; title: LocalizedText; endsAt: string; store: { slug: string; name: LocalizedText; unit: string | null } | null };
+export type BotPromotion = { id: string; title: LocalizedText; endsAt: string; store: { slug: string; name: LocalizedText; unit: string | null; floor: number | null } | null };
 
 /** Live promotions, mall campaigns first. */
 export async function botPromotions(limit = 10): Promise<BotPromotion[]> {

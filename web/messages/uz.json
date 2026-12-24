@@ -319,7 +319,8 @@
         "imageTooSmall": "Logotip juda kichik: uzun tomoni kamida 200 px bo'lsin"
       }
     },
-    "noSections": "Rolingizga hali birorta bo'lim ochilmagan. Superadminga murojaat qiling."
+    "noSections": "Rolingizga hali birorta bo'lim ochilmagan. Superadminga murojaat qiling.",
+    "stale": "{n} kun yangilanmagan"
   },
   "work": {
     "menu": "Menyu",
@@ -490,7 +491,10 @@
       "tasks": "Tezkor ishlar",
       "addProduct": "Yangi tovar qo'shish",
       "sortProducts": "Tovarlar tartibini o'zgartirish",
-      "soonSales": "Sotuv, ombor va xodimlar — keyingi bosqichlarda"
+      "soonSales": "Sotuv, ombor va xodimlar — keyingi bosqichlarda",
+      "stale": "Ma'lumotingiz {n} kundan beri yangilanmagan",
+      "staleHint": "Narxlar, tovarlar, ish vaqti va telefonni tekshiring. Hammasi to'g'ri bo'lsa, tugmani bosing.",
+      "staleConfirm": "Hammasi to'g'ri"
     },
     "viewPhoto": "Rasmni katta ko'rish",
     "photoCount": "{n} rasm",
@@ -589,7 +593,11 @@
     "defaults": "Hali sozlanmagan — standart qiymatlar",
     "stepUpCode": "2FA kodi",
     "stepUpHint": "To'lov, savdo bo'limi yoki mijozlar ro'yxatini yoqish/o'chirish uchun ilovadagi 6 xonali kod kerak.",
-    "stepUpBad": "Kod noto'g'ri yoki eskirgan."
+    "stepUpBad": "Kod noto'g'ri yoki eskirgan.",
+    "steps": "Buyurtmaning qo'shimcha bosqichlari",
+    "stepsHint": "Xaridor buyurtma sahifasida ko'radi. «Yo'lda» faqat yetkazib berishda. To'lov va topshirish kodi o'zgarmaydi.",
+    "promoSms": "Reklama SMS lari, oyiga",
+    "promoSmsHint": "0 — SMS yo'q, faqat bot. O'zgartirish uchun 2FA kodi kerak."
   },
   "map": {
     "title": "Xarita muharriri",
@@ -862,6 +870,22 @@
         "accepted": "Bu havola allaqachon ishlatilgan. Kirish sahifasidan kiring.",
         "revoked": "Bu taklif bekor qilingan. Superadminga murojaat qiling."
       }
+    },
+    "stepUp": {
+      "label": "2FA kodi",
+      "badCode": "Kod noto'g'ri yoki ishlatilgan. Yangisini kuting.",
+      "tooMany": "Juda ko'p urinish. Bir daqiqadan keyin.",
+      "noTwoFactor": "Avval «Xavfsizlik» sahifasida 2FA ni yoqing."
+    },
+    "sms": {
+      "title": "SMS limitlari",
+      "intro": "Xaridorlarning kirish kodlari uchun. Har SMS pul turadi: limitlar begona odam savdo markazi hisobidan minglab SMS yuborishini to'xtatadi. Oxirgi soatda {hour} ta, 24 soatda {day} ta kod yuborildi.",
+      "otpPerPhone": "Bir raqamga, 10 daqiqada",
+      "otpPerPhoneHint": "1 dan 20 gacha",
+      "otpPerIp": "Bir internet manzildan, soatiga",
+      "otpPerIpHint": "0 — cheklanmagan. Markaz Wi-Fi si bitta manzil",
+      "otpSite": "Butun sayt, soatiga",
+      "otpSiteHint": "0 — cheklanmagan"
     }
   },
   "promotions": {
@@ -932,7 +956,9 @@
     "errors": {
       "network": "Internet aloqasi uzildi. Qayta urinib ko'ring."
     },
-    "codeLabel": "Promokod:"
+    "codeLabel": "Promokod:",
+    "floor": "{n}-qavat",
+    "route": "Yo'lni ko'rsatish"
   },
   "promoCodes": {
     "title": "Promokodlar",
@@ -1620,7 +1646,9 @@
       "price": "O'z narxi, so'm",
       "priceHint": "Bo'sh = tovar narxi",
       "lowStockAt": "\"Kam qoldi\" chegarasi",
-      "lowStockHint": "Shuncha yoki kamroq qolsa ogohlantiradi"
+      "lowStockHint": "Shuncha yoki kamroq qolsa ogohlantiradi",
+      "serials": "Seriya raqamlari",
+      "serialsHint": "Ixtiyoriy: har qatorda bittadan yoki vergul bilan, sonidan ko'p emas"
     },
     "receive": "Kirimni saqlash",
     "received": "Kirim saqlandi: +{n}",
@@ -1678,7 +1706,18 @@
       "forbidden": "Ruxsat yo'q.",
       "notFound": "Topilmadi.",
       "unauthorized": "Qaytadan kiring.",
-      "tooManyRequests": "Juda ko'p so'rov. Bir daqiqadan keyin urinib ko'ring."
+      "tooManyRequests": "Juda ko'p so'rov. Bir daqiqadan keyin urinib ko'ring.",
+      "serials": "Seriya raqamlari noto'g'ri, takrorlangan yoki sonidan ko'p (3–40 ta lotin harfi, raqam, . _ / -).",
+      "serialTaken": "Bu seriya raqamlaridan biri do'koningizda allaqachon bor."
+    },
+    "serial": {
+      "title": "Seriya",
+      "received": "kirim",
+      "sold": "sotildi, chek № {n}",
+      "returned": "qaytarildi",
+      "isSold": "Holati: sotilgan",
+      "inStock": "Holati: omborda",
+      "off": "Holati: qaytgan, sotuvda emas"
     }
   },
   "shop": {
@@ -1753,7 +1792,8 @@
       "new": "Qabul qilindi",
       "ready": "Tayyor",
       "picked_up": "Topshirildi",
-      "cancelled": "Bekor qilindi"
+      "cancelled": "Bekor qilindi",
+      "delivered": "Yetkazildi"
     },
     "statusHint": {
       "pending_payment": "{until} gacha to'lang.",
@@ -1808,10 +1848,46 @@
       "paymentInProgress": "To'lov jarayonda. Bir daqiqadan keyin urining.",
       "address": "Manzilni to'liq yozing.",
       "tooLong": "Juda uzun.",
-      "fiscalMissing": "Bu do'kon tovarlarini hozircha faqat olishda to'lash mumkin."
+      "fiscalMissing": "Bu do'kon tovarlarini hozircha faqat olishda to'lash mumkin.",
+      "phone4": "Raqamning oxirgi 4 ta raqami mos emas.",
+      "openOrder": "Ochiq buyurtma yoki qaytarish so'rovi bor. Avval u yakunlansin.",
+      "eraseSure": "Belgini qo'ying.",
+      "noBot": "Bot hali ishga tushmagan."
     },
     "noOnlineFiscal": "Onlayn to'lov bu tovarlar uchun hali yoqilmagan (chek ma'lumotlari to'ldirilmagan).",
-    "receipt": "Fiskal chekni ochish"
+    "receipt": "Fiskal chekni ochish",
+    "profile": {
+      "title": "Xaridlarim",
+      "purchases": "Xaridlar tarixi",
+      "none": "Hali xarid yo'q. Do'konda to'lashdan oldin kodni ko'rsating — xarid shu yerda saqlanadi.",
+      "online": "Sayt",
+      "till": "Do'kon kassasi",
+      "refunded": "Qaytarilgan: {sum}.",
+      "returnUntil": "Qaytarish muddati: {date} gacha.",
+      "returnOnline": "Qaytarish so'rovi",
+      "returnTill": "Do'konga boring va chek raqamini ayting: № {n}.",
+      "tillCode": "Kassa uchun kod",
+      "tillCodeIntro": "Do'konda to'lashdan oldin kassirga ko'rsating: xarid tarixingizda saqlanadi. Kod 5 daqiqa va faqat bir marta ishlaydi. Shundan keyin bu do'kon ismingiz va raqamingizni o'z mijozlari ro'yxatida ko'radi.",
+      "showCode": "Kodni ko'rsatish",
+      "newCode": "Yangi kod",
+      "codeLeft": "Yana {m}:{s} ishlaydi",
+      "bot": "Telegram bot",
+      "botIntro": "Xaridlaringizni botda ham ko'ring.",
+      "botLinked": "Bot ulangan: {date}. Botda /xaridlar buyrug'i.",
+      "connectBot": "Botni ulash",
+      "openBot": "Botni ochish",
+      "unlinkBot": "Botni uzish",
+      "erase": "Ma'lumotlarimni o'chirish",
+      "eraseIntro": "Telefon raqamingiz, ismingiz, manzillaringiz, sharh matnlari va qaytarish rasmlari o'chiriladi, barcha qurilmalardan chiqasiz. Do'konlarning savdo yozuvlari ismsiz qoladi. Buni ortga qaytarib bo'lmaydi.",
+      "last4": "Raqamingizning oxirgi 4 ta raqami",
+      "eraseSure": "Tushundim, xaridlar tarixim ham yo'qoladi.",
+      "eraseButton": "Butunlay o'chirish"
+    },
+    "step": {
+      "accepted": "Ko'rib chiqildi",
+      "packing": "Yig'ilmoqda",
+      "on_the_way": "Yo'lda"
+    }
   },
   "orders": {
     "status": {
@@ -1819,7 +1895,8 @@
       "new": "Qabul qilindi",
       "ready": "Tayyor",
       "picked_up": "Topshirildi",
-      "cancelled": "Bekor qilindi"
+      "cancelled": "Bekor qilindi",
+      "delivered": "Yetkazildi"
     },
     "cancelReasons": {
       "customer": "mijoz bekor qildi",
@@ -1896,7 +1973,12 @@
     },
     "refundCancel": "Pulni qaytarib bekor qilish",
     "refundCancelConfirm": "Pulni Click orqali qaytarib, bekor qilish",
-    "paidNoCancelManual": "Onlayn to'langan (karta oynasi): pulni to'lov tizimi kabinetida qaytaring va markazga yozing. Olib ketilgandan keyin — «Qaytarishlar»."
+    "paidNoCancelManual": "Onlayn to'langan (karta oynasi): pulni to'lov tizimi kabinetida qaytaring va markazga yozing. Olib ketilgandan keyin — «Qaytarishlar».",
+    "step": {
+      "accepted": "Ko'rib chiqildi",
+      "packing": "Yig'ilmoqda",
+      "on_the_way": "Yo'lda"
+    }
   },
   "returns": {
     "title": "Qaytarish",
@@ -2159,7 +2241,8 @@
       "bonusUzs": "Reja bonusi, so'm",
       "pin": "PIN",
       "discountLimitPct": "Chegirma chegarasi",
-      "code": "2FA kodi (do'kon egasi)"
+      "code": "2FA kodi (do'kon egasi)",
+      "categoryKpi": "Kategoriya foizi"
     },
     "errors": {
       "invalid": "Ma'lumot noto'g'ri.",
@@ -2187,8 +2270,18 @@
       "refused": "Baza qaytarishni rad etdi (summa sotuvdan oshadi).",
       "taken": "Bunday nom bor.",
       "badCode": "2FA kodi noto'g'ri.",
-      "noTwoFactor": "Avval «Xavfsizlik» sahifasida 2FA ni yoqing."
-    }
+      "noTwoFactor": "Avval «Xavfsizlik» sahifasida 2FA ni yoqing.",
+      "customerCode": "Mijoz kodi noto'g'ri yoki eskirgan. Yangi kod so'rang yoki maydonni bo'sh qoldiring.",
+      "serial": "Bu seriya raqami omborda yo'q yoki sotilgan. Savatni tekshiring.",
+      "serialPick": "Qaytgan dona(lar)ning seriya raqamini belgilang."
+    },
+    "customerCode": "Mijoz kodi (ixtiyoriy)",
+    "customerCodeHint": "Mijoz telefonida: sayt → «Xaridlarim» → «Kodni ko'rsatish». Xarid uning tarixiga tushadi.",
+    "exportXlsx": "Excel yuklab olish",
+    "exportPdf": "PDF / chop etish",
+    "categoryKpi": "Kategoriya bo'yicha boshqa foiz: {n}",
+    "categoryKpiHint": "Bo'sh maydon — xodimning o'z foizi ({pct}%). Yangi foiz faqat keyingi sotuvlarga ta'sir qiladi.",
+    "serials": "Qaytgan seriya:"
   },
   "reports": {
     "sum": "so'm",
@@ -2231,11 +2324,61 @@
       "store": "Do'kon"
     },
     "customersTitle": "Mijozlar",
-    "customersIntro": "Faqat sizning do'koningizdan buyurtma bergan yoki kassada telefonini aytgan mijozlar; raqamlar faqat sizning do'koningiz bo'yicha. Boshqa do'konlardagi xaridlar ko'rinmaydi.",
+    "customersIntro": "Faqat sizning do'koningizdan buyurtma bergan yoki kassada o'z kodini ko'rsatgan mijozlar; raqamlar faqat sizning do'koningiz bo'yicha. Boshqa do'konlardagi xaridlar ko'rinmaydi.",
     "exportOff": "Eksport savdo markazi ruxsati bilan",
     "noCustomers": "Hali mijoz yo'q.",
     "ordersN": "{n} ta buyurtma",
     "mallTitle": "Savdo: barcha do'konlar",
     "mallIntro": "Davr bo'yicha har do'konning sotuvi, sayt ulushi, qaytarishlar ulushi va reytingi; umumiy to'lov usullari ulushi."
+  },
+  "campaigns": {
+    "title": "Mijozlarga xabar",
+    "intro": "Xabarni faqat sizdan xarid qilgan va aksiya xabarlariga o'zi obuna bo'lgan mijozlar oladi. Matnni savdo markazi tekshiradi, keyin u soat 9:00–21:00 oralig'ida yuboriladi. Kuniga bitta xabar.",
+    "audience": "Obuna bo'lgan mijozlaringiz: {n}",
+    "smsLeft": "bu oy SMS: {left} / {all}",
+    "smsOff": "SMS yoqilmagan (faqat botga ulanganlar oladi)",
+    "body": "Matn",
+    "bodyHint": "10–200 belgi, havolasiz. Do'kon nomi va obunani bekor qilish havolasi o'zi qo'shiladi.",
+    "send": "Tekshiruvga yuborish",
+    "sentToReview": "Tekshiruvga yuborildi.",
+    "queued": "Navbatga qo'yildi: {n} kishi.",
+    "status": {
+      "pending": "Tekshiruvda",
+      "approved": "Tasdiqlandi",
+      "rejected": "Qaytarildi"
+    },
+    "reached": "{n} kishiga",
+    "overLimit": "SMS limiti sabab {n} kishiga yuborilmadi",
+    "queueTitle": "Reklama xabarlari",
+    "queueIntro": "Tasdiqlangan xabar obuna bo'lgan mijozlarga ketadi va uni qaytarib bo'lmaydi.",
+    "queueEmpty": "Kutayotgan xabar yo'q.",
+    "mall": "Savdo markazi",
+    "approve": "Tasdiqlash va yuborish",
+    "reject": "Qaytarish",
+    "rejectReason": "Qaytarish sababi",
+    "mallTitle": "Barcha obunachilarga xabar ({n} kishi)",
+    "sendMall": "Hammaga yuborish",
+    "mallConfirm": "Xabar barcha obunachilarga ketadi, SMS lar pullik. Yuborilsinmi?",
+    "customerTitle": "Aksiya xabarlari",
+    "customerOn": "Siz do'konlar va savdo markazining aksiya xabarlariga obunasiz.",
+    "customerOff": "Xarid qilgan do'konlaringiz va savdo markazi aksiyalari haqida SMS yoki botda xabar oling. Istalgan payt bekor qilasiz.",
+    "subscribe": "Obuna bo'lish",
+    "unsubscribe": "Obunani bekor qilish",
+    "unsubscribeTitle": "Aksiya xabarlari",
+    "unsubscribeIntro": "Tugmani bossangiz, do'konlar va savdo markazidan aksiya xabarlari kelmaydi. Kirish kodlari va buyurtma xabarlari qoladi.",
+    "unsubscribed": "Tayyor: aksiya xabarlari endi kelmaydi.",
+    "badLink": "Havola noto'g'ri. Saytda «Xaridlarim» sahifasidan bekor qiling.",
+    "errors": {
+      "invalid": "Ma'lumot noto'g'ri.",
+      "short": "Kamida 10 ta belgi yozing.",
+      "tooLong": "200 belgidan oshmasin.",
+      "noLinks": "Matnda havola bo'lmasin.",
+      "oncePerDay": "Kuniga bitta xabar. Ertaga yozing.",
+      "forbidden": "Ruxsat yo'q.",
+      "tooMany": "Juda ko'p urinish. Keyinroq.",
+      "reasonRequired": "Qaytarish sababini yozing.",
+      "decided": "Bu xabar allaqachon hal qilingan.",
+      "notFound": "Topilmadi."
+    }
   }
 }

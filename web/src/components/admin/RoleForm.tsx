@@ -9,7 +9,7 @@ import type { Locale } from "@/lib/routing";
 import { ROLE_NAME_MAX } from "@/lib/staff";
 import type { FormState } from "@/server/catalog-actions";
 import { createRoleAction, deleteRoleAction, updateRoleAction } from "@/server/staff-actions";
-import { Field, FormMessage, SubmitButton, inputClass, useErrorText } from "./fields";
+import { Field, FormMessage, StepUpField, SubmitButton, inputClass, useErrorText } from "./fields";
 
 export type RoleFormValues = { name: LocalizedText; sections: Partial<Record<Section, Level>> };
 
@@ -60,7 +60,8 @@ export function RoleForm({ id, locale, initial }: { id?: string; locale: Locale;
         </ul>
         <p className="mt-2 text-xs text-ink-3">{t("superOnly")}</p>
       </fieldset>
-      <div className="flex justify-end">
+      <div className="flex flex-wrap items-end justify-between gap-3">
+        <StepUpField error={e.code} />
         <SubmitButton label={id ? c("save") : t("createRole")} pendingLabel={c("saving")} />
       </div>
     </form>
@@ -82,6 +83,7 @@ export function RoleDeleteForm({ id, locale }: { id: string; locale: Locale }) {
       <input type="hidden" name="id" value={id} />
       <input type="hidden" name="locale" value={locale} />
       <FormMessage errors={state.errors} savedText="" />
+      <StepUpField error={state.errors?.code} />
       <div>
         <SubmitButton label={t("deleteRole")} pendingLabel={c("saving")} danger />
       </div>

@@ -7,7 +7,9 @@ import { redirect } from "next/navigation";
 import type { FieldErrors } from "@/lib/catalog";
 import type { PublishGap } from "@/lib/products";
 import { isLocale, type Locale } from "@/lib/routing";
+import { confirmContent } from "./freshness";
 import * as products from "./products";
+import { takeToken } from "./rate-limit";
 import { getTenant, tenantActor, type TenantActor } from "./tenant";
 
 export type ProductFormState = {
@@ -99,4 +101,13 @@ export async function setProductCoverAction(imageId: unknown): Promise<SmallResu
   const r = await products.setProductCover(who, imageId);
   if (r.ok) refresh();
   return r.ok ? { ok: true } : { ok: false, error: firstError(r) };
+}
+
+/** Cabinet home: "everything is still right" (F20). */
+export async function confirmContentAction(): Promise<void> {
+  const t = await getTenant();
+  const a = t ? tenantActor(t) : null;
+  if (!a || !takeToken(`confirm-content:${a.storeId}`, 5, 600_000)) return;
+  await confirmContent(a);
+  refresh();
 }

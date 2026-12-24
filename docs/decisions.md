@@ -11,6 +11,48 @@ Rejected: <alternatives and why not>
 Revisit when: <the condition that would change it>
 -->
 
+## 2026-12-24 — Promo messages: own opt-in, approval by the mall, at most once, monthly SMS number per store (F33, S30)
+Why: PRD F33 wants promo messages with a way out. An advertisement by SMS costs money and annoys people, so: only customers who switched it on; a store reaches only its own customers; the mall reads each text; no links in the text (fraud looks like that); a message is marked "sending" before it leaves and never repeated. The unsubscribe link carries a signed customer id and works after a button press, so link previews change nothing.
+ASSUMPTION (#96): 9:00-21:00, one message per store a day, SMS off until the superadmin sets a number.
+Rejected: sending to every registered customer without asking (the sign-in consent text covers orders only); retrying failed messages (somebody would get the same one twice).
+Revisit when: the lawyers answer about advertising consent (#36, #38), or Eskiz needs each promo text approved in its cabinet.
+
+## 2026-12-24 — Extra order steps only inform; money and stock follow the five statuses (F23)
+Why: The superadmin wants the process configurable per store. Payment, expiry, refund and hand-over code depend on `orders.status`, reviewed several times. A separate `step` column gives stores their own process without touching those rules; the database allows a step only in the right status, forward, and only if the store uses it.
+Rejected: free status names per store (every money rule would have to understand them).
+Revisit when: a step must do something (send a message, hold a courier's code).
+
+## 2026-12-24 — Serial numbers are optional and live beside the stock ledger (F40)
+Why: Most goods have none. A number is entered with its delivery and marked sold on the sale line; a partial unique index lets one unit be in one open sale only. The quantity ledger stays the single source for "how many".
+Rejected: one ledger row per unit (thousands of rows for socks); making numbers required (stops the counter when a label is torn).
+Known gap: an online order's hand-over does not ask for numbers yet (TODOS).
+Revisit when: a store sells mainly numbered goods (phones), then make them required per product.
+
+## 2026-12-24 — Pay report files: our own small .xlsx writer, PDF through the browser's print window
+Why: The report is one table. An .xlsx with one sheet is six short XML files in a ZIP, about 100 lines with Node's zlib, checked by opening it with openpyxl. Text cells cannot become formulas. The browser already makes a PDF with the right fonts for all three scripts.
+Rejected: exceljs / SheetJS (large dependencies for one table); a server PDF library (fonts for Cyrillic to ship, more code in the image).
+Revisit when: a report needs several sheets, charts, or a PDF that is sent by e-mail without a person.
+
+## 2026-12-24 — A category KPI percent is stored on the sale line; the database checks the KPI amount at commit
+Why: A percent can change tomorrow, what was sold must not. The discount is shared by line price, each percent group is rounded down. The exact rule needs the lines, so it is a deferred constraint trigger; the row check keeps only the bounds.
+Rejected: computing pay from today's percents (changes past months); a percent on the product (it belongs to the person).
+Revisit when: stores want percents per product or per brand.
+
+## 2026-12-24 — A till sale is linked to a customer only by a one-time code from the customer's phone (#94)
+Why: The S18 review removed linking by a typed phone: anybody could type any number. The customer makes an 8-digit code on their page (5 minutes, one use, HMAC in the database); the till uses it inside the sale's transaction, and a trigger refuses a customer on a till sale without a code used in that same transaction, even if the app has a bug.
+Rejected: an SMS code at the till (costs money for each sale and takes time at the counter); the Telegram user as proof (the bot is not live yet; it can be added as a second way to get the same code).
+Revisit when: the gift card (Stage 16, #55) comes: a card number is another way to identify the customer.
+
+## 2026-12-24 — Erasing a customer keeps the row and the sales, without the person (S16)
+Why: Sales, receipts and refunds are accounting records and stores need their totals. The row keeps only an id; phone, name, addresses, order notes, review words, return texts and photos go. Old backups hold the data until they expire (14 days).
+Rejected: deleting rows (breaks the ledger); refusing erasure to anyone who bought something (no real customer could then be erased).
+Revisit when: the lawyers name a minimum time for keeping personal data of buyers (#36, #38).
+
+## 2026-12-24 — SMS limits are the superadmin's settings; the site-wide limit is off by default
+Why: Developer's wish on 2026-12-23 ("better remove the SMS limits, or per store; the superadmin sets them"). A sign-in code belongs to no store, so the settings are per phone, per address and for the site. The limit per phone stays at 1-20: without it one person can be flooded and the mall pays for each message.
+Rejected: no limits at all (one script could spend the whole Eskiz balance in minutes).
+Revisit when: real SMS costs are known, or an attack from many addresses happens (then set the site-wide limit).
+
 ## 2026-12-23 — Test server: a shared Hostinger VPS in Germany, mall.korobka.uz, behind the server's own proxy (supersedes "separate VPS" of 2026-12-14 for the test only)
 Why: Developer's answers to #95: the VPS holds other projects and has plenty of room; the domain is korobka.uz with subdomains, for the test; after the test the portal moves to Tashkent. korobka.uz itself serves a live WordPress site on another server (checked 2026-12-23), so only names under mall.korobka.uz are used. Ports 80/443 belong to the server's proxy, so our Caddy listens on a private address and trusts X-Forwarded-For only there. Rehearsed locally with an outer Caddy: smoke test, spoofed addresses, backup and restore.
 Rejected: taking over ports 80/443 (breaks the other projects); dropping our Caddy (its rules would have to be copied into a proxy we do not own); separate host for customers (they sign in on the site itself, with their own cookie; the cart must stay on one host).

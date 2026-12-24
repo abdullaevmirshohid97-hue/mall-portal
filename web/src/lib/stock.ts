@@ -156,3 +156,20 @@ export function normalizeCode(raw: unknown): string | null {
   const s = text(raw).replace(/\s+/g, "");
   return s && s.length <= 40 && /^[A-Za-z0-9._/-]+$/.test(s) ? s : null;
 }
+
+// ------------------------------------------------------------------ serial numbers (F40)
+
+const SERIAL = /^[A-Z0-9][A-Z0-9._/-]{2,39}$/;
+/** One serial number as stored: upper case, no spaces; null if it is not one. */
+export function normalizeSerial(raw: unknown): string | null {
+  const s = typeof raw === "string" ? raw.trim().toUpperCase() : "";
+  return SERIAL.test(s) ? s : null;
+}
+
+/** The delivery form's list: one per line, or separated by commas or spaces. Null = a bad or repeated number. */
+export function parseSerials(raw: unknown, max: number): string[] | null {
+  const parts = typeof raw === "string" ? raw.split(/[\s,;]+/).filter(Boolean) : [];
+  const list = parts.map(normalizeSerial);
+  if (list.some((s) => s === null) || new Set(list).size !== list.length || list.length > max) return null;
+  return list as string[];
+}

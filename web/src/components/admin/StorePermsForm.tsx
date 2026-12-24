@@ -3,13 +3,15 @@
 // The version travels with the form so a save over someone else's newer save is refused.
 import { useActionState } from "react";
 import { useTranslations } from "next-intl";
+import { ORDER_STEPS } from "@/lib/cart";
 import { CONTENT_MODES, PERM_FLAGS, type StorePerms } from "@/lib/store-perms";
 import { updateStorePermsAction, type FormState } from "@/server/catalog-actions";
 import { FormMessage, SubmitButton } from "./fields";
 
-export function StorePermsForm({ id, perms, version, canEdit }: { id: string; perms: StorePerms; version: number; canEdit: boolean }) {
+export function StorePermsForm({ id, perms, steps, promoSmsMonthly, version, canEdit }: { id: string; perms: StorePerms; steps: readonly string[]; promoSmsMonthly: number; version: number; canEdit: boolean }) {
   const t = useTranslations("perms");
   const c = useTranslations("catalog");
+  const o = useTranslations("orders");
   const [state, action] = useActionState<FormState, FormData>(updateStorePermsAction, { attempt: 0 });
 
   return (
@@ -44,6 +46,23 @@ export function StorePermsForm({ id, perms, version, canEdit }: { id: string; pe
             </li>
           ))}
         </ul>
+        <div role="group" aria-labelledby="perm-steps" data-order-steps>
+          <p id="perm-steps" className="text-sm font-semibold">{t("steps")}</p>
+          <p className="text-xs text-ink-3">{t("stepsHint")}</p>
+          <div className="mt-2 flex flex-wrap gap-4">
+            {ORDER_STEPS.map((s) => (
+              <label key={s} className="flex items-center gap-2 text-sm">
+                <input type="checkbox" name="steps" value={s} defaultChecked={steps.includes(s)} className="size-4 accent-[var(--saffron)]" />
+                {o(`step.${s}`)}
+              </label>
+            ))}
+          </div>
+        </div>
+        <label className="grid max-w-72 gap-1 text-sm font-semibold">
+          {t("promoSms")}
+          <input name="promoSmsMonthly" inputMode="numeric" pattern="\d{1,6}" maxLength={6} required defaultValue={promoSmsMonthly} className="rounded-[9px] border border-line px-3 py-2 font-normal" />
+          <span className="text-xs font-normal text-ink-3">{t("promoSmsHint")}</span>
+        </label>
       </fieldset>
       {canEdit ? (
         <>

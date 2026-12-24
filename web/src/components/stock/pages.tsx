@@ -22,7 +22,8 @@ export async function CabinetStockBody({ locale, q, filter, selected, code }: { 
   if (!a) return <NoStore text={w("noStore")} />;
   if (!a.canEdit) return <NoStore text={t("switchedOff")} />;
 
-  const fromCode = code ? await stock.findByCode(a, code) : null;
+  const unit = code ? await stock.traceSerial(a, code) : null;
+  const fromCode = unit?.variantId ?? (code ? await stock.findByCode(a, code) : null);
   const pick = fromCode ?? selected;
   const [rows, all, products] = await Promise.all([
     stock.listStock(a, { q, filter }),
@@ -112,6 +113,27 @@ export async function CabinetStockBody({ locale, q, filter, selected, code }: { 
         </div>
 
         <aside className="grid content-start gap-5">
+          {unit && (
+            <div className="rounded-[10px] border border-line bg-surface p-4 text-sm" data-serial={unit.serial}>
+              <h2 className="font-bold">
+                {t("serial.title")} <span className="font-mono">{unit.serial}</span>
+              </h2>
+              <ol className="mt-2 grid gap-1.5 border-l-2 border-line pl-3">
+                <li>
+                  {time.format(unit.receipt.at)} · {t("serial.received")}
+                  {unit.receipt.batchNo && ` · ${t("batch", { n: unit.receipt.batchNo })}`}
+                </li>
+                {unit.sales.map((s) => (
+                  <li key={s.soldAt.toISOString()}>
+                    {time.format(s.soldAt)} · {t("serial.sold", { n: s.seq })}
+                    {s.staffName && ` · ${s.staffName}`}
+                    {s.returnedAt && <span className="block text-ink-2">{time.format(s.returnedAt)} · {t("serial.returned")}</span>}
+                  </li>
+                ))}
+              </ol>
+              <p className="mt-2 font-semibold">{t(unit.sales.some((s) => !s.returnedAt) ? "serial.isSold" : unit.active ? "serial.inStock" : "serial.off")}</p>
+            </div>
+          )}
           {current ? (
             <>
               <div className="rounded-[10px] border border-line bg-surface p-4" data-stock-current={current.variantId}>

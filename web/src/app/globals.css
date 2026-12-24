@@ -377,3 +377,28 @@ body {
     transform: scale(3.4);
   }
 }
+
+/* A page with [data-print] prints only that part, black on white (1.2.0, pay report). */
+@media print {
+  html:has([data-print]) {
+    background: #fff !important;
+    color-scheme: light;
+  }
+  body:has([data-print]) *:not(:has([data-print])):not([data-print]):not([data-print] *) {
+    display: none !important;
+  }
+  body:has([data-print]),
+  body:has([data-print]) * {
+    background: #fff !important;
+    color: #000 !important;
+    box-shadow: none !important;
+  }
+  body:has([data-print]) :has([data-print]) {
+    display: block !important;
+    height: auto !important;
+    min-height: 0 !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    overflow: visible !important;
+  }
+}

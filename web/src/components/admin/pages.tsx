@@ -8,6 +8,7 @@ import { getTranslations } from "next-intl/server";
 import { missingCardItems, pickText, storeStatus, type LocalizedText, type StoreInput, type StoreStatus } from "@/lib/catalog";
 import { canAnalytics, canAudit, canCatalog, canPayments, canManageStaff, canMap, canPromotions, canReview, canScreens, type Access } from "@/lib/permissions";
 import { HTML_LANG, type Locale } from "@/lib/routing";
+import { STALE_DAYS } from "@/server/freshness";
 import * as catalog from "@/server/catalog";
 import * as moderation from "@/server/moderation";
 import { countPhotoQueue, listPhotoQueue } from "@/server/store-photos";
@@ -155,6 +156,11 @@ export async function StoresListBody({ locale }: { locale: Locale }) {
                   </td>
                   <td className="px-5 py-3.5">
                     <Meter value={s.completeness} />
+                    {s.contentDays >= STALE_DAYS && (
+                      <span className="mt-1 block text-xs font-semibold text-warning" data-stale={s.contentDays}>
+                        {t("stale", { n: s.contentDays })}
+                      </span>
+                    )}
                   </td>
                   <td className="px-5 py-3.5 whitespace-nowrap text-ink-3">{date.format(s.updatedAt)}</td>
                 </tr>
@@ -243,7 +249,7 @@ export async function StoreEditBody({ locale, id, created }: { locale: Locale; i
                 <span className="text-xs text-ink-3">{perms.version === 0 ? p("defaults") : p("version", { n: perms.version })}</span>
               </div>
               <p className="mt-1 mb-4 text-sm text-ink-3">{p("intro")}</p>
-              <StorePermsForm id={store.id} perms={perms.perms} version={perms.version} canEdit={canCatalog(access, "permissions")} />
+              <StorePermsForm id={store.id} perms={perms.perms} steps={perms.steps} promoSmsMonthly={perms.promoSmsMonthly} version={perms.version} canEdit={canCatalog(access, "permissions")} />
             </section>
           )}
         </div>

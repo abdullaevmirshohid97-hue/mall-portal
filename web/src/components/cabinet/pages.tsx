@@ -8,6 +8,8 @@ import { getTranslations } from "next-intl/server";
 import { pickText } from "@/lib/catalog";
 import { MAX_STORE_PHOTOS, qualityOf } from "@/lib/images";
 import type { Locale } from "@/lib/routing";
+import { confirmContentAction } from "@/server/product-actions";
+import { STALE_DAYS, myContentAge } from "@/server/freshness";
 import * as products from "@/server/products";
 import { listStorePhotos, photoActor } from "@/server/store-photos";
 import { getTenant, tenantActor, type TenantContext } from "@/server/tenant";
@@ -96,6 +98,7 @@ export async function CabinetHomeBody({ locale }: { locale: Locale }) {
   const actor = tenantActor(tenant);
   if (!actor) return <NoStore text={w("noStore")} />;
   const list = await products.listProducts(actor);
+  const age = await myContentAge(actor);
   const published = list.filter((p) => p.status === "published").length;
   const low = list.filter((p) => p.images[0] && qualityOf(p.images[0].width, p.images[0].height) === "low").length;
   const stats = [
@@ -108,6 +111,15 @@ export async function CabinetHomeBody({ locale }: { locale: Locale }) {
   return (
     <section className="mx-auto max-w-6xl px-6 py-8">
       <h1 className="text-2xl font-bold tracking-tight">{t("home.hello", { name: tenant.session.name })}</h1>
+      {age >= STALE_DAYS && (
+        <form action={confirmContentAction} className="mt-4 flex flex-wrap items-center gap-3 rounded-[10px] border border-warning/40 bg-warning-soft p-4 text-sm" data-stale={age}>
+          <p className="flex-1">
+            <b className="block">{t("home.stale", { n: age })}</b>
+            {t("home.staleHint")}
+          </p>
+          <button className="rounded-full bg-ink px-4 py-2 font-bold text-surface">{t("home.staleConfirm")}</button>
+        </form>
+      )}
       <dl className="mt-6 grid grid-cols-2 gap-3 lg:grid-cols-4">
         {stats.map((s) => (
           <div key={s.label} className="rounded-[10px] border border-line bg-surface p-4">

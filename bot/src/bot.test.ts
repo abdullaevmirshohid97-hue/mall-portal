@@ -15,6 +15,7 @@ import { LangStore, createBot, linksFor, menuKey, storeCardMessage, tashkentDate
 import { loadConfig } from "./config.js";
 import { LANGS, TEXTS } from "./i18n.js";
 import { parseStart } from "./payload.js";
+import { createOutbox } from "./outbox.js";
 import { createServerFor } from "./server.js";
 
 const botInfo = {
@@ -53,6 +54,10 @@ function harness(api: Partial<WebApi> = {}) {
     me: async () => ({ ok: false, error: "notLinked" }),
     link: async () => false,
     unlink: async () => false,
+    purchases: async () => null,
+    linkCustomer: async () => false,
+    unlinkCustomer: async () => false,
+    outbox: async () => [],
     ...api,
   };
   const spy = new Proxy(full, {
@@ -215,6 +220,66 @@ describe("tenant flows", () => {
     } as never);
     expect(h.messages().at(-1)).toBe(TEXTS.uz.privateOnly);
     expect(h.calls.length).toBe(before);
+  });
+});
+
+describe("the customer's purchases (F43)", () => {
+  const purchase = {
+    receipt: "139",
+    createdAt: "2026-12-20T20:30:00.000Z",
+    totalUzs: 1776500,
+    refundedUzs: 0,
+    returnUntil: "2026-12-30T20:30:00.000Z",
+    store: { slug: "sharq-libos", name: { uz: "Sharq <Libos>" }, unit: "214" },
+    items: [{ title: "Ipak ko'ylak", variantLabel: "M", qty: 1 }],
+  };
+  it("links with the code from the site, then lists the purchases", async () => {
+    const h = harness({ linkCustomer: async () => true, purchases: async () => [purchase] });
+    await h.text(`/start me-${"B".repeat(24)}`);
+    await h.text("/xaridlar");
+    expect(h.calls).toEqual([`linkCustomer(777,${"B".repeat(24)})`, "purchases(777)"]);
+    const msg = h.messages().at(-1)!;
+    expect(msg).toContain("Sharq &lt;Libos&gt;");
+    expect(msg).toContain("1 776 500 so'm");
+    expect(msg).toContain("2026-12-21 · chek № 139 · qaytarish 2026-12-31 gacha"); // Tashkent days
+  });
+  it("tells an unlinked person how to connect and /unlink ends both links", async () => {
+    const h = harness({ unlinkCustomer: async () => true });
+    await h.text(TEXTS.uz.menuPurchases);
+    expect(h.messages().at(-1)).toContain("Botni ulash");
+    await h.text("/unlink");
+    expect(h.calls).toEqual(["purchases(777)", "unlink(777)", "unlinkCustomer(777)"]);
+    expect(h.messages().at(-1)).toBe(TEXTS.uz.unlinked);
+  });
+});
+
+describe("promo messages (F33)", () => {
+  it("sends each once, reports the result with the next call, also after a failed call", async () => {
+    const h = harness();
+    h.bot.api.config.use(async (prev, method, payload, signal) => {
+      if (method === "sendMessage" && (payload as { chat_id: number }).chat_id === 2) throw new Error("blocked by the user");
+      return prev(method, payload, signal);
+    });
+    const batches = [[{ id: "a", tg: "1", text: "Sharq: chegirma", unsubscribe: "https://poytaxt.test/uz/u/x" }, { id: "b", tg: "2", text: "Sharq: chegirma", unsubscribe: "https://poytaxt.test/uz/u/y" }]];
+    const seen: unknown[] = [];
+    let down = true;
+    const out = createOutbox(h.bot, {
+      outbox: async (done) => {
+        seen.push(done);
+        if (seen.length === 2 && down) {
+          down = false;
+          throw new Error("web is restarting");
+        }
+        return batches.shift() ?? [];
+      },
+    }, 0);
+    expect(await out.tick()).toBe(2);
+    await expect(out.tick()).rejects.toThrow("restarting");
+    expect(await out.tick()).toBe(0);
+    await out.tick();
+    const report = [{ id: "a", ok: true }, { id: "b", ok: false }];
+    expect(seen).toEqual([[], report, report, []]);
+    expect(h.messages()).toEqual(["Sharq: chegirma"]);
   });
 });
 

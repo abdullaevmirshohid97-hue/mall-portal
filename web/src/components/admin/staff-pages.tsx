@@ -11,7 +11,9 @@ import { requireStaff } from "@/components/staff/require-staff";
 import { RoleDeleteForm, RoleForm } from "./RoleForm";
 import { StaffAccessButton, StaffRoleSelect } from "./StaffRowActions";
 import { InviteForm, RevokeInviteButton } from "./InviteForm";
+import { SmsLimitsForm } from "./SmsLimitsForm";
 import * as invitations from "@/server/invitations";
+import { getSmsSettings } from "@/server/settings";
 
 async function superadmin(locale: Locale): Promise<staff.Actor> {
   const s = await requireStaff("admin", locale);
@@ -38,8 +40,8 @@ async function SectionSummary({ sections }: { sections: SectionLevels }) {
 export async function StaffBody({ locale }: { locale: Locale }) {
   const who = await superadmin(locale);
   const t = await getTranslations("staff");
-  const [people, roles, invites] = await Promise.all([staff.listStaff(who), staff.listRoles(who), invitations.listInvitations(who)]);
-  if (!people || !roles || !invites) notFound();
+  const [people, roles, invites, sms] = await Promise.all([staff.listStaff(who), staff.listRoles(who), invitations.listInvitations(who), getSmsSettings(who)]);
+  if (!people || !roles || !invites || !sms) notFound();
   const date = new Intl.DateTimeFormat(HTML_LANG[locale], { dateStyle: "medium", timeZone: "Asia/Tashkent" });
   const dateTime = new Intl.DateTimeFormat(HTML_LANG[locale], { dateStyle: "medium", timeStyle: "short", timeZone: "Asia/Tashkent" });
   const roleOptions = roles.map((r) => ({ id: r.id, name: pickText(r.name, locale) }));
@@ -153,6 +155,12 @@ export async function StaffBody({ locale }: { locale: Locale }) {
           <h2 className="mb-4 text-lg font-bold">{t("newRole")}</h2>
           <RoleForm locale={locale} initial={{ name: {}, sections: {} }} />
         </div>
+      </div>
+
+      <div className="mt-10 rounded-[10px] border border-line bg-surface p-5 sm:p-6">
+        <h2 className="text-lg font-bold">{t("sms.title")}</h2>
+        <p className="mt-1 mb-4 max-w-3xl text-sm text-ink-2">{t("sms.intro", { hour: sms.lastHour, day: sms.lastDay })}</p>
+        <SmsLimitsForm limits={sms.limits} />
       </div>
     </section>
   );

@@ -3,7 +3,7 @@
 // rules, the pickup code is stable and secret-bound, statuses only move forward.
 import { randomBytes } from "node:crypto";
 import { describe, expect, it } from "vitest";
-import { canMove, formatPhone, normalizePhone, orderNumber, otpHash, parseCart, parseCheckout, pickupCode, unitPrice } from "./orders";
+import { canMove, formatPhone, normalizePhone, orderNumber, otpHash, parseCart, parseCheckout, pickupCode, unitPrice, nextStep, parseOrderSteps } from "./orders";
 
 const V1 = "11111111-1111-4111-8111-111111111111";
 const V2 = "22222222-2222-4222-8222-222222222222";
@@ -60,5 +60,28 @@ describe("checkout and statuses", () => {
     expect(canMove("picked_up", "cancelled")).toBe(false);
     expect(canMove("new", "picked_up")).toBe(false);
     expect(canMove("cancelled", "new")).toBe(false);
+  });
+});
+
+describe("extra steps (F23)", () => {
+  const all = ["accepted", "packing", "on_the_way"];
+  const o = (status: string, step: string | null = null, fulfilment = "pickup") => ({ status, step, fulfilment });
+  it("goes through the store's steps only, in order", () => {
+    expect(nextStep(o("new"), all)).toBe("accepted");
+    expect(nextStep(o("new", "accepted"), all)).toBe("packing");
+    expect(nextStep(o("new", "packing"), all)).toBeNull();
+    expect(nextStep(o("new"), ["packing"])).toBe("packing");
+    expect(nextStep(o("new"), [])).toBeNull();
+    // The superadmin switched "accepted" off meanwhile.
+    expect(nextStep(o("new", "accepted"), ["packing"])).toBe("packing");
+    expect(nextStep(o("new", "packing"), ["accepted"])).toBeNull();
+  });
+  it("'on the way' is for a ready delivery, never for pickup", () => {
+    expect(nextStep(o("ready", null, "delivery"), all)).toBe("on_the_way");
+    expect(nextStep(o("ready"), all)).toBeNull();
+    expect(nextStep(o("picked_up", null, "delivery"), all)).toBeNull();
+  });
+  it("keeps known steps in the fixed order", () => {
+    expect(parseOrderSteps(["on_the_way", "hack", "accepted"])).toEqual(["accepted", "on_the_way"]);
   });
 });

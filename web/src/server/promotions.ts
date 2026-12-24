@@ -16,6 +16,7 @@ import { parsePromotionInput, type PromotionInput } from "@/lib/promotions";
 import type { Actor } from "./catalog";
 import { withDbContext, withPublicDb } from "./db";
 import { inspectImage, mediaQueueLength, removeImageFiles, writeImageFiles } from "./media";
+import { floorLevels } from "./public-map";
 import type { TenantContext } from "./tenant";
 
 export type PromotionResult = { ok: true; id: string; status?: ReviewStatus } | { ok: false; errors: FieldErrors };
@@ -487,7 +488,8 @@ export type LivePromotion = {
   endsAt: Date;
   bannerId: string | null;
   bannerWidths: number[];
-  store: { slug: string; name: LocalizedText; unit: string | null } | null;
+  /** floor: null = the store is not on the published map (no route either). */
+  store: { slug: string; name: LocalizedText; unit: string | null; floor: number | null } | null;
   productCount: number;
 };
 
@@ -520,7 +522,8 @@ export async function listLivePromotions(opts: { storeId?: string; limit?: numbe
     });
     const ids = [...new Set(rows.map((r) => r.storeId).filter((s): s is string => Boolean(s)))];
     const stores = ids.length ? await tx.store.findMany({ where: { id: { in: ids } }, select: { id: true, slug: true, name: true, unit: true } }) : [];
-    const byId = new Map(stores.map((s) => [s.id, { slug: s.slug, name: s.name as LocalizedText, unit: s.unit }]));
+    const floors = await floorLevels(tx, ids);
+    const byId = new Map(stores.map((s) => [s.id, { slug: s.slug, name: s.name as LocalizedText, unit: s.unit, floor: floors.get(s.id) ?? null }]));
     return rows.map((r) => ({
       id: r.id,
       title: r.title as LocalizedText,
@@ -561,7 +564,8 @@ export async function getLivePromotion(id: unknown) {
       : [];
     const storeIds = [...new Set([p.storeId, ...products.map((x) => x.storeId)].filter((s): s is string => Boolean(s)))];
     const stores = storeIds.length ? await tx.store.findMany({ where: { id: { in: storeIds } }, select: { id: true, slug: true, name: true, unit: true } }) : [];
-    const byId = new Map(stores.map((s) => [s.id, { slug: s.slug, name: s.name as LocalizedText, unit: s.unit }]));
+    const floors = await floorLevels(tx, storeIds);
+    const byId = new Map(stores.map((s) => [s.id, { slug: s.slug, name: s.name as LocalizedText, unit: s.unit, floor: floors.get(s.id) ?? null }]));
     return {
       id: p.id,
       title: p.title as LocalizedText,

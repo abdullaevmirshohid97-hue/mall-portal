@@ -1,13 +1,14 @@
 // Cabinet till and staff screens (Stage 13; PRD F41, F42, F44).
 import Link from "next/link";
 import { getTranslations } from "next-intl/server";
+import { pickText } from "@/lib/catalog";
 import { formatUzs } from "@/lib/products";
 import type { Locale } from "@/lib/routing";
 import { currentMonth, monthRange } from "@/lib/till";
 import * as till from "@/server/till";
 import { PageHead } from "@/components/admin/pages";
 import { NoStore, requireTenant } from "@/components/cabinet/pages";
-import { AddStaffForm, EditStaffForm, RoleForm } from "./StaffForms";
+import { AddStaffForm, EditStaffForm, PrintButton, RoleForm } from "./StaffForms";
 import { TillScreen } from "./TillScreen";
 
 export async function TillBody({ locale }: { locale: Locale }) {
@@ -39,7 +40,8 @@ export async function StaffBody({ locale, month: rawMonth }: { locale: Locale; m
   const a = till.tillActor(tenant);
   if (!a) return <NoStore text={w("noStore")} />;
   const month = rawMonth && monthRange(rawMonth) ? rawMonth : currentMonth();
-  const { roles, staff } = await till.staffPage(a);
+  const { roles, staff, categories } = await till.staffPage(a);
+  const categoryOptions = categories.map((c) => ({ id: c.id, label: pickText(c.name, locale) }));
   const payroll = (await till.payrollReport(a, month)) ?? [];
   const roleLabel = (r: { key: string | null; name: string }) => (r.key && r.name === r.key ? t(`roles.${r.key}`) : r.name);
   const roleOptions = roles.filter((r) => !r.archived).map((r) => ({ id: r.id, label: roleLabel(r) }));
@@ -60,7 +62,7 @@ export async function StaffBody({ locale, month: rawMonth }: { locale: Locale; m
               {s.locked && <span className="ml-2 rounded-full bg-warning-soft px-2 py-0.5 text-xs text-warning">{t("lockedTill")}</span>}
             </summary>
             <div className="mt-3">
-              <EditStaffForm roles={roleOptions} staff={s} active={s.active} />
+              <EditStaffForm roles={roleOptions} categories={categoryOptions} staff={s} active={s.active} />
             </div>
           </details>
         ))}
@@ -75,35 +77,46 @@ export async function StaffBody({ locale, month: rawMonth }: { locale: Locale; m
         <Link href={`/${locale}/staff?m=${shiftMonth(month, 1)}`} className="text-sm font-semibold text-sky">
           {shiftMonth(month, 1)} →
         </Link>
+        {a.enabled && payroll.length > 0 && (
+          <span className="ml-auto flex gap-2">
+            <a href={`/api/cabinet/payroll-export?m=${month}`} className="rounded-full bg-ink px-4 py-1.5 text-sm font-semibold text-surface" data-export-pay>
+              {t("exportXlsx")}
+            </a>
+            <PrintButton />
+          </span>
+        )}
       </div>
       <p className="mt-1 max-w-3xl text-sm text-ink-2">{t("payrollIntro")}</p>
-      <div className="mt-3 overflow-x-auto">
-        <table className="w-full min-w-[720px] text-sm" data-payroll>
+      <div className="mt-3 overflow-x-auto" data-print>
+        <p className="mb-3 hidden text-lg font-bold print:block">
+          {pickText(tenant.store!.name, locale)} · {t("payroll", { month })}
+        </p>
+        <table className="w-full min-w-[720px] text-sm print:min-w-0 print:text-xs [&_:is(th,td):first-child]:pl-0 [&_:is(th,td):last-child]:pr-0" data-payroll>
           <thead className="text-left text-ink-2">
             <tr className="border-b border-line">
-              <th className="py-2">{t("fields.name")}</th>
-              <th className="py-2 text-right">{t("col.sales")}</th>
-              <th className="py-2 text-right">{t("col.returns")}</th>
-              <th className="py-2 text-right">{t("col.net")}</th>
-              <th className="py-2 text-right">{t("col.base")}</th>
-              <th className="py-2 text-right">{t("col.kpi")}</th>
-              <th className="py-2 text-right">{t("col.bonus")}</th>
-              <th className="py-2 text-right">{t("col.total")}</th>
+              <th className="px-3 py-2">{t("fields.name")}</th>
+              <th className="px-3 py-2 text-right">{t("col.sales")}</th>
+              <th className="px-3 py-2 text-right">{t("col.returns")}</th>
+              <th className="px-3 py-2 text-right">{t("col.net")}</th>
+              <th className="px-3 py-2 text-right">{t("col.base")}</th>
+              <th className="px-3 py-2 text-right">{t("col.kpi")}</th>
+              <th className="px-3 py-2 text-right">{t("col.bonus")}</th>
+              <th className="px-3 py-2 text-right">{t("col.total")}</th>
             </tr>
           </thead>
           <tbody>
             {payroll.map((r) => (
               <tr key={r.id} className="border-b border-line" data-payroll-row={r.name}>
-                <td className="py-2">
+                <td className="px-3 py-2">
                   {r.name} <span className="text-ink-3">· {t("salesCount", { n: r.salesCount })}</span>
                 </td>
-                <td className="py-2 text-right">{sum(r.salesUzs)}</td>
-                <td className="py-2 text-right">{r.returnsUzs ? `−${sum(r.returnsUzs)}` : "—"}</td>
-                <td className="py-2 text-right">{sum(r.netUzs)}</td>
-                <td className="py-2 text-right">{sum(r.pay.baseUzs)}</td>
-                <td className="py-2 text-right">{sum(r.pay.kpiUzs)}</td>
-                <td className="py-2 text-right">{r.pay.planMet ? sum(r.pay.bonusUzs) : "—"}</td>
-                <td className="py-2 text-right font-bold" data-pay-total>
+                <td className="px-3 py-2 text-right">{sum(r.salesUzs)}</td>
+                <td className="px-3 py-2 text-right">{r.returnsUzs ? `−${sum(r.returnsUzs)}` : "—"}</td>
+                <td className="px-3 py-2 text-right">{sum(r.netUzs)}</td>
+                <td className="px-3 py-2 text-right">{sum(r.pay.baseUzs)}</td>
+                <td className="px-3 py-2 text-right">{sum(r.pay.kpiUzs)}</td>
+                <td className="px-3 py-2 text-right">{r.pay.planMet ? sum(r.pay.bonusUzs) : "—"}</td>
+                <td className="px-3 py-2 text-right font-bold" data-pay-total>
                   {sum(r.pay.totalUzs)}
                 </td>
               </tr>
