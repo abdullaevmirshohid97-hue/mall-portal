@@ -11,6 +11,11 @@ Rejected: <alternatives and why not>
 Revisit when: <the condition that would change it>
 -->
 
+## 2026-12-24 — A wrongly connected outer proxy closes the site (503) instead of guessing who the visitor is
+Why: Codex found (PR #15) that with an outer proxy in its own Docker network the trusted gateway never matched, so every visitor got the proxy's address and one shared SMS limit; nothing showed it. Reproduced with containers. Now such a proxy joins a "front" network with one fixed address, only that address is believed, and any other wiring is refused with a message. `infra/prod/test-shared-proxy.sh` checks both layouts with the real compose files, in CI too.
+Rejected: trusting all private addresses again (another container could forge a visitor); trusting the outer proxy's whole network (the same); a warning in the log only (nobody reads it before the first complaint).
+Revisit when: the portal gets its own server (Caddyfile, no outer proxy).
+
 ## 2026-12-24 — The test domain is mall.karopka.uz, not mall.korobka.uz (corrects the entry of 2026-12-23)
 Why: The voice message of 2026-12-23 was written down as "korobka.uz", which is somebody else's live site; the developer's domain is karopka.uz. It stays free for other projects, so the portal uses only names under mall.karopka.uz.
 Rejected: karopka.uz itself with admin., kabinet. in front (shorter, but the domain is needed for other projects).

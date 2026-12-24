@@ -24,9 +24,10 @@ Source: developer, 2026-12-24 (independent security review); 0 critical, 1 high,
 - "Xaridlarim", the order pages and the bot's list no longer fail when a store the customer bought from is hidden.
 - When the SMS provider does not work, approved promo messages wait instead of being lost, and use nothing of the store's monthly number.
 - On a shared server the visitor's address is believed only from the outer proxy itself; another container can no longer forge it.
+- When the server's own proxy runs in Docker, visitors keep their own address (a common network with a fixed address); a wrong connection closes the site with a clear message instead of making all visitors share one limit.
 - One phone number gets at most 10 sign-in codes a day; the superadmin sees a warning while the site-wide limit is off.
 - Unsubscribing works for everybody, also behind one mobile operator address; subscription, hour and the store's rights are checked before each message.
-- The till limit for customer codes counts only wrong codes, so a busy store is not stopped.
+- The till limit for customer codes counts only wrong codes, so a busy store is not stopped, and a burst of parallel tries cannot pass it.
 - A code whose SMS was slow still works; two customers can no longer clash on an old till code.
 - No order can be made for an account erased in another tab; erasure also clears the store's notes and replies about the person.
 
