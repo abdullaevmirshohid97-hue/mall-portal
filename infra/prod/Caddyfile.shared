@@ -6,10 +6,10 @@
 	auto_https off
 	admin off
 	servers {
-		# X-Forwarded-For is believed only from this one address: our network's gateway,
-		# which is how the outer proxy's requests arrive (docker-compose.shared.yml).
-		# Not "private_ranges": another container on the VPS, or an outer proxy that sees
-		# visitors as a Docker address, could then forge the visitor's IP (review 2026-12-24).
+		# X-Forwarded-For is believed only from the outer proxy's one address:
+		#   on the host itself: our network's gateway (docker-compose.shared.yml);
+		#   in Docker: its fixed address in the "front" network (docker-compose.shared-docker.yml).
+		# Not "private_ranges": any container on the VPS could then forge a visitor's IP.
 		trusted_proxies static {$OUTER_PROXY}
 		trusted_proxies_strict
 		client_ip_headers X-Forwarded-For
@@ -22,19 +22,36 @@
 
 import Caddyfile.app
 
+# Wrong wiring must be seen at once. Without this, visitors would silently share the
+# proxy's address, and with it one SMS and sign-in limit (Codex review of PR #15).
+#   peer        the request did not come from the trusted outer proxy;
+#   no address  the outer proxy does not say who the visitor is;
+#   local       it names a Docker or local address: it does not see real visitors itself.
+(guard) {
+	@peer not remote_ip {$OUTER_PROXY}
+	respond @peer "Proxy setup: this peer is not OUTER_PROXY (docs/DEPLOY.md, Umumiy VPS)" 503
+	@noaddress not header X-Forwarded-For *
+	respond @noaddress "Proxy setup: the outer proxy sends no X-Forwarded-For (docs/DEPLOY.md, Umumiy VPS)" 503
+	@local client_ip {$REFUSED_CLIENTS:private_ranges}
+	respond @local "Proxy setup: the outer proxy sends a local address for the visitor (docs/DEPLOY.md, Umumiy VPS)" 503
+}
+
 http://{$DOMAIN} {
+	import guard
 	import app
 }
 
 http://admin.{$DOMAIN}, http://kabinet.{$DOMAIN}, http://ekran.{$DOMAIN} {
+	import guard
 	import app
 }
 
 http://bot.{$DOMAIN} {
-	handle /telegram/webhook {
-		reverse_proxy bot:8081
+	route {
+		import guard
+		reverse_proxy /telegram/webhook bot:8081
+		respond 404
 	}
-	respond 404
 }
 
 # Any other host name that reaches this port.
