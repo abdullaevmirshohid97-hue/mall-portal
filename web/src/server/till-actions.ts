@@ -5,7 +5,7 @@
 import { refresh } from "next/cache";
 import type { FieldErrors } from "@/lib/catalog";
 import { ROLE_FLAGS } from "@/lib/till";
-import { limitReached, takeToken } from "./rate-limit";
+import { reserveToken, takeToken } from "./rate-limit";
 import { verifyStepUp } from "./step-up";
 import { getTenant } from "./tenant";
 import * as till from "./till";
@@ -39,11 +39,13 @@ export async function tillSellAction(input: unknown): Promise<till.TillResult> {
   // A busy counter sells a lot; this only stops a script or a stuck key.
   if (!takeToken(`till-sell:${a.storeId}`, 60, 60_000)) return TOO_MANY;
   // Customer codes are 8 digits for 5 minutes: 20 WRONG ones per store in 10 minutes cannot
-  // guess one, and honest sales are never counted (review 2026-12-24).
-  const badCodes = `till-customer:${a.storeId}`;
-  if ((input as { customerCode?: unknown } | null)?.customerCode && limitReached(badCodes, 20, 600_000)) return TOO_MANY;
+  // guess one. Each try holds a place while it runs, so a burst cannot pass 20 either;
+  // honest sales give theirs back. An error keeps it: nobody knows what was tried.
+  const withCode = Boolean((input as { customerCode?: unknown } | null)?.customerCode);
+  const place = withCode ? reserveToken(`till-customer:${a.storeId}`, 20, 600_000) : null;
+  if (withCode && !place) return TOO_MANY;
   const r = await till.tillSell(a, input);
-  if (!r.ok && r.errors.customerCode) takeToken(badCodes, 20, 600_000);
+  if (r.ok || !r.errors.customerCode) place?.giveBack();
   if (r.ok) refresh();
   return r;
 }

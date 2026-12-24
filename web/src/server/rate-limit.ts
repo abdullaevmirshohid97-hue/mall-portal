@@ -40,9 +40,23 @@ export function takeToken(key: string, limit: number, windowMs: number, now = Da
   return true;
 }
 
-/** True when `key` already used up `limit` (without counting a hit): for limits that count failures only. */
-export function limitReached(key: string, limit: number, windowMs: number, now = Date.now()): boolean {
-  return (buckets.get(key)?.hits.filter((t) => now - t < windowMs).length ?? 0) >= limit;
+/**
+ * For limits that count failures only: takes a place BEFORE the work and gives it
+ * back when the work did not fail. Checking first and counting later would let any
+ * number of parallel requests through the same gap (Codex review of PR #15).
+ * Null = no place left.
+ */
+export function reserveToken(key: string, limit: number, windowMs: number, now = Date.now()): { giveBack: () => void } | null {
+  if (!takeToken(key, limit, windowMs, now)) return null;
+  let used = false;
+  return {
+    giveBack() {
+      const hits = buckets.get(key)?.hits;
+      const at = used || !hits ? -1 : hits.indexOf(now);
+      used = true;
+      if (at >= 0) hits!.splice(at, 1);
+    },
+  };
 }
 
 /**

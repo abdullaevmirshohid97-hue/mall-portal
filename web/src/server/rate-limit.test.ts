@@ -3,7 +3,7 @@
 //     a bucket that is blocking someone right now, e.g. "pair:all";
 //   * the client address used for limits is one short value.
 import { afterEach, describe, expect, it } from "vitest";
-import { clientIp, limitKeyOf, takeToken, limitReached } from "./rate-limit";
+import { clientIp, limitKeyOf, takeToken, reserveToken } from "./rate-limit";
 
 describe("rate limit", () => {
   it("a flood of new keys does not reset a full bucket", () => {
@@ -53,11 +53,14 @@ describe("limitKeyOf (review 2026-12-20: IPv6 per /64)", () => {
   });
 });
 
-it("limitReached looks without counting", () => {
-  const key = `peek-${Math.random()}`;
-  expect(limitReached(key, 1, 1000, 0)).toBe(false);
-  expect(limitReached(key, 1, 1000, 0)).toBe(false);
-  takeToken(key, 1, 1000, 0);
-  expect(limitReached(key, 1, 1000, 500)).toBe(true);
-  expect(limitReached(key, 1, 1000, 1000)).toBe(false);
+it("reserveToken holds a place while the work runs and gives it back once", () => {
+  const key = `reserve-${Math.random()}`;
+  const [a, b] = [reserveToken(key, 2, 1000, 0), reserveToken(key, 2, 1000, 0)];
+  expect(reserveToken(key, 2, 1000, 0)).toBeNull();
+  a!.giveBack();
+  a!.giveBack(); // twice changes nothing: the other place stays taken
+  expect(reserveToken(key, 2, 1000, 1)).not.toBeNull();
+  expect(reserveToken(key, 2, 1000, 1)).toBeNull();
+  expect(b).not.toBeNull();
+  expect(reserveToken(key, 2, 1000, 1500)).not.toBeNull(); // the window passed
 });
