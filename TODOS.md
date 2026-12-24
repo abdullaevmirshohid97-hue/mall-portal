@@ -1,10 +1,9 @@
 ## Now
 Phase 4 (Build): every Must gap of R2 is closed in 1.1.0-1.4.0. Nothing is deployed yet.
 Phase 5 (Ship): the stack is ready for the Hostinger VPS (mall.korobka.uz); it waits for the server address, an SSH user and DNS.
-Next: independent review of 1.1.0-1.4.0, then 5B. In the queue: R3 (desktop app, customer card), Phase 6 (PORTFOLIO.md with the developer).
+Next: 5B on 72.61.88.214 (allowed by the developer on 2026-12-24) once the SSH key and the DNS records work. In the queue: R3 (desktop app, customer card), Phase 6 (PORTFOLIO.md with the developer).
 
 ## Open
-- [ ] Before the first real customer: independent review of 1.1.0-1.4.0 (customer code, erasure, promo messages, serials) in a fresh session
 - [ ] Queue: Stage 15 desktop app (Tauri, #59, #62), Stage 16 customer card (#55)
 - [ ] Queue: Phase 6, the developer answers questions and PORTFOLIO.md is written in their words
 - [ ] Ask the customer #96 (promo message hours, how often, SMS per store and who pays)
@@ -58,6 +57,7 @@ Next: independent review of 1.1.0-1.4.0, then 5B. In the queue: R3 (desktop app,
 - [ ] 6. Reflect: PORTFOLIO.md, ai-log/PROGRESS.md
 
 ## Done
+- [x] Independent review of 1.1.0-1.4.0 and its fixes (1.4.1)
 - [x] Promo messages with opt-in, approval and unsubscribe (1.4.0)
 - [x] Order steps per store, serial numbers per unit (1.3.0)
 - [x] Category KPI, pay report as Excel and PDF, promotion floor and route, 30-day content reminder (1.2.0)

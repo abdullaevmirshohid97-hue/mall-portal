@@ -17,6 +17,24 @@ Source: <who asked>, <date> (<their words or the reason>)
 Then: git tag -a vX.Y.Z -m "Short description" && git push --tags
 -->
 
+## 2026-12-24 — Independent review of 1.1.0-1.4.0: every finding above "nit" handled (1.4.1)
+Source: developer, 2026-12-24 (independent security review); 0 critical, 1 high, 3 medium, 9 low
+
+### Fixed
+- "Xaridlarim", the order pages and the bot's list no longer fail when a store the customer bought from is hidden.
+- When the SMS provider does not work, approved promo messages wait instead of being lost, and use nothing of the store's monthly number.
+- On a shared server the visitor's address is believed only from the outer proxy itself; another container can no longer forge it.
+- One phone number gets at most 10 sign-in codes a day; the superadmin sees a warning while the site-wide limit is off.
+- Unsubscribing works for everybody, also behind one mobile operator address; subscription, hour and the store's rights are checked before each message.
+- The till limit for customer codes counts only wrong codes, so a busy store is not stopped.
+- A code whose SMS was slow still works; two customers can no longer clash on an old till code.
+- No order can be made for an account erased in another tab; erasure also clears the store's notes and replies about the person.
+
+### Changed
+- The monthly promo SMS number counts paid SMS parts, not people.
+- Old sign-in codes and expired sessions are deleted by the 5-minute timer.
+- The customer sees which Telegram account is connected.
+
 ## 2026-12-24 — Promo messages to subscribed customers (1.4.0)
 Source: developer, 2026-12-23 (F33)
 
