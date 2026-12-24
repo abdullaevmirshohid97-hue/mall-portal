@@ -20,7 +20,7 @@ const sms: { to: string; text: string }[] = [];
 vi.mock("./sms", () => ({
   sendSms: async (to: string, text: string) => {
     sms.push({ to, text });
-    return true;
+    return "sent";
   },
 }));
 

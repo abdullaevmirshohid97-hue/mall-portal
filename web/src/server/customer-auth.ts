@@ -23,6 +23,8 @@ const tokenHash = (token: string) => createHash("sha256").update(token).digest("
 // The numbers are the superadmin's (mall_settings); the windows are fixed.
 const PHONE_MINUTES = 10;
 const HOUR = 60;
+/** Codes one number may get in 24 hours: nobody is flooded all day (review 2026-12-24). */
+const PER_PHONE_DAY = 10;
 const RESEND_SECONDS = 60;
 
 export type OtpRequest = { ok: true; phone: string } | { ok: false; error: "phone" | "tooSoon" | "tooMany" | "busy" | "smsUnavailable" };
@@ -42,7 +44,8 @@ export async function requestOtp(rawPhone: unknown, ip: string, locale: string):
     if (last && now - last.createdAt.getTime() < RESEND_SECONDS * 1000) return "tooSoon" as const;
     const byPhone = await tx.customerOtp.count({ where: { phone, createdAt: { gte: since(PHONE_MINUTES) } } });
     const byIp = await tx.customerOtp.count({ where: { ip, createdAt: { gte: since(HOUR) } } });
-    if (byPhone >= limit.otpPerPhone || (limit.otpPerIp > 0 && byIp >= limit.otpPerIp)) return "tooMany" as const;
+    const byPhoneDay = await tx.customerOtp.count({ where: { phone, createdAt: { gte: since(24 * HOUR) } } });
+    if (byPhone >= limit.otpPerPhone || byPhoneDay >= PER_PHONE_DAY || (limit.otpPerIp > 0 && byIp >= limit.otpPerIp)) return "tooMany" as const;
     if (limit.otpSite > 0 && (await tx.customerOtp.count({ where: { createdAt: { gte: since(HOUR) } } })) >= limit.otpSite) return "busy" as const;
     return tx.customerOtp.create({
       data: { phone, codeHash: otpHash(customerSecret("otp"), phone, code), expiresAt: new Date(now + OTP_TTL_MIN * 60_000), ip },
@@ -52,7 +55,8 @@ export async function requestOtp(rawPhone: unknown, ip: string, locale: string):
   if (typeof row === "string") return { ok: false, error: row };
   const text = locale === "ru" ? `POYTAXT: код для входа ${code}. Никому не сообщайте.` : `POYTAXT: kirish kodi ${code}. Hech kimga aytmang.`;
   const sent = await sendSms(phone, text);
-  if (!sent) {
+  // "unknown" (the provider was slow) keeps the row: the code may still arrive and must work.
+  if (sent === "refused" || sent === "unavailable") {
     // The code never left: do not count it against the person.
     await prisma.customerOtp.delete({ where: { id: row.id } });
     return { ok: false, error: "smsUnavailable" };
@@ -115,4 +119,12 @@ export async function signOutCustomer() {
 export async function requestIp(): Promise<{ ip: string; userAgent: string }> {
   const h = await headers();
   return { ip: clientIp(h), userAgent: h.get("user-agent") ?? "" };
+}
+
+/** Part of the 5-minute timer: old codes (phone, address) and expired sessions are not kept. */
+export async function pruneCustomerAuth(now = new Date()): Promise<number> {
+  // Two days: the limits above look back 24 hours.
+  const otps = await prisma.customerOtp.deleteMany({ where: { createdAt: { lt: new Date(now.getTime() - 2 * 86_400_000) } } });
+  const sessions = await prisma.customerSession.deleteMany({ where: { expiresAt: { lt: now } } });
+  return otps.count + sessions.count;
 }

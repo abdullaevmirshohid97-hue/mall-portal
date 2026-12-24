@@ -15,3 +15,15 @@ services:
       - ./Caddyfile.app:/etc/caddy/Caddyfile.app:ro
       - caddy_data:/data
       - caddy_config:/config
+    environment:
+      # The gateway of the network below. Only change both together.
+      OUTER_PROXY: ${EDGE_GATEWAY:-172.31.88.1}/32
+
+networks:
+  # A fixed address range, so the gateway is known. If the VPS already uses it
+  # (`ip route`), set EDGE_SUBNET and EDGE_GATEWAY in .env.
+  edge:
+    ipam:
+      config:
+        - subnet: ${EDGE_SUBNET:-172.31.88.0/24}
+          gateway: ${EDGE_GATEWAY:-172.31.88.1}

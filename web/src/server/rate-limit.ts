@@ -40,6 +40,11 @@ export function takeToken(key: string, limit: number, windowMs: number, now = Da
   return true;
 }
 
+/** True when `key` already used up `limit` (without counting a hit): for limits that count failures only. */
+export function limitReached(key: string, limit: number, windowMs: number, now = Date.now()): boolean {
+  return (buckets.get(key)?.hits.filter((t) => now - t < windowMs).length ?? 0) >= limit;
+}
+
 /**
  * The client's address for rate limits: the header the reverse proxy sets and
  * overwrites (AUTH_IP_HEADER, default x-real-ip; DEPLOY.md). Only the first

@@ -6,10 +6,11 @@
 	auto_https off
 	admin off
 	servers {
-		# Only the outer proxy can reach this port (PROXY_BIND is not public), so its
-		# X-Forwarded-For is believed; "strict" reads it from the right, past anything
-		# a visitor put there.
-		trusted_proxies static private_ranges
+		# X-Forwarded-For is believed only from this one address: our network's gateway,
+		# which is how the outer proxy's requests arrive (docker-compose.shared.yml).
+		# Not "private_ranges": another container on the VPS, or an outer proxy that sees
+		# visitors as a Docker address, could then forge the visitor's IP (review 2026-12-24).
+		trusted_proxies static {$OUTER_PROXY}
 		trusted_proxies_strict
 		client_ip_headers X-Forwarded-For
 		timeouts {
