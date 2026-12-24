@@ -1,0 +1,27 @@
+# Shared VPS whose outer proxy runs in Docker, in its own network. Used on top of
+# docker-compose.shared.yml:
+#   COMPOSE_FILE=docker-compose.yml:docker-compose.shared.yml:docker-compose.shared-docker.yml
+# The two proxies meet in the "front" network, where the outer one has a FIXED address:
+#   docker network connect --ip 172.31.89.2 poytaxt_front <outer proxy container>
+# and forwards to http://poytaxt-proxy:80. Only that address is believed. If the
+# outer container is made anew without it, the site answers 502 or 503 instead of
+# counting all visitors as one: put the network into its own compose file too
+# (outer-proxy.example).
+services:
+  proxy:
+    ports: !override []
+    environment:
+      OUTER_PROXY: ${OUTER_PROXY_IP:-172.31.89.2}/32
+    networks:
+      edge: {}
+      front:
+        aliases: [poytaxt-proxy]
+
+networks:
+  front:
+    name: ${FRONT_NETWORK:-poytaxt_front}
+    ipam:
+      config:
+        - subnet: ${FRONT_SUBNET:-172.31.89.0/24}
+          # Automatic addresses come from the upper half, so .2 stays free for the outer proxy.
+          ip_range: ${FRONT_RANGE:-172.31.89.128/25}

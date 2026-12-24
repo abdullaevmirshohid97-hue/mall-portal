@@ -9,6 +9,16 @@ import "server-only";
 //   empty              no SMS: customers cannot sign in (the page says so).
 // Phone numbers, texts, passwords and tokens are never written to logs in production.
 
+/**
+ * What happened to a message:
+ *   sent         the provider took it;
+ *   refused      it will not take this one (bad number, text): never left, not paid;
+ *   unavailable  no provider, wrong password, blocked, out of money: nothing left, try later;
+ *   unknown      no clear answer (timeout, 5xx): it may be on its way.
+ */
+export type SmsResult = "sent" | "refused" | "unavailable" | "unknown";
+const resultOf = (status: number): SmsResult => (status < 300 ? "sent" : [401, 402, 403, 404, 429].includes(status) ? "unavailable" : status < 500 ? "refused" : "unknown");
+
 const ESKIZ = "https://notify.eskiz.uz/api";
 /** Eskiz tokens live 30 days; ours is renewed a little earlier and after any 401. */
 const TOKEN_MS = 25 * 86_400_000;
@@ -43,10 +53,11 @@ function eskizToken(): Promise<string | null> {
   return login;
 }
 
-async function sendEskiz(to: string, text: string): Promise<boolean> {
+async function sendEskiz(to: string, text: string): Promise<SmsResult> {
   for (let attempt = 0; attempt < 2; attempt++) {
-    const bearer = await eskizToken();
-    if (!bearer) return false;
+    // Nothing has left yet: any trouble with signing in is "try later".
+    const bearer = await eskizToken().catch(() => null);
+    if (!bearer) return "unavailable";
     const body = new FormData();
     body.set("mobile_phone", to.replace(/\D/g, ""));
     body.set("message", text);
@@ -64,34 +75,35 @@ async function sendEskiz(to: string, text: string): Promise<boolean> {
     }
     // The answer's text may repeat the message (a sign-in code): log the status only.
     if (!r.ok) console.error(`sms: Eskiz refused a message (HTTP ${r.status})`);
-    return r.ok;
+    return resultOf(r.status);
   }
-  return false;
+  return "unavailable";
 }
 
-export async function sendSms(to: string, text: string): Promise<boolean> {
+export async function sendSms(to: string, text: string): Promise<SmsResult> {
   const provider = process.env.SMS_PROVIDER?.trim();
   if (provider === "log") {
-    if (process.env.NODE_ENV === "production" && process.env.SMS_DEV_LOG !== "1") return false;
+    if (process.env.NODE_ENV === "production" && process.env.SMS_DEV_LOG !== "1") return "unavailable";
     console.info(`[sms] to ${to}: ${text}`);
-    return true;
+    return "sent";
   }
   try {
     if (provider === "eskiz") return await sendEskiz(to, text);
     if (provider === "http") {
       const url = process.env.SMS_HTTP_URL?.trim();
       const secret = process.env.SMS_HTTP_TOKEN?.trim();
-      if (!url?.startsWith("https://") || !secret) return false;
+      if (!url?.startsWith("https://") || !secret) return "unavailable";
       const r = await fetch(url, {
         method: "POST",
         headers: { "content-type": "application/json", authorization: `Bearer ${secret}` },
         body: JSON.stringify({ to, text }),
         signal: AbortSignal.timeout(10_000),
       });
-      return r.ok;
+      return resultOf(r.status);
     }
   } catch (e) {
     console.error("sms: the provider did not answer", e instanceof Error ? e.name : "");
+    return "unknown";
   }
-  return false;
+  return "unavailable";
 }

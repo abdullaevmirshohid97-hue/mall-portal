@@ -1640,7 +1640,7 @@ model Campaign {
   @@map("campaigns")
 }
 
-/// One person's copy. Made only by campaign_approve(). status: queued | sending | sent | failed | skipped.
+/// One person's copy. Made only by campaign_approve(). status: queued | sending | sent | failed | refused | skipped.
 model CampaignMessage {
   id         String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
   campaignId String    @map("campaign_id") @db.Uuid
@@ -1654,6 +1654,8 @@ model CampaignMessage {
   campaign   Campaign  @relation(fields: [campaignId], references: [id], onDelete: Cascade)
   store      Store?    @relation(fields: [storeId], references: [id], onDelete: Cascade)
   customer   Customer  @relation(fields: [customerId], references: [id], onDelete: Cascade)
+  /// Paid SMS parts (1 for the bot).
+  parts      Int       @default(1)
 
   @@unique([campaignId, customerId])
   @@index([status, channel, createdAt])

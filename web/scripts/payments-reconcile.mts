@@ -5,6 +5,7 @@
 // sends due fiscal receipts to Click and approved promo SMS (daytime only).
 // Uses the runtime role (DATABASE_URL), like the web app; prints counts only.
 import "dotenv/config";
+import { pruneCustomerAuth } from "../src/server/customer-auth";
 import { prisma } from "../src/server/db";
 import { runCampaignSms } from "../src/server/campaigns";
 import { runFiscal } from "../src/server/fiscal";
@@ -19,7 +20,8 @@ try {
   const fiscal = await runFiscal();
   // 1.4.0: approved promo messages (F33), last, so a slow SMS provider delays nothing above.
   const campaigns = await runCampaignSms();
-  console.log(JSON.stringify({ at: new Date().toISOString(), ...r, ordersExpired, fiscal, campaigns }));
+  const pruned = await pruneCustomerAuth();
+  console.log(JSON.stringify({ at: new Date().toISOString(), ...r, ordersExpired, fiscal, campaigns, pruned }));
   process.exitCode = r.atmosFailed > 0 ? 2 : 0;
 } catch (e) {
   console.error("payments reconcile failed:", e instanceof Error ? e.message : e);

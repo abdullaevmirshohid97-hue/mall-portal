@@ -4,8 +4,8 @@ import "server-only";
 // each text; then the timer sends the SMS and the bot fetches its own messages.
 //   * a message is marked "sending" before it leaves and never tried again, so a
 //     crash can lose one but nobody gets the same advertisement twice;
-//   * subscription is checked again right before sending;
-//   * nothing leaves at night (SEND_HOURS, Tashkent).
+//   * subscription, the store's rights and the hour are checked again right before each one;
+//   * when the provider does not work, nothing is used up: the rest waits.
 import { createHmac, timingSafeEqual } from "node:crypto";
 import type { FieldErrors, LocalizedText } from "@/lib/catalog";
 import { pickText } from "@/lib/catalog";
@@ -26,6 +26,13 @@ export const SEND_HOURS = { from: 9, to: 21 };
 const PER_STORE_HOURS = 24;
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+/** Paid parts of an SMS: 160 or 153 characters each in the plain alphabet, 70 or 67 with Cyrillic. */
+export function smsParts(text: string): number {
+  const plain = /^[\n\r\x20-\x5a\x5f\x61-\x7a]*$/.test(text);
+  const [one, many] = plain ? [160, 153] : [70, 67];
+  return text.length <= one ? 1 : Math.ceil(text.length / many);
+}
+
 const asMall = (userId: string | null) => ({ userId, storeIds: [], isMallStaff: true });
 export type CampaignResult = { ok: true; id?: string; recipients?: number } | { ok: false; errors: FieldErrors };
 const fail = (errors: FieldErrors): CampaignResult => ({ ok: false, errors });
@@ -91,13 +98,17 @@ export async function decideCampaign(a: Actor, id: unknown, approve: boolean, ra
   const note = typeof rawNote === "string" ? rawNote.trim().slice(0, 300) : "";
   if (!approve && note.length < 3) return fail({ note: "reasonRequired" });
   return withDbContext(asMall(a.userId), async (tx) => {
-    const c = await tx.campaign.findUnique({ where: { id }, select: { storeId: true } });
+    const c = await tx.campaign.findUnique({ where: { id }, select: { storeId: true, body: true, store: { select: { name: true } } } });
     if (!c) return fail({ _form: "notFound" });
     // The mall's own message has no SMS limit: only the superadmin spends that money.
     if (c.storeId === null && !canManageStaff(a.access)) return fail({ _form: "forbidden" });
     let recipients = 0;
     if (approve) {
-      const [r] = await tx.$queryRaw<{ n: number | null }[]>`SELECT campaign_approve(${id}::uuid, ${Boolean(botUsername(process.env.TELEGRAM_BOT_USERNAME))}) AS n`;
+      const [ok] = await tx.$queryRaw<{ ok: boolean }[]>`SELECT campaign_store_allowed(${c.storeId}::uuid) AS ok`;
+      if (!ok.ok) return fail({ _form: "storeOff" });
+      // Every copy has the same length: only the signed id in the link differs.
+      const parts = smsParts(smsText((c.store?.name as LocalizedText | undefined) ?? null, c.body, "00000000-0000-0000-0000-000000000000"));
+      const [r] = await tx.$queryRaw<{ n: number | null }[]>`SELECT campaign_approve(${id}::uuid, ${Boolean(botUsername(process.env.TELEGRAM_BOT_USERNAME))}, ${parts}::int) AS n`;
       if (r.n === null) return fail({ _form: "decided" });
       recipients = r.n;
     } else {
@@ -158,13 +169,13 @@ export const sendingOpen = (now: Date) => {
 
 type Out = { id: string; body: string; customer_id: string; phone: string; telegram_id: bigint | null; store_name: LocalizedText | null };
 
-/** Takes messages out of the queue for good; the ones who unsubscribed meanwhile are skipped. */
+/** Takes messages out of the queue; whoever unsubscribed meanwhile, or whose store lost the right, is skipped. */
 async function claim(channel: "sms" | "bot", limit: number, now: Date, only?: string[]): Promise<Out[]> {
   if (!sendingOpen(now)) return [];
   return withDbContext(asMall(null), async (tx) => {
     await tx.$executeRaw`
       UPDATE campaign_messages m SET status = 'skipped' FROM customers c
-      WHERE c.id = m.customer_id AND m.status = 'queued' AND (c.promo_opt_in_at IS NULL OR c.disabled_at IS NOT NULL)`;
+      WHERE c.id = m.customer_id AND m.status = 'queued' AND (c.promo_opt_in_at IS NULL OR c.disabled_at IS NOT NULL OR NOT campaign_store_allowed(m.store_id))`;
     return tx.$queryRaw<Out[]>`
       WITH next AS (
         SELECT id FROM campaign_messages WHERE status = 'queued' AND channel = ${channel} AND (${only ?? null}::uuid[] IS NULL OR campaign_id = ANY (${only ?? null}::uuid[]))
@@ -177,22 +188,44 @@ async function claim(channel: "sms" | "bot", limit: number, now: Date, only?: st
   });
 }
 
-async function finish(id: string, ok: boolean) {
-  await withDbContext(asMall(null), (tx) => tx.campaignMessage.updateMany({ where: { id, status: "sending" }, data: ok ? { status: "sent", sentAt: new Date() } : { status: "failed" } }));
+async function finish(id: string, status: "sent" | "failed" | "refused" | "queued") {
+  await withDbContext(asMall(null), (tx) => tx.campaignMessage.updateMany({ where: { id, status: "sending" }, data: status === "sent" ? { status, sentAt: new Date() } : { status } }));
 }
 
-const sender = (m: Out) => (m.store_name ? pickText(m.store_name, "uz") : "POYTAXT");
+const senderName = (store: LocalizedText | null) => (store ? pickText(store, "uz") : "POYTAXT");
 const unsubscribeUrl = (customerId: string) => `${siteOrigin(process.env.SITE_ORIGIN, process.env.ADMIN_ORIGIN)}/uz/u/${unsubscribeToken(customerId)}`;
+const smsText = (store: LocalizedText | null, body: string, customerId: string) => `${senderName(store)}: ${body}\nObunani bekor qilish: ${unsubscribeUrl(customerId)}`;
 
-/** Part of the 5-minute timer: at most `limit` SMS a run, one after another. `only` limits a test to its own messages. */
-export async function runCampaignSms(limit = 100, now = new Date(), only?: string[]): Promise<{ sent: number; failed: number }> {
+/** After this many messages in a row without a clear "sent", the run stops and tries again in 5 minutes. */
+const STOP_AFTER = 3;
+
+/**
+ * Part of the 5-minute timer: at most `limit` SMS a run. One is taken, sent and
+ * settled before the next, so a crash loses at most that one, and somebody who
+ * unsubscribes (or 21:00 coming) during a slow run is respected. `only` limits a
+ * test to its own messages; `fixed` is a test's clock.
+ */
+export async function runCampaignSms(limit = 100, fixed?: Date, only?: string[]): Promise<{ sent: number; failed: number }> {
   let sent = 0;
   let failed = 0;
-  for (const m of await claim("sms", limit, now, only)) {
-    const ok = await sendSms(m.phone, `${sender(m)}: ${m.body}\nObunani bekor qilish: ${unsubscribeUrl(m.customer_id)}`);
-    await finish(m.id, ok);
-    if (ok) sent++;
-    else failed++;
+  let badInRow = 0;
+  for (let i = 0; i < limit && badInRow < STOP_AFTER; i++) {
+    const [m] = await claim("sms", 1, fixed ?? new Date(), only);
+    if (!m) break;
+    const r = await sendSms(m.phone, smsText(m.store_name, m.body, m.customer_id));
+    // The provider itself does not work: this one goes back and the rest waits.
+    if (r === "unavailable") {
+      await finish(m.id, "queued");
+      break;
+    }
+    await finish(m.id, r === "unknown" ? "failed" : r);
+    if (r === "sent") {
+      sent++;
+      badInRow = 0;
+    } else {
+      failed++;
+      badInRow++;
+    }
   }
   return { sent, failed };
 }
@@ -201,17 +234,17 @@ export async function runCampaignSms(limit = 100, now = new Date(), only?: strin
 export async function botOutbox(rawDone: unknown, now = new Date(), only?: string[]): Promise<{ id: string; tg: string; text: string; unsubscribe: string }[]> {
   for (const d of Array.isArray(rawDone) ? rawDone.slice(0, 50) : []) {
     const r = d as { id?: unknown; ok?: unknown } | null;
-    if (typeof r?.id === "string" && UUID.test(r.id)) await finish(r.id, r.ok === true);
+    if (typeof r?.id === "string" && UUID.test(r.id)) await finish(r.id, r.ok === true ? "sent" : "failed");
   }
-  const list = await claim("bot", 25, now, only);
+  const list = await claim("bot", 10, now, only);
   if (!list.length) return [];
   const links = await withDbContext(asMall(null), (tx) => tx.$queryRaw<{ customer_id: string; telegram_id: bigint }[]>`SELECT customer_id, telegram_id FROM campaign_telegrams(${list.map((m) => m.id)}::uuid[])`);
   const out: { id: string; tg: string; text: string; unsubscribe: string }[] = [];
   for (const m of list) {
     const tg = links.find((l) => l.customer_id === m.customer_id)?.telegram_id;
     // Unlinked since the approval: nothing to send to.
-    if (!tg) await finish(m.id, false);
-    else out.push({ id: m.id, tg: tg.toString(), text: `${sender(m)}: ${m.body}`, unsubscribe: unsubscribeUrl(m.customer_id) });
+    if (!tg) await finish(m.id, "refused");
+    else out.push({ id: m.id, tg: tg.toString(), text: `${senderName(m.store_name)}: ${m.body}`, unsubscribe: unsubscribeUrl(m.customer_id) });
   }
   return out;
 }

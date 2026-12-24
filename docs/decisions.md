@@ -11,6 +11,22 @@ Rejected: <alternatives and why not>
 Revisit when: <the condition that would change it>
 -->
 
+## 2026-12-24 — A wrongly connected outer proxy closes the site (503) instead of guessing who the visitor is
+Why: Codex found (PR #15) that with an outer proxy in its own Docker network the trusted gateway never matched, so every visitor got the proxy's address and one shared SMS limit; nothing showed it. Reproduced with containers. Now such a proxy joins a "front" network with one fixed address, only that address is believed, and any other wiring is refused with a message. `infra/prod/test-shared-proxy.sh` checks both layouts with the real compose files, in CI too.
+Rejected: trusting all private addresses again (another container could forge a visitor); trusting the outer proxy's whole network (the same); a warning in the log only (nobody reads it before the first complaint).
+Revisit when: the portal gets its own server (Caddyfile, no outer proxy).
+
+## 2026-12-24 — The test domain is mall.karopka.uz, not mall.korobka.uz (corrects the entry of 2026-12-23)
+Why: The voice message of 2026-12-23 was written down as "korobka.uz", which is somebody else's live site; the developer's domain is karopka.uz. It stays free for other projects, so the portal uses only names under mall.karopka.uz.
+Rejected: karopka.uz itself with admin., kabinet. in front (shorter, but the domain is needed for other projects).
+Revisit when: the portal moves to the customer's own domain.
+
+## 2026-12-24 — Independent review of 1.1.0-1.4.0 before the first deploy: 0 critical, 1 high, 3 medium, 9 low, 3 nits
+Why: AGENTS.md asks for a fresh review before customer data and public endpoints ship. A separate agent got the diff v1.0.3..v1.4.0 and no conclusions of ours; it probed the database as db_app and ran the proxy file. (H1) purchase page crashed on a hidden store. (M1) an SMS outage burned approved messages. (M2) site-wide SMS limit off by default. (M3) forged visitor address behind some outer proxies. L1-L9 in CHANGELOG 1.4.1. All fixed with tests, except below.
+Accepted: (M2) the site-wide limit stays off by default, as the developer asked on 2026-12-23; instead there is a daily limit per phone and a warning in the admin. (L5) the audit log keeps a store's rejection note written before an erasure: it is append-only by design. (Nit) erasure asks for the last 4 digits, not an SMS code.
+Rejected: treating a 5xx answer of the SMS provider as "not sent" for promo messages (somebody could get the same one twice; a run stops after 3).
+Revisit when: real SMS costs or an attack show that the site-wide limit is needed.
+
 ## 2026-12-24 — Promo messages: own opt-in, approval by the mall, at most once, monthly SMS number per store (F33, S30)
 Why: PRD F33 wants promo messages with a way out. An advertisement by SMS costs money and annoys people, so: only customers who switched it on; a store reaches only its own customers; the mall reads each text; no links in the text (fraud looks like that); a message is marked "sending" before it leaves and never repeated. The unsubscribe link carries a signed customer id and works after a button press, so link previews change nothing.
 ASSUMPTION (#96): 9:00-21:00, one message per store a day, SMS off until the superadmin sets a number.

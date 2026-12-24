@@ -6,12 +6,26 @@
 services:
   proxy:
     ports: !override
-      # 127.0.0.1 = the outer proxy runs on the host itself. If it runs in Docker,
-      # use the Docker bridge address (usually 172.17.0.1). Never 0.0.0.0: then
-      # anyone could reach this port without HTTPS and invent X-Forwarded-For.
+      # For an outer proxy that runs on the host itself. If it runs in Docker, add
+      # docker-compose.shared-docker.yml: no port at all, a common network instead.
+      # Never 0.0.0.0: anyone could then reach this port without HTTPS.
       - "${PROXY_BIND:-127.0.0.1:8088}:80"
     volumes: !override
       - ./Caddyfile.shared:/etc/caddy/Caddyfile:ro
       - ./Caddyfile.app:/etc/caddy/Caddyfile.app:ro
       - caddy_data:/data
       - caddy_config:/config
+    environment:
+      # The gateway of the network below. Only change both together.
+      OUTER_PROXY: ${EDGE_GATEWAY:-172.31.88.1}/32
+      # Only for a rehearsal on one computer, where visitors are local: 192.0.2.0/24.
+      REFUSED_CLIENTS: ${REFUSED_CLIENTS:-private_ranges}
+
+networks:
+  # A fixed address range, so the gateway is known. If the VPS already uses it
+  # (`ip route`), set EDGE_SUBNET and EDGE_GATEWAY in .env.
+  edge:
+    ipam:
+      config:
+        - subnet: ${EDGE_SUBNET:-172.31.88.0/24}
+          gateway: ${EDGE_GATEWAY:-172.31.88.1}

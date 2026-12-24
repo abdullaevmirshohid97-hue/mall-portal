@@ -17,9 +17,16 @@ export const TILL_CODE = /^\d{8}$/;
 export const tillCodeHash = (code: string) => createHmac("sha256", customerSecret("till")).update(code).digest("hex");
 
 export async function newTillCode(c: SiteCustomer): Promise<{ code: string; expiresAt: Date }> {
-  const code = String(randomInt(0, 100_000_000)).padStart(8, "0");
-  const [r] = await withDbContext(asCustomer(c.id), (tx) => tx.$queryRaw<{ until: Date }[]>`SELECT customer_till_code_new(${tillCodeHash(code)}) AS until`);
-  return { code, expiresAt: r.until };
+  for (let attempt = 0; ; attempt++) {
+    const code = String(randomInt(0, 100_000_000)).padStart(8, "0");
+    try {
+      const [r] = await withDbContext(asCustomer(c.id), (tx) => tx.$queryRaw<{ until: Date }[]>`SELECT customer_till_code_new(${tillCodeHash(code)}) AS until`);
+      return { code, expiresAt: r.until };
+    } catch (e) {
+      // Somebody else holds these digits right now: draw again.
+      if (attempt >= 4 || !(e instanceof Error && /code_hash|23505/.test(e.message))) throw e;
+    }
+  }
 }
 
 export type Purchase = {
@@ -31,7 +38,8 @@ export type Purchase = {
   totalUzs: number;
   refundedUzs: number;
   returnUntil: Date | null;
-  store: { slug: string; name: LocalizedText; unit: string | null };
+  /** live = the store has a public page now (a hidden one shows without a link). */
+  store: { slug: string; name: LocalizedText; unit: string | null; live: boolean };
   items: { title: string; variantLabel: string | null; qty: number; lineUzs: number; serials: string[]; image: string | null }[];
 };
 
@@ -49,7 +57,7 @@ export async function listPurchases(customerId: string, limit = 100, now = new D
         createdAt: true,
         totalUzs: true,
         storeId: true,
-        store: { select: { slug: true, name: true, unit: true } },
+        store: { select: { slug: true, name: true, unit: true, status: true } },
         order: { select: { number: true } },
         items: { select: { title: true, variantLabel: true, qty: true, lineUzs: true, productId: true, serials: { where: { returnedAt: null }, select: { serial: true } } } },
       },
@@ -79,7 +87,7 @@ export async function listPurchases(customerId: string, limit = 100, now = new D
         totalUzs: r.totalUzs,
         refundedUzs: back.find((b) => b.saleId === r.id)?._sum.refundUzs ?? 0,
         returnUntil: until > now ? until : null,
-        store: { ...r.store, name: r.store.name as LocalizedText },
+        store: { slug: r.store.slug, name: r.store.name as LocalizedText, unit: r.store.unit, live: r.store.status === "published" },
         items: r.items.map(({ productId, serials, ...i }) => {
           const p = pics.find((x) => x.productId === productId);
           return { ...i, serials: serials.map((x) => x.serial), image: p ? `/media/p/${p.id}/${Math.min(...p.widths)}.webp` : null };
@@ -98,9 +106,10 @@ export async function newCustomerTelegramCode(c: SiteCustomer): Promise<string> 
   return code;
 }
 
-export async function customerTelegramLinked(c: SiteCustomer): Promise<Date | null> {
-  const row = await withDbContext(asCustomer(c.id), (tx) => tx.customerTelegram.findUnique({ where: { customerId: c.id }, select: { linkedAt: true } }));
-  return row?.linkedAt ?? null;
+/** Since when, and which Telegram user: a link made by somebody else is noticed (review 2026-12-24). */
+export async function customerTelegramLinked(c: SiteCustomer): Promise<{ at: Date; telegramId: string } | null> {
+  const row = await withDbContext(asCustomer(c.id), (tx) => tx.customerTelegram.findUnique({ where: { customerId: c.id }, select: { linkedAt: true, telegramId: true } }));
+  return row?.linkedAt && row.telegramId ? { at: row.linkedAt, telegramId: row.telegramId.toString() } : null;
 }
 
 export async function unlinkCustomerTelegram(c: SiteCustomer): Promise<void> {

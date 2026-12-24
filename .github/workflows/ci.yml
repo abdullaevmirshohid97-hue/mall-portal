@@ -102,3 +102,11 @@ jobs:
       - run: npm run build
       - name: Audit production dependencies
         run: npm audit --omit=dev --audit-level=high
+
+  proxy:
+    # Who the app thinks a visitor is behind the VPS's own proxy (limits depend on it).
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - run: bash infra/prod/test-shared-proxy.sh
