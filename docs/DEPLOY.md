@@ -1,7 +1,7 @@
 # Deploy
 
 > Faza 5. Boshqa odam shu fayl bo'yicha loyihani noldan ishga tushira olishi kerak.
-> **Holat (2026-12-23):** hali haqiqiy serverga qo'yilmagan. Sinov serveri tanlangan: dasturchining Hostinger VPS i (Germaniya; unda boshqa loyihalar ham bor), domen — `mall.korobka.uz` va uning subdomenlari. Butun tartib shu kompyuterda umumiy VPS holatida mashq qilingan (tashqi Caddy → bizning stack, toza baza, demo ma'lumot, `smoke.sh`, zaxira va tiklash).
+> **Holat (2026-12-23):** hali haqiqiy serverga qo'yilmagan. Sinov serveri tanlangan: dasturchining Hostinger VPS i (Germaniya; unda boshqa loyihalar ham bor), domen — `mall.karopka.uz` va uning subdomenlari. Butun tartib shu kompyuterda umumiy VPS holatida mashq qilingan (tashqi Caddy → bizning stack, toza baza, demo ma'lumot, `smoke.sh`, zaxira va tiklash).
 
 - **Jonli havola:** hali yo'q
 - **Hosting:** hozir — sinov uchun Hostinger VPS (Germaniya), faqat namunaviy ma'lumot. Sinovdan o'tgach — Toshkentdagi server (#88). Bizning stack ga kerak: ~3,75 vCPU va ~3,3 GB RAM gacha (compose limitlari), 40+ GB disk, Docker Compose 2.24+.
@@ -29,8 +29,8 @@
 Bizning stack boshqa loyihalarga tegmaydi: alohida compose loyihasi (`poytaxt`), o'z tarmoqlari, volume lari va CPU/RAM limitlari. Yagona to'qnashuv — 80 va 443 portlar: ularni serverdagi mavjud proxy ushlab turadi.
 
 1. **Avval qarang, hech narsani o'zgartirmang:** `sudo ss -ltnp '( sport = :80 or sport = :443 )'` (portlarni kim ushlagan), `docker ps`, `free -h`, `df -h`, `docker compose version` (2.24+).
-2. **DNS:** faqat subdomenlar, hammasi VPS IP siga A yozuv: `mall`, `admin.mall`, `kabinet.mall`, `ekran.mall`, `bot.mall` (`.korobka.uz`). **`korobka.uz` va `www` yozuvlariga tegmang:** u yerda boshqa serverda ishlayotgan WordPress sayt bor (2026-12-23 tekshirildi).
-3. `infra/prod/.env`: `DOMAIN=mall.korobka.uz`, `ROBOTS_TAG="noindex, nofollow"`, `COMPOSE_FILE=docker-compose.yml:docker-compose.shared.yml`, `PROXY_BIND=127.0.0.1:8088` (mavjud proxy Docker ichida bo'lsa `172.17.0.1:8088`). **`0.0.0.0` qo'ymang:** port internetga ochilib qoladi va mijoz o'z IP sini soxtalashtira oladi.
+2. **DNS:** faqat subdomenlar, hammasi VPS IP siga A yozuv: `mall`, `admin.mall`, `kabinet.mall`, `ekran.mall`, `bot.mall` (`.karopka.uz`). `karopka.uz` ning o'zi va `www` boshqa loyihalar uchun: ularga yozuv qo'ymang va o'zgartirmang. Domen Ahost da ro'yxatdan o'tgan; 2026-12-24 da uning nameserverlari (`dns1.ahost.uz`, `dns2.ahost.uz`) bu domenga javob bermayotgan edi — avval DNS zona ochilishi kerak.
+3. `infra/prod/.env`: `DOMAIN=mall.karopka.uz`, `ROBOTS_TAG="noindex, nofollow"`, `COMPOSE_FILE=docker-compose.yml:docker-compose.shared.yml`, `PROXY_BIND=127.0.0.1:8088` (mavjud proxy Docker ichida bo'lsa `172.17.0.1:8088`). **`0.0.0.0` qo'ymang:** port internetga ochilib qoladi va mijoz o'z IP sini soxtalashtira oladi.
    `ip route` da `172.31.88.0/24` band bo'lsa, `.env` da `EDGE_SUBNET` va `EDGE_GATEWAY` ni birga o'zgartiring.
    **Tekshiruv (o'rnatgandan keyin, majburiy):** telefonning mobil internetidan `/uz/login` da kod so'rang, so'ng kompyuterdan soxta sarlavha bilan bir so'rov yuboring; `SELECT ip, created_at FROM customer_otps ORDER BY created_at DESC LIMIT 5` da har biri **o'z haqiqiy** IP si bo'lsin (`172.x` yoki soxta manzil emas).
 4. Mavjud proxyga beshta host qo'shing: tayyor misol `infra/prod/outer-proxy.example` (Caddy va nginx). HTTPS sertifikatini tashqi proxy oladi. Avval sozlamani tekshiring (`caddy validate` yoki `nginx -t`), keyin **reload** qiling, restart emas — boshqa loyihalar uzilmasin. O'zgartirishdan oldin faylidan nusxa oling.

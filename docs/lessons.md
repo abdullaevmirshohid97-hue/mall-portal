@@ -8,6 +8,7 @@ that prevents it next time. Newest first.
   e.g. 2026-12-20 — Deploy failed because .env was missing on the server → Rule: every new env var goes into .env.example in the same commit.
 -->
 
+- 2026-12-24 — A domain name from a voice message was taken as heard (korobka.uz for karopka.uz) and a stranger's DNS was checked for hours → Rule: names, addresses and numbers from voice text are repeated back to the developer and confirmed before use.
 - 2026-12-24 — A page joined a row that RLS can hide (a store the mall hid) and crashed for its past customers → Rule: every relation read through RLS can be null; test each customer page with the parent row hidden.
 - 2026-12-24 — A send function answered only true/false, so "the provider is down" looked like "this message failed" and used up the queue → Rule: results of outside calls separate "not sent", "refused" and "unknown", and only the first is retried.
 - 2026-12-24 — nslookup prints in the system language, so a filter on "Name:" reported existing DNS records as missing → Rule: check DNS with a resolver API or raw output, and against the domain's own name server.

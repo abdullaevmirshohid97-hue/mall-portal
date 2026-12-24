@@ -1,15 +1,15 @@
 # What to ADD to the VPS's existing proxy (never replace its own file). Example for
-# DOMAIN=mall.korobka.uz and PROXY_BIND=127.0.0.1:8088. Check, then reload, not restart.
+# DOMAIN=mall.karopka.uz and PROXY_BIND=127.0.0.1:8088. Check, then reload, not restart.
 
 # --- Caddy (it gets the five certificates itself) --------------------------------
-mall.korobka.uz, admin.mall.korobka.uz, kabinet.mall.korobka.uz, ekran.mall.korobka.uz, bot.mall.korobka.uz {
+mall.karopka.uz, admin.mall.karopka.uz, kabinet.mall.karopka.uz, ekran.mall.karopka.uz, bot.mall.karopka.uz {
 	reverse_proxy 127.0.0.1:8088
 }
 # caddy validate --config /etc/caddy/Caddyfile && systemctl reload caddy
 
 # --- nginx (certificates: certbot --nginx -d ... for the five names) -------------
 # server {
-#   server_name mall.korobka.uz admin.mall.korobka.uz kabinet.mall.korobka.uz ekran.mall.korobka.uz bot.mall.korobka.uz;
+#   server_name mall.karopka.uz admin.mall.karopka.uz kabinet.mall.karopka.uz ekran.mall.karopka.uz bot.mall.karopka.uz;
 #   client_max_body_size 100m;           # the real limits are in Caddyfile.app
 #   location / {
 #     proxy_pass http://127.0.0.1:8088;

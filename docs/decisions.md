@@ -11,6 +11,11 @@ Rejected: <alternatives and why not>
 Revisit when: <the condition that would change it>
 -->
 
+## 2026-12-24 — The test domain is mall.karopka.uz, not mall.korobka.uz (corrects the entry of 2026-12-23)
+Why: The voice message of 2026-12-23 was written down as "korobka.uz", which is somebody else's live site; the developer's domain is karopka.uz. It stays free for other projects, so the portal uses only names under mall.karopka.uz.
+Rejected: karopka.uz itself with admin., kabinet. in front (shorter, but the domain is needed for other projects).
+Revisit when: the portal moves to the customer's own domain.
+
 ## 2026-12-24 — Independent review of 1.1.0-1.4.0 before the first deploy: 0 critical, 1 high, 3 medium, 9 low, 3 nits
 Why: AGENTS.md asks for a fresh review before customer data and public endpoints ship. A separate agent got the diff v1.0.3..v1.4.0 and no conclusions of ours; it probed the database as db_app and ran the proxy file. (H1) purchase page crashed on a hidden store. (M1) an SMS outage burned approved messages. (M2) site-wide SMS limit off by default. (M3) forged visitor address behind some outer proxies. L1-L9 in CHANGELOG 1.4.1. All fixed with tests, except below.
 Accepted: (M2) the site-wide limit stays off by default, as the developer asked on 2026-12-23; instead there is a daily limit per phone and a warning in the admin. (L5) the audit log keeps a store's rejection note written before an erasure: it is append-only by design. (Nit) erasure asks for the last 4 digits, not an SMS code.
