@@ -1,0 +1,42 @@
+# POYTAXT behind another proxy (Phase 5 B: a VPS with other projects on it, where
+# ports 80 and 443 are taken). The outer proxy (Caddy, nginx, Traefik) gets the
+# HTTPS certificates and forwards five hosts to PROXY_BIND; this one keeps every
+# rule of Caddyfile.app. See docs/DEPLOY.md "Umumiy VPS".
+{
+	auto_https off
+	admin off
+	servers {
+		# Only the outer proxy can reach this port (PROXY_BIND is not public), so its
+		# X-Forwarded-For is believed; "strict" reads it from the right, past anything
+		# a visitor put there.
+		trusted_proxies static private_ranges
+		trusted_proxies_strict
+		client_ip_headers X-Forwarded-For
+		timeouts {
+			read_header 10s
+			idle 2m
+		}
+	}
+}
+
+import Caddyfile.app
+
+http://{$DOMAIN} {
+	import app
+}
+
+http://admin.{$DOMAIN}, http://kabinet.{$DOMAIN}, http://ekran.{$DOMAIN} {
+	import app
+}
+
+http://bot.{$DOMAIN} {
+	handle /telegram/webhook {
+		reverse_proxy bot:8081
+	}
+	respond 404
+}
+
+# Any other host name that reaches this port.
+http:// {
+	respond 404
+}

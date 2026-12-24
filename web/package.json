@@ -15,6 +15,7 @@
     "postinstall": "prisma generate",
     "staff:create": "tsx scripts/create-staff.mts",
     "demo:map": "tsx scripts/seed-demo-map.mts",
+    "demo:seed": "tsx --conditions=react-server scripts/seed-demo.mts",
     "payments:reconcile": "tsx --conditions=react-server scripts/payments-reconcile.mts"
   },
   "dependencies": {

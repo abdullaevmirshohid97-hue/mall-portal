@@ -26,6 +26,10 @@ RUN npx prisma generate && \
 # One-off jobs (migrations, the first superadmin); runs on the internal network only.
 FROM build AS tools
 ENV DATABASE_URL= NODE_ENV=production
+# Fonts for the "sample" label on demo pictures.
+RUN apk add --no-cache fontconfig font-dejavu
+# The first container to use the media volume decides who owns it.
+RUN mkdir -p /data/media && chown node:node /data/media
 USER node
 CMD ["npx", "prisma", "migrate", "deploy"]
 

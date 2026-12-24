@@ -1,13 +1,10 @@
 ## Now
-Phase 4 (Build): R2 is done — 1.0.3 (all review findings so far are fixed).
+Phase 4 (Build): R2 is done — 1.0.4 (review findings fixed, test server prepared).
 Phase 5 (Ship): plan in docs/STAGES.md; the server is the developer's Hostinger VPS (#95). Nothing is deployed yet.
-Next: do 5A (preparation), then 5B on the VPS with demo data when the developer says "deploy".
+Next: the Must gaps the developer asked for (1.1.0), then 5B on the VPS as soon as its address and DNS are ready.
 
 ## Open
-- [ ] Phase 5 A: demo data script (npm run demo:seed) with stores, products, promotions and till sales, no real people
-- [ ] Phase 5 A: smoke.sh also covers the cart, customer login and Click webhook (Payme webhook and CSV export are covered since 1.0.2)
-- [ ] Phase 5 A: a "first day" env table in DEPLOY.md (what is required, what turns off when empty)
-- [ ] Developer #95: confirm the Hostinger VPS is only for the mall portal, its plan (CPU, RAM, disk), OS and location, and choose the domain; then Phase 5 B
+- [ ] Phase 5 B: the developer sends the VPS address and an SSH user (key, never in chat), adds DNS A records for mall, admin.mall, kabinet.mall, ekran.mall and bot.mall under korobka.uz; then install by DEPLOY.md "Umumiy VPS"
 - [ ] Promo-code uses are spent by orders that are never paid or are cancelled: add a reversing redemption row (append-only) on cancel, or count the use only at payment
 - [ ] Admin staff roles: changing a person's role or a role's sections needs the superadmin's 2FA code too (like store permissions in 1.0.2)
 - [ ] customer_sign_in(): take the phone from a just-consumed SMS code instead of an argument, so db_app cannot register any phone
@@ -29,7 +26,7 @@ Next: do 5A (preparation), then 5B on the VPS with demo data when the developer 
 - [ ] Ask the customer and stores #93 (mall minimum return days, partial refunds of online orders, Click reversal API, refund receipts, review moderation)
 - [ ] Check #92 in the Click sandbox (submit_items fields, payment_id) and how ATMOS issues receipts; until then card-window receipts go to the store's cash register
 - [ ] Ask the customer #91 (pay-at-pickup hold 72 h, no cash on delivery, promo code kept on cancel, order status in the bot)
-- [ ] Choose the SMS provider and its price (#37), then set SMS_PROVIDER=http in web.env and tune the OTP limits
+- [ ] Eskiz.uz: the developer opens the account, gets the message texts and sender name approved, puts ESKIZ_* into web.env
 - [ ] Customer order notifications in the Telegram bot (after #80 and #91)
 - [ ] Ask the stores #90: who in a store may see purchase prices and do deliveries/stocktakes (until Stage 13 roles: the owner)
 - [ ] Ask the customer #89 (which provider takes Visa/Mastercard online: ATMOS, Octo, Click) and get sandbox merchant accounts for Payme, Click and ATMOS
@@ -42,12 +39,10 @@ Next: do 5A (preparation), then 5B on the VPS with demo data when the developer 
 - [ ] Ask the customer #44/#63 again: app limits are wider (100 MB, 3–120 s) than the assumptions (50 MB, 5–60 s); confirm or narrow
 - [ ] When the mall creates the bot (#80): set TELEGRAM_BOT_USERNAME (web) and BOT_TOKEN/BOT_WEBHOOK_SECRET (bot), run setWebhook (DEPLOY.md), try /start, a store card and the cabinet link on a real phone
 - [ ] Ask the customer #86 (may tenants edit through the bot, or only read?) and the mall address/hours/phone for the bot (MALL_ADDRESS, MALL_HOURS, MALL_PHONE)
-- [ ] Fix scripts/secrets_patterns.py public-prefix pattern: add a word boundary so names with the prefix inside a word are not flagged; add a hook test
 - [ ] Ask the customer #83 (do store promotions go through mall review?) and #84 (promo code uniqueness, public or not, per-customer limit)
 - [ ] Tune route timings after the pilot (#81: lift wait, escalator/stairs per floor, one-way escalators)
 - [ ] Map editor: refactor its pan/zoom onto the shared useViewport hook
 - [ ] Measure touch timings on a production build (dev numbers: tap→photo 22 ms, swipe 17 ms)
-- [ ] Write docs/DEPLOY.md load-protection part for Caddy (infra/prod/Caddyfile): request rate limits, static /media, CDN
 - [ ] Developer: clarify "only desktop" (#60)
 - [ ] Ask the customer #62 (offline sales), #63 (playlist rules), and the kiosk screen size and touch panel model (#61 follow-up)
 - [ ] Before the repo goes public: add gitleaks (or similar) in CI as a second secret scanner
@@ -66,6 +61,7 @@ Next: do 5A (preparation), then 5B on the VPS with demo data when the developer 
 - [ ] 6. Reflect: PORTFOLIO.md, ai-log/PROGRESS.md
 
 ## Done
+- [x] Phase 5 A: Eskiz SMS, shared VPS stack, demo data, smoke and DEPLOY.md guides, local install rehearsal (1.0.4)
 - [x] Phase 5 A: seven older review findings (PR #8, analytics P1) and the Turbopack media warning fixed (1.0.3)
 - [x] Four-angle review of 1.0.x (plan, correctness, security and database, tests and tooling): 2 high and 20 medium/low findings fixed with tests, docs made true, `stay-on-plan` skill (1.0.2)
 - [x] R2 screenshots in the README (till, return, staff, journal, customers, mall sales, mobile); invisible active-button text fixed (1.0.1)

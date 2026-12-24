@@ -11,6 +11,16 @@ Rejected: <alternatives and why not>
 Revisit when: <the condition that would change it>
 -->
 
+## 2026-12-23 — Test server: a shared Hostinger VPS in Germany, mall.korobka.uz, behind the server's own proxy (supersedes "separate VPS" of 2026-12-14 for the test only)
+Why: Developer's answers to #95: the VPS holds other projects and has plenty of room; the domain is korobka.uz with subdomains, for the test; after the test the portal moves to Tashkent. korobka.uz itself serves a live WordPress site on another server (checked 2026-12-23), so only names under mall.korobka.uz are used. Ports 80/443 belong to the server's proxy, so our Caddy listens on a private address and trusts X-Forwarded-For only there. Rehearsed locally with an outer Caddy: smoke test, spoofed addresses, backup and restore.
+Rejected: taking over ports 80/443 (breaks the other projects); dropping our Caddy (its rules would have to be copied into a proxy we do not own); separate host for customers (they sign in on the site itself, with their own cookie; the cart must stay on one host).
+Revisit when: moving to Tashkent (own server, `Caddyfile`), or the other projects need the resources.
+
+## 2026-12-23 — SMS provider: Eskiz.uz, through a small adapter without an SDK
+Why: Developer's choice (#37). Two HTTP calls (sign in, send) do not need a dependency. The token is kept in memory and renewed after 25 days or a 401.
+Rejected: a third-party package (unofficial, one more thing to trust with a password).
+Revisit when: more than one app server runs, or Eskiz limits parallel sign-ins.
+
 ## 2026-12-23 — Analytics rows are bounded per day: 20,000 new buckets, the overflow goes to coarse rows (PR #8)
 Why: `/api/e` is public, and the bucket key (hour, kind, source, store, term) allowed 3,000 x 24 x 2 x 10 = 1.44 million rows a day. Checked on 2026-12-23 against the dev database: 70,000 calls with different keys opened 20,002 rows, in a transaction that was rolled back.
 Rejected: only stricter rate limits (they count per address, a distributed caller has many); no breakdown at all (the mall wants stores and search terms).
