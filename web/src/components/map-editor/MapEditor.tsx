@@ -599,7 +599,7 @@ export function MapEditor(props: EditorProps) {
               aria-selected={f.id === floor.id}
               type="button"
               onClick={() => selectFloor(f.id)}
-              className={`rounded-full border px-3.5 py-1.5 text-sm font-bold whitespace-nowrap ${f.id === floor.id ? "border-ink bg-ink text-surface" : "border-line-strong bg-surface"}`}
+              className={`rounded-full border px-3.5 py-1.5 text-sm font-bold whitespace-nowrap ${f.id === floor.id ? "border-primary bg-primary text-on-primary" : "border-line-strong bg-surface"}`}
             >
               {pickText(f.name, locale)}
             </button>
@@ -698,7 +698,7 @@ export function MapEditor(props: EditorProps) {
                 </button>
               ))}
               <button type="button" title={t("outline")} aria-pressed={sel?.kind === "outline"} onClick={() => { setSel({ kind: "outline" }); setTool("select"); }}
-                className={`grid size-10 place-items-center rounded-[11px] border text-[11px] font-bold shadow-sm ${sel?.kind === "outline" ? "border-ink bg-ink text-surface" : "border-line bg-surface"}`}>
+                className={`grid size-10 place-items-center rounded-[11px] border text-[11px] font-bold shadow-sm ${sel?.kind === "outline" ? "border-primary bg-primary text-on-primary" : "border-line bg-surface"}`}>
                 ⬚
               </button>
             </div>
@@ -934,7 +934,7 @@ function ZonePanel({ zone, floor, doc, stores, locale, canEdit, onChange, onDoor
           {store ? (
             <div className="flex items-center gap-2 rounded-[10px] border border-line p-2">
               {/* eslint-disable-next-line @next/next/no-img-element -- small logo from our own /media */}
-              {store.logoUrl ? <img src={store.logoUrl} alt="" className="size-9 rounded-lg object-cover" /> : <span className="grid size-9 place-items-center rounded-lg bg-ink text-xs font-bold text-surface">{pickText(store.name, locale).slice(0, 2).toUpperCase()}</span>}
+              {store.logoUrl ? <img src={store.logoUrl} alt="" className="size-9 rounded-lg object-cover" /> : <span className="grid size-9 place-items-center rounded-lg bg-primary text-xs font-bold text-on-primary">{pickText(store.name, locale).slice(0, 2).toUpperCase()}</span>}
               <span className="min-w-0 flex-1"><b className="block truncate text-sm">{pickText(store.name, locale)}</b><span className="text-xs text-ink-3">{store.unit}</span></span>
               {canEdit && <button type="button" className="text-xs font-bold text-danger" onClick={() => onChange((z) => ({ ...z, storeId: null }))}>✕</button>}
             </div>

@@ -15,7 +15,7 @@ export function SignOutButton({ locale, tone = "light" }: { locale: string; tone
       }}
       className={
         tone === "chrome"
-          ? "rounded-lg border border-chrome-line px-3 py-1.5 text-left text-sm text-chrome-text hover:border-chrome-mute hover:text-white"
+          ? "rounded-xl border border-chrome-line px-3 py-1.5 text-left text-sm text-chrome-text hover:border-chrome-mute hover:text-chrome-strong"
           : "rounded-lg border border-ink/20 px-3 py-1.5 text-sm hover:border-coral hover:text-coral-ink"
       }
     >

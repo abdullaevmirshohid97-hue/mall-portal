@@ -19,7 +19,7 @@ export function PayButton({ locale, number, label }: { locale: string; number: s
     <form action={act} className="grid gap-2" data-pay-order>
       <input type="hidden" name="locale" value={locale} />
       <input type="hidden" name="number" value={number} />
-      <button disabled={busy} className="rounded-full bg-coral px-6 py-3 text-lg font-extrabold text-white disabled:opacity-50">
+      <button disabled={busy} className="rounded-[16px] bg-primary px-6 py-3 text-lg font-black text-on-primary shadow-[0_8px_20px_rgb(106_43_224/0.25)] disabled:opacity-50">
         {label}
       </button>
       {s.errors?._form && (

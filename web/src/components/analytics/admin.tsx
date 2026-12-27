@@ -42,7 +42,7 @@ function Tabs<T extends string | number>({ label, items, active, href, text }: {
           key={String(v)}
           href={href(v)}
           aria-current={v === active ? "page" : undefined}
-          className={`rounded-full px-3 py-1.5 text-sm font-semibold ${v === active ? "bg-ink text-canvas" : "text-ink-2 hover:bg-ink/5"}`}
+          className={`rounded-full px-3 py-1.5 text-sm font-semibold ${v === active ? "bg-primary text-on-primary" : "text-ink-2 hover:bg-ink/5"}`}
         >
           {text(v)}
         </Link>
@@ -61,7 +61,7 @@ function Bars({ rows, label, caption }: { rows: { label: string; value: number }
         {rows.map((r) => (
           <div key={r.label} className="group relative flex h-full min-w-[4px] flex-1 items-end" title={`${r.label}: ${fmt(r.value)}`}>
             <div className="w-full rounded-t-[4px] bg-ink/70 group-hover:bg-ink" style={{ height: `${(r.value / max) * 100}%`, minHeight: r.value ? 2 : 0 }} />
-            <span className="pointer-events-none absolute bottom-full left-1/2 z-10 mb-1 hidden -translate-x-1/2 rounded-md bg-ink px-2 py-1 text-xs whitespace-nowrap text-canvas group-hover:block">
+            <span className="pointer-events-none absolute bottom-full left-1/2 z-10 mb-1 hidden -translate-x-1/2 rounded-md bg-primary px-2 py-1 text-xs whitespace-nowrap text-on-primary group-hover:block">
               {r.label}: {fmt(r.value)}
             </span>
           </div>

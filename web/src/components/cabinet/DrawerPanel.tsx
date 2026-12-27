@@ -26,7 +26,7 @@ export function DrawerPanel({ closeHref, title, closeLabel, children }: { closeH
 
   return (
     <div className="fixed inset-0 z-40 flex justify-end">
-      <Link href={closeHref} scroll={false} aria-label={closeLabel} tabIndex={-1} className="absolute inset-0 bg-chrome/45" />
+      <Link href={closeHref} scroll={false} aria-label={closeLabel} tabIndex={-1} className="absolute inset-0 bg-ink/45" />
       <div
         ref={panel}
         role="dialog"

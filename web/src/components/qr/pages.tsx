@@ -139,7 +139,7 @@ async function ScanChart({ locale, days }: { locale: Locale; days: DayCount[] })
                 {d.bot > 0 && <div className={`rounded-t-[4px] ${BOT_BAR}`} style={{ flexGrow: d.bot }} />}
                 {d.site > 0 && <div className={`${d.bot > 0 ? "" : "rounded-t-[4px]"} ${SITE_BAR}`} style={{ flexGrow: d.site }} />}
               </div>
-              <span className="pointer-events-none absolute bottom-full left-1/2 z-10 mb-1 hidden -translate-x-1/2 rounded-md bg-ink px-2 py-1 text-xs whitespace-nowrap text-surface group-hover:block">
+              <span className="pointer-events-none absolute bottom-full left-1/2 z-10 mb-1 hidden -translate-x-1/2 rounded-md bg-primary px-2 py-1 text-xs whitespace-nowrap text-on-primary group-hover:block">
                 {label(d.day)}: {t("splitValue", { site: d.site, bot: d.bot })}
               </span>
             </div>

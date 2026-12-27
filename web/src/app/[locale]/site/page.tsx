@@ -7,7 +7,7 @@ import { Scene } from "@/components/ui/Scene";
 import { isLocale } from "@/lib/routing";
 import { MAX_QUERY } from "@/lib/search";
 
-// Home page, design concept v2. Search and the store directory work (Stage 2D);
+// Home page, design v8 "Lola" (was concept v2). Search and the store directory work (Stage 2D);
 // the map (Stage 3) and promotions (Stage 4) link to their pages.
 export default async function SiteHome({ params }: PageProps<"/[locale]/site">) {
   const { locale } = await params;
@@ -16,9 +16,9 @@ export default async function SiteHome({ params }: PageProps<"/[locale]/site">) 
   const t = await getTranslations("site.home");
 
   const features = [
-    { key: "stores", color: "bg-coral" },
-    { key: "map", color: "bg-sky" },
-    { key: "promos", color: "bg-violet" },
+    { key: "stores", color: "bg-violet" },
+    { key: "map", color: "bg-green" },
+    { key: "promos", color: "bg-orange" },
   ] as const;
 
   return (
@@ -35,7 +35,7 @@ export default async function SiteHome({ params }: PageProps<"/[locale]/site">) 
           </h1>
           <p className="mt-6 max-w-[540px] text-base leading-relaxed text-ink-2 sm:text-lg">{t("heroLead")}</p>
 
-          <form action={`/${locale}/stores`} method="get" role="search" className="glass mt-8 flex max-w-[620px] items-center gap-3 rounded-full py-2 pr-2 pl-6">
+          <form action={`/${locale}/stores`} method="get" role="search" className="glass mt-8 flex max-w-[620px] items-center gap-3 rounded-[16px] border-2 border-violet py-1.5 pr-1.5 pl-5">
             <label htmlFor="site-search" className="sr-only">
               {t("searchPlaceholder")}
             </label>
@@ -51,7 +51,7 @@ export default async function SiteHome({ params }: PageProps<"/[locale]/site">) 
               {t("searchButton")}
             </button>
           </form>
-          <p className="mt-3 pl-6 text-sm text-ink-3">{t("searchHint")}</p>
+          <p className="mt-3 pl-5 text-sm text-ink-3">{t("searchHint")}</p>
         </section>
 
         <article className="glass rounded-[30px] p-3.5 motion-safe:animate-[float_7s_ease-in-out_infinite]">
@@ -80,20 +80,20 @@ export default async function SiteHome({ params }: PageProps<"/[locale]/site">) 
                 <p className="mt-1 text-sm text-ink-2">{t(`${key}Text`)}</p>
               </div>
               {ready ? (
-                <span className="text-xl font-bold" aria-hidden="true">→</span>
+                <span className="grid size-9 shrink-0 place-items-center rounded-full bg-violet-soft text-lg font-black text-violet" aria-hidden="true">→</span>
               ) : (
-                <span className="rounded-full bg-sun/25 px-2.5 py-1.5 text-xs font-bold whitespace-nowrap text-ink">{t("soon")}</span>
+                <span className="rounded-full bg-orange-soft px-2.5 py-1.5 text-xs font-bold whitespace-nowrap text-orange-ink">{t("soon")}</span>
               )}
             </>
           );
           return (
             <li key={key}>
               {ready ? (
-                <Link href={`/${locale}${href}`} className="glass flex h-full items-start justify-between gap-4 rounded-[22px] px-5 py-4 transition hover:-translate-y-0.5">
+                <Link href={`/${locale}${href}`} className="glass flex h-full items-start justify-between gap-4 rounded-[20px] px-5 py-4 transition hover:-translate-y-0.5">
                   {body}
                 </Link>
               ) : (
-                <div className="glass flex h-full items-start justify-between gap-4 rounded-[22px] px-5 py-4">{body}</div>
+                <div className="glass flex h-full items-start justify-between gap-4 rounded-[20px] px-5 py-4">{body}</div>
               )}
             </li>
           );

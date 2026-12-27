@@ -39,7 +39,7 @@ export function TillCode() {
           <p className="text-xs text-ink-3">{t("codeLeft", { m: Math.floor(left / 60), s: String(left % 60).padStart(2, "0") })}</p>
         </div>
       )}
-      <button type="button" disabled={busy} onClick={show} className="rounded-full bg-ink px-5 py-2.5 font-bold text-surface disabled:opacity-50">
+      <button type="button" disabled={busy} onClick={show} className="rounded-full bg-primary px-5 py-2.5 font-bold text-on-primary disabled:opacity-50">
         {t(live ? "newCode" : "showCode")}
       </button>
       {s.error && (
@@ -59,11 +59,11 @@ export function TelegramConnect() {
   return (
     <div className="grid justify-items-start gap-2">
       {s.link ? (
-        <a href={s.link} target="_blank" rel="noopener noreferrer" className="rounded-full bg-ink px-5 py-2.5 font-bold text-surface">
+        <a href={s.link} target="_blank" rel="noopener noreferrer" className="rounded-full bg-primary px-5 py-2.5 font-bold text-on-primary">
           {t("openBot")}
         </a>
       ) : (
-        <button type="button" disabled={busy} onClick={() => start(async () => set(await customerTelegramAction()))} className="rounded-full bg-ink px-5 py-2.5 font-bold text-surface disabled:opacity-50">
+        <button type="button" disabled={busy} onClick={() => start(async () => set(await customerTelegramAction()))} className="rounded-full bg-primary px-5 py-2.5 font-bold text-on-primary disabled:opacity-50">
           {t("connectBot")}
         </button>
       )}

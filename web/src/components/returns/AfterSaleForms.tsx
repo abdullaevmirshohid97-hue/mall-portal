@@ -118,7 +118,7 @@ export function ReturnRequestForm({ number, lines }: { number: string; lines: Re
         <span className="mt-1 block text-xs font-normal text-ink-3">{photoNote || t("photoHint")}</span>
         <Alert text={err(s.errors?.photo)} />
       </label>
-      <button disabled={busy} className="rounded-full bg-ink px-5 py-2.5 text-sm font-bold text-surface disabled:opacity-50">
+      <button disabled={busy} className="rounded-full bg-primary px-5 py-2.5 text-sm font-bold text-on-primary disabled:opacity-50">
         {busy ? t("sending") : t("send")}
       </button>
       <Alert text={err(s.errors?._form)} />
@@ -170,7 +170,7 @@ export function ReviewForm({ number }: { number: string }) {
         <textarea name="body" maxLength={1000} rows={3} className={field} />
         <span className="mt-1 block text-xs font-normal text-ink-3">{t("reviewHint")}</span>
       </label>
-      <button disabled={busy || rating === 0} className="rounded-full bg-coral px-5 py-2.5 text-sm font-bold text-white disabled:opacity-50">
+      <button disabled={busy || rating === 0} className="rounded-[14px] bg-primary px-5 py-2.5 text-sm font-bold text-on-primary disabled:opacity-50">
         {t("sendReview")}
       </button>
       <Alert text={err(s.errors?._form)} />

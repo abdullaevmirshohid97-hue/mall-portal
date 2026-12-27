@@ -380,7 +380,7 @@ export function PlaylistEditor({
                             type="button"
                             aria-pressed={on}
                             onClick={() => patch(slot.key, { days: slot.days ^ (1 << d) })}
-                            className={`rounded-full border px-3 py-1 text-xs font-bold ${on ? "border-ink bg-ink text-white" : "border-line text-ink-2"}`}
+                            className={`rounded-full border px-3 py-1 text-xs font-bold ${on ? "border-primary bg-primary text-on-primary" : "border-line text-ink-2"}`}
                             data-slot-day={d}
                           >
                             {dayNames[d]}

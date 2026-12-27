@@ -37,7 +37,7 @@ export function StoreCampaignForm() {
   return (
     <form action={act} key={s.attempt} className="grid gap-3" data-campaign-new>
       <Body s={s} />
-      <button disabled={busy} className="justify-self-start rounded-full bg-ink px-4 py-2 text-sm font-bold text-surface disabled:opacity-50">
+      <button disabled={busy} className="justify-self-start rounded-full bg-primary px-4 py-2 text-sm font-bold text-on-primary disabled:opacity-50">
         {t("send")}
       </button>
       <Note s={s} />
@@ -60,7 +60,7 @@ export function MallCampaignForm() {
     >
       <Body s={s} />
       <StepUpField error={s.errors?.code} />
-      <button disabled={busy} className="justify-self-start rounded-full bg-ink px-4 py-2 text-sm font-bold text-surface disabled:opacity-50">
+      <button disabled={busy} className="justify-self-start rounded-full bg-primary px-4 py-2 text-sm font-bold text-on-primary disabled:opacity-50">
         {t("sendMall")}
       </button>
       <Note s={s} />
@@ -96,7 +96,7 @@ export function UnsubscribeForm({ token }: { token: string }) {
     <form action={act} className="grid justify-items-start gap-3" data-unsubscribe>
       <input type="hidden" name="token" value={token} />
       <p className="text-ink-2">{t("unsubscribeIntro")}</p>
-      <button disabled={busy} className="rounded-full bg-ink px-5 py-2.5 font-bold text-surface disabled:opacity-50">
+      <button disabled={busy} className="rounded-full bg-primary px-5 py-2.5 font-bold text-on-primary disabled:opacity-50">
         {t("unsubscribe")}
       </button>
       {s.bad && <p role="alert" className="text-sm font-semibold text-coral-ink">{t("badLink")}</p>}

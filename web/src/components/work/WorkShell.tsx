@@ -1,6 +1,6 @@
-// Design v3 work frame for admin.[domain] and kabinet.[domain]: dark sidebar on
-// the left (top bar on phones), a white top bar with the screen's quick actions,
-// and the canvas. Every task starts from here in 1–3 clicks (docs/design/concept-v3-work.html).
+// Work frame for admin.[domain] and kabinet.[domain] (design v8 "Lola"): white
+// sidebar with a violet active item on the left (top bar on phones), a white top
+// bar with the screen's quick actions, and the canvas. Every task starts from here in 1–3 clicks (docs/design/concept-v3-work.html).
 import { Suspense, type ReactNode } from "react";
 import Link from "next/link";
 import { getTranslations } from "next-intl/server";
@@ -139,11 +139,13 @@ export async function WorkShell({
   return (
     <div className="work flex min-h-dvh flex-1 flex-col lg:grid lg:grid-cols-[240px_1fr]">
       <WorkShortcuts keys={shortcuts} />
-      <aside className="flex flex-col gap-1 bg-chrome px-3 py-4 text-chrome-text lg:sticky lg:top-0 lg:h-dvh">
+      <aside className="flex flex-col gap-1 border-line bg-chrome px-3 py-4 text-chrome-text lg:sticky lg:top-0 lg:h-dvh lg:border-r">
         <div className="flex items-center justify-between px-2 pb-3 lg:pb-4">
-          <Link href={`/${locale}`} className="flex items-center gap-2.5 text-[15px] font-bold tracking-[0.18em] text-white">
-            <span className="size-2 rounded-[2px] bg-saffron" aria-hidden="true" />
-            POYTAXT
+          <Link href={`/${locale}`} className="flex items-center gap-2.5 text-[17px] font-black text-chrome-strong">
+            <span className="bg-grad grid size-8 place-items-center rounded-[10px] text-[15px] font-black" aria-hidden="true">
+              P
+            </span>
+            poytaxt
           </Link>
           <div className="flex items-center gap-2 lg:hidden">
             <ChromeLocales locale={locale} label={c("language")} />
@@ -160,7 +162,7 @@ export async function WorkShell({
             <ChromeLocales locale={locale} label={c("language")} />
             <ThemeToggle
               labels={{ day: c("themeDay"), night: c("themeNight") }}
-              className="grid size-8 place-items-center rounded-lg border border-chrome-line text-chrome-text hover:text-white"
+              className="grid size-8 place-items-center rounded-lg border border-chrome-line text-chrome-text hover:text-chrome-strong"
             />
           </div>
           <SignOutButton locale={locale} tone="chrome" />
@@ -176,7 +178,7 @@ export async function WorkShell({
             <span className="lg:hidden">
               <ThemeToggle
                 labels={{ day: c("themeDay"), night: c("themeNight") }}
-                className="grid size-10 place-items-center rounded-[9px] border border-line-strong text-ink"
+                className="grid size-10 place-items-center rounded-xl border border-line-strong text-ink"
               />
             </span>
             <span className="lg:hidden">
@@ -227,7 +229,7 @@ export async function WorkNav({
 }
 
 function NavLink({ item, active, label, soon }: { item: NavItem; active: boolean; label: string; soon: string }) {
-  const base = "flex items-center gap-2.5 rounded-lg px-2.5 py-2 text-sm font-medium whitespace-nowrap";
+  const base = "flex items-center gap-2.5 rounded-xl px-3 py-2 text-sm font-bold whitespace-nowrap";
   if (!item.href) {
     return (
       <span className={`${base} cursor-default text-chrome-mute`} aria-disabled="true" title={soon}>
@@ -241,7 +243,7 @@ function NavLink({ item, active, label, soon }: { item: NavItem; active: boolean
     <Link
       href={item.href}
       aria-current={active ? "page" : undefined}
-      className={`${base} text-chrome-text hover:bg-chrome-2 hover:text-white aria-[current=page]:bg-chrome-2 aria-[current=page]:text-white aria-[current=page]:shadow-[inset_3px_0_0_var(--saffron)]`}
+      className={`${base} text-chrome-text hover:bg-chrome-2 hover:text-chrome-strong aria-[current=page]:bg-chrome-2 aria-[current=page]:text-chrome-strong`}
     >
       <NavIcon name={item.icon} />
       {label}
@@ -261,7 +263,7 @@ function ChromeLocales({ locale, label }: { locale: Locale; label: string }) {
           href={`/${l}`}
           hrefLang={l === "cy" ? "uz-Cyrl" : l === "uz" ? "uz-Latn" : "ru"}
           aria-current={l === locale ? "true" : undefined}
-          className={l === locale ? "font-bold text-white" : "text-chrome-mute hover:text-white"}
+          className={l === locale ? "font-black text-chrome-strong" : "text-chrome-mute hover:text-chrome-strong"}
         >
           {SHORT[l]}
         </a>
@@ -272,9 +274,9 @@ function ChromeLocales({ locale, label }: { locale: Locale; label: string }) {
 
 export function ContextCard({ label, value }: { label: string; value: string }) {
   return (
-    <div className="mb-2 rounded-[10px] border border-chrome-line bg-chrome-2 px-3 py-2.5 text-[13px] lg:mb-3">
+    <div className="mb-2 rounded-[14px] border border-chrome-line bg-chrome-2 px-3 py-2.5 text-[13px] lg:mb-3">
       <small className="block text-[11px] text-chrome-mute">{label}</small>
-      <b className="font-semibold text-white">{value}</b>
+      <b className="font-extrabold text-ink">{value}</b>
     </div>
   );
 }
