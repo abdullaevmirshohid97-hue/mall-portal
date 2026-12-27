@@ -8,6 +8,7 @@ that prevents it next time. Newest first.
   e.g. 2026-12-20 — Deploy failed because .env was missing on the server → Rule: every new env var goes into .env.example in the same commit.
 -->
 
+- 2026-12-27 — The smoke test showed ten failures with code 000 while the site was fine: the internet of the testing computer had dropped → Rule: 000 means "no connection"; check another site first, then blame the server.
 - 2026-12-27 — `curl | grep -q` under `pipefail` failed a working page: grep stops at the first match and curl dies on the closed pipe → Rule: in scripts with pipefail, read the whole answer into a variable first, then search it.
 - 2026-12-27 — The guide said "reload Caddy", but the server's Caddy has `admin off`: reload cannot work, and a restart also turns on edits other people left in the file → Rule: before touching a shared proxy, check how it takes a new config and what changed since it last started.
 - 2026-12-27 — The compose limits asked for more CPUs than the VPS has, which Docker refuses → Rule: compare `nproc` and `free -m` with the limits before choosing a server.
