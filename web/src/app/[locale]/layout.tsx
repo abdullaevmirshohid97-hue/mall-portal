@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Inter, Manrope } from "next/font/google";
+import { Nunito } from "next/font/google";
 import { notFound } from "next/navigation";
 import { NextIntlClientProvider } from "next-intl";
 import { getTranslations, setRequestLocale } from "next-intl/server";
@@ -7,17 +7,11 @@ import { HTML_LANG, LOCALES, isLocale } from "@/lib/routing";
 import { themeBootScript } from "@/lib/theme";
 import "../globals.css";
 
-// Manrope: has full Cyrillic for /cy and /ru (Plus Jakarta Sans from the
-// concept has only cyrillic-ext, so Russian would fall back to another font).
-const manrope = Manrope({
-  variable: "--font-manrope",
-  subsets: ["latin", "latin-ext", "cyrillic", "cyrillic-ext"],
-});
-
-// Inter: work screens (admin, cabinet, design v3) — tabular numbers for prices
-// and stock, full Cyrillic. Only the .work class uses it.
-const inter = Inter({
-  variable: "--font-inter",
+// Nunito (design v8 "Lola", decision 2026-12-27): rounded, friendly, full
+// Cyrillic for /cy and /ru, tabular digits by default (prices and stock line
+// up in the work screens). One font for the site, the kiosk and admin/cabinet.
+const nunito = Nunito({
+  variable: "--font-nunito",
   subsets: ["latin", "latin-ext", "cyrillic", "cyrillic-ext"],
 });
 
@@ -45,7 +39,7 @@ export default async function LocaleLayout({
   return (
     <html
       lang={HTML_LANG[locale]}
-      className={`${manrope.variable} ${inter.variable} h-full antialiased`}
+      className={`${nunito.variable} h-full antialiased`}
       // data-theme is set by the boot script before React hydrates.
       suppressHydrationWarning
     >

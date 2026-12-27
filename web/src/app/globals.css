@@ -1,6 +1,9 @@
 @import "tailwindcss";
 
-/* Design system v2 (docs/design/concept-v2-day.html, decision 2026-12-14).
+/* Design system v8 "Lola" (docs/design/concept-v8-lola.html, decision 2026-12-27).
+   One token set for the public site, the kiosk and the work screens (admin,
+   cabinet): lavender canvas, white cards with a soft violet shadow, violet for
+   the one main action, orange for sales, rounded Nunito type.
    Day is the base; night switches on in the evening or with device dark mode
    (src/lib/theme.ts sets <html data-theme> before the first paint). */
 @custom-variant night (&:where([data-theme=night], [data-theme=night] *));
@@ -10,73 +13,138 @@
 :root,
 [data-theme="day"] {
   color-scheme: light;
-  --canvas: #f6f4f0;
+  --canvas: #f5f2ff;
   --surface: #ffffff;
-  --ink: #0f1115;
-  --ink-2: #4a4c52; /* 8:1 on canvas */
-  --ink-3: #66686e; /* 5:1 on canvas, small labels */
-  --line: rgb(15 17 21 / 0.09);
-  --primary: #0f1115; /* black buttons: white on coral fails AA at 14px */
+  --subtle: #faf8ff;
+  --ink: #1d1533; /* 15.8:1 on canvas */
+  --ink-2: #5e5873; /* 6.1:1 on canvas */
+  --ink-3: #736c88; /* 4.5:1 on canvas, 5:1 on white: small labels */
+  --line: #e7e1f5;
+  --line-strong: #d6cdee;
+  --primary: #6a2be0; /* violet: the ONE main action per screen, white text 6.9:1 */
+  --primary-hover: #5b21d6;
   --on-primary: #ffffff;
 
-  --coral: #ff5b3a;
-  --coral-ink: #b8321a; /* coral that is safe for small text */
-  --sun: #ffb21e;
-  --sky: #2f7bff;
-  --mint: #12b886;
-  --violet: #7c5cff;
+  --violet: #6a2be0;
+  --violet-soft: #ede6ff; /* violet text on it 5.7:1 */
+  --magenta: #c026d3;
+  --orange: #c2410c; /* sales: white text 5.2:1 */
+  --orange-soft: #ffe9db;
+  --orange-ink: #9a3412; /* 6.2:1 on orange-soft */
+  --green: #15803d;
+  --green-soft: #dcfce7;
 
-  --glass: rgb(255 255 255 / 0.58);
-  --glass-2: rgb(255 255 255 / 0.8);
-  --edge: rgb(255 255 255 / 0.9);
-  --glass-shadow: inset 0 1px 0 rgb(255 255 255 / 0.9), 0 18px 50px rgb(30 34 60 / 0.1);
-  --blob: 0.5;
-  --scene: linear-gradient(180deg, #fbfaf7 0%, #f6f4f0 60%, #efece6 100%);
+  /* v2 names used by existing components, mapped onto Lola */
+  --coral: #f97316;
+  --coral-ink: #c2410c; /* safe for small text */
+  --sun: #f59e0b;
+  --sky: #0284c7;
+  --mint: #16a34a;
+
+  /* Cards: solid white with a soft violet shadow (no more frosted glass). */
+  --glass: var(--surface);
+  --glass-2: var(--surface);
+  --edge: var(--line);
+  --glass-shadow: 0 8px 24px rgb(60 30 120 / 0.08);
+  --shadow: 0 8px 24px rgb(60 30 120 / 0.08);
+  --grad: linear-gradient(120deg, #5b21d6 0%, #7c3aed 45%, #c026d3 100%);
+  --scene: linear-gradient(180deg, #f8f6ff 0%, #f5f2ff 55%, #efe9ff 100%);
+
+  /* Work frame (admin, cabinet): white sidebar, violet active item. */
+  --chrome: #ffffff;
+  --chrome-2: var(--violet-soft);
+  --chrome-line: var(--line);
+  --chrome-text: var(--ink-2);
+  --chrome-mute: var(--ink-3);
+  --chrome-strong: var(--violet);
+  --saffron: #fdba74; /* highlights and badges: #7c2d12 text on it 5.6:1 */
+  --saffron-soft: var(--orange-soft);
+  --saffron-ink: var(--orange-ink);
+  --lapis: var(--violet);
+  --lapis-soft: var(--violet-soft);
+  --success: var(--green);
+  --success-soft: var(--green-soft);
+  --warning: var(--orange-ink);
+  --warning-soft: #fff3e6;
+  --danger: #b42318;
+  --danger-soft: #fdecea;
 }
 
 [data-theme="night"] {
   color-scheme: dark;
-  --canvas: #0a0a0c;
-  --surface: #141418;
-  --ink: #f4efe6;
-  --ink-2: #c9c3b8;
-  --ink-3: #a09a90;
+  --canvas: #120d1f;
+  --surface: #1c1530;
+  --subtle: #221a39;
+  --ink: #f3efff;
+  --ink-2: #c4bcd9; /* 9.6:1 on surface */
+  --ink-3: #9d94b5; /* 6.1:1 on surface */
   --line: rgb(255 255 255 / 0.1);
-  --primary: #f1e2c4; /* champagne, from the night concept v1 */
-  --on-primary: #1a1408;
-  --coral-ink: #ff9b85;
+  --line-strong: rgb(255 255 255 / 0.18);
+  --primary: #a78bfa; /* dark text on it 6.4:1 */
+  --primary-hover: #b9a2fb;
+  --on-primary: #1d1533;
 
-  --glass: rgb(255 255 255 / 0.05);
-  --glass-2: rgb(255 255 255 / 0.09);
-  --edge: rgb(255 255 255 / 0.13);
-  --glass-shadow: inset 0 1px 0 rgb(255 255 255 / 0.12), 0 20px 60px rgb(0 0 0 / 0.45);
-  --blob: 0.2;
-  --scene: linear-gradient(180deg, #07070a 0%, #0d0d12 55%, #151219 100%);
+  --violet: #a78bfa;
+  --violet-soft: #2a1f4a;
+  --magenta: #e879f9;
+  --orange: #fb923c;
+  --orange-soft: #3a1f10;
+  --orange-ink: #fdba74;
+  --green: #4ade80;
+  --green-soft: #10291a;
+
+  --coral: #fb923c;
+  --coral-ink: #fdba74;
+  --sky: #7dd3fc;
+  --mint: #4ade80;
+
+  --glass-shadow: 0 10px 30px rgb(0 0 0 / 0.45);
+  --shadow: 0 10px 30px rgb(0 0 0 / 0.45);
+  --grad: linear-gradient(120deg, #4c1d95 0%, #6d28d9 45%, #a21caf 100%);
+  --scene: linear-gradient(180deg, #0f0a1a 0%, #120d1f 55%, #1a1230 100%);
+
+  --chrome: #161026;
+  --chrome-2: var(--violet-soft);
+  --chrome-strong: #c4b5fd;
+  --saffron: #fdba74;
+  --saffron-soft: var(--orange-soft);
+  --saffron-ink: var(--orange-ink);
+  --warning-soft: #2e1d0e;
+  --danger: #f97066;
+  --danger-soft: #33161a;
 }
 
 @theme inline {
   --color-canvas: var(--canvas);
   --color-surface: var(--surface);
+  --color-subtle: var(--subtle);
   --color-ink: var(--ink);
   --color-ink-2: var(--ink-2);
   --color-ink-3: var(--ink-3);
   --color-line: var(--line);
+  --color-line-strong: var(--line-strong);
   --color-primary: var(--primary);
   --color-on-primary: var(--on-primary);
+  --color-violet: var(--violet);
+  --color-violet-soft: var(--violet-soft);
+  --color-magenta: var(--magenta);
+  --color-orange: var(--orange);
+  --color-orange-soft: var(--orange-soft);
+  --color-orange-ink: var(--orange-ink);
+  --color-green: var(--green);
+  --color-green-soft: var(--green-soft);
   --color-coral: var(--coral);
   --color-coral-ink: var(--coral-ink);
   --color-sun: var(--sun);
   --color-sky: var(--sky);
   --color-mint: var(--mint);
-  --color-violet: var(--violet);
-  --font-sans: var(--font-manrope), system-ui, sans-serif;
-  --color-subtle: var(--subtle);
-  --color-line-strong: var(--line-strong);
+  --font-sans: var(--font-nunito), system-ui, sans-serif;
   --color-chrome: var(--chrome);
   --color-chrome-2: var(--chrome-2);
   --color-chrome-line: var(--chrome-line);
   --color-chrome-text: var(--chrome-text);
   --color-chrome-mute: var(--chrome-mute);
+  --color-chrome-strong: var(--chrome-strong);
   --color-saffron: var(--saffron);
   --color-saffron-soft: var(--saffron-soft);
   --color-saffron-ink: var(--saffron-ink);
@@ -90,74 +158,19 @@
   --color-danger-soft: var(--danger-soft);
 }
 
-/* ===== Design v3 "Lapis & Saffron": work mode for admin and cabinet =====
-   docs/design/concept-v3-work.html, decision 2026-12-14. Scoped to .work so the
-   public site keeps v2. Existing utility names (canvas, ink, coral, mint...) are
-   remapped here, plus new semantic colours (chrome, saffron, lapis, status). */
+/* ===== Work mode (admin and cabinet) =====
+   Same tokens as the site; denser controls, red for errors (coral in older
+   components means "something is wrong" here). Nunito's digits are tabular by
+   default, so prices and stock columns line up. */
 .work {
-  --canvas: #f4f5f7;
-  --surface: #ffffff;
-  --subtle: #f9fafb;
-  --ink: #1b2433;
-  --ink-2: #4a5568; /* 6.9:1 on canvas */
-  --ink-3: #667085; /* 4.6:1 on canvas */
-  --line: #e3e6eb;
-  --line-strong: #cdd3dc;
-  --primary: #f5a524; /* saffron: the ONE main action per screen */
-  --on-primary: #1b2433; /* 7.6:1 */
-  --chrome: #131c2b;
-  --chrome-2: #1e2a3d;
-  --chrome-line: #26344a;
-  --chrome-text: #c5cedb; /* 10.8:1 on chrome */
-  --chrome-mute: #8b97a8; /* 5.8:1 on chrome */
-  --saffron: #f5a524;
-  --saffron-soft: #fff4de;
-  --saffron-ink: #8a5a00;
-  --lapis: #1f5fbf; /* 6.1:1 on white */
-  --lapis-soft: #eaf1fc;
-  --success: #16794c;
-  --success-soft: #e6f4ec;
-  --warning: #8a5a00;
-  --warning-soft: #fdf3dc;
-  --danger: #b42318;
-  --danger-soft: #fdecea;
-  /* v2 names used by older components */
   --coral: var(--danger);
   --coral-ink: var(--danger);
-  --sky: var(--lapis);
+  --sky: var(--violet);
   --mint: var(--success);
   --sun: var(--saffron);
-  --violet: var(--lapis);
-  --shadow: 0 1px 2px rgb(19 28 43 / 0.06), 0 1px 3px rgb(19 28 43 / 0.08);
   background: var(--canvas);
   color: var(--ink);
-  font-family: var(--font-inter), system-ui, sans-serif;
-  font-feature-settings: "tnum" 1, "cv11" 1;
-}
-[data-theme="night"] .work {
-  --canvas: #0e141f;
-  --surface: #151d2a;
-  --subtle: #1a2332;
-  --ink: #e6eaf0;
-  --ink-2: #a9b3c1;
-  --ink-3: #8592a3; /* 5.4:1 on surface */
-  --line: #253043;
-  --line-strong: #33405a;
-  --on-primary: #0e141f;
-  --chrome: #0a0f18;
-  --chrome-2: #141c29;
-  --chrome-line: #1f2a3b;
-  --saffron-soft: #3a2c10;
-  --saffron-ink: #f7c46a;
-  --lapis: #6ea3f5;
-  --lapis-soft: #17263f;
-  --success: #4cc38a;
-  --success-soft: #11291e;
-  --warning: #f7c46a;
-  --warning-soft: #2e2510;
-  --danger: #f97066;
-  --danger-soft: #33161a;
-  --shadow: 0 1px 2px rgb(0 0 0 / 0.4);
+  font-weight: 500;
 }
 /* Touch monoblocks and kiosks: no double-tap-to-zoom, so a tap reacts at once
    instead of waiting ~300 ms to see whether a second tap follows. Pinch zoom of
@@ -167,25 +180,25 @@
 }
 
 .work .btn {
-  border-radius: 9px;
+  border-radius: 12px;
   padding: 0 14px;
   height: 40px;
   border: 1px solid var(--line-strong);
   background: var(--surface);
+  box-shadow: none;
 }
 .work .btn:hover {
   transform: none;
-  border-color: var(--ink-3);
+  border-color: var(--violet);
 }
 .work .btn-primary {
   background: var(--primary);
   border-color: var(--primary);
   color: var(--on-primary);
-  box-shadow: none;
 }
 .work .btn-primary:hover {
-  background: #e39412;
-  border-color: #e39412;
+  background: var(--primary-hover);
+  border-color: var(--primary-hover);
 }
 .work .btn-sm {
   height: 32px;
@@ -195,26 +208,26 @@
 .work .card {
   background: var(--surface);
   border: 1px solid var(--line);
-  border-radius: 10px;
+  border-radius: 16px;
   box-shadow: var(--shadow);
 }
 .work :focus-visible {
-  outline: 2px solid var(--lapis);
+  outline: 2px solid var(--violet);
   outline-offset: 2px;
 }
 
 body {
   background: var(--canvas);
   color: var(--ink);
+  font-weight: 600;
   transition: background-color 0.4s, color 0.4s;
 }
 
 @layer components {
+  /* Kept under its old name so every existing card picks up the new look. */
   .glass {
-    background: linear-gradient(135deg, var(--glass-2), var(--glass));
+    background: var(--surface);
     border: 1px solid var(--edge);
-    backdrop-filter: blur(24px) saturate(160%);
-    -webkit-backdrop-filter: blur(24px) saturate(160%);
     box-shadow: var(--glass-shadow);
   }
 
@@ -224,13 +237,13 @@ body {
     justify-content: center;
     gap: 0.6em;
     white-space: nowrap;
-    border-radius: 999px;
+    border-radius: 14px;
     padding: 0.9em 1.5em;
     font-size: 14px;
-    font-weight: 600;
+    font-weight: 800;
     line-height: 1;
     color: var(--ink);
-    transition: transform 0.3s, opacity 0.3s;
+    transition: transform 0.3s, opacity 0.3s, background-color 0.2s;
   }
   .btn:hover {
     transform: translateY(-1px);
@@ -244,7 +257,14 @@ body {
   .btn-primary {
     background: var(--primary);
     color: var(--on-primary);
-    box-shadow: 0 10px 26px rgb(15 17 21 / 0.22);
+    box-shadow: 0 8px 20px rgb(106 43 224 / 0.25);
+  }
+  .btn-primary:hover {
+    background: var(--primary-hover);
+  }
+  .btn-soft {
+    background: var(--violet-soft);
+    color: var(--violet);
   }
 
   .chip {
@@ -254,29 +274,32 @@ body {
     border-radius: 999px;
     padding: 0.6em 1.05em;
     font-size: 13px;
-    font-weight: 500;
+    font-weight: 700;
     line-height: 1;
   }
 
   .eyebrow {
-    font-size: 11px;
-    font-weight: 700;
+    font-size: 12px;
+    font-weight: 800;
     line-height: 1;
-    letter-spacing: 0.22em;
+    letter-spacing: 0.12em;
     text-transform: uppercase;
-    color: var(--ink-3);
+    color: var(--violet);
   }
 
   .text-grad {
-    background: linear-gradient(100deg, var(--coral), var(--sun) 35%, var(--violet) 70%, var(--coral));
-    background-size: 200% 100%;
+    background: var(--grad);
     -webkit-background-clip: text;
     background-clip: text;
     color: transparent;
-    animation: shine 9s linear infinite;
   }
 
-  /* Background scene: soft colour blobs that the glass panels blur. */
+  .bg-grad {
+    background: var(--grad);
+    color: #ffffff;
+  }
+
+  /* Background scene: a calm lavender wash (the v2 colour blobs are gone). */
   .scene {
     position: absolute;
     inset: 0;
@@ -284,25 +307,13 @@ body {
     background: var(--scene);
     pointer-events: none;
   }
-  .scene .blob {
-    position: absolute;
-    border-radius: 50%;
-    filter: blur(70px);
-    opacity: var(--blob);
-    animation: roam 18s ease-in-out infinite alternate;
-  }
 }
 
-@keyframes shine {
-  to {
-    background-position: -200% 0;
-  }
+h1,
+h2 {
+  letter-spacing: -0.015em;
 }
-@keyframes roam {
-  to {
-    transform: translate(-40px, 30px) scale(1.08);
-  }
-}
+
 @keyframes float {
   50% {
     transform: translateY(-10px);
@@ -326,8 +337,8 @@ body {
     stroke-width: 1.4;
   }
   .map-room-dest {
-    fill: color-mix(in srgb, var(--coral) 14%, var(--surface));
-    stroke: var(--coral);
+    fill: var(--violet-soft);
+    stroke: var(--violet);
     stroke-width: 2.5;
   }
   .map-label {
@@ -344,7 +355,7 @@ body {
     animation: flow 1.2s linear infinite;
   }
   .map-pulse {
-    fill: var(--sky);
+    fill: var(--violet);
     transform-box: fill-box;
     transform-origin: center;
     animation: pulse 2s ease-out infinite;
