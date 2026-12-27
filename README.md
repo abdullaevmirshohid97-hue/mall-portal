@@ -5,7 +5,7 @@
   <sub>Versiya 1.4.2 · web · Next.js 16, PostgreSQL 16, Prisma 7, Better Auth</sub>
 </p>
 
-<p align="center"><a href="#2-qism-dasturchilar-uchun">Dasturchilar uchun</a> · Live demo: hali yo'q (Faza 5)</p>
+<p align="center"><a href="#2-qism-dasturchilar-uchun">Dasturchilar uchun</a> · <a href="https://mall.karopka.uz">Live demo</a> (sinov)</p>
 
 ---
 
