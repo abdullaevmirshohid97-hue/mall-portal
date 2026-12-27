@@ -1,0 +1,38 @@
+# A small shared VPS (1 CPU, 4 GB RAM, other projects on it). Used on top of the others:
+#   COMPOSE_FILE=docker-compose.yml:docker-compose.shared.yml:docker-compose.small.yml
+# Docker refuses a CPU limit above the number of CPUs ("range of CPUs is from 0.01 to
+# 1.00"), so the normal limits do not even start there. Lower ones also leave room for
+# the neighbours. Enough for a test, not for a real mall: see docs/DEPLOY.md.
+services:
+  proxy:
+    deploy:
+      resources:
+        limits: { cpus: "0.25", memory: 96m }
+  web:
+    deploy:
+      resources:
+        limits: { cpus: "0.70", memory: 768m }
+  bot:
+    deploy:
+      resources:
+        limits: { cpus: "0.15", memory: 160m }
+  db:
+    deploy:
+      resources:
+        limits: { cpus: "0.50", memory: 384m }
+  backup:
+    deploy:
+      resources:
+        limits: { cpus: "0.30", memory: 192m }
+  tools:
+    deploy:
+      resources:
+        limits: { cpus: "0.60", memory: 768m }
+  demo:
+    deploy:
+      resources:
+        limits: { cpus: "0.60", memory: 768m }
+  payments:
+    deploy:
+      resources:
+        limits: { cpus: "0.30", memory: 384m }

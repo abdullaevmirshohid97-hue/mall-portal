@@ -4,7 +4,7 @@ import { refresh } from "next/cache";
 import type { FieldErrors } from "@/lib/catalog";
 import { getStaffSession } from "./auth";
 import * as campaigns from "./campaigns";
-import { getCustomer, requestIp } from "./customer-auth";
+import { getCustomer } from "./customer-auth";
 import { takeToken } from "./rate-limit";
 import { verifyStepUp } from "./step-up";
 import { getTenant } from "./tenant";
@@ -62,8 +62,9 @@ export async function promoSubscribeAction(fd: FormData): Promise<void> {
 
 /** The link in a message: works without signing in, but only after a press (link previews must not unsubscribe). */
 export async function unsubscribeAction(prev: { done: boolean; bad?: boolean }, fd: FormData): Promise<{ done: boolean; bad?: boolean }> {
-  const { ip } = await requestIp();
-  const id = takeToken(`unsubscribe:${ip}`, 30, 600_000) ? campaigns.readUnsubscribeToken(str(fd, "token")) : null;
+  // No limit per address: many phones share one operator address, and leaving must always
+  // work. The 72-bit signature is checked before anything touches the database.
+  const id = campaigns.readUnsubscribeToken(str(fd, "token"));
   if (!id) return { done: false, bad: true };
   await campaigns.setPromoSubscribed(id, false);
   return { done: true };

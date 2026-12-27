@@ -5,7 +5,7 @@
   <sub>Versiya 1.5.0 · web · Next.js 16, PostgreSQL 16, Prisma 7, Better Auth</sub>
 </p>
 
-<p align="center"><a href="#2-qism-dasturchilar-uchun">Dasturchilar uchun</a> · Live demo: hali yo'q (Faza 5)</p>
+<p align="center"><a href="#2-qism-dasturchilar-uchun">Dasturchilar uchun</a> · <a href="https://mall.karopka.uz">Live demo</a> (sinov)</p>
 
 ---
 
@@ -18,6 +18,8 @@ Savdo majmuasiga kelgan odam kerakli do'kon qaysi qavatda ekanini bilmaydi va qi
 Portal buni uch qismda hal qiladi: xaridor uchun sayt (do'konlar, xarita, aksiyalar), markaz uchun superadmin paneli va har do'kon uchun kabinet. Hozir (1.0.x) R1 va R2 kod sifatida tayyor; qolgani — server (#88), ochiq savollar va R3. Quyidagi "Hozirgi holat" bo'limiga qarang.
 
 ## Hozirgi holat (1.5.0, 2026-12-27)
+
+**Jonli sinov portali:** https://mall.karopka.uz (faqat namunaviy ma'lumot, qidiruv tizimlariga yopiq; Lola dizayni u yerga 1.5.0 joylangandan keyin chiqadi).
 
 ### Hozirgacha qilingan ishlar
 
@@ -44,10 +46,12 @@ Portal buni uch qismda hal qiladi: xaridor uchun sayt (do'konlar, xarita, aksiya
 | 1.2.0 | 2026-12-24 | Kategoriya bo'yicha KPI foizi, oylik hisoboti Excel va PDF da, aksiyada qavat va "Yo'lni ko'rsatish" (sayt va bot), 30 kun yangilanmagan kontentga eslatma |
 | 1.3.0 | 2026-12-24 | Buyurtmaning qo'shimcha bosqichlari (superadmin har do'kon uchun tanlaydi), donalab seriya raqamlari: kirim, kassa, qaytarish va bir donaning butun yo'li |
 | 1.4.0 | 2026-12-24 | Aksiya xabarlari: xaridor o'zi obuna bo'ladi va bir bosishda chiqadi, do'kon matnini markaz tasdiqlaydi, SMS yoki bot orqali, do'konga oylik SMS soni superadmin sozlamasida |
+| 1.4.1 | 2026-12-24 | 1.1.0–1.4.0 ning mustaqil xavfsizlik tekshiruvi: kritik yo'q, 1 yuqori, 3 o'rta, 9 past — tuzatildi va test bilan |
+| 1.4.2 | 2026-12-27 | Jonli sinov serveri, bitta buyruqli joylash skripti (`deploy.sh`): zaxira, migratsiya, tekshiruv, avtomatik orqaga qaytish |
 | 1.5.0 | 2026-12-27 | Yangi dizayn v8 «Lola»: sayt, kiosk, kabinet va admin bitta uslubda — lavanda fon, oq kartalar, binafsha asosiy tugma, aksiyalar to'q sariq, Nunito shrifti |
 | 1.0.1 | 2026-12-21 | R2 skrinshotlari README da; tanlangan tugma va filtr matni ko'rinmay qolgan xato tuzatildi; jurnal va mijozlar jadvalida ustunlar orasi ochildi |
 
-Testlar (1.5.0): web unit 358, baza (RLS va funksiyalar) 263, bot 16, hook testlari 36, deploydan keyingi `scripts/smoke.sh` — hammasi o'tadi; CI har push da `web` va `bot` ishlarini tekshiradi. Server deploy hali qilinmagan: faqat [docs/DEPLOY.md](docs/DEPLOY.md) yuritiladi (dasturchi qarori).
+Testlar (1.5.0): web unit 363, baza (RLS va funksiyalar) 269, bot 16, hook testlari 36, deploydan keyingi `scripts/smoke.sh` — hammasi o'tadi; CI har push da `web` va `bot` ishlarini tekshiradi. Sinov serveriga joylash va orqaga qaytarish: [docs/DEPLOY.md](docs/DEPLOY.md).
 
 ### Talablar bajarilishi (PRD)
 

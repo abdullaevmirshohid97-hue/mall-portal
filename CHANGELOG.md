@@ -30,6 +30,36 @@ Source: developer, 2026-12-21 and 2026-12-27 ("Loyiha dizaynini ham ide qilip me
 - Kiosk: violet search field, keys and selected category.
 - The floor map (site, kiosk, editor) keeps its paper-and-gold look for now; it moves to Lola in the next step.
 
+## 2026-12-27 — First live test server and one command for every deploy (1.4.2)
+Source: developer, 2026-12-27 ("serverga kodni joylash uchun aniq xaritalik script ber")
+
+### Added
+- The test portal is live with sample data: https://mall.karopka.uz (admin., kabinet., ekran. in front of it).
+- `infra/prod/deploy.sh`: puts a version on the server in seven steps, with a backup before the database changes; an unhealthy version is replaced by the old one by itself. Also `rollback` and `status`.
+- Limits for a small shared server (`docker-compose.small.yml`) and a safe step that adds our hosts to the server's own Caddy (`add-to-host-caddy.sh`).
+
+### Fixed
+- The smoke test sometimes said that the order page does not ask to sign in, although it does.
+
+## 2026-12-24 — Independent review of 1.1.0-1.4.0: every finding above "nit" handled (1.4.1)
+Source: developer, 2026-12-24 (independent security review); 0 critical, 1 high, 3 medium, 9 low
+
+### Fixed
+- "Xaridlarim", the order pages and the bot's list no longer fail when a store the customer bought from is hidden.
+- When the SMS provider does not work, approved promo messages wait instead of being lost, and use nothing of the store's monthly number.
+- On a shared server the visitor's address is believed only from the outer proxy itself; another container can no longer forge it.
+- When the server's own proxy runs in Docker, visitors keep their own address (a common network with a fixed address); a wrong connection closes the site with a clear message instead of making all visitors share one limit.
+- One phone number gets at most 10 sign-in codes a day; the superadmin sees a warning while the site-wide limit is off.
+- Unsubscribing works for everybody, also behind one mobile operator address; subscription, hour and the store's rights are checked before each message.
+- The till limit for customer codes counts only wrong codes, so a busy store is not stopped, and a burst of parallel tries cannot pass it.
+- A code whose SMS was slow still works; two customers can no longer clash on an old till code.
+- No order can be made for an account erased in another tab; erasure also clears the store's notes and replies about the person.
+
+### Changed
+- The monthly promo SMS number counts paid SMS parts, not people.
+- Old sign-in codes and expired sessions are deleted by the 5-minute timer.
+- The customer sees which Telegram account is connected.
+
 ## 2026-12-24 — Promo messages to subscribed customers (1.4.0)
 Source: developer, 2026-12-23 (F33)
 
