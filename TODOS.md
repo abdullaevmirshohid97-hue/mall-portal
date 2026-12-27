@@ -1,7 +1,7 @@
 ## Now
-Phase 4 (Build): every Must gap of R2 is closed in 1.1.0-1.4.0. Nothing is deployed yet.
-Phase 5 (Ship): the stack is ready for the Hostinger VPS (mall.karopka.uz); it waits for the server address, an SSH user and DNS.
-Next: 5B on 72.61.88.214 (allowed by the developer on 2026-12-24) once the SSH key and the DNS records work. In the queue: R3 (desktop app, customer card), Phase 6 (PORTFOLIO.md with the developer).
+Phase 5 (Ship): 1.4.1 runs on the test VPS in /opt/mall-portal with sample data, reachable only on the server itself (127.0.0.1:8088).
+Next: the developer allows the Caddy restart (a few seconds for all sites on that server), then the five mall.karopka.uz addresses open and scripts/smoke.sh runs.
+In the queue: R3 (desktop app, customer card), Phase 6 (PORTFOLIO.md with the developer).
 
 ## Open
 - [ ] Queue: Stage 15 desktop app (Tauri, #59, #62), Stage 16 customer card (#55)
@@ -10,7 +10,9 @@ Next: 5B on 72.61.88.214 (allowed by the developer on 2026-12-24) once the SSH k
 - [ ] Screenshots of 1.1.0-1.4.0 for the README (purchases, till code, pay report, promo messages)
 - [ ] F40: ask for serial numbers when an online order is handed over
 - [ ] F20: the bot also sends the 30-day reminder to the linked store account (after the bot token, #80)
-- [ ] Phase 5 B: the developer sends the VPS address and an SSH user (key, never in chat), adds DNS A records for mall, admin.mall, kabinet.mall, ekran.mall and bot.mall under karopka.uz; then install by DEPLOY.md "Umumiy VPS"
+- [ ] Phase 5 B: add the five hosts to the VPS's Caddy (infra/prod/add-to-host-caddy.sh, needs a restart), then smoke.sh with PROXY=1, real visitor address check, first admin sign-in with 2FA, publish the sample map, rollback drill
+- [ ] Phase 5 B: cron for the payments job, when the first store enters payment keys
+- [ ] Phase 5 B: copy the encrypted backups off the server every day
 - [ ] Promo-code uses are spent by orders that are never paid or are cancelled: add a reversing redemption row (append-only) on cancel, or count the use only at payment
 - [ ] customer_sign_in(): take the phone from a just-consumed SMS code instead of an argument, so db_app cannot register any phone
 - [ ] SMS sign-in: an alert when an unusual number of codes goes out (the limits are settings since 1.1.0)

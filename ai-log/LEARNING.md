@@ -574,3 +574,11 @@
 - **Muqobil:** Hammasini qayta urinish — kodi bitta, lekin reklama takrorlanadi.
 - **Tekshiruv savoli:** Buyurtma tayyor bo'lgani haqidagi xabar qaysi turga kirishi kerak va nega?
 - **Holat:** needs review
+
+## 2026-12-27 — Reload va restart farqi; umumiy serverda ehtiyotkorlik
+- **Faza / stage:** 5 (Ship)
+- **Qaror / vaziyat:** Portal serverda faqat `127.0.0.1:8088` da ishga tushirildi, tashqi Caddy ga tegilmadi. Host qo'shish alohida, ruxsat bilan qilinadigan qadam bo'ldi.
+- **Nega:** Reload yangi sozlamani uzilishsiz oladi, restart esa dasturni o'chirib yoqadi: shu serverdagi hamma sayt bir necha soniya javob bermaydi. Bu Caddy da `admin off`, ya'ni reload ishlamaydi. Restart fayldagi hali yoqilmagan eski o'zgarishlarni ham kuchga kiritadi.
+- **Muqobil:** `admin` ni yoqish — keyin reload ishlaydi, lekin uni yoqish uchun ham bir marta restart kerak va bu boshqa loyihalar sozlamasi.
+- **Tekshiruv savoli:** `127.0.0.1:8088` va `0.0.0.0:8088` farqi nima va nega bizga birinchisi kerak?
+- **Holat:** needs review

@@ -8,6 +8,8 @@ that prevents it next time. Newest first.
   e.g. 2026-12-20 — Deploy failed because .env was missing on the server → Rule: every new env var goes into .env.example in the same commit.
 -->
 
+- 2026-12-27 — The guide said "reload Caddy", but the server's Caddy has `admin off`: reload cannot work, and a restart also turns on edits other people left in the file → Rule: before touching a shared proxy, check how it takes a new config and what changed since it last started.
+- 2026-12-27 — The compose limits asked for more CPUs than the VPS has, which Docker refuses → Rule: compare `nproc` and `free -m` with the limits before choosing a server.
 - 2026-12-24 — "Check the limit, do the work, count the failure" let 50 parallel tries through a limit of 20 → Rule: a limit on failures takes its place before the work and gives it back on success; test it with a parallel burst.
 - 2026-12-24 — A proxy fix was tested only for the layout on the desk, not for the second one the guide allows → Rule: every layout named in DEPLOY.md has a check in test-shared-proxy.sh.
 - 2026-12-24 — A domain name from a voice message was taken as heard (korobka.uz for karopka.uz) and a stranger's DNS was checked for hours → Rule: names, addresses and numbers from voice text are repeated back to the developer and confirmed before use.

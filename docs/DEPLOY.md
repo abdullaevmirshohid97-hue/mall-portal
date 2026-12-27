@@ -1,12 +1,32 @@
 # Deploy
 
 > Faza 5. Boshqa odam shu fayl bo'yicha loyihani noldan ishga tushira olishi kerak.
-> **Holat (2026-12-23):** hali haqiqiy serverga qo'yilmagan. Sinov serveri tanlangan: dasturchining Hostinger VPS i (Germaniya; unda boshqa loyihalar ham bor), domen — `mall.karopka.uz` va uning subdomenlari. Butun tartib shu kompyuterda umumiy VPS holatida mashq qilingan (tashqi Caddy → bizning stack, toza baza, demo ma'lumot, `smoke.sh`, zaxira va tiklash).
+> **Holat (2026-12-27):** 1.4.1 sinov serverida (Hostinger VPS, Germaniya, `/opt/mall-portal`) ishga tushirildi: baza, web, ichki proxy, zaxira; faqat namunaviy ma'lumot. Internetga hali ochilmagan: tashqi Caddy ga beshta host qo'shish dasturchining ruxsatini kutyapti (pastda, 7-qadam). Bot, Eskiz va to'lov kalitlari ham kutyapti.
 
 - **Jonli havola:** hali yo'q
 - **Hosting:** hozir — sinov uchun Hostinger VPS (Germaniya), faqat namunaviy ma'lumot. Sinovdan o'tgach — Toshkentdagi server (#88). Bizning stack ga kerak: ~3,75 vCPU va ~3,3 GB RAM gacha (compose limitlari), 40+ GB disk, Docker Compose 2.24+.
 - **Tarkib:** `infra/prod/docker-compose.yml` — `proxy` (Caddy, HTTPS ni o'zi oladi), `web` (Next.js), `bot`, `db` (PostgreSQL 16), `backup` (har kecha shifrlangan zaxira), `tools` (bir martalik: migratsiya, birinchi superadmin).
 - **Kerakli environment o'zgaruvchilar:** `infra/prod/.env.example` (stack), `web/.env.example` → serverda `infra/prod/web.env`, `bot/.env.example` → `infra/prod/bot.env`. Haqiqiy qiymatlar faqat serverda; repoga hech qachon.
+
+## Aniq xarita: `/opt/mall-portal` (sinov serveri)
+
+Buyruqlarni **serverda** (`ssh root@<server IP>` dan keyin, `root@...:~#` ko'ringanda) bittadan kiriting. `ssh-ed25519 AAAA...` bilan boshlanadigan qator buyruq emas, kalit: u faqat `/root/.ssh/authorized_keys` fayliga yoziladi.
+
+| # | Papka | Buyruq | Natija |
+|---|---|---|---|
+| 1 | har qanday | `apt-get install -y docker-compose-v2 docker-buildx` | `docker compose version` 2.24+ ko'rsatadi. Usiz `unknown command: docker compose` chiqadi |
+| 2 | `/opt` | `git clone --branch v1.4.1 https://github.com/abdullaevmirshohid97-hue/mall-portal.git /opt/mall-portal` | kod joyida |
+| 3 | `/opt/mall-portal` | image larni yig'ish (pastdagi "Birinchi ishga tushirish" 2-qadam; kichik serverda limitli builder bilan) | `docker images` da `poytaxt-*:1.4.1` |
+| 4 | `/opt/mall-portal/infra/prod` | `.env`, `web.env`, `tools.env`, `bot.env` ni to'ldirish, `chmod 600 .env *.env` | `docker compose --env-file .env config -q` jim o'tadi |
+| 5 | shu papka | `docker compose --env-file .env up -d db`, keyin `... run --rm tools`, keyin `... run --rm demo` | migratsiyalar va namunaviy do'konlar |
+| 6 | shu papka | `docker compose --env-file .env up -d web proxy backup` (bot yo'q) | `docker compose --env-file .env ps` da `web`, `db` healthy |
+| 7 | shu papka | `bash add-to-host-caddy.sh --check`, keyin `bash add-to-host-caddy.sh` | beshta manzil HTTPS bilan ochiladi. **Caddy bir necha soniyaga qayta ishga tushadi** |
+
+Har kuni kerak bo'ladiganlar (hammasi `cd /opt/mall-portal/infra/prod` dan keyin): holat — `docker compose --env-file .env ps`; loglar — `docker compose --env-file .env logs --tail 50 web`; to'xtatish — `docker compose --env-file .env stop`; qayta yoqish — `docker compose --env-file .env up -d web proxy backup`.
+
+**Kichik server (1 CPU):** Docker serverdagidan ko'p CPU limitini qabul qilmaydi, shuning uchun `COMPOSE_FILE` oxiriga `:docker-compose.small.yml` qo'shiladi. Image yig'ish boshqa loyihalarni sekinlashtirmasin: `docker buildx create --name poytaxt --driver docker-container --driver-opt memory=1700m,memory-swap=2900m,cpu-period=100000,cpu-quota=60000`, so'ng har image uchun `docker buildx --builder poytaxt build --load ...` (birinchi marta ~10 daqiqa), oxirida `docker stop buildx_buildkit_poytaxt0`.
+
+**Caddy da `admin off` bo'lsa** `reload` ishlamaydi, faqat `restart`. Avval `Caddyfile` oxirgi restart dan keyin o'zgarganmi, ko'ring: restart o'sha o'zgarishlarni ham yoqadi (`systemctl show caddy -p ActiveEnterTimestamp` va faylning sanasi).
 
 ## Birinchi kun: qaysi sozlama nima uchun
 
