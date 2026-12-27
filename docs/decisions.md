@@ -11,6 +11,11 @@ Rejected: <alternatives and why not>
 Revisit when: <the condition that would change it>
 -->
 
+## 2026-12-27 — Design v8 "Lola" replaces v2 (site) and v3 (work screens): one token set, Nunito
+Why: The developer asked for a different style and picked "Lola" from four concepts (Registon, Bozor, Galereya, Lola; renders in `docs/screenshots/design-v8-variants.png`). One token set in `globals.css` now serves the site, kiosk, cabinet and admin, which the 2026-12-14 entry asked for "when the public site is redesigned". Colours were checked for contrast: ink 15.8:1, secondary 6.1:1, small labels 4.5:1 on the background, white on violet 6.9:1, white on sale orange 5.2:1, night text 6.1:1 or more. Nunito has full Cyrillic and tabular digits by default, so the work screens keep aligned numbers without Inter. Old class names (`.glass`, `coral`, `saffron`, `lapis`, `chrome`) stay and point at the new colours, so the change is mostly CSS; black active pills became `bg-primary`.
+Rejected: Registon (Uzbek ornament, gold and lapis), Bozor (bold market colours), Galereya (quiet gallery, serif): the developer chose Lola; keeping v2 and v3 side by side (two looks for one brand); frosted glass (blur is slow on cheap phones and kiosks, and white cards read better in daylight).
+Revisit when: real users or the mall's brand book ask for other colours, or the floor map's paper look clashes with Lola (planned next step).
+
 ## 2026-12-24 — Promo messages: own opt-in, approval by the mall, at most once, monthly SMS number per store (F33, S30)
 Why: PRD F33 wants promo messages with a way out. An advertisement by SMS costs money and annoys people, so: only customers who switched it on; a store reaches only its own customers; the mall reads each text; no links in the text (fraud looks like that); a message is marked "sending" before it leaves and never repeated. The unsubscribe link carries a signed customer id and works after a button press, so link previews change nothing.
 ASSUMPTION (#96): 9:00-21:00, one message per store a day, SMS off until the superadmin sets a number.

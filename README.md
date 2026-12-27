@@ -2,7 +2,7 @@
 
 <p align="center">
   «Poytaxt» savdo majmuasi (Toshkent) uchun raqamli portal: xaridorlarga sayt, markaz xodimlariga superadmin paneli, do'konlarga kabinet.<br>
-  <sub>Versiya 1.4.0 · web · Next.js 16, PostgreSQL 16, Prisma 7, Better Auth</sub>
+  <sub>Versiya 1.5.0 · web · Next.js 16, PostgreSQL 16, Prisma 7, Better Auth</sub>
 </p>
 
 <p align="center"><a href="#2-qism-dasturchilar-uchun">Dasturchilar uchun</a> · Live demo: hali yo'q (Faza 5)</p>
@@ -17,7 +17,7 @@ Savdo majmuasiga kelgan odam kerakli do'kon qaysi qavatda ekanini bilmaydi va qi
 
 Portal buni uch qismda hal qiladi: xaridor uchun sayt (do'konlar, xarita, aksiyalar), markaz uchun superadmin paneli va har do'kon uchun kabinet. Hozir (1.0.x) R1 va R2 kod sifatida tayyor; qolgani — server (#88), ochiq savollar va R3. Quyidagi "Hozirgi holat" bo'limiga qarang.
 
-## Hozirgi holat (1.4.0, 2026-12-24)
+## Hozirgi holat (1.5.0, 2026-12-27)
 
 ### Hozirgacha qilingan ishlar
 
@@ -44,9 +44,10 @@ Portal buni uch qismda hal qiladi: xaridor uchun sayt (do'konlar, xarita, aksiya
 | 1.2.0 | 2026-12-24 | Kategoriya bo'yicha KPI foizi, oylik hisoboti Excel va PDF da, aksiyada qavat va "Yo'lni ko'rsatish" (sayt va bot), 30 kun yangilanmagan kontentga eslatma |
 | 1.3.0 | 2026-12-24 | Buyurtmaning qo'shimcha bosqichlari (superadmin har do'kon uchun tanlaydi), donalab seriya raqamlari: kirim, kassa, qaytarish va bir donaning butun yo'li |
 | 1.4.0 | 2026-12-24 | Aksiya xabarlari: xaridor o'zi obuna bo'ladi va bir bosishda chiqadi, do'kon matnini markaz tasdiqlaydi, SMS yoki bot orqali, do'konga oylik SMS soni superadmin sozlamasida |
+| 1.5.0 | 2026-12-27 | Yangi dizayn v8 «Lola»: sayt, kiosk, kabinet va admin bitta uslubda — lavanda fon, oq kartalar, binafsha asosiy tugma, aksiyalar to'q sariq, Nunito shrifti |
 | 1.0.1 | 2026-12-21 | R2 skrinshotlari README da; tanlangan tugma va filtr matni ko'rinmay qolgan xato tuzatildi; jurnal va mijozlar jadvalida ustunlar orasi ochildi |
 
-Testlar (1.4.0): web unit 358, baza (RLS va funksiyalar) 263, bot 16, hook testlari 36, deploydan keyingi `scripts/smoke.sh` — hammasi o'tadi; CI har push da `web` va `bot` ishlarini tekshiradi. Server deploy hali qilinmagan: faqat [docs/DEPLOY.md](docs/DEPLOY.md) yuritiladi (dasturchi qarori).
+Testlar (1.5.0): web unit 358, baza (RLS va funksiyalar) 263, bot 16, hook testlari 36, deploydan keyingi `scripts/smoke.sh` — hammasi o'tadi; CI har push da `web` va `bot` ishlarini tekshiradi. Server deploy hali qilinmagan: faqat [docs/DEPLOY.md](docs/DEPLOY.md) yuritiladi (dasturchi qarori).
 
 ### Talablar bajarilishi (PRD)
 
@@ -84,7 +85,37 @@ Mustaqil review lar (yangi sessiya, faqat kod berilgan; AGENTS.md 7-band):
 
 Kritik topilma hech bir review da chiqmadi; Stage 7 dagi 2 ta yuqori topilma (server konfiguratsiyasi) reliz oldidan tuzatildi va sinab ko'rildi. Ochiq qolganlar: reverse proxy da `X-Real-IP` sozlash (deploy da), kiosk qurilmasida haqiqiy tekshiruv ro'yxati ([infra/kiosk/README.md](infra/kiosk/README.md)). Har review ning to'liq matni: [docs/decisions.md](docs/decisions.md).
 
-## Dizayn konsepti (kunduzgi)
+## Dizayn v8 «Lola» (1.5.0 dan ilovada)
+
+> Dasturchi to'rt variant ichidan tanladi (2026-12-27). Quyidagi rasmlar konsept: ilovaning ranglari, shrifti, kartalari, sayt sarlavhasi, kabinet va admin ramkasi 1.5.0 da shu uslubga o'tdi. Qavat xaritasi hozircha avvalgi "qog'oz" ko'rinishida, keyingi qadamda o'tadi. Ilovaning o'zidan olingan yangi skrinshotlar hali yo'q. Do'kon nomlari to'qima.
+
+<img src="docs/screenshots/design-v8-lola-home.png" alt="Lola dizayni: bosh sahifa, binafsha banner, kategoriyalar doirachalari va aksiya kartalari" width="100%">
+
+Lavanda fon, oq kartalar va yumshoq soya, har ekranda bitta binafsha asosiy tugma, aksiya va chegirmalar to'q sariq. Shrift Nunito: yumaloq, kirill harflari to'liq. Har rang juftining kontrasti WCAG AA dan yuqori (matn 15.8:1, kichik yozuv 4.5:1, binafsha tugmadagi oq matn 6.9:1).
+
+| Rol | Rang |
+|---|---|
+| Fon | `#F5F2FF` |
+| Karta | `#FFFFFF` |
+| Matn | `#1D1533` |
+| Asosiy amal | binafsha `#6A2BE0` |
+| Aksiya, chegirma | to'q sariq `#C2410C` |
+| Mavjud, tayyor | yashil `#15803D` |
+
+<table>
+<tr>
+<td width="50%"><img src="docs/screenshots/design-v8-lola-admin.png" alt="Lola: admin analitikasi, oq sidebar, binafsha tanlangan bo'lim va KPI kartalari" width="100%"></td>
+<td width="50%"><img src="docs/screenshots/design-v8-lola-store.png" alt="Lola: do'kon sahifasi, muqova, logotip, tovarlar va xaritada ko'rish tugmasi" width="100%"></td>
+</tr>
+<tr>
+<td>Admin va kabinet: oq sidebar, tanlangan bo'lim binafsha.</td>
+<td>Do'kon sahifasi: muqova, tovarlar, aksiya belgisi.</td>
+</tr>
+</table>
+
+To'rt variant yonma-yon: `docs/screenshots/design-v8-variants.png`. Konsept fayllari: `docs/design/concept-v8-lola/` (`home.html`, `stores.html`, `store.html`, `cart.html`, `map.html`, `kiosk.html`, `admin.html`, `mobile.html`). Quyidagi v2 va v3 bo'limlari tarix uchun qoldi.
+
+## Dizayn konsepti (kunduzgi, v2 — 1.5.0 dan Lola bilan almashtirildi)
 
 > Konsept rasmlari (2026-12-14): dizayn yo'nalishini ko'rsatadi. Ilovaning hozirgi ko'rinishi — quyidagi Stage bo'limlaridagi skrinshotlarda. Do'kon nomlari to'qima, demo ma'lumot.
 
@@ -105,7 +136,7 @@ Ochiq fon, qora matn va yorqin urg'u ranglar; tugma va kartalar shaffof oyna (gl
 
 Konsept fayli: `docs/design/concept-v2-day.html` (`?view=site`, `?view=kiosk`, `?view=phone`).
 
-## Do'kon kabineti va admin paneli: dizayn v3 (ish rejimi)
+## Do'kon kabineti va admin paneli: dizayn v3 (ish rejimi; 1.5.0 dan Lola bilan almashtirildi)
 
 > Konsept: do'konchi va markaz xodimi kun bo'yi ishlaydigan ekranlar. Stage 2B dan boshlab ilovada quriladi; ombor jurnali — R2 Stage 9, kassa va KPI — Stage 13. Do'kon va xodim nomlari to'qima.
 

@@ -1,9 +1,11 @@
 ## Now
-Phase 4 (Build): every Must gap of R2 is closed in 1.1.0-1.4.0. Nothing is deployed yet.
+Phase 4 (Build): every Must gap of R2 is closed in 1.1.0-1.4.0; design v8 "Lola" is in the code since 1.5.0 (map still paper). Nothing is deployed yet.
 Phase 5 (Ship): the stack is ready for the Hostinger VPS (mall.korobka.uz); it waits for the server address, an SSH user and DNS.
 Next: independent review of 1.1.0-1.4.0, then 5B. In the queue: R3 (desktop app, customer card), Phase 6 (PORTFOLIO.md with the developer).
 
 ## Open
+- [ ] Design v8 "Lola": move the floor map (FloorArt, PublicMap, map editor) from the paper-and-gold look to Lola (pastel rooms, violet route)
+- [ ] Design v8 "Lola": real screenshots of 1.5.0 for the README (site, kiosk, cabinet, admin), then replace the concept images
 - [ ] Before the first real customer: independent review of 1.1.0-1.4.0 (customer code, erasure, promo messages, serials) in a fresh session
 - [ ] Queue: Stage 15 desktop app (Tauri, #59, #62), Stage 16 customer card (#55)
 - [ ] Queue: Phase 6, the developer answers questions and PORTFOLIO.md is written in their words

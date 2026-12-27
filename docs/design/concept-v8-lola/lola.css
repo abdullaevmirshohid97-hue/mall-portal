@@ -1,0 +1,57 @@
+@import url("https://fonts.googleapis.com/css2?family=Nunito:wght@500;600;700;800;900&display=swap");
+/* Design v8 "Lola" — fourth concept for Poytaxt mall portal (proposal, not applied).
+   Friendly shopping-app look, close to the phone apps people in Uzbekistan use every
+   day: soft lavender background, white rounded cards with soft shadows, a violet
+   brand colour with violet-to-magenta promo banners, round category icons, and
+   orange for discounts. Font: Nunito (rounded, full Cyrillic). */
+:root {
+  --bg: #f5f2ff;
+  --surface: #ffffff;
+  --ink: #1d1533;     /* 15.8:1 */
+  --ink-2: #5e5873;   /* 6.1:1 */
+  --ink-3: #736c88;   /* 4.5:1 */
+  --violet: #6a2be0;  /* white text 6.9:1 */
+  --violet-soft: #ede6ff;
+  --magenta: #c026d3;
+  --orange: #c2410c;  /* sale price text 5.2:1 */
+  --orange-soft: #ffe9db;
+  --green: #15803d;
+  --green-soft: #dcfce7;
+  --line: #e7e1f5;
+  --shadow: 0 8px 24px rgb(60 30 120 / 0.08);
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html { font-family: Nu; color: var(--ink); background: var(--bg); font-size: 15px; line-height: 1.45; font-weight: 600; }
+.h { font-weight: 900; letter-spacing: -0.015em; line-height: 1.08; }
+
+.top { display: flex; align-items: center; height: 84px; padding: 0 48px; background: var(--surface); box-shadow: 0 2px 12px rgb(60 30 120 / 0.05); }
+.logo { display: flex; align-items: center; font-weight: 900; font-size: 24px; color: var(--violet); letter-spacing: -0.02em; }
+.logo .dot { flex: none; width: 34px; height: 34px; border-radius: 11px; background: linear-gradient(135deg, var(--violet), var(--magenta)); margin-right: 10px; display: flex; align-items: center; justify-content: center; color: #fff; font-size: 18px; }
+.searchbar { flex: 1; display: flex; align-items: center; margin: 0 32px; height: 50px; border-radius: 14px; border: 2px solid var(--violet); background: #fff; padding: 0 6px 0 16px; }
+.searchbar img { width: 20px; height: 20px; margin-right: 10px; }
+.searchbar span { flex: 1; color: var(--ink-3); font-size: 15px; font-weight: 500; }
+.searchbar .go { background: var(--violet); color: #fff; border-radius: 10px; padding: 9px 18px; font-weight: 800; font-size: 14px; }
+.tb { display: flex; flex-direction: column; align-items: center; margin-left: 22px; font-size: 12px; font-weight: 700; color: var(--ink-2); position: relative; }
+.tb img { width: 24px; height: 24px; margin-bottom: 3px; }
+.badge-n { position: absolute; top: -6px; right: -4px; background: var(--orange); color: #fff; font-size: 11px; font-weight: 800; border-radius: 9px; padding: 0 6px; }
+
+.card { background: var(--surface); border-radius: 20px; box-shadow: var(--shadow); }
+.btn { display: inline-block; border-radius: 14px; padding: 13px 22px; font-weight: 800; font-size: 15px; line-height: 1; background: var(--violet-soft); color: var(--violet); }
+.btn-v { background: var(--violet); color: #fff; }
+.btn-w { background: #fff; color: var(--violet); }
+.btn-sm { padding: 9px 14px; font-size: 13px; border-radius: 11px; }
+.pill { display: inline-block; border-radius: 999px; padding: 8px 15px; font-size: 13.5px; font-weight: 700; background: #fff; color: var(--ink-2); margin: 0 8px 10px 0; box-shadow: 0 2px 8px rgb(60 30 120 / 0.06); }
+.pill.on { background: var(--violet); color: #fff; }
+.tag { display: inline-block; border-radius: 8px; padding: 4px 8px; font-size: 12px; font-weight: 800; }
+.tag-sale { background: var(--orange); color: #fff; }
+.tag-soft { background: var(--orange-soft); color: #9a3412; }
+.tag-v { background: var(--violet-soft); color: var(--violet); }
+.tag-ok { background: var(--green-soft); color: var(--green); }
+.grad { background: linear-gradient(120deg, #5b21d6 0%, #7c3aed 45%, #c026d3 100%); color: #fff; }
+.circle { display: flex; align-items: center; justify-content: center; border-radius: 999px; }
+.muted { color: var(--ink-3); font-weight: 600; }
+.price { font-weight: 900; font-size: 18px; }
+.price small { font-weight: 700; font-size: 13px; color: var(--ink-3); }
+.price.sale { color: var(--orange); }
+.old { font-size: 13px; color: var(--ink-3); text-decoration: line-through; margin-left: 6px; font-weight: 600; }
+.tnum { font-feature-settings: "tnum" 1; }
