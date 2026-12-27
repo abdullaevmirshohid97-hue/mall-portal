@@ -5,8 +5,10 @@
 #   bash deploy.sh 1.4.2        put version 1.4.2 (git tag v1.4.2) on the server
 #   bash deploy.sh rollback     go back to the version before the last deploy
 #   bash deploy.sh status       what runs now
+#   bash deploy.sh clean        delete old versions (also done after every deploy)
 #
 # The map of a deploy: 1 check -> 2 code -> 3 images -> 4 backup -> 5 database -> 6 start -> 7 health.
+# After a good deploy the images of the 3 newest versions stay, older ones are deleted.
 # Until step 6 the old version keeps serving. If step 7 fails, it comes back by itself.
 # First install on a new server: docs/DEPLOY.md, "Aniq xarita".
 set -euo pipefail
@@ -59,8 +61,32 @@ build() { # version
   docker stop "buildx_buildkit_${builder}0" >/dev/null 2>&1 || true
 }
 
+old_versions() { # versions to delete: all but the 3 newest, the running one and the way back
+  local keep
+  keep="$(env_get TAG) $(cat .previous-version 2>/dev/null || true)"
+  docker images --format '{{.Repository}}:{{.Tag}}' \
+    | sed -nE 's/^poytaxt-(web|web-tools|bot|backup):([0-9]+\.[0-9]+\.[0-9]+)$/\2/p' \
+    | sort -Vru | tail -n +4 \
+    | while read -r v; do [[ " $keep " == *" $v "* ]] || echo "$v"; done
+}
+
+clean() { # only our own images and our own builder's cache, never `docker system prune`
+  local v name
+  for v in $(old_versions); do
+    echo "delete version $v"
+    for name in web web-tools bot backup; do
+      if has_image "poytaxt-$name:$v"; then docker rmi "poytaxt-$name:$v" >/dev/null || echo "poytaxt-$name:$v stays"; fi
+    done
+  done
+  if docker buildx inspect --bootstrap "$builder" >/dev/null 2>&1; then
+    docker buildx prune --builder "$builder" --force --max-used-space 2gb 2>/dev/null | tail -1 || echo "build cache stays"
+    docker stop "buildx_buildkit_${builder}0" >/dev/null 2>&1 || true
+  fi
+  df -h --output=avail / | tail -1 | sed 's/^ */free disk: /'
+}
+
 deploy() { # version
-  local v="${1#v}" old free
+  local v="${1#v}" old free in_tag
   [[ "$v" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || die "a version looks like 1.4.2"
 
   step "1/7 Check"
@@ -69,7 +95,7 @@ deploy() { # version
   for f in web.env tools.env bot.env; do [[ -f "$f" ]] || die "$f is missing (docs/DEPLOY.md)"; done
   dc config -q || die ".env is not complete"
   free="$(df --output=avail -BG / | tail -1 | tr -dc 0-9)"
-  [[ "$free" -ge 8 ]] || die "only ${free} GB free, 8 needed. Old versions: docker images | grep poytaxt"
+  [[ "$free" -ge 8 ]] || die "only ${free} GB free, 8 needed. Try: bash deploy.sh clean"
   old="$(env_get TAG)"
   echo "now: $old, new: $v, free disk: ${free} GB"
 
@@ -77,6 +103,8 @@ deploy() { # version
   cd "$here/../.."
   git fetch --quiet --tags origin
   git rev-parse -q --verify "refs/tags/v$v" >/dev/null || die "there is no tag v$v"
+  in_tag="$(git show "v$v:VERSION" | tr -d '[:space:]')"
+  [[ "$in_tag" == "$v" ]] || die "tag v$v holds version $in_tag: raise VERSION first, then tag (a pushed tag is not moved: take the next number)"
   [[ -z "$(git status --porcelain --untracked-files=no)" ]] || die "somebody edited files on the server: git status"
   git checkout --quiet "v$v"
 
@@ -96,6 +124,8 @@ deploy() { # version
   step "6/7 Start, 7/7 Health"
   if start "$v"; then
     if [[ "$old" != "$v" ]]; then echo "$old" > .previous-version; fi
+    step "Clean up"
+    clean || echo "clean-up did not finish; the site is fine, try: bash deploy.sh clean"
     step "DONE: $v runs. From your computer: PROXY=1 bash scripts/smoke.sh https://$(env_get DOMAIN) $v"
     return
   fi
@@ -124,7 +154,8 @@ main() {
   case "${1:-}" in
     status) echo "version: $(env_get TAG)"; dc ps; health; echo ;;
     rollback) rollback ;;
-    ""|-h|--help|help) sed -n '2,11p' "${BASH_SOURCE[0]}" ;;
+    clean) clean ;;
+    ""|-h|--help|help) sed -n '2,13p' "${BASH_SOURCE[0]}" ;;
     *) deploy "$1" ;;
   esac
 }
