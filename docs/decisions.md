@@ -11,6 +11,16 @@ Rejected: <alternatives and why not>
 Revisit when: <the condition that would change it>
 -->
 
+## 2026-12-27 — Deploys are one script run on the server by hand, not automatic from CI
+Why: The developer asked for one clear script. It holds the order that matters (backup before migration, health check, going back by itself) so no step is forgotten. Tried on the server: an unknown version is refused, a version that did not answer correctly was replaced by the old one.
+Rejected: deploying from GitHub Actions on every tag (needs a root key of a server with other live projects in GitHub); a panel such as Dokploy or Coolify (it wants to own ports 80 and 443).
+Revisit when: the portal has its own server; then CI can deploy with a limited user.
+
+## 2026-12-27 — The test server gets its own low limits (docker-compose.small.yml) and builds images itself, capped
+Why: The VPS has 1 CPU and about 2 GB of free RAM beside other live projects. Docker refuses the normal web limit (1.5 CPU) there. Sending 1 GB of images from the developer's computer ran at 45 KB/s (over 6 hours), so they are built on the server in a builder limited to 0.6 CPU and 1.7 GB; it took under 10 minutes and the neighbours kept answering.
+Rejected: raising no limits at all (a busy portal could starve the neighbours); an image registry (one more account and secret for a test server).
+Revisit when: the portal moves to its own server in Tashkent (normal limits), or releases become frequent (build in CI, pull from a registry).
+
 ## 2026-12-24 — A wrongly connected outer proxy closes the site (503) instead of guessing who the visitor is
 Why: Codex found (PR #15) that with an outer proxy in its own Docker network the trusted gateway never matched, so every visitor got the proxy's address and one shared SMS limit; nothing showed it. Reproduced with containers. Now such a proxy joins a "front" network with one fixed address, only that address is believed, and any other wiring is refused with a message. `infra/prod/test-shared-proxy.sh` checks both layouts with the real compose files, in CI too.
 Rejected: trusting all private addresses again (another container could forge a visitor); trusting the outer proxy's whole network (the same); a warning in the log only (nobody reads it before the first complaint).

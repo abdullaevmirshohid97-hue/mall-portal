@@ -17,6 +17,17 @@ Source: <who asked>, <date> (<their words or the reason>)
 Then: git tag -a vX.Y.Z -m "Short description" && git push --tags
 -->
 
+## 2026-12-27 — First live test server and one command for every deploy (1.4.2)
+Source: developer, 2026-12-27 ("serverga kodni joylash uchun aniq xaritalik script ber")
+
+### Added
+- The test portal is live with sample data: https://mall.karopka.uz (admin., kabinet., ekran. in front of it).
+- `infra/prod/deploy.sh`: puts a version on the server in seven steps, with a backup before the database changes; an unhealthy version is replaced by the old one by itself. Also `rollback` and `status`.
+- Limits for a small shared server (`docker-compose.small.yml`) and a safe step that adds our hosts to the server's own Caddy (`add-to-host-caddy.sh`).
+
+### Fixed
+- The smoke test sometimes said that the order page does not ask to sign in, although it does.
+
 ## 2026-12-24 — Independent review of 1.1.0-1.4.0: every finding above "nit" handled (1.4.1)
 Source: developer, 2026-12-24 (independent security review); 0 critical, 1 high, 3 medium, 9 low
 

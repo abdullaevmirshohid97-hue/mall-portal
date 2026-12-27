@@ -1,12 +1,32 @@
 # Deploy
 
 > Faza 5. Boshqa odam shu fayl bo'yicha loyihani noldan ishga tushira olishi kerak.
-> **Holat (2026-12-23):** hali haqiqiy serverga qo'yilmagan. Sinov serveri tanlangan: dasturchining Hostinger VPS i (Germaniya; unda boshqa loyihalar ham bor), domen — `mall.karopka.uz` va uning subdomenlari. Butun tartib shu kompyuterda umumiy VPS holatida mashq qilingan (tashqi Caddy → bizning stack, toza baza, demo ma'lumot, `smoke.sh`, zaxira va tiklash).
+> **Holat (2026-12-27):** 1.4.1 sinov serverida ishlayapti (Hostinger VPS, Germaniya, `/opt/mall-portal`), faqat namunaviy ma'lumot. HTTPS, `smoke.sh` va xaridorning haqiqiy manzili (soxta sarlavha bilan ham) tekshirildi. Kutyapti: bot tokeni, Eskiz, to'lov kalitlari.
 
-- **Jonli havola:** hali yo'q
+- **Jonli havola (sinov):** https://mall.karopka.uz · https://admin.mall.karopka.uz · https://kabinet.mall.karopka.uz · https://ekran.mall.karopka.uz
 - **Hosting:** hozir — sinov uchun Hostinger VPS (Germaniya), faqat namunaviy ma'lumot. Sinovdan o'tgach — Toshkentdagi server (#88). Bizning stack ga kerak: ~3,75 vCPU va ~3,3 GB RAM gacha (compose limitlari), 40+ GB disk, Docker Compose 2.24+.
 - **Tarkib:** `infra/prod/docker-compose.yml` — `proxy` (Caddy, HTTPS ni o'zi oladi), `web` (Next.js), `bot`, `db` (PostgreSQL 16), `backup` (har kecha shifrlangan zaxira), `tools` (bir martalik: migratsiya, birinchi superadmin).
 - **Kerakli environment o'zgaruvchilar:** `infra/prod/.env.example` (stack), `web/.env.example` → serverda `infra/prod/web.env`, `bot/.env.example` → `infra/prod/bot.env`. Haqiqiy qiymatlar faqat serverda; repoga hech qachon.
+
+## Aniq xarita: `/opt/mall-portal` (sinov serveri)
+
+Buyruqlarni **serverda** (`ssh root@<server IP>` dan keyin, `root@...:~#` ko'ringanda) bittadan kiriting. `ssh-ed25519 AAAA...` bilan boshlanadigan qator buyruq emas, kalit: u faqat `/root/.ssh/authorized_keys` fayliga yoziladi.
+
+| # | Papka | Buyruq | Natija |
+|---|---|---|---|
+| 1 | har qanday | `apt-get install -y docker-compose-v2 docker-buildx` | `docker compose version` 2.24+ ko'rsatadi. Usiz `unknown command: docker compose` chiqadi |
+| 2 | `/opt` | `git clone --branch v1.4.1 https://github.com/abdullaevmirshohid97-hue/mall-portal.git /opt/mall-portal` | kod joyida |
+| 3 | `/opt/mall-portal` | image larni yig'ish (pastdagi "Birinchi ishga tushirish" 2-qadam; kichik serverda limitli builder bilan) | `docker images` da `poytaxt-*:1.4.1` |
+| 4 | `/opt/mall-portal/infra/prod` | `.env`, `web.env`, `tools.env`, `bot.env` ni to'ldirish, `chmod 600 .env *.env` | `docker compose --env-file .env config -q` jim o'tadi |
+| 5 | shu papka | `docker compose --env-file .env up -d db`, keyin `... run --rm tools`, keyin `... run --rm demo` | migratsiyalar va namunaviy do'konlar |
+| 6 | shu papka | `docker compose --env-file .env up -d web proxy backup` (bot yo'q) | `docker compose --env-file .env ps` da `web`, `db` healthy |
+| 7 | shu papka | `bash add-to-host-caddy.sh --check`, keyin `bash add-to-host-caddy.sh` | beshta manzil HTTPS bilan ochiladi. **Caddy bir necha soniyaga qayta ishga tushadi** |
+
+Har kuni kerak bo'ladiganlar (hammasi `cd /opt/mall-portal/infra/prod` dan keyin): holat — `docker compose --env-file .env ps`; loglar — `docker compose --env-file .env logs --tail 50 web`; to'xtatish — `docker compose --env-file .env stop`; qayta yoqish — `docker compose --env-file .env up -d web proxy backup`.
+
+**Kichik server (1 CPU):** Docker serverdagidan ko'p CPU limitini qabul qilmaydi, shuning uchun `COMPOSE_FILE` oxiriga `:docker-compose.small.yml` qo'shiladi. Image yig'ish boshqa loyihalarni sekinlashtirmasin: `docker buildx create --name poytaxt --driver docker-container --driver-opt memory=1700m,memory-swap=2900m,cpu-period=100000,cpu-quota=60000`, so'ng har image uchun `docker buildx --builder poytaxt build --load ...` (birinchi marta ~10 daqiqa), oxirida `docker stop buildx_buildkit_poytaxt0`.
+
+**Caddy da `admin off` bo'lsa** `reload` ishlamaydi, faqat `restart`. Avval `Caddyfile` oxirgi restart dan keyin o'zgarganmi, ko'ring: restart o'sha o'zgarishlarni ham yoqadi (`systemctl show caddy -p ActiveEnterTimestamp` va faylning sanasi).
 
 ## Birinchi kun: qaysi sozlama nima uchun
 
@@ -60,11 +80,28 @@ Bizning stack boshqa loyihalarga tegmaydi: alohida compose loyihasi (`poytaxt`),
 
 ## Har reliz (yangi versiya)
 
-1. CI yashil va `git tag vX.Y.Z` bor bo'lsin (testlar o'tmasa reliz chiqmaydi).
-2. Serverda: `git fetch --tags && git checkout vX.Y.Z`, 4 ta image ni yangi teg bilan build qiling (yuqoridagi 2-qadam).
-3. **Migratsiyadan oldin zaxira:** `docker compose --env-file .env exec backup backup.sh`.
-4. `.env` da `TAG=X.Y.Z`, so'ng `docker compose --env-file .env run --rm tools` (migratsiya), `docker compose --env-file .env up -d`.
-5. "Deploydan keyingi tekshiruv" ni bajaring. Biror band o'tmasa — "Orqaga qaytarish".
+1. Kompyuterda: CI yashil, `main` ga merge qilingan, `git tag vX.Y.Z` push qilingan (testlar o'tmasa reliz chiqmaydi).
+2. Serverda **bitta buyruq**:
+   ```
+   ssh root@<server IP>
+   cd /opt/mall-portal/infra/prod
+   bash deploy.sh X.Y.Z
+   ```
+3. Kompyuterda: `PROXY=1 bash scripts/smoke.sh https://<domen> X.Y.Z` va "Deploydan keyingi tekshiruv".
+
+`deploy.sh` nima qiladi:
+
+| Qadam | Nima | Xato bo'lsa |
+|---|---|---|
+| 1 Check | compose bor, sozlama fayllari to'liq, 8 GB bo'sh joy | to'xtaydi, hech narsa o'zgarmagan |
+| 2 Code | `vX.Y.Z` tegidagi kodni oladi | teg yo'q yoki serverda fayl qo'lda o'zgartirilgan bo'lsa to'xtaydi |
+| 3 Images | limitli builder bilan yig'adi (~10 daqiqa), eski sayt ishlab turadi | to'xtaydi, eski versiya ishlayapti |
+| 4 Backup | bazaning shifrlangan zaxirasi | to'xtaydi |
+| 5 Database | migratsiyalar | to'xtaydi, eski versiya ishlayapti |
+| 6 Start | yangi versiyaga o'tadi (bir necha soniya uzilish) | eski versiyaga o'zi qaytadi |
+| 7 Health | `/health` yangi versiyani ko'rsatishini kutadi | eski versiyaga o'zi qaytadi |
+
+Boshqa buyruqlar: `bash deploy.sh status`, `bash deploy.sh rollback`.
 
 ## Deploydan keyingi tekshiruv
 
@@ -75,7 +112,7 @@ Bizning stack boshqa loyihalarga tegmaydi: alohida compose loyihasi (`poytaxt`),
 
 ## Orqaga qaytarish (rollback)
 
-- **Ilova (eng ko'p holat):** `.env` da `TAG` ni oldingi versiyaga qaytaring → `docker compose --env-file .env up -d web bot`. Eski image lar serverda turadi (oxirgi 3 tasini o'chirmang). Tekshiruv: `/health` dagi `version` eski raqamni ko'rsatadi.
+- **Ilova (eng ko'p holat):** `bash deploy.sh rollback`. Qo'lda: `.env` da `TAG` ni oldingi versiyaga qaytaring → `docker compose --env-file .env up -d web bot`. Eski image lar serverda turadi (oxirgi 3 tasini o'chirmang). Tekshiruv: `/health` dagi `version` eski raqamni ko'rsatadi.
 - **Migratsiyalar faqat oldinga:** bizning migratsiyalar qo'shuvchi (yangi jadval, ustun, funksiya), shuning uchun eski ilova yangi sxema bilan ishlaydi — odatda bazani qaytarish kerak emas.
 - **Baza buzilsa (oxirgi chora):** `docker compose stop web bot`; reliz oldidan olingan zaxirani tiklang: shaxsiy kalitni vaqtincha olib keling, `age -d -i key.txt db-<vaqt>.dump.age > restore.dump`, yangi bo'sh bazaga `pg_restore --exit-on-error -d mall restore.dump` (rollar init skript bilan yaratilgan bo'lsin), `TAG` ni eski versiyaga qo'yib `up -d`. Zaxira va undan keyingi o'zgarishlar oralig'i yo'qoladi — buni buyurtmachiga ayting.
 - **Kiosk va bot:** kiosklar ilova versiyasini serverdan oladi (≤ 60 s); bot alohida tegi bilan qaytariladi.

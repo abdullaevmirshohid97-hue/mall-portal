@@ -1,7 +1,7 @@
 ## Now
-Phase 4 (Build): every Must gap of R2 is closed in 1.1.0-1.4.0. Nothing is deployed yet.
-Phase 5 (Ship): the stack is ready for the Hostinger VPS (mall.karopka.uz); it waits for the server address, an SSH user and DNS.
-Next: 5B on 72.61.88.214 (allowed by the developer on 2026-12-24) once the SSH key and the DNS records work. In the queue: R3 (desktop app, customer card), Phase 6 (PORTFOLIO.md with the developer).
+Phase 5 (Ship): the test portal is live at https://mall.karopka.uz (1.4.1, sample data); 1.4.2 (deploy script) waits for merge and tag.
+Next: `bash deploy.sh 1.4.2` on the server, first admin sign-in with 2FA, publish the sample map; then the bot token and Eskiz.
+In the queue: R3 (desktop app, customer card), Phase 6 (PORTFOLIO.md with the developer).
 
 ## Open
 - [ ] Queue: Stage 15 desktop app (Tauri, #59, #62), Stage 16 customer card (#55)
@@ -10,7 +10,9 @@ Next: 5B on 72.61.88.214 (allowed by the developer on 2026-12-24) once the SSH k
 - [ ] Screenshots of 1.1.0-1.4.0 for the README (purchases, till code, pay report, promo messages)
 - [ ] F40: ask for serial numbers when an online order is handed over
 - [ ] F20: the bot also sends the 30-day reminder to the linked store account (after the bot token, #80)
-- [ ] Phase 5 B: the developer sends the VPS address and an SSH user (key, never in chat), adds DNS A records for mall, admin.mall, kabinet.mall, ekran.mall and bot.mall under karopka.uz; then install by DEPLOY.md "Umumiy VPS"
+- [ ] Phase 5 B: the developer signs in to admin (2FA on first sign-in) and publishes the sample map; until then /uz/map says it is not published
+- [ ] Phase 5 B: cron for the payments job, when the first store enters payment keys
+- [ ] Phase 5 B: copy the encrypted backups off the server every day
 - [ ] Promo-code uses are spent by orders that are never paid or are cancelled: add a reversing redemption row (append-only) on cancel, or count the use only at payment
 - [ ] customer_sign_in(): take the phone from a just-consumed SMS code instead of an argument, so db_app cannot register any phone
 - [ ] SMS sign-in: an alert when an unusual number of codes goes out (the limits are settings since 1.1.0)
@@ -57,6 +59,7 @@ Next: 5B on 72.61.88.214 (allowed by the developer on 2026-12-24) once the SSH k
 - [ ] 6. Reflect: PORTFOLIO.md, ai-log/PROGRESS.md
 
 ## Done
+- [x] Phase 5 B: install on the test VPS, HTTPS, smoke test, real visitor address, automatic way back (1.4.2)
 - [x] Independent review of 1.1.0-1.4.0 and its fixes (1.4.1)
 - [x] Promo messages with opt-in, approval and unsubscribe (1.4.0)
 - [x] Order steps per store, serial numbers per unit (1.3.0)
