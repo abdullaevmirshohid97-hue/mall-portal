@@ -1,9 +1,9 @@
 # Deploy
 
 > Faza 5. Boshqa odam shu fayl bo'yicha loyihani noldan ishga tushira olishi kerak.
-> **Holat (2026-12-27):** 1.4.1 sinov serverida (Hostinger VPS, Germaniya, `/opt/mall-portal`) ishga tushirildi: baza, web, ichki proxy, zaxira; faqat namunaviy ma'lumot. Internetga hali ochilmagan: tashqi Caddy ga beshta host qo'shish dasturchining ruxsatini kutyapti (pastda, 7-qadam). Bot, Eskiz va to'lov kalitlari ham kutyapti.
+> **Holat (2026-12-27):** 1.4.1 sinov serverida ishlayapti (Hostinger VPS, Germaniya, `/opt/mall-portal`), faqat namunaviy ma'lumot. HTTPS, `smoke.sh` va xaridorning haqiqiy manzili (soxta sarlavha bilan ham) tekshirildi. Kutyapti: bot tokeni, Eskiz, to'lov kalitlari.
 
-- **Jonli havola:** hali yo'q
+- **Jonli havola (sinov):** https://mall.karopka.uz · https://admin.mall.karopka.uz · https://kabinet.mall.karopka.uz · https://ekran.mall.karopka.uz
 - **Hosting:** hozir — sinov uchun Hostinger VPS (Germaniya), faqat namunaviy ma'lumot. Sinovdan o'tgach — Toshkentdagi server (#88). Bizning stack ga kerak: ~3,75 vCPU va ~3,3 GB RAM gacha (compose limitlari), 40+ GB disk, Docker Compose 2.24+.
 - **Tarkib:** `infra/prod/docker-compose.yml` — `proxy` (Caddy, HTTPS ni o'zi oladi), `web` (Next.js), `bot`, `db` (PostgreSQL 16), `backup` (har kecha shifrlangan zaxira), `tools` (bir martalik: migratsiya, birinchi superadmin).
 - **Kerakli environment o'zgaruvchilar:** `infra/prod/.env.example` (stack), `web/.env.example` → serverda `infra/prod/web.env`, `bot/.env.example` → `infra/prod/bot.env`. Haqiqiy qiymatlar faqat serverda; repoga hech qachon.
@@ -80,11 +80,28 @@ Bizning stack boshqa loyihalarga tegmaydi: alohida compose loyihasi (`poytaxt`),
 
 ## Har reliz (yangi versiya)
 
-1. CI yashil va `git tag vX.Y.Z` bor bo'lsin (testlar o'tmasa reliz chiqmaydi).
-2. Serverda: `git fetch --tags && git checkout vX.Y.Z`, 4 ta image ni yangi teg bilan build qiling (yuqoridagi 2-qadam).
-3. **Migratsiyadan oldin zaxira:** `docker compose --env-file .env exec backup backup.sh`.
-4. `.env` da `TAG=X.Y.Z`, so'ng `docker compose --env-file .env run --rm tools` (migratsiya), `docker compose --env-file .env up -d`.
-5. "Deploydan keyingi tekshiruv" ni bajaring. Biror band o'tmasa — "Orqaga qaytarish".
+1. Kompyuterda: CI yashil, `main` ga merge qilingan, `git tag vX.Y.Z` push qilingan (testlar o'tmasa reliz chiqmaydi).
+2. Serverda **bitta buyruq**:
+   ```
+   ssh root@<server IP>
+   cd /opt/mall-portal/infra/prod
+   bash deploy.sh X.Y.Z
+   ```
+3. Kompyuterda: `PROXY=1 bash scripts/smoke.sh https://<domen> X.Y.Z` va "Deploydan keyingi tekshiruv".
+
+`deploy.sh` nima qiladi:
+
+| Qadam | Nima | Xato bo'lsa |
+|---|---|---|
+| 1 Check | compose bor, sozlama fayllari to'liq, 8 GB bo'sh joy | to'xtaydi, hech narsa o'zgarmagan |
+| 2 Code | `vX.Y.Z` tegidagi kodni oladi | teg yo'q yoki serverda fayl qo'lda o'zgartirilgan bo'lsa to'xtaydi |
+| 3 Images | limitli builder bilan yig'adi (~10 daqiqa), eski sayt ishlab turadi | to'xtaydi, eski versiya ishlayapti |
+| 4 Backup | bazaning shifrlangan zaxirasi | to'xtaydi |
+| 5 Database | migratsiyalar | to'xtaydi, eski versiya ishlayapti |
+| 6 Start | yangi versiyaga o'tadi (bir necha soniya uzilish) | eski versiyaga o'zi qaytadi |
+| 7 Health | `/health` yangi versiyani ko'rsatishini kutadi | eski versiyaga o'zi qaytadi |
+
+Boshqa buyruqlar: `bash deploy.sh status`, `bash deploy.sh rollback`.
 
 ## Deploydan keyingi tekshiruv
 
@@ -95,7 +112,7 @@ Bizning stack boshqa loyihalarga tegmaydi: alohida compose loyihasi (`poytaxt`),
 
 ## Orqaga qaytarish (rollback)
 
-- **Ilova (eng ko'p holat):** `.env` da `TAG` ni oldingi versiyaga qaytaring → `docker compose --env-file .env up -d web bot`. Eski image lar serverda turadi (oxirgi 3 tasini o'chirmang). Tekshiruv: `/health` dagi `version` eski raqamni ko'rsatadi.
+- **Ilova (eng ko'p holat):** `bash deploy.sh rollback`. Qo'lda: `.env` da `TAG` ni oldingi versiyaga qaytaring → `docker compose --env-file .env up -d web bot`. Eski image lar serverda turadi (oxirgi 3 tasini o'chirmang). Tekshiruv: `/health` dagi `version` eski raqamni ko'rsatadi.
 - **Migratsiyalar faqat oldinga:** bizning migratsiyalar qo'shuvchi (yangi jadval, ustun, funksiya), shuning uchun eski ilova yangi sxema bilan ishlaydi — odatda bazani qaytarish kerak emas.
 - **Baza buzilsa (oxirgi chora):** `docker compose stop web bot`; reliz oldidan olingan zaxirani tiklang: shaxsiy kalitni vaqtincha olib keling, `age -d -i key.txt db-<vaqt>.dump.age > restore.dump`, yangi bo'sh bazaga `pg_restore --exit-on-error -d mall restore.dump` (rollar init skript bilan yaratilgan bo'lsin), `TAG` ni eski versiyaga qo'yib `up -d`. Zaxira va undan keyingi o'zgarishlar oralig'i yo'qoladi — buni buyurtmachiga ayting.
 - **Kiosk va bot:** kiosklar ilova versiyasini serverdan oladi (≤ 60 s); bot alohida tegi bilan qaytariladi.
