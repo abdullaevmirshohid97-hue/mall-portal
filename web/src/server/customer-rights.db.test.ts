@@ -13,10 +13,10 @@ import { randomUUID } from "node:crypto";
 import { Client } from "pg";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 
-vi.mock("./sms", () => ({ sendSms: async () => true }));
+vi.mock("./sms", () => ({ sendSms: async () => "sent" }));
 
 import { SUPERADMIN_ACCESS, type Access } from "@/lib/permissions";
-import { requestOtp, type SiteCustomer } from "./customer-auth";
+import { pruneCustomerAuth, requestOtp, type SiteCustomer } from "./customer-auth";
 import { claimCustomerTelegram, eraseCustomer, listPurchases, newCustomerTelegramCode, newTillCode, purchasesForTelegram, tillCodeHash, unlinkCustomerTelegramUser } from "./customer-rights";
 import { prisma, withDbContext } from "./db";
 import { storeCustomers } from "./reports";
@@ -133,6 +133,31 @@ describe("purchase history", () => {
   });
 });
 
+it("a store the mall hides stays readable for its buyers only (review H1)", async () => {
+  const c = await person("Nodira");
+  const stranger = await person("Begona");
+  const { code } = await newTillCode(c);
+  await sell(code);
+  await owner.query("UPDATE stores SET status = 'hidden' WHERE id = $1", [S]);
+  try {
+    expect((await listPurchases(c.id))[0].store).toMatchObject({ name: { uz: "Mijoz testi" }, live: false });
+    const see = (customerId: string) => withDbContext({ userId: null, storeIds: [], isMallStaff: false, customerId }, (tx) => tx.store.count({ where: { id: S } }));
+    expect(await see(c.id)).toBe(1);
+    expect(await see(stranger.id)).toBe(0);
+  } finally {
+    await owner.query("UPDATE stores SET status = 'published' WHERE id = $1", [S]);
+  }
+});
+
+it("an old code of somebody else does not block the same digits (review L7)", async () => {
+  const [a, b] = [await person("a"), await person("b")];
+  const make = (id: string) => withDbContext({ userId: null, storeIds: [], isMallStaff: false, customerId: id }, (tx) => tx.$queryRaw`SELECT customer_till_code_new(${tillCodeHash("99999999")})`);
+  await make(a.id);
+  await expect(make(b.id)).rejects.toThrow(/code_hash/); // still live: the app draws other digits
+  await owner.query("UPDATE customer_till_codes SET expires_at = '2020-01-01' WHERE customer_id = $1", [a.id]);
+  await make(b.id);
+});
+
 describe("erasing a customer", () => {
   it("removes the person, keeps the sale, and the number can sign up again", async () => {
     const c = await person("O'chuvchi");
@@ -163,6 +188,12 @@ describe("erasing a customer", () => {
     const log = await owner.query("SELECT row_to_json(a)::text AS t FROM audit_log a WHERE entity_id = $1 AND action = 'customer.erase'", [c.id]);
     expect(log.rowCount).toBe(1);
     expect(log.rows[0].t).not.toContain(c.phone);
+    // A checkout that was open in another tab comes too late (review L4).
+    await expect(
+      withDbContext({ userId: null, storeIds: [S], isMallStaff: false, customerId: c.id }, (tx) =>
+        tx.order.create({ data: { number: `${run.toUpperCase().slice(0, 4)}-ER02`, storeId: S, customerId: c.id, status: "new", payMode: "on_pickup", contactName: "Ism", contactPhone: c.phone, subtotalUzs: 1000, totalUzs: 1000, reservedUntil: new Date() } }),
+      ),
+    ).rejects.toThrow(/account is closed/);
     const again = await owner.query("INSERT INTO customers (phone, consent_at) VALUES ($1, now()) RETURNING id", [c.phone]);
     people.push({ id: again.rows[0].id, phone: c.phone, name: null });
   });
@@ -172,6 +203,16 @@ describe("erasing a customer", () => {
     await expect(withDbContext({ userId: null, storeIds: [], isMallStaff: false, customerId: c.id }, (tx) => tx.$executeRaw`INSERT INTO customer_erasures (customer_id, tx) VALUES (${c.id}::uuid, '1')`)).rejects.toThrow(/permission denied/);
     await expect(withDbContext({ userId: user, storeIds: [S], isMallStaff: false }, (tx) => tx.$queryRaw`SELECT customer_erase()::text[]`)).rejects.toThrow(/no customer/);
   });
+});
+
+it("one number gets at most 10 codes a day; old codes and sessions are pruned (review M2, L5)", async () => {
+  const c = await person("Kunlik");
+  for (let i = 1; i <= 10; i++) await owner.query("INSERT INTO customer_otps (phone, code_hash, expires_at, created_at) VALUES ($1, 'x', now(), (now() AT TIME ZONE 'UTC') - make_interval(hours => $2))", [c.phone, i]);
+  expect(await requestOtp(c.phone, "cr-day", "uz")).toEqual({ ok: false, error: "tooMany" });
+  await owner.query("UPDATE customer_otps SET created_at = created_at - interval '3 days' WHERE phone = $1", [c.phone]);
+  await owner.query("INSERT INTO customer_sessions (customer_id, token_hash, expires_at) VALUES ($1, $2, '2020-01-01')", [c.id, `old-${run}`]);
+  await pruneCustomerAuth();
+  expect((await owner.query("SELECT (SELECT count(*) FROM customer_otps WHERE phone = $1)::int AS o, (SELECT count(*) FROM customer_sessions WHERE customer_id = $2)::int AS s", [c.phone, c.id])).rows[0]).toEqual({ o: 0, s: 0 });
 });
 
 describe("SMS limits", () => {

@@ -596,8 +596,8 @@
     "stepUpBad": "Kod noto'g'ri yoki eskirgan.",
     "steps": "Buyurtmaning qo'shimcha bosqichlari",
     "stepsHint": "Xaridor buyurtma sahifasida ko'radi. «Yo'lda» faqat yetkazib berishda. To'lov va topshirish kodi o'zgarmaydi.",
-    "promoSms": "Reklama SMS lari, oyiga",
-    "promoSmsHint": "0 — SMS yo'q, faqat bot. O'zgartirish uchun 2FA kodi kerak."
+    "promoSms": "Reklama SMS bo'laklari, oyiga",
+    "promoSmsHint": "0 — SMS yo'q, faqat bot. Bitta xabar lotinda odatda 1–2, kirillda 3–5 bo'lak, har biri alohida to'lanadi. O'zgartirish uchun 2FA kodi kerak."
   },
   "map": {
     "title": "Xarita muharriri",
@@ -885,7 +885,8 @@
       "otpPerIp": "Bir internet manzildan, soatiga",
       "otpPerIpHint": "0 — cheklanmagan. Markaz Wi-Fi si bitta manzil",
       "otpSite": "Butun sayt, soatiga",
-      "otpSiteHint": "0 — cheklanmagan"
+      "otpSiteHint": "0 — cheklanmagan",
+      "siteOff": "Diqqat: butun sayt limiti o'chiq. Ko'p manzildan hujum bo'lsa, SMS xarajati cheklanmaydi. Tavsiya: 1000."
     }
   },
   "promotions": {
@@ -1873,12 +1874,12 @@
       "codeLeft": "Yana {m}:{s} ishlaydi",
       "bot": "Telegram bot",
       "botIntro": "Xaridlaringizni botda ham ko'ring.",
-      "botLinked": "Bot ulangan: {date}. Botda /xaridlar buyrug'i.",
+      "botLinked": "Bot ulangan: {date}, Telegram ID {id}. Bu siz bo'lmasangiz, uzing. Botda /xaridlar buyrug'i.",
       "connectBot": "Botni ulash",
       "openBot": "Botni ochish",
       "unlinkBot": "Botni uzish",
       "erase": "Ma'lumotlarimni o'chirish",
-      "eraseIntro": "Telefon raqamingiz, ismingiz, manzillaringiz, sharh matnlari va qaytarish rasmlari o'chiriladi, barcha qurilmalardan chiqasiz. Do'konlarning savdo yozuvlari ismsiz qoladi. Buni ortga qaytarib bo'lmaydi.",
+      "eraseIntro": "Telefon raqamingiz, ismingiz, manzillaringiz, sharh matnlari va qaytarish rasmlari o'chiriladi, barcha qurilmalardan chiqasiz. Shifrlangan zaxira nusxalaridan ular 14 kun ichida yo'qoladi. Do'konlarning savdo yozuvlari ismsiz qoladi. Buni ortga qaytarib bo'lmaydi.",
       "last4": "Raqamingizning oxirgi 4 ta raqami",
       "eraseSure": "Tushundim, xaridlar tarixim ham yo'qoladi.",
       "eraseButton": "Butunlay o'chirish"
@@ -2335,7 +2336,7 @@
     "title": "Mijozlarga xabar",
     "intro": "Xabarni faqat sizdan xarid qilgan va aksiya xabarlariga o'zi obuna bo'lgan mijozlar oladi. Matnni savdo markazi tekshiradi, keyin u soat 9:00–21:00 oralig'ida yuboriladi. Kuniga bitta xabar.",
     "audience": "Obuna bo'lgan mijozlaringiz: {n}",
-    "smsLeft": "bu oy SMS: {left} / {all}",
+    "smsLeft": "bu oy SMS bo'laklari: {left} / {all}",
     "smsOff": "SMS yoqilmagan (faqat botga ulanganlar oladi)",
     "body": "Matn",
     "bodyHint": "10–200 belgi, havolasiz. Do'kon nomi va obunani bekor qilish havolasi o'zi qo'shiladi.",
@@ -2378,7 +2379,8 @@
       "tooMany": "Juda ko'p urinish. Keyinroq.",
       "reasonRequired": "Qaytarish sababini yozing.",
       "decided": "Bu xabar allaqachon hal qilingan.",
-      "notFound": "Topilmadi."
+      "notFound": "Topilmadi.",
+      "storeOff": "Do'kon yashirilgan yoki unga aksiya/savdo bo'limi yopilgan: xabar yuborib bo'lmaydi."
     }
   }
 }

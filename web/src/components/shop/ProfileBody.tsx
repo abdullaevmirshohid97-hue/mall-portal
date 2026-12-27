@@ -53,7 +53,7 @@ export async function ProfileBody({ locale }: { locale: Locale }) {
           {bot && (
             <div className={card}>
               <h2 className="font-bold">{t("profile.bot")}</h2>
-              <p className="text-sm text-ink-2">{linked ? t("profile.botLinked", { date: day.format(linked) }) : t("profile.botIntro")}</p>
+              <p className="text-sm text-ink-2">{linked ? t("profile.botLinked", { date: day.format(linked.at), id: linked.telegramId }) : t("profile.botIntro")}</p>
               {linked ? (
                 <form action={customerTelegramUnlinkAction}>
                   <button className="text-sm font-semibold text-coral-ink hover:underline">{t("profile.unlinkBot")}</button>
@@ -79,13 +79,17 @@ async function PurchaseCard({ p, locale }: { p: Purchase; locale: Locale }) {
   const time = new Intl.DateTimeFormat(HTML_LANG[locale], { dateStyle: "medium", timeStyle: "short", timeZone: "Asia/Tashkent" });
   const day = new Intl.DateTimeFormat(HTML_LANG[locale], { dateStyle: "medium", timeZone: "Asia/Tashkent" });
   const sum = (n: number) => `${formatUzs(n)} ${t("sum")}`;
+  const storeName = `${pickText(p.store.name, locale)}${p.store.unit ? ` · ${p.store.unit}` : ""}`;
   return (
     <li className={card} data-purchase={p.receipt}>
       <p className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
-        <Link href={`/${locale}/stores/${p.store.slug}`} className="font-bold hover:underline">
-          {pickText(p.store.name, locale)}
-          {p.store.unit && ` · ${p.store.unit}`}
-        </Link>
+        {p.store.live ? (
+          <Link href={`/${locale}/stores/${p.store.slug}`} className="font-bold hover:underline">
+            {storeName}
+          </Link>
+        ) : (
+          <b>{storeName}</b>
+        )}
         <span className="text-sm text-ink-3">
           {time.format(p.createdAt)} · {t(`profile.${p.channel}`)} · № {p.receipt}
         </span>

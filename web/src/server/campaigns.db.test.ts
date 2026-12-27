@@ -12,15 +12,17 @@ import { Client } from "pg";
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 
 const sms: { to: string; text: string }[] = [];
+/** Set by a test: the provider answers this to everything. */
+let provider: "unavailable" | "refused" | null = null;
 vi.mock("./sms", () => ({
   sendSms: async (to: string, text: string) => {
     sms.push({ to, text });
-    return !text.includes("FAIL");
+    return provider ?? (text.includes("FAIL") ? "unknown" : "sent");
   },
 }));
 
 import { SUPERADMIN_ACCESS, type Access } from "@/lib/permissions";
-import { botOutbox, createCampaign, decideCampaign, parseBody, readUnsubscribeToken, runCampaignSms, sendingOpen, setPromoSubscribed, storeCampaigns, unsubscribeToken, type CampaignActor } from "./campaigns";
+import { botOutbox, createCampaign, smsParts, decideCampaign, parseBody, readUnsubscribeToken, runCampaignSms, sendingOpen, setPromoSubscribed, storeCampaigns, unsubscribeToken, type CampaignActor } from "./campaigns";
 import { claimCustomerTelegram, newCustomerTelegramCode } from "./customer-rights";
 import { prisma, withDbContext } from "./db";
 import { dropTestStore } from "./test-cleanup";
@@ -49,9 +51,9 @@ async function customer(store: string, subscribed: boolean) {
   people.push({ id, phone });
   return { id, phone };
 }
-async function approved(body: string) {
-  // Two days later: one message a day.
-  const c = await createCampaign(actor, body, new Date(Date.now() + 2 * 86_400_000));
+async function approved(body: string, days = 2) {
+  // Days later: one message a day.
+  const c = await createCampaign(actor, body, new Date(Date.now() + days * 86_400_000));
   if (!c.ok) throw new Error(JSON.stringify(c));
   const d = await decideCampaign(boss, c.id, true, "");
   return { id: c.id!, d };
@@ -62,7 +64,7 @@ beforeAll(async () => {
   await owner.query("INSERT INTO users (id, name, email, role, updated_at) VALUES ($1, $1, $2, 'tenant', now())", [user, `${user}@test.local`]);
   for (const s of [A, B]) {
     await owner.query("INSERT INTO stores (id, slug, name, status, updated_at) VALUES ($1, $2, $3, 'published', now())", [s, `cm-${s.slice(0, 8)}`, { uz: `Do'kon ${run}` }]);
-    await owner.query("INSERT INTO store_permissions (store_id, promo_sms_monthly, updated_at) VALUES ($1, 2, now())", [s]);
+    await owner.query("INSERT INTO store_permissions (store_id, promo_sms_monthly, can_view_sales, updated_at) VALUES ($1, 2, true, now())", [s]);
   }
 });
 beforeEach(() => {
@@ -83,6 +85,9 @@ describe("the text", () => {
     expect(parseBody("a".repeat(201))).toEqual({ ok: false, error: "tooLong" });
     for (const s of ["Kiring https://x.example/a", "Bizda t.me/kanal bor", "Buyurtma: yolgon-sayt.uz da"]) expect(parseBody(s)).toEqual({ ok: false, error: "noLinks" });
     expect(parseBody("Ko'ylaklar 120.000 so'mdan, 24.12 gacha").ok).toBe(true);
+  });
+  it("counts the paid parts of an SMS", () => {
+    expect([smsParts("a".repeat(160)), smsParts("a".repeat(161)), smsParts("a".repeat(307)), smsParts("ж".repeat(70)), smsParts("ж".repeat(71)), smsParts("Do'kon: 20% [aksiya]")]).toEqual([1, 2, 3, 1, 2, 1]);
   });
   it("goes out only in the daytime", () => {
     expect(sendingOpen(DAY)).toBe(true);
@@ -130,6 +135,43 @@ describe("a store's message", () => {
     expect((await owner.query("SELECT 1 FROM campaign_messages WHERE customer_id = $1", [other.id])).rowCount).toBe(0);
   });
 
+  it("a provider that does not work uses up nothing; a refused message is not paid (review M1)", async () => {
+    vi.stubEnv("TELEGRAM_BOT_USERNAME", "");
+    await owner.query("UPDATE store_permissions SET promo_sms_monthly = 100 WHERE store_id = $1", [A]);
+    const x = await approved("Provayder ishlamayotgan kun");
+    const count = async (status: string) => (await owner.query("SELECT count(*)::int AS n FROM campaign_messages WHERE campaign_id = $1 AND status = $2", [x.id, status])).rows[0].n;
+    const all = await count("queued");
+    expect(all).toBeGreaterThan(1);
+    const used = (await storeCampaigns(actor)).smsUsed;
+    try {
+      provider = "unavailable";
+      expect(await runCampaignSms(10, DAY, [x.id])).toEqual({ sent: 0, failed: 0 });
+      expect(sms).toHaveLength(1); // one try, then the run stops
+      expect(await count("queued")).toBe(all);
+      provider = "refused";
+      await runCampaignSms(10, DAY, [x.id]);
+      expect(await count("refused")).toBe(all);
+      expect((await storeCampaigns(actor)).smsUsed).toBeLessThan(used);
+    } finally {
+      provider = null;
+      await owner.query("UPDATE store_permissions SET promo_sms_monthly = 2 WHERE store_id = $1", [A]);
+    }
+  });
+
+  it("a store that lost its rights sends nothing, approved or queued (review L9)", async () => {
+    await owner.query("UPDATE store_permissions SET promo_sms_monthly = 100 WHERE store_id = $1", [A]);
+    const x = await approved("Ruxsat olib qo'yilgan do'kon", 4);
+    const next = await createCampaign(actor, "Keyingi xabar ham tayyor", new Date(Date.now() + 9 * 86_400_000));
+    await owner.query("UPDATE store_permissions SET can_promote = false WHERE store_id = $1", [A]);
+    try {
+      expect(await runCampaignSms(10, DAY, [x.id])).toEqual({ sent: 0, failed: 0 });
+      expect((await owner.query("SELECT DISTINCT status FROM campaign_messages WHERE campaign_id = $1", [x.id])).rows).toEqual([{ status: "skipped" }]);
+      expect(await decideCampaign(boss, next.ok ? next.id : "", true, "")).toEqual({ ok: false, errors: { _form: "storeOff" } });
+    } finally {
+      await owner.query("UPDATE store_permissions SET can_promote = true, promo_sms_monthly = 2 WHERE store_id = $1", [A]);
+    }
+  });
+
   it("the month's number holds over several messages; a failed SMS is not tried again", async () => {
     vi.stubEnv("TELEGRAM_BOT_USERNAME", "");
     // One of the two SMS of this month was skipped above, so one is left.
@@ -143,7 +185,7 @@ describe("a store's message", () => {
   it("the database keeps a store from approving, queueing or reading who got it", async () => {
     const store = { userId: user, storeIds: [A], isMallStaff: false };
     const c = (await owner.query("INSERT INTO campaigns (store_id, body) VALUES ($1, 'Tasdiq kutayotgan matn') RETURNING id", [A])).rows[0].id as string;
-    await expect(withDbContext(store, (tx) => tx.$queryRaw`SELECT campaign_approve(${c}::uuid, false)`)).rejects.toThrow(/only the mall/);
+    await expect(withDbContext(store, (tx) => tx.$queryRaw`SELECT campaign_approve(${c}::uuid, false, 1)`)).rejects.toThrow(/only the mall/);
     expect((await withDbContext(store, (tx) => tx.campaign.updateMany({ where: { id: c }, data: { status: "approved" } }))).count).toBe(0);
     expect(await withDbContext(store, (tx) => tx.campaignMessage.count())).toBe(0);
     await expect(withDbContext(store, (tx) => tx.$queryRaw`SELECT * FROM campaign_counts(${B}::uuid)`)).rejects.toThrow(/not your store/);

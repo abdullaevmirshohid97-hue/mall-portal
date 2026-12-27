@@ -160,6 +160,7 @@ export async function StaffBody({ locale }: { locale: Locale }) {
       <div className="mt-10 rounded-[10px] border border-line bg-surface p-5 sm:p-6">
         <h2 className="text-lg font-bold">{t("sms.title")}</h2>
         <p className="mt-1 mb-4 max-w-3xl text-sm text-ink-2">{t("sms.intro", { hour: sms.lastHour, day: sms.lastDay })}</p>
+        {sms.limits.otpSite === 0 && <p role="note" className="mb-4 rounded-lg bg-warning-soft px-3 py-2 text-sm font-semibold text-warning">{t("sms.siteOff")}</p>}
         <SmsLimitsForm limits={sms.limits} />
       </div>
     </section>
