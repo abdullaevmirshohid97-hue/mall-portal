@@ -1,6 +1,6 @@
 ## Now
 Phase 5 (Ship): the test portal is live at https://mall.karopka.uz with 1.4.2 and sample data; the developer deployed it with deploy.sh, smoke test passed.
-Next: first admin sign-in with 2FA, publish the sample map; then the bot token and Eskiz.
+Next: merge and tag 1.4.4 (the deploy script cleans up), deploy it; first admin sign-in with 2FA, publish the sample map; then the bot token and Eskiz.
 In the queue: R3 (desktop app, customer card), Phase 6 (PORTFOLIO.md with the developer).
 
 ## Open
@@ -11,7 +11,6 @@ In the queue: R3 (desktop app, customer card), Phase 6 (PORTFOLIO.md with the de
 - [ ] F40: ask for serial numbers when an online order is handed over
 - [ ] F20: the bot also sends the 30-day reminder to the linked store account (after the bot token, #80)
 - [ ] Phase 5 B: the developer signs in to admin (2FA on first sign-in) and publishes the sample map; until then /uz/map says it is not published
-- [ ] deploy.sh: keep the build cache small and delete images older than the last 3 versions (the cache is 4.2 GB after 1.4.2; 19 GB free)
 - [ ] Phase 5 B: cron for the payments job, when the first store enters payment keys
 - [ ] Phase 5 B: copy the encrypted backups off the server every day
 - [ ] Promo-code uses are spent by orders that are never paid or are cancelled: add a reversing redemption row (append-only) on cancel, or count the use only at payment
@@ -60,6 +59,7 @@ In the queue: R3 (desktop app, customer card), Phase 6 (PORTFOLIO.md with the de
 - [ ] 6. Reflect: PORTFOLIO.md, ai-log/PROGRESS.md
 
 ## Done
+- [x] deploy.sh deletes old versions and limits the build cache (1.4.4)
 - [x] Phase 5 B: install on the test VPS, HTTPS, smoke test, real visitor address, automatic way back (1.4.2)
 - [x] Independent review of 1.1.0-1.4.0 and its fixes (1.4.1)
 - [x] Promo messages with opt-in, approval and unsubscribe (1.4.0)

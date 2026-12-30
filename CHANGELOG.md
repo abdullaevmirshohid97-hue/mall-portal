@@ -17,6 +17,15 @@ Source: <who asked>, <date> (<their words or the reason>)
 Then: git tag -a vX.Y.Z -m "Short description" && git push --tags
 -->
 
+## 2026-12-27 — The deploy script cleans up after itself (1.4.4)
+Source: developer, 2026-12-27 ("tozalashni qo'shib 1.4.3 ni tayyorla"). 1.4.3 is only a tag, put on the code of 1.4.2 before VERSION was raised; it was never released, so this is 1.4.4.
+
+### Added
+- After a good deploy the 3 newest versions stay and older ones are deleted, never the running one or the one to go back to; the build cache is kept under 2 GB. Also by hand: `bash deploy.sh clean`.
+
+### Fixed
+- A tag whose VERSION file says another version is refused at once, not after a 10-minute build.
+
 ## 2026-12-27 — First live test server and one command for every deploy (1.4.2)
 Source: developer, 2026-12-27 ("serverga kodni joylash uchun aniq xaritalik script ber")
 
