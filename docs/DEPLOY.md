@@ -1,7 +1,7 @@
 # Deploy
 
 > Faza 5. Boshqa odam shu fayl bo'yicha loyihani noldan ishga tushira olishi kerak.
-> **Holat (2026-12-27):** 1.4.1 sinov serverida ishlayapti (Hostinger VPS, Germaniya, `/opt/mall-portal`), faqat namunaviy ma'lumot. HTTPS, `smoke.sh` va xaridorning haqiqiy manzili (soxta sarlavha bilan ham) tekshirildi. Kutyapti: bot tokeni, Eskiz, to'lov kalitlari.
+> **Holat (2026-12-27):** 1.4.2 sinov serverida ishlayapti, uni dasturchi `deploy.sh` bilan o'zi joyladi (Hostinger VPS, Germaniya, `/opt/mall-portal`), faqat namunaviy ma'lumot. HTTPS, `smoke.sh` va xaridorning haqiqiy manzili (soxta sarlavha bilan ham) tekshirildi. Kutyapti: bot tokeni, Eskiz, to'lov kalitlari.
 
 - **Jonli havola (sinov):** https://mall.karopka.uz · https://admin.mall.karopka.uz · https://kabinet.mall.karopka.uz · https://ekran.mall.karopka.uz
 - **Hosting:** hozir — sinov uchun Hostinger VPS (Germaniya), faqat namunaviy ma'lumot. Sinovdan o'tgach — Toshkentdagi server (#88). Bizning stack ga kerak: ~3,75 vCPU va ~3,3 GB RAM gacha (compose limitlari), 40+ GB disk, Docker Compose 2.24+.
@@ -80,7 +80,7 @@ Bizning stack boshqa loyihalarga tegmaydi: alohida compose loyihasi (`poytaxt`),
 
 ## Har reliz (yangi versiya)
 
-1. Kompyuterda: CI yashil, `main` ga merge qilingan, `git tag vX.Y.Z` push qilingan (testlar o'tmasa reliz chiqmaydi).
+1. Kompyuterda: CI yashil, `main` ga merge qilingan, `VERSION` fayli ko'tarilgan, **undan keyin** `git tag vX.Y.Z` push qilingan (testlar o'tmasa reliz chiqmaydi).
 2. Serverda **bitta buyruq**:
    ```
    ssh root@<server IP>
@@ -94,14 +94,15 @@ Bizning stack boshqa loyihalarga tegmaydi: alohida compose loyihasi (`poytaxt`),
 | Qadam | Nima | Xato bo'lsa |
 |---|---|---|
 | 1 Check | compose bor, sozlama fayllari to'liq, 8 GB bo'sh joy | to'xtaydi, hech narsa o'zgarmagan |
-| 2 Code | `vX.Y.Z` tegidagi kodni oladi | teg yo'q yoki serverda fayl qo'lda o'zgartirilgan bo'lsa to'xtaydi |
+| 2 Code | `vX.Y.Z` tegidagi kodni oladi | teg yo'q, tegdagi `VERSION` boshqa yoki serverda fayl qo'lda o'zgartirilgan bo'lsa to'xtaydi |
 | 3 Images | limitli builder bilan yig'adi (~10 daqiqa), eski sayt ishlab turadi | to'xtaydi, eski versiya ishlayapti |
 | 4 Backup | bazaning shifrlangan zaxirasi | to'xtaydi |
 | 5 Database | migratsiyalar | to'xtaydi, eski versiya ishlayapti |
 | 6 Start | yangi versiyaga o'tadi (bir necha soniya uzilish) | eski versiyaga o'zi qaytadi |
 | 7 Health | `/health` yangi versiyani ko'rsatishini kutadi | eski versiyaga o'zi qaytadi |
+| Clean up | eng yangi 3 versiya qoladi (ishlayotgani va qaytish versiyasi hech qachon o'chmaydi), yig'ish keshi 2 GB dan oshmaydi | sayt ishlayveradi, `bash deploy.sh clean` bilan qayta uriniladi |
 
-Boshqa buyruqlar: `bash deploy.sh status`, `bash deploy.sh rollback`.
+Boshqa buyruqlar: `bash deploy.sh status`, `bash deploy.sh rollback`, `bash deploy.sh clean`. Sinovi: `infra/prod/test-deploy.sh` (CI ham yuritadi).
 
 ## Deploydan keyingi tekshiruv
 

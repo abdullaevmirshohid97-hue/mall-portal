@@ -110,3 +110,4 @@ jobs:
     steps:
       - uses: actions/checkout@v7
       - run: bash infra/prod/test-shared-proxy.sh
+      - run: bash infra/prod/test-deploy.sh

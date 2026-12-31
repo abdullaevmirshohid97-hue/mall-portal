@@ -48,6 +48,7 @@ Portal buni uch qismda hal qiladi: xaridor uchun sayt (do'konlar, xarita, aksiya
 | 1.4.0 | 2026-12-24 | Aksiya xabarlari: xaridor o'zi obuna bo'ladi va bir bosishda chiqadi, do'kon matnini markaz tasdiqlaydi, SMS yoki bot orqali, do'konga oylik SMS soni superadmin sozlamasida |
 | 1.4.1 | 2026-12-24 | 1.1.0–1.4.0 ning mustaqil xavfsizlik tekshiruvi: kritik yo'q, 1 yuqori, 3 o'rta, 9 past — tuzatildi va test bilan |
 | 1.4.2 | 2026-12-27 | Jonli sinov serveri, bitta buyruqli joylash skripti (`deploy.sh`): zaxira, migratsiya, tekshiruv, avtomatik orqaga qaytish |
+| 1.4.4 | 2026-12-27 | Joylash skripti eski versiyalar va yig'ish keshini o'zi tozalaydi, noto'g'ri qo'yilgan tegni darhol rad etadi |
 | 1.5.0 | 2026-12-27 | Yangi dizayn v8 «Lola»: sayt, kiosk, kabinet va admin bitta uslubda — lavanda fon, oq kartalar, binafsha asosiy tugma, aksiyalar to'q sariq, Nunito shrifti |
 | 1.0.1 | 2026-12-21 | R2 skrinshotlari README da; tanlangan tugma va filtr matni ko'rinmay qolgan xato tuzatildi; jurnal va mijozlar jadvalida ustunlar orasi ochildi |
 

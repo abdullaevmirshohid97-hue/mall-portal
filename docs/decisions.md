@@ -16,6 +16,11 @@ Why: The developer asked for a different style and picked "Lola" from four conce
 Rejected: Registon (Uzbek ornament, gold and lapis), Bozor (bold market colours), Galereya (quiet gallery, serif): the developer chose Lola; keeping v2 and v3 side by side (two looks for one brand); frosted glass (blur is slow on cheap phones and kiosks, and white cards read better in daylight).
 Revisit when: real users or the mall's brand book ask for other colours, or the floor map's paper look clashes with Lola (planned next step).
 
+## 2026-12-27 — The wrongly placed tag v1.4.3 stays; the release is 1.4.4
+Why: The tag was already pushed and the server had built images named 1.4.3 from it. Moving it would leave two different codes under one name, and deploy.sh would reuse the old images.
+Rejected: deleting and re-creating the tag (every clone that has it keeps the old one).
+Revisit when: never; a number is not reused.
+
 ## 2026-12-27 — Deploys are one script run on the server by hand, not automatic from CI
 Why: The developer asked for one clear script. It holds the order that matters (backup before migration, health check, going back by itself) so no step is forgotten. Tried on the server: an unknown version is refused, a version that did not answer correctly was replaced by the old one.
 Rejected: deploying from GitHub Actions on every tag (needs a root key of a server with other live projects in GitHub); a panel such as Dokploy or Coolify (it wants to own ports 80 and 443).

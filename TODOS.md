@@ -1,6 +1,6 @@
 ## Now
-Phase 5 (Ship): the test portal is live at https://mall.karopka.uz (1.4.1, sample data); 1.4.2 (deploy script) waits for merge and tag. Design v8 "Lola" is on draft PR #16 (1.5.0; the floor map keeps its paper look).
-Next: `bash deploy.sh 1.4.2` on the server, first admin sign-in with 2FA, publish the sample map; then the bot token and Eskiz.
+Phase 5 (Ship): the test portal is live at https://mall.karopka.uz with 1.4.2 and sample data; the developer deployed it with deploy.sh, smoke test passed. Design v8 "Lola" is on draft PR #16 (1.5.0; the floor map keeps its paper look).
+Next: merge and tag 1.4.4 (the deploy script cleans up), deploy it; first admin sign-in with 2FA, publish the sample map; then the bot token and Eskiz.
 In the queue: R3 (desktop app, customer card), Phase 6 (PORTFOLIO.md with the developer).
 
 ## Open
@@ -61,6 +61,7 @@ In the queue: R3 (desktop app, customer card), Phase 6 (PORTFOLIO.md with the de
 - [ ] 6. Reflect: PORTFOLIO.md, ai-log/PROGRESS.md
 
 ## Done
+- [x] deploy.sh deletes old versions and limits the build cache (1.4.4)
 - [x] Phase 5 B: install on the test VPS, HTTPS, smoke test, real visitor address, automatic way back (1.4.2)
 - [x] Independent review of 1.1.0-1.4.0 and its fixes (1.4.1)
 - [x] Promo messages with opt-in, approval and unsubscribe (1.4.0)
