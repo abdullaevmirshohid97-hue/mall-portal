@@ -28,7 +28,7 @@ function Initials({ name }: { name: string }) {
     .slice(0, 2)
     .toUpperCase();
   return (
-    <span className="grid size-full place-items-center bg-ink text-lg font-extrabold tracking-wide text-white" aria-hidden="true">
+    <span className="bg-grad grid size-full place-items-center text-lg font-black tracking-wide" aria-hidden="true">
       {letters}
     </span>
   );
@@ -49,7 +49,7 @@ function Logo({ url, name, size }: { url: string | null; name: string; size: num
 
 function SearchBox({ action, q, placeholder, button, hidden }: { action: string; q: string; placeholder: string; button: string; hidden?: Record<string, string> }) {
   return (
-    <form action={action} method="get" role="search" className="glass flex max-w-[620px] items-center gap-3 rounded-full py-2 pr-2 pl-6">
+    <form action={action} method="get" role="search" className="glass flex max-w-[620px] items-center gap-3 rounded-[16px] border-2 border-violet py-1.5 pr-1.5 pl-5">
       <label htmlFor="q" className="sr-only">
         {placeholder}
       </label>
@@ -106,8 +106,8 @@ export async function DirectoryBody({ locale, q, category }: { locale: Locale; q
                 key={c.slug ?? "all"}
                 href={href(c.slug)}
                 aria-current={on ? "page" : undefined}
-                // Not .glass when active: its translucent background would wash out the dark chip.
-                className={`rounded-full px-4 py-2 text-sm font-semibold ${on ? "bg-ink text-canvas" : "glass text-ink-2 hover:text-ink"}`}
+                // Active: solid violet pill; the others are white cards (.glass).
+                className={`rounded-full px-4 py-2 text-sm font-semibold ${on ? "bg-primary text-on-primary" : "glass text-ink-2 hover:text-ink"}`}
               >
                 {c.label}
               </Link>

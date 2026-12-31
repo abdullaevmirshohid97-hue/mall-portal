@@ -1,9 +1,11 @@
 ## Now
-Phase 5 (Ship): the test portal is live at https://mall.karopka.uz with 1.4.2 and sample data; the developer deployed it with deploy.sh, smoke test passed.
+Phase 5 (Ship): the test portal is live at https://mall.karopka.uz with 1.4.2 and sample data; the developer deployed it with deploy.sh, smoke test passed. Design v8 "Lola" is on draft PR #16 (1.5.0; the floor map keeps its paper look).
 Next: merge and tag 1.4.4 (the deploy script cleans up), deploy it; first admin sign-in with 2FA, publish the sample map; then the bot token and Eskiz.
 In the queue: R3 (desktop app, customer card), Phase 6 (PORTFOLIO.md with the developer).
 
 ## Open
+- [ ] Design v8 "Lola": move the floor map (FloorArt, PublicMap, map editor) from the paper-and-gold look to Lola (pastel rooms, violet route)
+- [ ] Design v8 "Lola": real screenshots of 1.5.0 for the README (site, kiosk, cabinet, admin), then replace the concept images
 - [ ] Queue: Stage 15 desktop app (Tauri, #59, #62), Stage 16 customer card (#55)
 - [ ] Queue: Phase 6, the developer answers questions and PORTFOLIO.md is written in their words
 - [ ] Ask the customer #96 (promo message hours, how often, SMS per store and who pays)

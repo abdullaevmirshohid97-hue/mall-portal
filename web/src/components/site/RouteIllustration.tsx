@@ -16,9 +16,8 @@ export function RouteIllustration({ escalator, eta }: { escalator: string; eta: 
       <svg viewBox="0 0 700 520" className="block h-auto w-full" aria-hidden="true">
         <defs>
           <linearGradient id="route-grad" x1="0" x2="1">
-            <stop offset="0" stopColor="var(--sky)" />
-            <stop offset=".6" stopColor="var(--violet)" />
-            <stop offset="1" stopColor="var(--coral)" />
+            <stop offset="0" stopColor="var(--violet)" />
+            <stop offset="1" stopColor="var(--magenta)" />
           </linearGradient>
         </defs>
         {ROOMS.map((r) => (
@@ -30,17 +29,17 @@ export function RouteIllustration({ escalator, eta }: { escalator: string; eta: 
           </g>
         ))}
         <rect className="map-room-dest" x="498" y="40" width="160" height="150" rx="14" />
-        <text className="map-label" x="578" y="124" textAnchor="middle" style={{ fill: "var(--coral-ink)", fontWeight: 800 }}>
+        <text className="map-label" x="578" y="124" textAnchor="middle" style={{ fill: "var(--violet)", fontWeight: 800 }}>
           214
         </text>
-        <rect x="290" y="218" width="120" height="70" rx="12" fill="color-mix(in srgb, var(--violet) 8%, transparent)" stroke="var(--violet)" strokeOpacity=".45" strokeDasharray="4 4" />
+        <rect x="290" y="218" width="120" height="70" rx="12" fill="var(--orange-soft)" stroke="var(--orange)" strokeOpacity=".45" strokeDasharray="4 4" />
         <text className="map-label" x="350" y="261" textAnchor="middle" style={{ fontSize: 17 }}>
           ⇅ {escalator}
         </text>
         <path className="map-route" stroke="url(#route-grad)" d="M120 300 L290 272 L410 272 L578 272 L578 196" />
         <circle className="map-pulse" cx="120" cy="300" r="9" />
-        <circle cx="120" cy="300" r="9" fill="var(--sky)" stroke="var(--surface)" strokeWidth="3" />
-        <circle cx="578" cy="196" r="12" fill="var(--coral)" stroke="var(--surface)" strokeWidth="4" />
+        <circle cx="120" cy="300" r="9" fill="var(--violet)" stroke="var(--surface)" strokeWidth="3" />
+        <circle cx="578" cy="196" r="12" fill="var(--magenta)" stroke="var(--surface)" strokeWidth="4" />
       </svg>
       <figcaption className="px-4 pb-3 text-sm font-semibold text-ink-2">{eta}</figcaption>
     </figure>

@@ -56,7 +56,7 @@ export function ProductTile({
           />
         )}
         <span className="absolute top-2.5 left-2.5 flex gap-1.5">
-          {onSale && <span className="rounded-full bg-coral px-2.5 py-1 text-xs font-bold text-white">{t("sale")}</span>}
+          {onSale && <span className="rounded-full bg-orange px-2.5 py-1 text-xs font-black text-on-primary">{t("sale")}</span>}
           {!inStock && <span className="rounded-full bg-ink/75 px-2.5 py-1 text-xs font-bold text-white">{t("outOfStock")}</span>}
         </span>
         {photos.length > 1 && (

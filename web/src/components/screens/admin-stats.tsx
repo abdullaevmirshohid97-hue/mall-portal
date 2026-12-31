@@ -52,7 +52,7 @@ export async function AdminScreenStatsBody({ locale, days }: { locale: Locale; d
                 key={p}
                 href={`/${locale}/screens/stats?days=${p}`}
                 aria-current={p === r.days ? "page" : undefined}
-                className={`rounded-full px-3 py-1.5 text-sm font-semibold ${p === r.days ? "bg-ink text-canvas" : "text-ink-2 hover:bg-ink/5"}`}
+                className={`rounded-full px-3 py-1.5 text-sm font-semibold ${p === r.days ? "bg-primary text-on-primary" : "text-ink-2 hover:bg-ink/5"}`}
               >
                 {t("days", { n: p })}
               </Link>

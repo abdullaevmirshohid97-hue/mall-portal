@@ -79,7 +79,7 @@ export async function StaffBody({ locale, month: rawMonth }: { locale: Locale; m
         </Link>
         {a.enabled && payroll.length > 0 && (
           <span className="ml-auto flex gap-2">
-            <a href={`/api/cabinet/payroll-export?m=${month}`} className="rounded-full bg-ink px-4 py-1.5 text-sm font-semibold text-surface" data-export-pay>
+            <a href={`/api/cabinet/payroll-export?m=${month}`} className="rounded-full bg-primary px-4 py-1.5 text-sm font-semibold text-on-primary" data-export-pay>
               {t("exportXlsx")}
             </a>
             <PrintButton />

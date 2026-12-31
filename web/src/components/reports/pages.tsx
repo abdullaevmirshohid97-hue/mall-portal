@@ -41,7 +41,7 @@ async function PeriodForm({ from, to, channel, withChannel }: { from: string; to
           </select>
         </label>
       )}
-      <button className="rounded-full bg-ink px-4 py-2 text-sm font-bold text-surface">{t("show")}</button>
+      <button className="rounded-full bg-primary px-4 py-2 text-sm font-bold text-on-primary">{t("show")}</button>
     </form>
   );
 }
@@ -100,7 +100,7 @@ export async function JournalBody({ locale, search }: { locale: Locale; search: 
       <PageHead
         title={t("journalTitle")}
         action={
-          <a href={`/api/cabinet/sales-export?${qs}`} className="rounded-full bg-ink px-4 py-2 text-sm font-bold text-surface" data-export-sales>
+          <a href={`/api/cabinet/sales-export?${qs}`} className="rounded-full bg-primary px-4 py-2 text-sm font-bold text-on-primary" data-export-sales>
             {t("exportCsv")}
           </a>
         }
@@ -195,7 +195,7 @@ export async function CustomersBody({ locale }: { locale: Locale }) {
           a.canExport ? (
             // A file download from an API route, not a page: a plain link is right here.
             // eslint-disable-next-line @next/next/no-html-link-for-pages
-            <a href="/api/cabinet/customers-export" className="rounded-full bg-ink px-4 py-2 text-sm font-bold text-surface" data-export-customers>
+            <a href="/api/cabinet/customers-export" className="rounded-full bg-primary px-4 py-2 text-sm font-bold text-on-primary" data-export-customers>
               {t("exportCsv")}
             </a>
           ) : (

@@ -17,6 +17,19 @@ Source: <who asked>, <date> (<their words or the reason>)
 Then: git tag -a vX.Y.Z -m "Short description" && git push --tags
 -->
 
+## 2026-12-27 — Design v8 "Lola": one look for the site, kiosk and work screens (1.5.0)
+Source: developer, 2026-12-21 and 2026-12-27 ("Loyiha dizaynini ham ide qilip menga boshqacha styled korsatchi agar menga yoqsa almashtiraman"; picked "Lola" out of four concepts)
+
+### Changed
+- One token set for the site, kiosk, cabinet and admin: lavender background, white cards with a soft violet shadow, violet for the main action, orange for sales and badges.
+- Nunito replaces Manrope (site) and Inter (work screens): rounded, full Cyrillic, digits line up in tables.
+- Cards are solid white instead of frosted glass; the moving colour blobs behind the site are gone.
+- Site header: gradient "P" logo, violet active section; search bars with a violet border.
+- Cabinet and admin: white sidebar with a violet active item instead of the dark one.
+- Active filters and main buttons that were black are violet; "Order" buttons are violet; sale and cart badges are orange.
+- Kiosk: violet search field, keys and selected category.
+- The floor map (site, kiosk, editor) keeps its paper-and-gold look for now; it moves to Lola in the next step.
+
 ## 2026-12-27 — The deploy script cleans up after itself (1.4.4)
 Source: developer, 2026-12-27 ("tozalashni qo'shib 1.4.3 ni tayyorla"). 1.4.3 is only a tag, put on the code of 1.4.2 before VERSION was raised; it was never released, so this is 1.4.4.
 

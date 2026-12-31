@@ -91,7 +91,7 @@ export async function PromoSwitch({ customer }: { customer: SiteCustomer }) {
       <h2 className="font-bold">{t("customerTitle")}</h2>
       <p className="text-sm text-ink-2">{t(on ? "customerOn" : "customerOff")}</p>
       <input type="hidden" name="on" value={on ? "0" : "1"} />
-      <button className={on ? "text-sm font-semibold text-coral-ink hover:underline" : "rounded-full bg-ink px-5 py-2.5 font-bold text-surface"}>{t(on ? "unsubscribe" : "subscribe")}</button>
+      <button className={on ? "text-sm font-semibold text-coral-ink hover:underline" : "rounded-full bg-primary px-5 py-2.5 font-bold text-on-primary"}>{t(on ? "unsubscribe" : "subscribe")}</button>
     </form>
   );
 }

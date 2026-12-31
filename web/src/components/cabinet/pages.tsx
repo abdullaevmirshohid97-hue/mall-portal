@@ -117,7 +117,7 @@ export async function CabinetHomeBody({ locale }: { locale: Locale }) {
             <b className="block">{t("home.stale", { n: age })}</b>
             {t("home.staleHint")}
           </p>
-          <button className="rounded-full bg-ink px-4 py-2 font-bold text-surface">{t("home.staleConfirm")}</button>
+          <button className="rounded-full bg-primary px-4 py-2 font-bold text-on-primary">{t("home.staleConfirm")}</button>
         </form>
       )}
       <dl className="mt-6 grid grid-cols-2 gap-3 lg:grid-cols-4">

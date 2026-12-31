@@ -128,7 +128,7 @@ export function KioskFlow({
           data-kiosk-start
         >
           <span className="m-[3vmin] flex w-full items-center gap-[3vmin] rounded-[3vmin] bg-surface/90 px-[5vmin] py-[4vmin] text-ink shadow-2xl backdrop-blur">
-            <span className="grid size-[10vmin] shrink-0 place-items-center rounded-full bg-[linear-gradient(135deg,#e2bf6e,#b8892e)] text-white" aria-hidden>
+            <span className="grid size-[10vmin] shrink-0 place-items-center rounded-full bg-grad" aria-hidden>
               <svg viewBox="0 0 24 24" className="size-[5vmin]" fill="none" stroke="currentColor" strokeWidth={2.4}>
                 <circle cx={11} cy={11} r={7} />
                 <path d="m20 20-3.5-3.5" />
@@ -151,9 +151,9 @@ export function KioskFlow({
             </button>
           </header>
           <div className="px-6 pt-4">
-            <div className="flex min-h-16 items-center rounded-2xl border-2 border-[#b8892e] bg-surface px-5 text-2xl font-semibold" aria-live="polite" data-kiosk-query>
+            <div className="flex min-h-16 items-center rounded-2xl border-2 border-violet bg-surface px-5 text-2xl font-semibold" aria-live="polite" data-kiosk-query>
               {query ? <span>{query}</span> : <span className="text-ink-3">{t("typeHint")}</span>}
-              <span className="ml-0.5 inline-block h-8 w-0.5 animate-pulse bg-[#b8892e]" aria-hidden />
+              <span className="ml-0.5 inline-block h-8 w-0.5 animate-pulse bg-violet" aria-hidden />
             </div>
             {cats.length > 0 && (
               <div className="-mx-6 mt-3 flex gap-2 overflow-x-auto px-6 pb-1">
@@ -222,7 +222,7 @@ function Chip({ on, onClick, children }: { on: boolean; onClick: () => void; chi
       type="button"
       aria-pressed={on}
       onClick={onClick}
-      className={`shrink-0 rounded-full border-2 px-5 py-2.5 text-lg font-bold whitespace-nowrap ${on ? "border-[#b8892e] bg-[#b8892e] text-white" : "border-line bg-surface"}`}
+      className={`shrink-0 rounded-full border-2 px-5 py-2.5 text-lg font-bold whitespace-nowrap ${on ? "border-primary bg-primary text-on-primary" : "border-line bg-surface"}`}
     >
       {children}
     </button>
@@ -232,7 +232,7 @@ function Chip({ on, onClick, children }: { on: boolean; onClick: () => void; chi
 function StoreTile({ store, unit, onPick }: { store: KioskStore; unit: string | null; onPick: () => void }) {
   return (
     <button type="button" onClick={onPick} className="flex w-full items-center gap-3 rounded-2xl bg-surface p-4 text-left shadow-sm active:scale-[0.98]" data-kiosk-store={store.slug}>
-      <span className="grid size-14 shrink-0 place-items-center overflow-hidden rounded-full border-2 border-[#c9a45c] bg-[#fbf6ea] text-2xl font-bold text-[#9a6a12]" aria-hidden>
+      <span className="grid size-14 shrink-0 place-items-center overflow-hidden rounded-full border-2 border-violet-soft bg-violet-soft text-2xl font-black text-violet" aria-hidden>
         {store.logoUrl ? (
           // eslint-disable-next-line @next/next/no-img-element -- our own /media WebP logo
           <img src={store.logoUrl} alt="" className="size-full object-cover" />
@@ -263,7 +263,7 @@ function Keyboard({
   onClear: () => void;
   labels: { space: string; clear: string; back: string; other: string };
 }) {
-  const key = "grid h-16 min-w-0 flex-1 place-items-center rounded-xl bg-surface text-2xl font-bold shadow-sm active:bg-[#f3e8cf]";
+  const key = "grid h-16 min-w-0 flex-1 place-items-center rounded-2xl bg-surface text-2xl font-bold shadow-sm active:bg-violet-soft";
   return (
     <div className="grid gap-2 border-t border-line bg-subtle p-3" data-kiosk-keyboard>
       {KEYBOARDS[layout].map((row) => (

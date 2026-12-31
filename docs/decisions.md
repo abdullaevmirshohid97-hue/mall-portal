@@ -11,6 +11,11 @@ Rejected: <alternatives and why not>
 Revisit when: <the condition that would change it>
 -->
 
+## 2026-12-27 — Design v8 "Lola" replaces v2 (site) and v3 (work screens): one token set, Nunito
+Why: The developer asked for a different style and picked "Lola" from four concepts (Registon, Bozor, Galereya, Lola; renders in `docs/screenshots/design-v8-variants.png`). One token set in `globals.css` now serves the site, kiosk, cabinet and admin, which the 2026-12-14 entry asked for "when the public site is redesigned". Colours were checked for contrast: ink 15.8:1, secondary 6.1:1, small labels 4.5:1 on the background, white on violet 6.9:1, white on sale orange 5.2:1, night text 6.1:1 or more. Nunito has full Cyrillic and tabular digits by default, so the work screens keep aligned numbers without Inter. Old class names (`.glass`, `coral`, `saffron`, `lapis`, `chrome`) stay and point at the new colours, so the change is mostly CSS; black active pills became `bg-primary`.
+Rejected: Registon (Uzbek ornament, gold and lapis), Bozor (bold market colours), Galereya (quiet gallery, serif): the developer chose Lola; keeping v2 and v3 side by side (two looks for one brand); frosted glass (blur is slow on cheap phones and kiosks, and white cards read better in daylight).
+Revisit when: real users or the mall's brand book ask for other colours, or the floor map's paper look clashes with Lola (planned next step).
+
 ## 2026-12-27 — The wrongly placed tag v1.4.3 stays; the release is 1.4.4
 Why: The tag was already pushed and the server had built images named 1.4.3 from it. Moving it would leave two different codes under one name, and deploy.sh would reuse the old images.
 Rejected: deleting and re-creating the tag (every clone that has it keeps the old one).

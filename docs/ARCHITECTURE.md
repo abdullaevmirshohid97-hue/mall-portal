@@ -82,7 +82,7 @@ Uchalasi bitta Next.js ilova va bitta deploy; ajratish `Host` bo'yicha (decision
 
 Taklif qilingan jadvallar (R1): `screens` (nom, tur, zona/qavat, holat, oxirgi aloqa), `screen_tokens` (xesh, bekor qilish), `ad_items` (media, do'kon, aksiya, muddat, 9:16 / 16:9 fayl), `playlists` va `playlist_items` (tartib, davomiylik, qaysi ekranlar), `screen_events` (ko'rsatildi, tegildi, yo'l so'raldi, QR skan) — analitika F12, F36 uchun.
 
-**Platforma (#39, tavsiya):** telefon uchun alohida React Native ilova emas — sayt PWA sifatida (bosh ekranga qo'shiladi, tez ochiladi) va Telegram bot/Mini App. Premium ko'rinish CSS bilan: `backdrop-filter` (glass), CSS animatsiya va View Transitions, video fon (`<video muted autoplay playsinline>`), `prefers-reduced-motion` hurmat qilinadi.
+**Platforma (#39, tavsiya):** telefon uchun alohida React Native ilova emas — sayt PWA sifatida (bosh ekranga qo'shiladi, tez ochiladi) va Telegram bot/Mini App. Premium ko'rinish CSS bilan: oq kartalar va yumshoq soya (dizayn v8 «Lola», 1.5.0; shaffof glass olib tashlandi), CSS animatsiya va View Transitions, video fon (`<video muted autoplay playsinline>`), `prefers-reduced-motion` hurmat qilinadi.
 
 ## 2. Stack
 
